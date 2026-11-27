@@ -1,10 +1,26 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ShieldAlert, WifiOff } from "lucide-react";
 import { AppButton, AppEmptyState, LoadingOverlay } from "@/components/ds";
 import { useAuth } from "@/features/auth/AuthProvider";
+import {
+  extractWorkspaces,
+  filterMenusByWorkspace,
+  readActiveWorkspaceId,
+  readCachedMenus,
+  writeActiveWorkspaceId,
+  writeCachedMenus,
+} from "@/features/workspace/workspaces";
 import { MENUS_CHANGED_EVENT, subscribeAppEvent } from "@/lib/events/appEvents";
 import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { collectAllowedRouteKeys, isOpenRoute, isPathnameAllowed, sortMenuTree } from "../menuTree";
@@ -13,6 +29,10 @@ import type { MenuDto } from "../types";
 
 interface MenuContextValue {
   navigation: MenuDto[];
+  allMenus: MenuDto[];
+  activeWorkspaceId: number | null;
+  activeWorkspaceName: string;
+  switchWorkspace: (workspaceId: number) => void;
   allowedKeys: Set<string>;
   isLoading: boolean;
   error: string | null;
@@ -22,26 +42,49 @@ interface MenuContextValue {
 const MenuContext = createContext<MenuContextValue | null>(null);
 
 export function MenuProvider({ children }: { children: React.ReactNode }) {
-  const [navigation, setNavigation] = useState<MenuDto[]>([]);
+  const { user, isLoading: authLoading } = useAuth();
+  const [allMenus, setAllMenus] = useState<MenuDto[]>([]);
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  const forceRefreshRef = useRef(false);
 
-  const reload = useCallback(() => setRevision((v) => v + 1), []);
+  const reload = useCallback(() => {
+    forceRefreshRef.current = true;
+    setRevision((v) => v + 1);
+  }, []);
 
   useEffect(() => {
+    if (authLoading) return;
+    const userId = user?.id ?? "";
+    const force = forceRefreshRef.current;
+
+    if (!force && userId) {
+      const cached = readCachedMenus(userId);
+      if (cached) {
+        setAllMenus(cached);
+        setError(null);
+        setIsLoading(false);
+        return;
+      }
+    }
+
+    forceRefreshRef.current = false;
     const ctrl = new AbortController();
     setIsLoading(true);
     setError(null);
     menuApi
       .my(ctrl.signal)
       .then((items) => {
-        if (!ctrl.signal.aborted) {
-          setNavigation(sortMenuTree(items));
-        }
+        if (ctrl.signal.aborted) return;
+        const sorted = sortMenuTree(items);
+        if (userId) writeCachedMenus(userId, sorted);
+        setAllMenus(sorted);
       })
       .catch((cause) => {
-        if (!isAbortError(cause)) {
+        if (!isAbortError(cause) && !ctrl.signal.aborted) {
+          setAllMenus([]);
           setError(getErrorMessage(cause, "Không thể tải danh mục phân quyền."));
         }
       })
@@ -49,14 +92,62 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
         if (!ctrl.signal.aborted) setIsLoading(false);
       });
     return () => ctrl.abort();
-  }, [revision]);
+  }, [authLoading, user?.id, revision]);
 
   useEffect(() => subscribeAppEvent(MENUS_CHANGED_EVENT, reload), [reload]);
 
-  const allowedKeys = useMemo(() => collectAllowedRouteKeys(navigation), [navigation]);
+  const workspaces = useMemo(() => extractWorkspaces(allMenus), [allMenus]);
+
+  useEffect(() => {
+    if (!workspaces.length) return;
+    const saved = readActiveWorkspaceId();
+    const nextId = saved && workspaces.some((ws) => ws.id === saved) ? saved : workspaces[0].id;
+    setActiveWorkspaceId(nextId);
+    if (saved !== nextId) writeActiveWorkspaceId(nextId);
+  }, [workspaces]);
+
+  const resolvedWorkspaceId =
+    activeWorkspaceId && workspaces.some((ws) => ws.id === activeWorkspaceId)
+      ? activeWorkspaceId
+      : (workspaces[0]?.id ?? null);
+
+  const navigation = useMemo(
+    () => filterMenusByWorkspace(allMenus, resolvedWorkspaceId),
+    [allMenus, resolvedWorkspaceId],
+  );
+  const activeWorkspaceName =
+    workspaces.find((ws) => ws.id === resolvedWorkspaceId)?.name ?? "";
+
+  // Switch workspace in localStorage + sidebar state while keeping the current page open.
+  const switchWorkspace = useCallback((workspaceId: number) => {
+    writeActiveWorkspaceId(workspaceId);
+    setActiveWorkspaceId(workspaceId);
+  }, []);
+
+  const allowedKeys = useMemo(() => collectAllowedRouteKeys(allMenus), [allMenus]);
   const value = useMemo<MenuContextValue>(
-    () => ({ navigation, allowedKeys, isLoading, error, reload }),
-    [navigation, allowedKeys, isLoading, error, reload],
+    () => ({
+      navigation,
+      allMenus,
+      activeWorkspaceId: resolvedWorkspaceId,
+      activeWorkspaceName,
+      switchWorkspace,
+      allowedKeys,
+      isLoading,
+      error,
+      reload,
+    }),
+    [
+      navigation,
+      allMenus,
+      resolvedWorkspaceId,
+      activeWorkspaceName,
+      switchWorkspace,
+      allowedKeys,
+      isLoading,
+      error,
+      reload,
+    ],
   );
 
   return <MenuContext.Provider value={value}>{children}</MenuContext.Provider>;

@@ -34,6 +34,7 @@ function filterSidebarTree(nodes: MenuDto[], query: string): MenuDto[] {
 
 export function ExecutiveSidebar({
   navigation,
+  workspaceName,
   loading,
   error,
   onReload,
@@ -47,6 +48,7 @@ export function ExecutiveSidebar({
   onMobileClose,
 }: {
   navigation: MenuDto[];
+  workspaceName?: string;
   loading: boolean;
   error: string | null;
   onReload: () => void;
@@ -88,8 +90,8 @@ export function ExecutiveSidebar({
     [filteredNav, normalizedPathname],
   );
 
-  const highlightedIndex =
-    hoveredIndex ?? focusedIndex ?? (activeIndex >= 0 ? activeIndex : 0);
+  const highlightedIndex = hoveredIndex ?? focusedIndex ?? activeIndex;
+  const showIndicator = highlightedIndex >= 0;
 
   const flyoutIndex =
     visiblyCollapsed && !visiblyFullscreen ? (hoveredIndex ?? focusedIndex) : null;
@@ -120,7 +122,7 @@ export function ExecutiveSidebar({
   useLayoutEffect(() => {
     if (flyoutIndex !== null) setLastFlyoutIndex(flyoutIndex);
     const nav = navRef.current;
-    if (!nav || filteredNav.length === 0) return;
+    if (!nav || filteredNav.length === 0 || highlightedIndex < 0) return;
 
     const measure = () => {
       const targetEl = itemRefs.current[highlightedIndex];
@@ -206,7 +208,7 @@ export function ExecutiveSidebar({
       {/* Header row: CÔNG VIỆC + Focus Dock + Collapse */}
       <div className="dcg-sidebar-head">
         <p className="dcg-sidebar-sectionLabel">
-          <span>Công việc</span>
+          <span>{workspaceName || "Công việc"}</span>
           <i aria-hidden="true" />
         </p>
         {!isMobileVariant ? (
@@ -310,16 +312,18 @@ export function ExecutiveSidebar({
           </div>
         ) : (
           <>
-            <div
-              className="dcg-sidebar-indicator"
-              data-on-active={highlightedIndex === activeIndex}
-              aria-hidden="true"
-            >
-              <span className="dcg-sidebar-cutout">
-                <span className="dcg-sidebar-cutoutAccent" />
-                <span className="dcg-sidebar-recess" />
-              </span>
-            </div>
+            {showIndicator ? (
+              <div
+                className="dcg-sidebar-indicator"
+                data-on-active={highlightedIndex === activeIndex}
+                aria-hidden="true"
+              >
+                <span className="dcg-sidebar-cutout">
+                  <span className="dcg-sidebar-cutoutAccent" />
+                  <span className="dcg-sidebar-recess" />
+                </span>
+              </div>
+            ) : null}
 
             {filteredNav.map((item, index) => {
               const IconComp = resolveMenuIcon(item.icon);

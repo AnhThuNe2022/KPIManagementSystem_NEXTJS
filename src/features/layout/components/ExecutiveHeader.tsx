@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useColorMode } from "@/components/ds";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
+import { WorkspaceSwitcherButton } from "@/features/workspace/components/WorkspacePortal";
 import { getInitials } from "@/lib/format/formatters";
 
 export interface HeaderBreadcrumb {
@@ -141,8 +142,9 @@ export function ExecutiveHeader({
         <div className="hidden flex-1 md:block" />
       )}
 
-      {/* Right: Recessed Tools Well + Account Pill */}
-      <div className="flex shrink-0 items-center gap-4">
+      {/* Right: Workspace Switcher + Recessed Tools Well + Account Pill */}
+      <div className="flex shrink-0 items-center gap-3">
+        <WorkspaceSwitcherButton />
         <div className="dcg-header-tools">
           <NotificationBell triggerClassName="dcg-header-toolBtn" />
 

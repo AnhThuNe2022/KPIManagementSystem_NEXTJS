@@ -23,6 +23,8 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/admin/userinfor": [{ label: "Quản trị hệ thống" }, { label: "Quản lý nhân viên" }],
   "/admin/evaluationlist": [{ label: "Nhân sự" }, { label: "Danh sách đánh giá toàn hệ thống" }],
   "/admin/sendemailalert": [{ label: "Quản trị" }, { label: "Gửi email thông báo" }],
+  "/admin/background-jobs": [{ label: "Quản trị" }, { label: "Background Job Monitor" }],
+  "/b2-salary-evaluation": [{ label: "Đánh giá P2" }],
   "/manager/pending": [{ label: "Quản lý" }, { label: "Chờ quản lý duyệt" }],
   "/manager/reviewed": [{ label: "Quản lý" }, { label: "Quản lý đã duyệt" }],
   "/manager/kpi-evaluation-periods": [{ label: "Quản lý" }, { label: "Kỳ đánh giá KPI" }],
@@ -41,7 +43,7 @@ export function AppShellFrame({
   const normalizedPathname = (pathname.replace(/\/+$/, "") || "/").toLowerCase();
   const router = useRouter();
   const { logout } = useAuth();
-  const { navigation, isLoading, error, reload } = useMyMenus();
+  const { navigation, allMenus, activeWorkspaceName, isLoading, error, reload } = useMyMenus();
 
   const [collapsed, setCollapsed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -84,7 +86,8 @@ export function AppShellFrame({
   };
 
   const breadcrumbs = useMemo<HeaderBreadcrumb[]>(() => {
-    const trail = findMenuBreadcrumbTrail(navigation, pathname);
+    const activeTrail = findMenuBreadcrumbTrail(navigation, pathname);
+    const trail = activeTrail.length > 0 ? activeTrail : findMenuBreadcrumbTrail(allMenus, pathname);
     if (trail.length > 0) {
       return trail.map((node) => ({
         label: node.title,
@@ -104,7 +107,7 @@ export function AppShellFrame({
       ];
     }
     return FALLBACK_BREADCRUMBS[normalizedPathname] ?? [];
-  }, [navigation, normalizedPathname, pathname]);
+  }, [allMenus, navigation, normalizedPathname, pathname]);
 
   const handleLogout = async () => {
     await logout();
@@ -126,6 +129,7 @@ export function AppShellFrame({
       <div className="flex items-start">
         <ExecutiveSidebar
           navigation={navigation}
+          workspaceName={activeWorkspaceName}
           loading={isLoading}
           error={error}
           onReload={reload}
@@ -152,6 +156,7 @@ export function AppShellFrame({
       >
         <ExecutiveSidebar
           navigation={navigation}
+          workspaceName={activeWorkspaceName}
           loading={isLoading}
           error={error}
           onReload={reload}

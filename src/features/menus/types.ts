@@ -7,6 +7,8 @@ export interface MenuDto {
   parentId: number | null;
   orderNo: number;
   isActive: boolean;
+  workspaceId?: number | null;
+  workspaceName?: string | null;
   children?: MenuDto[] | null;
 }
 

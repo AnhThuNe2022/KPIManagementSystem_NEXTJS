@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { clearWorkspaceCache } from "@/features/workspace/workspaces";
 import type { AuthUser } from "./types";
 
 interface AuthContextValue {
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       if (version !== versionRef.current) return null;
       if (!response.ok) {
+        clearWorkspaceCache();
         setUser(null);
         return null;
       }
@@ -59,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         cache: "no-store",
       });
     } finally {
+      clearWorkspaceCache();
       setUser(null);
       setIsLoading(false);
     }
