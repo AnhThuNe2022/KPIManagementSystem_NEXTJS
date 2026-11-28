@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { appConfig } from "@/config/app";
 import { AppShellFrame } from "@/features/layout/components/AppShellFrame";
-import { MenuProvider, MenuRouteGuard } from "@/features/menus/components/MenuAccessGuard";
+import { MenuProvider } from "@/features/menus/components/MenuAccessGuard";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
@@ -9,9 +9,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
 
   return (
     <MenuProvider>
-      <AppShellFrame userName={userName}>
-        <MenuRouteGuard>{children}</MenuRouteGuard>
-      </AppShellFrame>
+      <AppShellFrame userName={userName}>{children}</AppShellFrame>
     </MenuProvider>
   );
 }

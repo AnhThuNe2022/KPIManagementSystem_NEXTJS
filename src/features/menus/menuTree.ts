@@ -9,16 +9,6 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "/menus": "/admin/menu",
 };
 
-export const OPEN_ROUTES = ["/dashboard", "/user-infor", "/my-evaluation", "/notifications"] as const;
-
-export const ROUTE_PARENT_PREFIXES: Array<{ prefix: string; parent: string }> = [
-  { prefix: "/summary/summary-list-detail/hrsummary", parent: "/summary/summary-list/hrsummary" },
-  {
-    prefix: "/summary/summary-list-detail/summarydirector",
-    parent: "/summary/summary-list/summarydirector",
-  },
-];
-
 export function normalizeMenuHref(url: string | null | undefined): string {
   const internal = resolveInternalLink(url);
   if (!internal) return "#";
@@ -50,40 +40,6 @@ export function sortMenuTree(items: MenuDto[]): MenuDto[] {
       ...item,
       children: Array.isArray(item.children) ? sortMenuTree(item.children) : [],
     }));
-}
-
-export function collectAllowedRouteKeys(items: MenuDto[]): Set<string> {
-  const keys = new Set<string>();
-  const walk = (nodes: MenuDto[]) => {
-    for (const node of nodes) {
-      if (node.isActive !== false) {
-        const key = normalizeRouteKey(node.url);
-        if (key) keys.add(key);
-        if (Array.isArray(node.children) && node.children.length > 0) {
-          walk(node.children);
-        }
-      }
-    }
-  };
-  walk(items);
-  return keys;
-}
-
-export function isOpenRoute(pathname: string): boolean {
-  const normalized = (pathname.replace(/\/+$/, "") || "/").toLowerCase();
-  return OPEN_ROUTES.some((route) => normalized === route || normalized.startsWith(`${route}/`));
-}
-
-export function isPathnameAllowed(pathname: string, allowedKeys: Set<string>): boolean {
-  const normalized = (pathname.replace(/\/+$/, "") || "/").toLowerCase();
-  if (isOpenRoute(normalized)) return true;
-  if (allowedKeys.has(normalized)) return true;
-  for (const rule of ROUTE_PARENT_PREFIXES) {
-    if (normalized === rule.prefix || normalized.startsWith(`${rule.prefix}/`)) {
-      return allowedKeys.has(rule.parent);
-    }
-  }
-  return false;
 }
 
 export interface FlattenedMenuNode {
