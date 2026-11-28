@@ -216,7 +216,7 @@ export function TagBadge({
   tone = "neutral",
 }: {
   label: string;
-  tone?: "neutral" | "blue" | "red" | "green" | "orange";
+  tone?: "neutral" | "blue" | "red" | "green" | "orange" | "purple";
 }) {
   return <Badge variant={tone} label={label} />;
 }
