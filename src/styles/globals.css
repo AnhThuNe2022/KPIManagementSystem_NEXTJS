@@ -5823,6 +5823,438 @@
       height: 46px;
     }
   }
+
+  /* =========================================================================
+   * 5B. BỐ CỤC HỒ SƠ CÁ NHÂN & DANH SÁCH ĐÁNH GIÁ (/my-evaluation)
+   * ========================================================================= */
+  .ds-cv-card,
+  .ds-eval-list-shell,
+  .ds-eval-toolbar {
+    border-radius: 18px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-surface);
+    box-shadow:
+      0 14px 36px -26px var(--shell-shadow-strong),
+      0 2px 8px -4px var(--shell-shadow-soft);
+  }
+
+  .ds-cv-card {
+    background:
+      radial-gradient(
+        ellipse at 100% 100%,
+        color-mix(in srgb, var(--deoca-blue) 6%, transparent) 0%,
+        transparent 58%
+      ),
+      var(--color-background-surface);
+  }
+
+  .ds-cv-cover {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+      132deg,
+      var(--shell-wedge-start) 0%,
+      var(--shell-wedge-mid) 54%,
+      var(--shell-wedge-end) 100%
+    );
+  }
+
+  .ds-cv-cover::before {
+    content: "";
+    position: absolute;
+    top: -64px;
+    right: -34px;
+    width: 196px;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--shell-on-wedge) 16%, transparent);
+    box-shadow:
+      0 0 0 22px color-mix(in srgb, var(--shell-on-wedge) 5%, transparent),
+      0 0 0 46px color-mix(in srgb, var(--shell-on-wedge) 3%, transparent);
+    pointer-events: none;
+  }
+
+  .ds-cv-cover::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--deoca-red) 0%,
+      var(--deoca-orange) 38%,
+      color-mix(in srgb, var(--deoca-sky) 85%, transparent) 100%
+    );
+    pointer-events: none;
+  }
+
+  .ds-cv-cover-pill {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--shell-on-wedge) 24%, transparent);
+    background-color: color-mix(in srgb, var(--shell-on-wedge) 12%, transparent);
+    color: var(--shell-on-wedge);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .ds-cv-cover-pill::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background-color: var(--deoca-orange);
+  }
+
+  .ds-cv-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 6px;
+    border-radius: 12px;
+    border: 1px solid var(--ribbon-blue-border);
+    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 52%, var(--color-background-surface));
+    text-align: center;
+  }
+
+  .ds-cv-stat[data-compact="true"] {
+    padding: 7px 6px;
+  }
+
+  .ds-cv-stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--ribbon-blue-ink);
+  }
+
+  .ds-cv-stat[data-compact="true"] .ds-cv-stat-value {
+    font-size: 16px;
+  }
+
+  .ds-cv-stat[data-tone="orange"] {
+    border-color: var(--ribbon-orange-border);
+    background-color: color-mix(in srgb, var(--ribbon-orange-bg) 56%, var(--color-background-surface));
+  }
+
+  .ds-cv-stat[data-tone="orange"] .ds-cv-stat-value {
+    color: var(--ribbon-orange-ink);
+  }
+
+  .ds-cv-stat[data-tone="green"] {
+    border-color: var(--ribbon-green-border);
+    background-color: color-mix(in srgb, var(--ribbon-green-bg) 56%, var(--color-background-surface));
+  }
+
+  .ds-cv-stat[data-tone="green"] .ds-cv-stat-value {
+    color: var(--ribbon-green-ink);
+  }
+
+  .ds-cv-fact-icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid var(--ribbon-blue-border);
+    background-color: var(--ribbon-blue-bg);
+    color: var(--ribbon-blue-ink);
+  }
+
+  .ds-cv-fact-icon[data-tone="cyan"] {
+    border-color: var(--ribbon-cyan-border);
+    background-color: var(--ribbon-cyan-bg);
+    color: var(--ribbon-cyan-ink);
+  }
+
+  .ds-cv-fact-icon[data-tone="orange"] {
+    border-color: var(--ribbon-orange-border);
+    background-color: var(--ribbon-orange-bg);
+    color: var(--ribbon-orange-ink);
+  }
+
+  .ds-cv-latest-card {
+    border-radius: 13px;
+    border: 1px solid var(--ribbon-blue-border);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ribbon-blue-bg) 58%, var(--color-background-surface)) 0%,
+      var(--color-background-surface) 100%
+    );
+    transition:
+      border-color 160ms ease,
+      box-shadow 180ms ease,
+      transform 160ms ease;
+  }
+
+  .ds-cv-latest-card:hover {
+    border-color: color-mix(in srgb, var(--deoca-blue) 42%, var(--ribbon-blue-border));
+    box-shadow: 0 8px 18px -12px var(--shell-shadow-strong);
+    transform: translateY(-1px);
+  }
+
+  .ds-eval-list-head {
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--shell-well) 65%, var(--color-background-surface)) 0%,
+      var(--color-background-surface) 100%
+    );
+  }
+
+  .ds-eval-list-row {
+    transition: background-color 150ms ease;
+  }
+
+  .ds-eval-list-row:hover {
+    background-color: color-mix(in srgb, var(--shell-hover-wash) 52%, var(--color-background-surface));
+  }
+
+  .ds-eval-row-icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--ribbon-blue-border);
+    background-color: var(--ribbon-blue-bg);
+    color: var(--ribbon-blue-ink);
+  }
+
+  .ds-eval-row-icon[data-tone="orange"] {
+    border-color: var(--ribbon-orange-border);
+    background-color: var(--ribbon-orange-bg);
+    color: var(--ribbon-orange-ink);
+  }
+
+  .ds-eval-row-icon[data-tone="green"] {
+    border-color: var(--ribbon-green-border);
+    background-color: var(--ribbon-green-bg);
+    color: var(--ribbon-green-ink);
+  }
+
+  .ds-eval-row-icon[data-tone="red"] {
+    border-color: var(--ribbon-red-border);
+    background-color: var(--ribbon-red-bg);
+    color: var(--ribbon-red-ink);
+  }
+
+  .ds-eval-period-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--ribbon-purple-border);
+    background-color: var(--ribbon-purple-bg);
+    color: var(--ribbon-purple-ink);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Linh vật Yeti CV tương tác theo con trỏ chuột (/my-evaluation) */
+  .ds-yeti-frame {
+    background-color: #a9ddf3;
+    box-shadow:
+      0 14px 26px -14px var(--shell-shadow-strong),
+      0 4px 10px -4px var(--shell-shadow-soft);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+  }
+
+  .ds-yeti-frame:hover {
+    transform: translateY(-1px) scale(1.03);
+  }
+
+  .ds-yeti-frame:active,
+  .ds-yeti-frame[data-petted="true"] {
+    animation: dsMascotSquish 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ds-yeti-bg {
+    fill: #3ad1ff;
+  }
+
+  html.dark .ds-yeti-bg {
+    fill: #1f8fb8;
+  }
+
+  .ds-yeti-fur {
+    fill: #ffffff;
+  }
+
+  .ds-yeti-skin {
+    fill: #ddf1fa;
+  }
+
+  html.dark .ds-yeti-skin {
+    fill: #cde8f5;
+  }
+
+  .ds-yeti-ink {
+    stroke: #2c4a6b;
+  }
+
+  .ds-yeti-ring {
+    stroke: #2c4a6b;
+  }
+
+  html.dark .ds-yeti-ring {
+    stroke: #63b5d9;
+  }
+
+  .ds-yeti-dot {
+    fill: #25405f;
+  }
+
+  .ds-yeti-shine {
+    fill: #ffffff;
+  }
+
+  .ds-yeti-brow {
+    fill: none;
+    stroke: #25405f;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+  }
+
+  .ds-yeti-eye-arc {
+    fill: none;
+    stroke: #25405f;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .ds-yeti-smile {
+    fill: none;
+    stroke: #25405f;
+    stroke-width: 4.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ds-yeti-mouth-fill {
+    fill: #25405f;
+  }
+
+  .ds-yeti-tongue {
+    fill: #ff8ca8;
+  }
+
+  .ds-yeti-blush {
+    fill: #ff8ca8;
+    opacity: 0;
+    transition: opacity 180ms ease, transform 180ms ease;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .ds-yeti-frame[data-mood="happy"] .ds-yeti-blush,
+  .ds-yeti-frame[data-mood="excited"] .ds-yeti-blush {
+    opacity: 0.56;
+    transform: scale(1.1);
+  }
+
+  .ds-yeti-frame[data-mood="surprised"] .ds-yeti-blush {
+    opacity: 0.34;
+  }
+
+  .ds-yeti-accent-orange {
+    fill: #ff6b35;
+  }
+
+  .ds-yeti-accent-gold {
+    fill: #fbbf24;
+  }
+
+  .ds-yeti-accent-navy {
+    fill: #1b365d;
+  }
+
+  .ds-yeti-accent-navy-stroke {
+    stroke: #1b365d;
+  }
+
+  .ds-yeti-motion {
+    transform-origin: 100px 150px;
+    animation: dsMascotBreathe 4.2s ease-in-out infinite;
+    transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ds-yeti-frame[data-mood="surprised"] .ds-yeti-motion {
+    animation: dsMascotPopUp 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .ds-yeti-frame[data-mood="excited"] .ds-yeti-motion {
+    animation: dsMascotExcited 680ms ease-in-out infinite alternate;
+  }
+
+  .ds-yeti-frame[data-mood="curious"] .ds-yeti-motion {
+    animation: none;
+    transform: rotate(-4deg) translateY(-1px);
+  }
+
+  /* Peeking Yeti paws tucked below circle in idle, spring up gently on surprise/excited/happy */
+  .ds-yeti-paw-left,
+  .ds-yeti-paw-right {
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: center bottom;
+  }
+
+  .ds-yeti-paw-left {
+    transform: translate(-10px, 46px) rotate(-14deg);
+  }
+
+  .ds-yeti-paw-right {
+    transform: translate(10px, 46px) rotate(14deg);
+  }
+
+  .ds-yeti-frame[data-mood="surprised"] .ds-yeti-paw-left {
+    transform: translate(4px, 4px) rotate(8deg);
+  }
+
+  .ds-yeti-frame[data-mood="surprised"] .ds-yeti-paw-right {
+    transform: translate(-4px, 4px) rotate(-8deg);
+  }
+
+  .ds-yeti-frame[data-mood="excited"] .ds-yeti-paw-left {
+    transform: translate(2px, -4px) rotate(-10deg);
+  }
+
+  .ds-yeti-frame[data-mood="excited"] .ds-yeti-paw-right {
+    transform: translate(-2px, -4px) rotate(10deg);
+  }
+
+  .ds-yeti-frame[data-mood="happy"] .ds-yeti-paw-left {
+    transform: translate(6px, 14px) rotate(6deg);
+  }
+
+  .ds-yeti-frame[data-mood="happy"] .ds-yeti-paw-right {
+    transform: translate(-6px, 14px) rotate(-6deg);
+  }
+
+  .ds-mascot-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dsMascotPopBadge 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* =============================================================================
@@ -5903,6 +6335,62 @@
   }
 }
 
+@keyframes dsMascotBreathe {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.8px);
+  }
+}
+
+@keyframes dsMascotPopUp {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  55% {
+    transform: translateY(-4.5px) scale(1.03);
+  }
+  100% {
+    transform: translateY(-2.5px) scale(1.01);
+  }
+}
+
+@keyframes dsMascotExcited {
+  from {
+    transform: translateY(0) rotate(-2deg);
+  }
+  to {
+    transform: translateY(-3.5px) rotate(2deg);
+  }
+}
+
+@keyframes dsMascotSquish {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.08, 0.92);
+  }
+  65% {
+    transform: scale(0.96, 1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dsMascotPopBadge {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 /* Tự động tắt toàn bộ hoạt ảnh và chuyển động khi người dùng bật Reduce Motion trên hệ điều hành */
 @media (prefers-reduced-motion: reduce) {
   .ds-fade-in,
@@ -5914,7 +6402,10 @@
   .ds-auth-clay-art,
   .ds-conv-spinner,
   .ds-conv-heroBtn[data-spinning="true"] svg,
-  .ds-wp-bokeh span {
+  .ds-wp-bokeh span,
+  .ds-yeti-motion,
+  .ds-mascot-pop,
+  .ds-yeti-frame[data-petted="true"] {
     animation: none;
   }
   .ds-panel-transition,
