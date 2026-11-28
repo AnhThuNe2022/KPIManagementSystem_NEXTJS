@@ -110,17 +110,21 @@ export function DetailDialog({
 }) {
   return (
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose="info" width={width} maxHeight="85dvh">
-      <div className="flex flex-col gap-4">
-        <DialogHeader
-          title={title}
-          subtitle={subtitle}
-          endContent={headerEndContent}
-          onOpenChange={onOpenChange}
-          hasDivider
-        />
-        <div className="min-w-0">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+        <div className="shrink-0">
+          <DialogHeader
+            title={title}
+            subtitle={subtitle}
+            endContent={headerEndContent}
+            onOpenChange={onOpenChange}
+            hasDivider
+          />
+        </div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain -mr-1 pr-1">
+          {children}
+        </div>
         {footer ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
             {footer}
           </div>
         ) : null}
@@ -192,17 +196,21 @@ export function FormDialog({
             e.preventDefault();
             onSubmit?.();
           }}
-          className="flex flex-col gap-4"
+          className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
         >
-          <DialogHeader
-            title={title}
-            subtitle={subtitle}
-            endContent={headerEndContent}
-            onOpenChange={handleRequestClose}
-            hasDivider
-          />
-          <div className="min-w-0">{children}</div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+          <div className="shrink-0">
+            <DialogHeader
+              title={title}
+              subtitle={subtitle}
+              endContent={headerEndContent}
+              onOpenChange={handleRequestClose}
+              hasDivider
+            />
+          </div>
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain -mr-1 pr-1">
+            {children}
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
             <div>{extraFooter}</div>
             <div className="flex items-center gap-2">
               <AppButton

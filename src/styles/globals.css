@@ -691,10 +691,19 @@
     transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 150ms ease, border-color 150ms ease, background-color 150ms ease;
   }
 
-  .astryx-button[data-size="sm"] {
+  .astryx-button[data-size="sm"]:not(.astryx-input-clear-button) {
     height: auto;
     min-height: 36px;
     border-radius: 9px;
+  }
+
+  .astryx-button.astryx-input-clear-button {
+    height: 22px;
+    min-height: 22px;
+    width: 22px;
+    min-width: 22px;
+    padding: 0;
+    border-radius: 6px;
   }
 
   .astryx-button[data-size="md"] {
@@ -743,7 +752,7 @@
    * Sửa tại đây sẽ cập nhật đồng bộ toàn bộ 19 màn hình cùng lúc.
    * ========================================================================= */
   .astryx-field-label {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--color-text-secondary);
     letter-spacing: -0.005em;
@@ -771,11 +780,15 @@
   :is(
     .astryx-text-input,
     .astryx-selector,
-    .astryx-multi-selector,
     .astryx-typeahead,
     .astryx-number-input,
     .astryx-date-input
   ) {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  .astryx-multi-selector {
     height: auto;
     min-height: 40px;
   }
@@ -783,11 +796,16 @@
   :is(
     .astryx-text-input,
     .astryx-selector,
-    .astryx-multi-selector,
     .astryx-typeahead,
     .astryx-number-input,
     .astryx-date-input
   )[data-size="sm"] {
+    height: 36px;
+    min-height: 36px;
+    border-radius: 9px;
+  }
+
+  .astryx-multi-selector[data-size="sm"] {
     min-height: 36px;
     border-radius: 9px;
   }
@@ -795,11 +813,16 @@
   :is(
     .astryx-text-input,
     .astryx-selector,
-    .astryx-multi-selector,
     .astryx-typeahead,
     .astryx-number-input,
     .astryx-date-input
   )[data-size="lg"] {
+    height: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+  }
+
+  .astryx-multi-selector[data-size="lg"] {
     min-height: 44px;
     border-radius: 12px;
   }
@@ -887,8 +910,8 @@
   /* Ô nhập mật khẩu liền khối (ghép ô nhập + nút con mắt ẩn/hiện trong cùng 1 khung, không chia ô xám thô) */
   .astryx-input-group.ds-password-group {
     align-items: center;
-    height: auto;
-    min-height: 38px;
+    height: 40px;
+    min-height: 40px;
     border-radius: 10px;
     border: 1px solid color-mix(in srgb, var(--color-border-emphasized) 82%, transparent);
     background-color: color-mix(in srgb, var(--shell-well) 52%, var(--color-background-surface));
@@ -897,6 +920,7 @@
   }
 
   .astryx-input-group.ds-password-group[data-size="lg"] {
+    height: 44px;
     min-height: 44px;
     border-radius: 12px;
   }
@@ -920,7 +944,7 @@
 
   .astryx-input-group.ds-password-group .astryx-text-input,
   .astryx-input-group.ds-password-group .astryx-text-input:is(:hover, :focus-within) {
-    height: auto;
+    height: 100%;
     min-height: 0;
     border: 0;
     border-radius: inherit;
@@ -3212,7 +3236,7 @@
     border: 1px solid var(--shell-sidebar-line);
     background-color: color-mix(in srgb, var(--color-background-body) 65%, transparent);
     padding: 0 10px 0 32px;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--color-text-primary);
     outline: none;
     transition: border-color 150ms ease, background-color 150ms ease;
@@ -3380,9 +3404,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
-    line-height: 22px;
+    line-height: 21px;
     transition: opacity 150ms ease, transform var(--travel) var(--motion);
   }
 
@@ -3470,7 +3494,7 @@
     border-radius: 10px;
     background: transparent;
     color: var(--shell-sidebar-ink);
-    font-size: 14.5px;
+    font-size: 13.5px;
     font-weight: 500;
     text-align: left;
     text-decoration: none;
@@ -3876,7 +3900,7 @@
     );
   }
 
-  .ds-auth-canvas .astryx-button[data-size="sm"] {
+  .ds-auth-canvas .astryx-button[data-size="sm"]:not(.astryx-input-clear-button) {
     min-height: 34px;
   }
 

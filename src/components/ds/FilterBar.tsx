@@ -86,7 +86,7 @@ export function FilterBar({
         <div className="flex min-w-[260px] flex-1 flex-wrap items-start gap-3">{primaryControls}</div>
 
         {hasActions ? (
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:pt-[calc(var(--text-label-size)*var(--text-label-leading)+var(--spacing-1))]">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:pt-[calc(var(--text-label-size)*var(--text-label-leading))]">
             {advancedControls ? (
               <AppButton
                 label="Lọc thêm"

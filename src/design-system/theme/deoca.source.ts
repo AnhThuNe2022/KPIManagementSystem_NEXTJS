@@ -249,7 +249,7 @@ export const deocaTheme = defineTheme({
 
   // Cấu hình font chữ toàn hệ thống (nạp font Manrope cục bộ từ public/fonts/manrope.ttf)
   typography: {
-    scale: { base: 16, ratio: 1.2 },
+    scale: { base: 15, ratio: 1.2 },
     body: {
       family: "Manrope",
       fallbacks: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -278,12 +278,12 @@ export const deocaTheme = defineTheme({
   tokens: {
     // Thang cỡ chữ chuẩn toàn ứng dụng — muốn tăng/giảm cỡ chữ toàn web, chỉ cần chỉnh các dòng này
     // (Trang Đăng nhập .ds-auth-canvas được khóa riêng cỡ chữ trong globals.css để giữ nguyên tỷ lệ)
-    "--font-size-xs": "0.8125rem",    // 13px   (nhãn phụ, badge nhỏ, metadata)
-    "--font-size-sm": "0.90625rem",   // 14.5px (chữ bảng, mô tả, tab lọc, sidebar)
-    "--font-size-base": "1rem",       // 16px   (nội dung chính, ô nhập liệu, nút bấm)
-    "--font-size-lg": "1.1875rem",    // 19px   (tiêu đề H3, mục nhỏ)
-    "--font-size-xl": "1.5rem",       // 24px   (tiêu đề H2 đầu trang / modal)
-    "--font-size-2xl": "1.75rem",     // 28px   (tiêu đề H1, số KPI nổi bật)
+    "--font-size-xs": "0.75rem",      // 12px   (nhãn phụ, badge nhỏ, metadata)
+    "--font-size-sm": "0.84375rem",   // 13.5px (chữ bảng, mô tả, tab lọc, sidebar)
+    "--font-size-base": "0.9375rem",  // 15px   (nội dung chính, ô nhập liệu, nút bấm)
+    "--font-size-lg": "1.125rem",     // 18px   (tiêu đề H3, mục nhỏ)
+    "--font-size-xl": "1.375rem",     // 22px   (tiêu đề H2 đầu trang / modal)
+    "--font-size-2xl": "1.625rem",    // 26px   (tiêu đề H1, số KPI nổi bật)
 
     // Màu nền trang & các bề mặt thẻ (Sáng / Tối)
     "--color-background-body": ["#F2F4F9", "#0E111D"],

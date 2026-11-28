@@ -279,6 +279,7 @@ export function AppTextArea({
   isDisabled,
   isReadOnly,
   isLabelHidden,
+  width = "100%",
 }: {
   label: string;
   value: string;
@@ -293,6 +294,7 @@ export function AppTextArea({
   isDisabled?: boolean;
   isReadOnly?: boolean;
   isLabelHidden?: boolean;
+  width?: number | string;
 }) {
   return (
     <TextArea
@@ -307,6 +309,7 @@ export function AppTextArea({
       isDisabled={isDisabled}
       isReadOnly={isReadOnly}
       isLabelHidden={isLabelHidden}
+      width={width}
       status={error ? { type: "error", message: error } : undefined}
       statusVariant={statusVariant}
     />
@@ -328,6 +331,7 @@ export function AppNumberInput({
   isDisabled,
   isReadOnly,
   size = "md",
+  width = "100%",
 }: {
   label: string;
   value: number | null;
@@ -343,6 +347,7 @@ export function AppNumberInput({
   isDisabled?: boolean;
   isReadOnly?: boolean;
   size?: "sm" | "md" | "lg";
+  width?: number | string;
 }) {
   return (
     <NumberInput
@@ -358,6 +363,7 @@ export function AppNumberInput({
       isDisabled={isDisabled}
       isReadOnly={isReadOnly}
       size={size}
+      width={width}
       status={error ? { type: "error", message: error } : undefined}
       statusVariant={statusVariant}
     />
@@ -379,6 +385,7 @@ export function AppDateInput({
   isLabelHidden,
   hasClear = true,
   size = "md",
+  width = "100%",
 }: {
   label: string;
   value: string;
@@ -394,6 +401,7 @@ export function AppDateInput({
   isLabelHidden?: boolean;
   hasClear?: boolean;
   size?: "sm" | "md" | "lg";
+  width?: number | string;
 }) {
   return (
     <DateInput
@@ -409,6 +417,7 @@ export function AppDateInput({
       isLabelHidden={isLabelHidden}
       hasClear={hasClear}
       size={size}
+      width={width}
       status={error ? { type: "error", message: error } : undefined}
       statusVariant={statusVariant}
     />
@@ -593,6 +602,7 @@ export function AppAsyncCombobox<TAux = unknown>({
   isLabelHidden,
   debounceMs = 350,
   minQueryLength = 1,
+  width = "100%",
   renderItem,
 }: {
   label: string;
@@ -609,6 +619,7 @@ export function AppAsyncCombobox<TAux = unknown>({
   isLabelHidden?: boolean;
   debounceMs?: number;
   minQueryLength?: number;
+  width?: number | string;
   renderItem?: (item: SearchableItem<TAux>) => ReactNode;
 }) {
   const controllerRef = useRef<AbortController | null>(null);
@@ -658,6 +669,7 @@ export function AppAsyncCombobox<TAux = unknown>({
       hasClear
       emptySearchText="Không tìm thấy kết quả phù hợp"
       renderItem={renderItem}
+      width={width}
       status={error ? { type: "error", message: error } : undefined}
       statusVariant={statusVariant}
     />
