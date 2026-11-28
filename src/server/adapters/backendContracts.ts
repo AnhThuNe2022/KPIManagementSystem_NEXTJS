@@ -94,6 +94,12 @@ export const BACKEND_PATHS = {
   // Summary
   summaryCompile: "/KPIEvaluation/compileEvaluation",
   summaryDetail: "/KPIEvaluation/compileEvaluationDetail",
+
+  // Background Jobs
+  backgroundJobs: "/backgroundjobs",
+  backgroundJobsStatistics: "/backgroundjobs/statistics",
+  backgroundJobById: (id: string) => `/backgroundjobs/${encodeURIComponent(id)}`,
+  backgroundJobAttempts: (id: string) => `/backgroundjobs/${encodeURIComponent(id)}/attempts`,
 } as const;
 
 export const POSITIVE_INT_ID_RE = /^[1-9]\d*$/;
