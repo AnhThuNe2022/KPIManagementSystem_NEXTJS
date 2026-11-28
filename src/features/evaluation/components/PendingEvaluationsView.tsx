@@ -1,36 +1,27 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
-import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
-import { ClipboardList, Eye, RefreshCw, XCircle } from "lucide-react";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { ClipboardList, RefreshCw } from "lucide-react";
 import {
   AppButton,
   AppForm,
-  ApproverTimeCell,
+  AppPagination,
   AppSelect,
   AppTextArea,
   AppTextInput,
-  CompanyChip,
-  DataTable,
   DetailDialog,
-  EvaluationStatusBadge,
   FilterBar,
   FormDialog,
+  InlineErrorBanner,
   PageFrame,
   PageHeader,
-  PeriodBadgeCell,
-  ScorePairCell,
-  UserIdentityCell,
-  pixel,
-  proportional,
   useAppToast,
   type ActiveFilterChip,
   type SelectOption,
-  type TableColumn,
 } from "@/components/ds";
 import { UserRoleSystem, type ReviewRole } from "@/features/auth/types";
-import { formatDateTime, formatScore } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { evaluationLookupApi } from "../services/evaluationLookupApi";
 import { pendingEvaluationApi } from "../services/pendingEvaluationApi";
@@ -40,8 +31,9 @@ import type {
   PendingEvaluationDto,
   PendingEvaluationFilters,
 } from "../types";
-
-type PendingRow = PendingEvaluationDto & Record<string, unknown>;
+import { MyEvaluationMascotAvatar } from "./MyEvaluationMascotAvatar";
+import { PendingQueueList, rowSelectionKey } from "./PendingQueueList";
+import { PendingReviewDetailPane } from "./PendingReviewDetailPane";
 
 const EMPTY_FILTERS: PendingEvaluationFilters = {
   keyword: "",
@@ -58,8 +50,48 @@ const SORT_OPTIONS: SelectOption[] = [
   { value: "employee_desc", label: "Nhân viên: Z → A" },
 ];
 
-function rowSelectionKey(item: PendingEvaluationDto): string {
-  return `${item.id}:${item.stepId}`;
+function QueueSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-5 @[980px]/pending:grid-cols-[minmax(340px,38%)_minmax(0,1fr)]">
+      <div className="ds-inbox-panel overflow-hidden">
+        <div className="ds-eval-list-head flex items-center justify-between px-4 py-3">
+          <Skeleton width={132} height={18} index={0} />
+          <Skeleton width={64} height={18} index={1} />
+        </div>
+        <div className="divide-y divide-border">
+          {Array.from({ length: 5 }).map((_, idx) => (
+            <div key={idx} className="flex items-start gap-3 px-4 py-3.5">
+              <Skeleton width={36} height={36} radius="rounded" index={idx * 2} />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <Skeleton width="72%" height={16} index={idx * 2 + 1} />
+                <Skeleton width="54%" height={12} index={idx * 2 + 2} />
+                <Skeleton width="42%" height={18} radius="rounded" index={idx * 2 + 2} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="ds-inbox-panel hidden flex-col gap-5 p-5 @[980px]/pending:flex">
+        <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
+          <div className="flex items-center gap-3">
+            <Skeleton width={42} height={42} radius="rounded" index={0} />
+            <div className="flex flex-col gap-2">
+              <Skeleton width={180} height={18} index={1} />
+              <Skeleton width={140} height={13} index={2} />
+            </div>
+          </div>
+          <Skeleton width={120} height={26} radius="rounded" index={2} />
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <Skeleton width="100%" height={76} radius={3} index={0} />
+          <Skeleton width="100%" height={76} radius={3} index={1} />
+          <Skeleton width="100%" height={76} radius={3} index={2} />
+        </div>
+        <Skeleton width="100%" height={160} radius={3} index={1} />
+      </div>
+    </div>
+  );
 }
 
 export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
@@ -85,13 +117,33 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const [error, setError] = useState<string | null>(null);
   const [unauthorized, setUnauthorized] = useState(false);
   const [snapshot, setSnapshot] = useState<{
-    key: string;
     items: PendingEvaluationDto[];
     total: number;
   } | null>(null);
 
+  // Split inbox state (tracks real container width so DetailDialog portal NEVER opens on desktop)
+  const workspaceRef = useRef<HTMLDivElement | null>(null);
+  const [isSplitMode, setIsSplitMode] = useState(true);
+  const [queueFilter, setQueueFilter] = useState<"all" | "rejected">("all");
+  const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [mobileDetailKey, setMobileDetailKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const el = workspaceRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const sync = () => {
+      const wide = el.clientWidth >= 980;
+      setIsSplitMode(wide);
+      if (wide) setMobileDetailKey(null);
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Multi-select bulk reject state
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
-  const [previewItem, setPreviewItem] = useState<PendingEvaluationDto | null>(null);
   const [rejectTargets, setRejectTargets] = useState<PendingEvaluationDto[]>([]);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectError, setRejectError] = useState<string | null>(null);
@@ -118,7 +170,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     return () => ctrl.abort();
   }, [hr, level]);
 
-  // Load departments when companyId changes (with AbortController race guard)
+  // Load departments when companyId changes
   useEffect(() => {
     if (!filters.companyId) {
       setDepartments([]);
@@ -141,14 +193,11 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     return () => ctrl.abort();
   }, [filters.companyId, level]);
 
-  const requestKey = JSON.stringify({ level, page, pageSize, sortBy, applied, revision });
-
   useEffect(() => {
     const ctrl = new AbortController();
     setLoading(true);
     setError(null);
     setUnauthorized(false);
-    setSelectedKeys(new Set());
 
     pendingEvaluationApi
       .get({
@@ -166,7 +215,8 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
           setPage(lastPage);
           return;
         }
-        setSnapshot({ key: requestKey, items: res.items, total: res.total });
+        setSelectedKeys(new Set());
+        setSnapshot({ items: res.items, total: res.total });
       })
       .catch((cause) => {
         if (isAbortError(cause)) return;
@@ -178,13 +228,87 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       });
 
     return () => ctrl.abort();
-  }, [applied, level, page, pageSize, requestKey, sortBy]);
+  }, [applied, level, page, pageSize, revision, sortBy]);
 
-  const items = useMemo(
-    () => (snapshot?.key === requestKey ? snapshot.items : []),
-    [requestKey, snapshot],
+  const items = useMemo(() => snapshot?.items ?? [], [snapshot]);
+  const totalItems = snapshot?.total ?? 0;
+
+  const rejectedCount = useMemo(
+    () => items.filter((item) => item.isRejected).length,
+    [items],
   );
-  const totalItems = snapshot?.key === requestKey ? snapshot.total : 0;
+
+  // Reset queueFilter back to "all" if no rejected items exist on current page
+  useEffect(() => {
+    if (queueFilter === "rejected" && rejectedCount === 0) {
+      setQueueFilter("all");
+    }
+  }, [queueFilter, rejectedCount]);
+
+  const visibleItems = useMemo(
+    () => (queueFilter === "rejected" ? items.filter((item) => item.isRejected) : items),
+    [items, queueFilter],
+  );
+
+  // Keep active selection valid whenever visible list updates
+  useEffect(() => {
+    if (visibleItems.length === 0) {
+      setActiveKey(null);
+      setMobileDetailKey(null);
+      return;
+    }
+    setActiveKey((prev) =>
+      prev && visibleItems.some((item) => rowSelectionKey(item) === prev)
+        ? prev
+        : rowSelectionKey(visibleItems[0]),
+    );
+  }, [visibleItems]);
+
+  const activeIndex = useMemo(() => {
+    if (!activeKey) return -1;
+    return visibleItems.findIndex((item) => rowSelectionKey(item) === activeKey);
+  }, [activeKey, visibleItems]);
+
+  const activeItem = activeIndex >= 0 ? visibleItems[activeIndex] : visibleItems[0] ?? null;
+
+  const mobileDetailItem = useMemo(() => {
+    if (!mobileDetailKey) return null;
+    return visibleItems.find((item) => rowSelectionKey(item) === mobileDetailKey) ?? null;
+  }, [mobileDetailKey, visibleItems]);
+
+  // Keyboard J / K navigation across queue when not typing in an input or inside a modal
+  useEffect(() => {
+    if (visibleItems.length <= 1 || rejectTargets.length > 0 || Boolean(mobileDetailItem)) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (event.key === "j" || event.key === "J") {
+        if (activeIndex < visibleItems.length - 1) {
+          event.preventDefault();
+          setActiveKey(rowSelectionKey(visibleItems[activeIndex + 1]));
+        }
+      } else if (event.key === "k" || event.key === "K") {
+        if (activeIndex > 0) {
+          event.preventDefault();
+          setActiveKey(rowSelectionKey(visibleItems[activeIndex - 1]));
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeIndex, mobileDetailItem, rejectTargets.length, visibleItems]);
 
   // HR period filtering intersected with active periods when typeId chosen
   const availablePeriods = useMemo(() => {
@@ -210,20 +334,38 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const handleReset = () => {
     setFilters(EMPTY_FILTERS);
     setApplied(EMPTY_FILTERS);
+    setQueueFilter("all");
     setPage(1);
     setRevision((v) => v + 1);
   };
 
-  // Both HR (Level 5) and Manager (Level 2) can reject — fixes legacy `if (hr) return;` bug!
-  const openRejectDialog = (targets: PendingEvaluationDto[]) => {
+  // Single inline reject from the right Review Dossier pane
+  const handleInlineRejectOne = async (target: PendingEvaluationDto, comment: string) => {
+    await pendingEvaluationApi.rejectOne({
+      id: target.id,
+      stepId: target.stepId,
+      level,
+      comment,
+    });
+    toast("success", `Đã từ chối hồ sơ của ${target.userName || "nhân viên"}.`);
+    setMobileDetailKey(null);
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      next.delete(rowSelectionKey(target));
+      return next;
+    });
+    setRevision((v) => v + 1);
+  };
+
+  // Bulk reject dialog (both Manager & HR)
+  const openBulkRejectDialog = (targets: PendingEvaluationDto[]) => {
     if (targets.length === 0) return;
-    setPreviewItem(null);
     setRejectTargets(targets);
     setRejectReason("");
     setRejectError(null);
   };
 
-  const handleSubmitReject = async () => {
+  const handleSubmitBulkReject = async () => {
     if (!rejectReason.trim()) {
       setRejectError("Vui lòng nhập lý do từ chối.");
       return;
@@ -272,11 +414,41 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   };
 
   const selectedItems = useMemo(
-    () => items.filter((item) => selectedKeys.has(rowSelectionKey(item))),
-    [items, selectedKeys],
+    () => visibleItems.filter((item) => selectedKeys.has(rowSelectionKey(item))),
+    [selectedKeys, visibleItems],
   );
 
-  const isDirty = JSON.stringify(filters) !== JSON.stringify(applied);
+  const allVisibleSelected =
+    visibleItems.length > 0 && selectedItems.length === visibleItems.length;
+  const someVisibleSelected =
+    selectedItems.length > 0 && selectedItems.length < visibleItems.length;
+
+  const toggleSelectAll = (checked: boolean) => {
+    if (!checked) {
+      setSelectedKeys(new Set());
+      return;
+    }
+    setSelectedKeys(new Set(visibleItems.map(rowSelectionKey)));
+  };
+
+  const toggleSelectOne = (key: string, checked: boolean) => {
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  };
+
+  const isDirty =
+    filters.keyword !== applied.keyword ||
+    filters.companyId !== applied.companyId ||
+    filters.departmentId !== applied.departmentId ||
+    filters.typeId !== applied.typeId ||
+    filters.periodId !== applied.periodId;
+  const hasAppliedFilters = Boolean(
+    applied.keyword || applied.companyId || applied.departmentId || applied.typeId || applied.periodId,
+  );
 
   const activeChips = useMemo<ActiveFilterChip[]>(() => {
     const chips: ActiveFilterChip[] = [];
@@ -306,7 +478,8 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       });
     }
     if (applied.departmentId) {
-      const name = departments.find((d) => d.id === applied.departmentId)?.name ?? applied.departmentId;
+      const name =
+        departments.find((d) => d.id === applied.departmentId)?.name ?? applied.departmentId;
       chips.push({
         key: "dept",
         label: `Phòng ban: ${name}`,
@@ -334,101 +507,11 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     return chips;
   }, [applied, companies, departments, periods]);
 
-  const columns: TableColumn<PendingRow>[] = [
-    {
-      key: "userName",
-      header: "Nhân viên",
-      width: proportional(1.8, { minWidth: 200 }),
-      renderCell: (row) => (
-        <UserIdentityCell
-          name={row.userName}
-          subtitle={row.sysTemCode || row.userCode || undefined}
-        />
-      ),
-    },
-    {
-      key: "companyCode",
-      header: "Đơn vị",
-      width: proportional(1.5, { minWidth: 180 }),
-      renderCell: (row) => (
-        <div className="flex flex-col gap-0.5">
-          <CompanyChip companyCode={row.companyCode} />
-          {row.departmentName ? (
-            <span className="truncate text-xs text-secondary">{row.departmentName}</span>
-          ) : null}
-        </div>
-      ),
-    },
-    {
-      key: "periodLabel",
-      header: "Kỳ đánh giá",
-      width: pixel(172),
-      renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} />,
-    },
-    {
-      key: "submittedDate",
-      header: "Ngày gửi",
-      width: pixel(172),
-      renderCell: (row) => <ApproverTimeCell timestamp={formatDateTime(row.submittedDate)} />,
-    },
-    {
-      key: "selfScore",
-      header: "Điểm tự chấm",
-      align: "center",
-      width: pixel(135),
-      renderCell: (row) => (
-        <ScorePairCell primary={formatScore(row.selfScore)} primaryLabel="Tự chấm" />
-      ),
-    },
-    {
-      key: "status",
-      header: "Trạng thái",
-      width: proportional(1.4, { minWidth: 185 }),
-      renderCell: (row) => (
-        <div className="flex flex-col items-start gap-1">
-          <EvaluationStatusBadge
-            status={row.status}
-            isRejected={row.isRejected}
-            displayLabel={row.isRejected ? "Bị trả lại" : undefined}
-          />
-          {row.isRejected && row.reason ? (
-            <span className="line-clamp-1 text-xs text-error" title={row.reason}>
-              {row.reason}
-            </span>
-          ) : null}
-        </div>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Thao tác",
-      align: "end",
-      width: pixel(252),
-      renderCell: (row) => (
-        <div className="flex flex-nowrap items-center justify-end gap-1.5">
-          <AppButton
-            label="Xem"
-            variant="secondary"
-            size="sm"
-            icon={<Eye className="h-3.5 w-3.5" />}
-            onClick={() => setPreviewItem(row)}
-          />
-          <AppButton
-            label="Từ chối"
-            variant="destructive"
-            size="sm"
-            icon={<XCircle className="h-3.5 w-3.5" />}
-            onClick={() => openRejectDialog([row])}
-          />
-        </div>
-      ),
-    },
-  ];
-
   const loginNextPath = hr ? "/hr/pending" : "/manager/pending";
+  const isInitialLoading = loading && snapshot === null;
 
   return (
-    <PageFrame>
+    <PageFrame maxWidth="full">
       <PageHeader
         artwork="evaluation"
         icon={<ClipboardList className="h-5 w-5" />}
@@ -436,14 +519,16 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
         title={hr ? "Danh sách chờ nhận xét" : "Danh sách NS chờ đánh giá"}
         description={
           hr
-            ? "Rà soát hồ sơ KPI nhân sự đang chờ phòng Nhân sự kiểm tra hoặc yêu cầu bổ sung."
-            : "Theo dõi và xử lý các hồ sơ KPI đang chờ quản lý đánh giá hoặc trả lại chỉnh sửa."
+            ? "Chọn từng hồ sơ ở cột trái để xem nhanh lịch sử phê duyệt và xử lý ngay bên phải."
+            : "Rà soát hàng chờ đánh giá theo kiểu hộp thư — bấm chọn nhân sự để xem tiến trình và xử lý trực tiếp."
         }
         actions={
           <AppButton
             label="Làm mới"
             variant="secondary"
+            size="sm"
             icon={<RefreshCw className="h-4 w-4" />}
+            isLoading={loading && snapshot !== null}
             onClick={() => setRevision((v) => v + 1)}
           />
         }
@@ -530,121 +615,166 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
               onChange={(v) => setFilters((p) => ({ ...p, periodId: v }))}
               isRequired={hr && Boolean(filters.typeId)}
               placeholder="Tất cả kỳ"
-              error={hrPeriodRequiredMissing ? "Cần chọn kỳ thuộc loại đánh giá đã chọn" : undefined}
+              error={
+                hrPeriodRequiredMissing ? "Cần chọn kỳ thuộc loại đánh giá đã chọn" : undefined
+              }
             />
           </>
         }
       />
 
-      <DataTable
-        data={items as PendingRow[]}
-        columns={columns}
-        idKey={(row) => rowSelectionKey(row)}
-        isLoading={loading}
-        error={error}
-        isUnauthorized={unauthorized}
-        loginNextPath={loginNextPath}
-        onRetry={() => setRevision((v) => v + 1)}
-        emptyTitle="Không có hồ sơ đang chờ xử lý"
-        emptyDescription="Tất cả hồ sơ trong bộ lọc hiện tại đã được xử lý."
-        selection={{
-          selectedKeys,
-          onSelectedKeysChange: setSelectedKeys,
-          actions: (
-            <>
-              {selectedItems.length === 1 ? (
-                <AppButton
-                  label="Xem bản đánh giá"
-                  variant="secondary"
-                  size="sm"
-                  icon={<Eye className="h-3.5 w-3.5" />}
-                  onClick={() => setPreviewItem(selectedItems[0])}
-                />
-              ) : null}
-              <AppButton
-                label={`Từ chối (${selectedItems.length})`}
-                variant="destructive"
-                size="sm"
-                icon={<XCircle className="h-3.5 w-3.5" />}
-                onClick={() => openRejectDialog(selectedItems)}
-              />
-            </>
-          ),
-        }}
-        pagination={{
-          page,
-          pageSize,
-          totalItems,
-          pageSizeOptions: [10, 20, 50],
-          onPageChange: setPage,
-          onPageSizeChange: (next) => {
-            setPageSize(next);
-            setPage(1);
-          },
-          itemLabel: "hồ sơ",
-        }}
-      />
-
-      {/* Preview Dialog */}
-      <DetailDialog
-        isOpen={Boolean(previewItem)}
-        onOpenChange={(open) => {
-          if (!open) setPreviewItem(null);
-        }}
-        title={previewItem?.userName || "Chi tiết hồ sơ KPI"}
-        subtitle={previewItem?.periodLabel || undefined}
-        headerEndContent={
-          previewItem ? (
-            <EvaluationStatusBadge
-              status={previewItem.status}
-              isRejected={previewItem.isRejected}
+      {/* 2-Column Split Review Station */}
+      <div ref={workspaceRef} className="@container/pending w-full">
+        {error ? (
+          <div className="ds-inbox-panel p-5">
+            <InlineErrorBanner
+              message={error}
+              isUnauthorized={unauthorized}
+              loginNextPath={loginNextPath}
+              onRetry={() => setRevision((v) => v + 1)}
             />
-          ) : null
-        }
-        footer={
-          previewItem ? (
-            <>
-              <AppButton label="Đóng" variant="secondary" onClick={() => setPreviewItem(null)} />
+          </div>
+        ) : isInitialLoading ? (
+          <QueueSkeleton />
+        ) : visibleItems.length === 0 ? (
+          /* Clean Inbox Zero / Empty Filter State featuring our friendly Yeti */
+          <div className="ds-inbox-panel flex flex-col items-center justify-center gap-4 px-6 py-12 text-center ds-fade-in">
+            <MyEvaluationMascotAvatar
+              mood={hasAppliedFilters ? "curious" : "happy"}
+              size={96}
+            />
+            <div className="max-w-md">
+              <h3 className="text-base font-bold text-primary">
+                {hasAppliedFilters
+                  ? "Không tìm thấy hồ sơ khớp bộ lọc"
+                  : "Tuyệt vời! Đã xử lý sạch hàng chờ"}
+              </h3>
+              <p className="mt-1 text-sm text-secondary">
+                {hasAppliedFilters
+                  ? "Thử điều chỉnh từ khóa, công ty hoặc kỳ đánh giá để xem các hồ sơ khác."
+                  : hr
+                    ? "Hiện không còn hồ sơ KPI nào đang chờ phòng Nhân sự rà soát."
+                    : "Hiện không còn hồ sơ KPI nào đang chờ bạn đánh giá."}
+              </p>
+            </div>
+            {hasAppliedFilters ? (
               <AppButton
-                label="Từ chối hồ sơ"
-                variant="destructive"
-                icon={<XCircle className="h-4 w-4" />}
-                onClick={() => openRejectDialog([previewItem])}
+                label="Xóa bộ lọc"
+                variant="secondary"
+                size="sm"
+                onClick={handleReset}
               />
-            </>
-          ) : null
-        }
-      >
-        {previewItem ? (
-          <MetadataList columns="multi">
-            <MetadataListItem label="Mã nhân sự">
-              {previewItem.sysTemCode || previewItem.userCode || "—"}
-            </MetadataListItem>
-            <MetadataListItem label="Công ty">
-              <CompanyChip companyCode={previewItem.companyCode} />
-            </MetadataListItem>
-            <MetadataListItem label="Phòng ban">
-              {previewItem.departmentName || "—"}
-            </MetadataListItem>
-            <MetadataListItem label="Kỳ đánh giá">
-              {previewItem.periodLabel || "—"}
-            </MetadataListItem>
-            <MetadataListItem label="Ngày nộp">
-              {formatDateTime(previewItem.submittedDate)}
-            </MetadataListItem>
-            <MetadataListItem label="Điểm tự đánh giá">
-              {formatScore(previewItem.selfScore)}
-            </MetadataListItem>
-            {previewItem.reason ? (
-              <MetadataListItem label="Lý do trả lại trước đó">
-                {previewItem.reason}
-              </MetadataListItem>
             ) : null}
-          </MetadataList>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 items-start gap-5 @[980px]/pending:grid-cols-[minmax(340px,38%)_minmax(0,1fr)] @[1280px]/pending:grid-cols-[420px_minmax(0,1fr)]">
+              {/* LEFT PANE: Scrollable Approval Queue */}
+              <PendingQueueList
+                items={visibleItems}
+                totalItems={totalItems}
+                rejectedCount={rejectedCount}
+                queueFilter={queueFilter}
+                onQueueFilterChange={setQueueFilter}
+                activeItem={activeItem}
+                selectedKeys={selectedKeys}
+                allVisibleSelected={allVisibleSelected}
+                someVisibleSelected={someVisibleSelected}
+                onToggleSelectAll={toggleSelectAll}
+                onToggleSelectOne={toggleSelectOne}
+                onClearSelection={() => setSelectedKeys(new Set())}
+                onBulkReject={() => openBulkRejectDialog(selectedItems)}
+                onSelectItem={(key) => {
+                  setActiveKey(key);
+                  if (!isSplitMode) setMobileDetailKey(key);
+                }}
+              />
+
+              {/* RIGHT PANE: Always-Open Review Dossier (Desktop >=980px) */}
+              <section
+                aria-label="Chi tiết hồ sơ đang chọn"
+                className="hidden min-w-0 @[980px]/pending:block @[980px]/pending:h-[min(calc(100dvh-220px),680px)]"
+              >
+                {activeItem ? (
+                  <PendingReviewDetailPane
+                    item={activeItem}
+                    level={level}
+                    currentIndex={Math.max(0, activeIndex)}
+                    totalInList={visibleItems.length}
+                    hasPrev={activeIndex > 0}
+                    hasNext={activeIndex >= 0 && activeIndex < visibleItems.length - 1}
+                    onPrev={() => {
+                      if (activeIndex > 0) {
+                        setActiveKey(rowSelectionKey(visibleItems[activeIndex - 1]));
+                      }
+                    }}
+                    onNext={() => {
+                      if (activeIndex < visibleItems.length - 1) {
+                        setActiveKey(rowSelectionKey(visibleItems[activeIndex + 1]));
+                      }
+                    }}
+                    onRejectConfirm={handleInlineRejectOne}
+                  />
+                ) : null}
+              </section>
+            </div>
+
+            {totalItems > 0 || page > 1 ? (
+              <AppPagination
+                page={page}
+                pageSize={pageSize}
+                totalItems={totalItems}
+                pageSizeOptions={[10, 20, 50]}
+                onPageChange={setPage}
+                onPageSizeChange={(nextSize) => {
+                  setPageSize(nextSize);
+                  setPage(1);
+                }}
+                itemLabel="hồ sơ"
+              />
+            ) : null}
+          </div>
+        )}
+      </div>
+
+      {/* Narrow / Mobile Fallback Dialog (<980px container width only) */}
+      <DetailDialog
+        isOpen={!isSplitMode && Boolean(mobileDetailItem)}
+        onOpenChange={(open) => {
+          if (!open) setMobileDetailKey(null);
+        }}
+        title={mobileDetailItem?.userName || "Chi tiết hồ sơ chờ duyệt"}
+        subtitle={mobileDetailItem?.periodLabel || undefined}
+      >
+        {mobileDetailItem ? (
+          <PendingReviewDetailPane
+            item={mobileDetailItem}
+            level={level}
+            currentIndex={Math.max(0, activeIndex)}
+            totalInList={visibleItems.length}
+            hasPrev={activeIndex > 0}
+            hasNext={activeIndex >= 0 && activeIndex < visibleItems.length - 1}
+            onPrev={() => {
+              if (activeIndex > 0) {
+                const prevKey = rowSelectionKey(visibleItems[activeIndex - 1]);
+                setActiveKey(prevKey);
+                setMobileDetailKey(prevKey);
+              }
+            }}
+            onNext={() => {
+              if (activeIndex < visibleItems.length - 1) {
+                const nextKey = rowSelectionKey(visibleItems[activeIndex + 1]);
+                setActiveKey(nextKey);
+                setMobileDetailKey(nextKey);
+              }
+            }}
+            onRejectConfirm={handleInlineRejectOne}
+            embeddedInDialog
+          />
         ) : null}
       </DetailDialog>
 
-      {/* Reject Dialog (works for both Manager & HR) */}
+      {/* Bulk Reject FormDialog (when rejecting multiple checked items at once) */}
       <FormDialog
         isOpen={rejectTargets.length > 0}
         onOpenChange={(open) => {
@@ -654,20 +784,20 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
             setRejectError(null);
           }
         }}
-        title={
-          rejectTargets.length === 1
-            ? `Từ chối hồ sơ của ${rejectTargets[0].userName || "nhân viên"}`
-            : `Từ chối ${rejectTargets.length} hồ sơ đã chọn`
-        }
+        title={`Từ chối ${rejectTargets.length} hồ sơ đã chọn`}
         subtitle={`Vai trò xử lý: ${hr ? "HR" : "Quản lý"}`}
         isDirty={Boolean(rejectReason.trim())}
         isSubmitting={rejecting}
         submitLabel="Xác nhận từ chối"
-        onSubmit={handleSubmitReject}
+        onSubmit={handleSubmitBulkReject}
       >
         <div className="flex flex-col gap-3">
           {rejectError ? (
-            <Banner status="error" title="Không thể hoàn tất từ chối" description={rejectError} />
+            <Banner
+              status="error"
+              title="Không thể hoàn tất từ chối"
+              description={rejectError}
+            />
           ) : null}
           <AppForm>
             <AppTextArea
