@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Banner } from "@astryxdesign/core/Banner";
 import {
   ArrowLeft,
-  Calendar,
-  CheckSquare,
   Download,
   FileArchive,
   FileSpreadsheet,
@@ -33,6 +31,7 @@ import {
   PageHeader,
   RowActionMenu,
   ScorePairCell,
+  TagBadge,
   UserIdentityCell,
   pixel,
   proportional,
@@ -44,6 +43,7 @@ import {
 import {
   EVALUATION_STATUS_REGISTRY,
   EvaluationStatus,
+  resolveBandSpec,
 } from "@/design-system/registries";
 import { UserRoleSystem } from "@/features/auth/types";
 import { companyApi } from "@/features/company/services/companyApi";
@@ -58,11 +58,19 @@ import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/reque
 import { summaryApi } from "../services/summaryApi";
 import type { SummaryDetail, SummaryDetailFilters, SummaryMode } from "../types";
 import { SummaryReviewDialog, type SummaryReviewTarget } from "./SummaryReviewDialog";
+import {
+  SummaryScoreboard,
+  type BandBucket,
+  type ScoreboardMetrics,
+} from "./SummaryScoreboard";
 
 const ALL_STATUS_OPTIONS: SelectOption[] = Object.values(EvaluationStatus).map((status) => ({
   value: status,
   label: EVALUATION_STATUS_REGISTRY[status].label,
 }));
+
+const BAND_ORDER = ["A+", "A", "B+", "B", "C+", "C", "D", "—"] as const;
+const BATCH_FETCH_PAGE_SIZE = 100;
 
 type BatchTaskKind =
   | "select-all"
@@ -74,7 +82,7 @@ type BatchTaskKind =
 
 function toCompletionPercent(value: number | null): number {
   if (value === null || value === undefined || Number.isNaN(value)) return 0;
-  return value > 1 ? Math.max(0, Math.min(100, value)) : Math.max(0, Math.min(100, value * 100));
+  return Math.max(0, Math.min(200, value));
 }
 
 function asGeneralHrStub(row: SummaryDetail): GeneralHrEvaluationDto {
@@ -121,12 +129,14 @@ export function SummaryListDetailView({
 
   const [filters, setFilters] = useState<SummaryDetailFilters>(initialFilters);
   const [searchInput, setSearchInput] = useState("");
+  const [activeBand, setActiveBand] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   const [reloadTick, setReloadTick] = useState(0);
 
   const [companies, setCompanies] = useState<LookupOption[]>([]);
   const [departments, setDepartments] = useState<LookupOption[]>([]);
+  const [lookupError, setLookupError] = useState<string | null>(null);
   const [items, setItems] = useState<SummaryDetail[]>([]);
   const [total, setTotal] = useState(0);
   const [contextRow, setContextRow] = useState<SummaryDetail | null>(null);
@@ -154,23 +164,27 @@ export function SummaryListDetailView({
     label: string;
   }>({ kind: null, progress: 0, label: "" });
   const taskCtrlRef = useRef<AbortController | null>(null);
+  const taskResetTimerRef = useRef<number | null>(null);
   const fetchCtrlRef = useRef<AbortController | null>(null);
+  const appliedKeywordRef = useRef(filters.keyword);
+  appliedKeywordRef.current = filters.keyword;
 
   // Debounce search 300ms
   useEffect(() => {
     const trimmed = searchInput.trim();
-    if (trimmed === filters.keyword) return;
+    if (trimmed === appliedKeywordRef.current) return;
     const timer = window.setTimeout(() => {
-      setFilters((prev) => ({ ...prev, keyword: trimmed }));
+      setFilters((prev) => (prev.keyword === trimmed ? prev : { ...prev, keyword: trimmed }));
       setSelectedMap(new Map());
       setPage(1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [filters.keyword, searchInput]);
+  }, [searchInput]);
 
   // Load companies
   useEffect(() => {
     const ctrl = new AbortController();
+    setLookupError(null);
     const promise = isHrSummary
       ? companyApi.getForHrCompile(ctrl.signal)
       : companyApi.getAll(ctrl.signal);
@@ -180,11 +194,15 @@ export function SummaryListDetailView({
           setCompanies(list.map((c) => ({ id: String(c.id), name: c.companyName })));
         }
       })
-      .catch(() => {});
+      .catch((cause) => {
+        if (!isAbortError(cause) && !ctrl.signal.aborted) {
+          setLookupError(getErrorMessage(cause, "Chưa tải được danh sách công ty."));
+        }
+      });
     return () => ctrl.abort();
   }, [isHrSummary, reloadTick]);
 
-  // Load departments (fixes legacy SummaryDirector bug: pass byUnitHrCompile = isHrSummary!)
+  // Load departments (passes byUnitHrCompile = isHrSummary)
   useEffect(() => {
     const ctrl = new AbortController();
     const effectiveCompany = filters.companyId === "-1" ? "" : filters.companyId;
@@ -198,8 +216,13 @@ export function SummaryListDetailView({
           setDepartments(list.map((d) => ({ id: String(d.id), name: d.name })));
         }
       })
-      .catch(() => {
-        if (!ctrl.signal.aborted) setDepartments([]);
+      .catch((cause) => {
+        if (!ctrl.signal.aborted) {
+          setDepartments([]);
+          if (!isAbortError(cause)) {
+            setLookupError((prev) => prev ?? getErrorMessage(cause, "Chưa tải được danh sách phòng ban."));
+          }
+        }
       });
     return () => ctrl.abort();
   }, [filters.companyId, isHrSummary, reloadTick]);
@@ -255,9 +278,87 @@ export function SummaryListDetailView({
     return () => fetchCtrlRef.current?.abort();
   }, [loadDetails, reloadTick]);
 
-  useEffect(() => () => taskCtrlRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      taskCtrlRef.current?.abort();
+      if (taskResetTimerRef.current !== null) {
+        window.clearTimeout(taskResetTimerRef.current);
+      }
+    },
+    [],
+  );
 
-  // Bridge DataTable's Set<string> selection updates into our cross-page Map<string, SummaryDetail>
+  // Executive Scoreboard stats computed strictly from real loaded items
+  const scoreboard = useMemo<ScoreboardMetrics>(() => {
+    let mgrSum = 0;
+    let mgrCount = 0;
+    let selfSum = 0;
+    let selfCount = 0;
+    let rSum = 0;
+    let rCount = 0;
+    let canApproveCount = 0;
+    const bandCounts = new Map<string, { tier: BandBucket["tier"]; count: number }>();
+
+    for (const row of items) {
+      if (row.managerSocre !== null && row.managerSocre !== undefined && !Number.isNaN(row.managerSocre)) {
+        mgrSum += row.managerSocre;
+        mgrCount += 1;
+      }
+      if (row.score !== null && row.score !== undefined && !Number.isNaN(row.score)) {
+        selfSum += row.score;
+        selfCount += 1;
+      }
+      if (row.rPercent !== null && row.rPercent !== undefined && !Number.isNaN(row.rPercent)) {
+        rSum += toCompletionPercent(row.rPercent);
+        rCount += 1;
+      }
+      if (row.isCanApprove) canApproveCount += 1;
+
+      const spec = resolveBandSpec(row.band);
+      const prev = bandCounts.get(spec.label) ?? { tier: spec.tier, count: 0 };
+      prev.count += 1;
+      bandCounts.set(spec.label, prev);
+    }
+
+    const avgMgr = mgrCount > 0 ? mgrSum / mgrCount : null;
+    const avgSelf = selfCount > 0 ? selfSum / selfCount : null;
+    const delta =
+      avgMgr !== null && avgSelf !== null ? Math.round((avgMgr - avgSelf) * 10) / 10 : null;
+    const avgR = rCount > 0 ? Math.round(rSum / rCount) : null;
+
+    const totalLoaded = items.length;
+    const bands: BandBucket[] = Array.from(bandCounts.entries())
+      .map(([label, meta]) => ({
+        label,
+        tier: meta.tier,
+        count: meta.count,
+        percent: totalLoaded > 0 ? (meta.count / totalLoaded) * 100 : 0,
+      }))
+      .sort((a, b) => {
+        const ai = BAND_ORDER.indexOf(a.label as (typeof BAND_ORDER)[number]);
+        const bi = BAND_ORDER.indexOf(b.label as (typeof BAND_ORDER)[number]);
+        if (ai !== -1 && bi !== -1) return ai - bi;
+        if (ai !== -1) return -1;
+        if (bi !== -1) return 1;
+        return a.label.localeCompare(b.label);
+      });
+
+    return { avgMgr, avgSelf, delta, avgR, canApproveCount, totalLoaded, bands };
+  }, [items]);
+
+  // Clear activeBand if no longer present in the loaded page
+  useEffect(() => {
+    if (activeBand && !scoreboard.bands.some((b) => b.label === activeBand)) {
+      setActiveBand(null);
+    }
+  }, [activeBand, scoreboard.bands]);
+
+  const displayedItems = useMemo(() => {
+    if (!activeBand) return items;
+    return items.filter((row) => resolveBandSpec(row.band).label === activeBand);
+  }, [activeBand, items]);
+
+  // Bridge DataTable's Set<string> selection updates into cross-page Map<string, SummaryDetail>
   const handleSelectedKeysChange: React.Dispatch<React.SetStateAction<Set<string>>> = useCallback(
     (updater) => {
       setSelectedMap((prevMap) => {
@@ -303,20 +404,76 @@ export function SummaryListDetailView({
     const onlySelected = kind === "export-selected" || kind === "export-detail-selected";
     if (onlySelected && selectedRows.length === 0) return;
 
+    if (taskResetTimerRef.current !== null) {
+      window.clearTimeout(taskResetTimerRef.current);
+      taskResetTimerRef.current = null;
+    }
+
     const ctrl = new AbortController();
     taskCtrlRef.current = ctrl;
     setTaskState({
       kind,
-      progress: 25,
+      progress: 15,
       label: onlySelected
         ? `Đang chuẩn bị ${selectedRows.length} hồ sơ đã chọn...`
         : `Đang tải toàn bộ ${total} hồ sơ theo bộ lọc...`,
     });
 
+    const collectFilteredDetails = async (): Promise<SummaryDetail[]> => {
+      const hasExtraFilters =
+        Boolean(filters.status) ||
+        Boolean(filters.keyword.trim()) ||
+        filters.departmentId !== "-1";
+
+      // Fast path when only periodId/companyId scope is active — reuses summaryApi.collectAllDetailsForExport
+      if (!hasExtraFilters && filters.companyId !== "-1") {
+        const res = await summaryApi.collectAllDetailsForExport(
+          mode,
+          [periodId],
+          [filters.companyId],
+          BATCH_FETCH_PAGE_SIZE,
+          ctrl.signal,
+        );
+        return res.items;
+      }
+
+      const collected = new Map<number, SummaryDetail>();
+      let expectedTotal = total;
+
+      for (let chunkPage = 1; chunkPage === 1 || collected.size < expectedTotal; chunkPage += 1) {
+        const res = await summaryApi.getDetails(
+          mode,
+          periodId,
+          chunkPage,
+          BATCH_FETCH_PAGE_SIZE,
+          filters,
+          ctrl.signal,
+        );
+        if (ctrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
+        if (chunkPage === 1) expectedTotal = res.total;
+        const before = collected.size;
+        for (const row of res.items) {
+          collected.set(row.evalId, row);
+        }
+        const ratio = expectedTotal > 0 ? Math.min(1, collected.size / expectedTotal) : 1;
+        setTaskState({
+          kind,
+          progress: Math.round(15 + ratio * 50),
+          label: `Đang tải hồ sơ (${collected.size}/${expectedTotal})...`,
+        });
+        if (
+          res.items.length === 0 ||
+          collected.size >= expectedTotal ||
+          collected.size === before
+        ) {
+          break;
+        }
+      }
+      return Array.from(collected.values());
+    };
+
     try {
-      const targetRows = onlySelected
-        ? selectedRows
-        : (await summaryApi.getDetails(mode, periodId, 1, total, filters, ctrl.signal)).items;
+      const targetRows = onlySelected ? selectedRows : await collectFilteredDetails();
       if (ctrl.signal.aborted) return;
 
       if (targetRows.length === 0) {
@@ -361,7 +518,10 @@ export function SummaryListDetailView({
         "success",
         `Đã xuất ${isDetailedZip ? "Excel chi tiết" : "Excel tổng hợp"} cho ${targetRows.length} hồ sơ.`,
       );
-      window.setTimeout(() => setTaskState({ kind: null, progress: 0, label: "" }), 1400);
+      taskResetTimerRef.current = window.setTimeout(() => {
+        taskResetTimerRef.current = null;
+        setTaskState({ kind: null, progress: 0, label: "" });
+      }, 1400);
     } catch (err) {
       if (isAbortError(err)) {
         showToast("info", "Đã hủy thao tác.");
@@ -376,6 +536,7 @@ export function SummaryListDetailView({
 
   const handleReset = () => {
     setSearchInput("");
+    setActiveBand(null);
     setFilters(initialFilters);
     setSelectedMap(new Map());
     setPage(1);
@@ -390,6 +551,13 @@ export function SummaryListDetailView({
 
   const activeChips = useMemo<ActiveFilterChip[]>(() => {
     const chips: ActiveFilterChip[] = [];
+    if (activeBand) {
+      chips.push({
+        key: "band",
+        label: `Xếp loại: ${activeBand}`,
+        onRemove: () => setActiveBand(null),
+      });
+    }
     if (filters.keyword) {
       chips.push({
         key: "keyword",
@@ -426,28 +594,25 @@ export function SummaryListDetailView({
       });
     }
     return chips;
-  }, [departments, filters]);
+  }, [activeBand, departments, filters]);
 
+  // Streamlined 7-column comparison table (merges R% + Band cleanly, removes noisy per-row bars)
   const columns = useMemo<TableColumn<SummaryDetail>[]>(
     () => [
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(2),
+        width: proportional(1.9, { minWidth: 205 }),
         renderCell: (row) => (
-          <UserIdentityCell
-            name={row.userName}
-            code={row.userId}
-            department={row.jobName}
-          />
+          <UserIdentityCell name={row.userName} code={row.userId} department={row.jobName} />
         ),
       },
       {
         key: "org",
         header: "Đơn vị / Phòng ban",
-        width: proportional(1.6),
+        width: proportional(1.4, { minWidth: 165 }),
         renderCell: (row) => (
-          <div className="flex flex-col gap-0.5 min-w-0">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} companyName={row.companyName} />
             <span className="truncate text-xs text-secondary">{row.departmentName || "—"}</span>
           </div>
@@ -455,8 +620,8 @@ export function SummaryListDetailView({
       },
       {
         key: "scores",
-        header: "Điểm đánh giá",
-        width: pixel(172),
+        header: "Điểm ĐG",
+        width: pixel(158),
         align: "center",
         renderCell: (row) => (
           <ScorePairCell
@@ -468,34 +633,29 @@ export function SummaryListDetailView({
         ),
       },
       {
-        key: "completion",
-        header: "Tỷ lệ R%",
-        width: pixel(135),
+        key: "result",
+        header: "Xếp loại & R%",
+        width: pixel(136),
+        align: "center",
         renderCell: (row) => {
-          const pct = toCompletionPercent(row.rPercent);
+          const pct =
+            row.rPercent !== null && row.rPercent !== undefined
+              ? Math.round(toCompletionPercent(row.rPercent))
+              : null;
           return (
-            <div className="w-24">
-              <ProgressBar
-                label={`${Math.round(pct)}%`}
-                value={pct}
-                max={100}
-                variant={pct >= 80 ? "success" : pct >= 50 ? "accent" : "error"}
-              />
+            <div className="inline-flex flex-col items-center gap-1">
+              <BandBadge band={row.band} />
+              <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
+                {pct !== null ? `R = ${pct}%` : "R = —"}
+              </span>
             </div>
           );
         },
       },
       {
-        key: "band",
-        header: "Xếp loại",
-        width: pixel(114),
-        align: "center",
-        renderCell: (row) => <BandBadge band={row.band} />,
-      },
-      {
         key: "status",
         header: "Trạng thái",
-        width: pixel(206),
+        width: pixel(194),
         renderCell: (row) => (
           <div className="flex flex-col items-start gap-0.5">
             <EvaluationStatusBadge
@@ -508,8 +668,8 @@ export function SummaryListDetailView({
               <span className="truncate text-xs text-secondary">{row.userDoing}</span>
             ) : null}
             {!row.isCanApprove ? (
-              <span className="text-xs font-medium text-status-warning">
-                Không có quyền chuyển
+              <span className="text-[11.5px] font-medium text-status-warning">
+                Chưa đủ quyền duyệt
               </span>
             ) : null}
           </div>
@@ -518,7 +678,7 @@ export function SummaryListDetailView({
       {
         key: "note",
         header: "Ý kiến BĐH",
-        width: proportional(1.3, { minWidth: 150 }),
+        width: proportional(1.2, { minWidth: 145 }),
         renderCell: (row) => (
           <button
             type="button"
@@ -539,7 +699,7 @@ export function SummaryListDetailView({
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(108),
+        width: pixel(88),
         align: "end",
         renderCell: (row) => (
           <RowActionMenu
@@ -587,8 +747,10 @@ export function SummaryListDetailView({
     [],
   );
 
+  const isPartialScope = total > pageSize;
+
   return (
-    <PageFrame>
+    <PageFrame maxWidth="full">
       <div>
         <AppButton
           label="Quay lại danh sách tổng hợp"
@@ -599,6 +761,7 @@ export function SummaryListDetailView({
         />
       </div>
 
+      {/* Cleaner PageHeader (only primary review CTA + Refresh; batch/export tools sit neatly below) */}
       <PageHeader
         artwork="summary"
         icon={<FileSpreadsheet className="h-5 w-5" />}
@@ -609,21 +772,19 @@ export function SummaryListDetailView({
             ? `${companyDisplayName} · ${formatDate(contextRow.startDate)} — ${formatDate(contextRow.endDate)}`
             : companyDisplayName
         }
-        badge={
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-subtle px-2.5 py-0.5 text-xs font-medium text-blue-vivid">
-            <Calendar className="h-3.5 w-3.5" />
-            {total} hồ sơ
-          </span>
-        }
+        badge={<TagBadge label={`${total} hồ sơ`} tone="blue" />}
         actions={
           <>
             <AppButton
-              label={`Chọn tất cả (${total})`}
+              label="Làm mới"
               variant="secondary"
               size="sm"
-              icon={<CheckSquare className="h-4 w-4" />}
-              isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
-              onClick={() => void runBatchTask("select-all")}
+              icon={<RefreshCw className="h-4 w-4" />}
+              isLoading={isLoading}
+              onClick={() => {
+                setSelectedMap(new Map());
+                setReloadTick((t) => t + 1);
+              }}
             />
             <AppButton
               label="Duyệt tất cả"
@@ -632,32 +793,6 @@ export function SummaryListDetailView({
               icon={<Send className="h-4 w-4" />}
               isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
               onClick={() => void runBatchTask("approve-all")}
-            />
-            <AppButton
-              label="Excel tổng hợp tất cả"
-              variant="secondary"
-              size="sm"
-              icon={<Download className="h-4 w-4" />}
-              isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
-              onClick={() => void runBatchTask("export-all")}
-            />
-            <AppButton
-              label="Excel chi tiết tất cả"
-              variant="secondary"
-              size="sm"
-              icon={<FileArchive className="h-4 w-4" />}
-              isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
-              onClick={() => void runBatchTask("export-detail-all")}
-            />
-            <AppButton
-              label="Làm mới"
-              variant="secondary"
-              size="sm"
-              icon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => {
-                setSelectedMap(new Map());
-                setReloadTick((t) => t + 1);
-              }}
             />
           </>
         }
@@ -669,6 +804,24 @@ export function SummaryListDetailView({
           value={taskState.progress}
           onCancel={() => taskCtrlRef.current?.abort()}
         />
+      ) : null}
+
+      <SummaryScoreboard
+        scoreboard={scoreboard}
+        isLoading={isLoading && items.length === 0}
+        isPartialScope={isPartialScope}
+        total={total}
+        selectedCount={selectedRows.length}
+        activeBand={activeBand}
+        isTaskBusy={isLoading || Boolean(taskState.kind)}
+        onActiveBandChange={setActiveBand}
+        onSelectAll={() => void runBatchTask("select-all")}
+        onExportSummaryAll={() => void runBatchTask("export-all")}
+        onExportDetailAll={() => void runBatchTask("export-detail-all")}
+      />
+
+      {lookupError ? (
+        <Banner status="warning" title="Cảnh báo bộ lọc" description={lookupError} />
       ) : null}
 
       <FilterBar
@@ -695,6 +848,7 @@ export function SummaryListDetailView({
                     departmentId: "-1",
                   }));
                   setSelectedMap(new Map());
+                  setActiveBand(null);
                   setPage(1);
                 }}
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
@@ -708,6 +862,7 @@ export function SummaryListDetailView({
                 onChange={(val) => {
                   setFilters((p) => ({ ...p, departmentId: val || "-1" }));
                   setSelectedMap(new Map());
+                  setActiveBand(null);
                   setPage(1);
                 }}
                 options={departments.map((d) => ({ value: d.id, label: d.name }))}
@@ -721,6 +876,7 @@ export function SummaryListDetailView({
                 onChange={(status) => {
                   setFilters((p) => ({ ...p, status }));
                   setSelectedMap(new Map());
+                  setActiveBand(null);
                   setPage(1);
                 }}
                 options={ALL_STATUS_OPTIONS}
@@ -734,7 +890,7 @@ export function SummaryListDetailView({
       />
 
       <DataTable
-        data={items}
+        data={displayedItems}
         columns={columns}
         idKey={(row) => String(row.evalId)}
         isLoading={isLoading}
@@ -742,8 +898,44 @@ export function SummaryListDetailView({
         isUnauthorized={isUnauthorized}
         loginNextPath={routePath}
         onRetry={() => setReloadTick((t) => t + 1)}
-        emptyTitle="Chưa có hồ sơ chi tiết"
-        emptyDescription="Không tìm thấy hồ sơ đánh giá nào trong kỳ này với bộ lọc hiện tại."
+        headerSlot={
+          activeBand ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-xs text-secondary">
+              <span>
+                Đang lọc theo xếp loại <strong className="font-semibold text-primary">{activeBand}</strong>:{" "}
+                hiển thị <strong className="font-semibold tabular-nums text-primary">{displayedItems.length}</strong> /{" "}
+                <strong className="font-semibold tabular-nums text-primary">{items.length}</strong> hồ sơ trên trang {page}
+                {isPartialScope ? ` (tổng ${total} hồ sơ)` : ""}.
+              </span>
+              <AppButton
+                label="Bỏ lọc xếp loại"
+                variant="ghost"
+                size="sm"
+                onClick={() => setActiveBand(null)}
+              />
+            </div>
+          ) : undefined
+        }
+        emptyTitle={
+          activeBand
+            ? `Không có hồ sơ xếp loại ${activeBand} trên trang này`
+            : "Chưa có hồ sơ chi tiết"
+        }
+        emptyDescription={
+          activeBand
+            ? "Nhấn bỏ lọc xếp loại để quay lại danh sách đầy đủ."
+            : "Không tìm thấy hồ sơ đánh giá nào trong kỳ này với bộ lọc hiện tại."
+        }
+        emptyActions={
+          activeBand ? (
+            <AppButton
+              label="Bỏ lọc xếp loại"
+              variant="secondary"
+              size="sm"
+              onClick={() => setActiveBand(null)}
+            />
+          ) : undefined
+        }
         selection={{
           selectedKeys,
           onSelectedKeysChange: handleSelectedKeysChange,
@@ -755,9 +947,7 @@ export function SummaryListDetailView({
                 size="sm"
                 icon={<Send className="h-3.5 w-3.5" />}
                 isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
-                onClick={() =>
-                  setReviewTarget({ kind: "approve", rows: selectedRows })
-                }
+                onClick={() => setReviewTarget({ kind: "approve", rows: selectedRows })}
               />
               <AppButton
                 label={`Trả về (${selectedRows.length})`}
@@ -765,9 +955,7 @@ export function SummaryListDetailView({
                 size="sm"
                 icon={<RotateCcw className="h-3.5 w-3.5" />}
                 isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
-                onClick={() =>
-                  setReviewTarget({ kind: "reject", rows: selectedRows })
-                }
+                onClick={() => setReviewTarget({ kind: "reject", rows: selectedRows })}
               />
               <AppButton
                 label="Excel tổng hợp"
@@ -788,17 +976,22 @@ export function SummaryListDetailView({
             </>
           ),
         }}
-        pagination={{
-          page,
-          pageSize,
-          totalItems: total,
-          onPageChange: setPage,
-          onPageSizeChange: (nextSize) => {
-            setPageSize(nextSize);
-            setPage(1);
-          },
-          itemLabel: "hồ sơ",
-        }}
+        pagination={
+          activeBand
+            ? undefined
+            : {
+                page,
+                pageSize,
+                totalItems: total,
+                pageSizeOptions: [10, 20, 50],
+                onPageChange: setPage,
+                onPageSizeChange: (nextSize) => {
+                  setPageSize(nextSize);
+                  setPage(1);
+                },
+                itemLabel: "hồ sơ",
+              }
+        }
       />
 
       <SummaryReviewDialog
@@ -823,7 +1016,9 @@ export function SummaryListDetailView({
         }}
         title="Ý kiến Ban điều hành"
         subtitle={
-          noteTarget ? `${noteTarget.userName} (${noteTarget.userId}) · ${noteTarget.companyCode}` : undefined
+          noteTarget
+            ? `${noteTarget.userName} (${noteTarget.userId}) · ${noteTarget.companyCode}`
+            : undefined
         }
         isDirty={Boolean(noteTarget && noteValue !== (noteTarget.note ?? ""))}
         isSubmitting={isSavingNote}

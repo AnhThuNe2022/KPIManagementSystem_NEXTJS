@@ -5830,7 +5830,8 @@
   .ds-cv-card,
   .ds-eval-list-shell,
   .ds-eval-toolbar,
-  .ds-inbox-panel {
+  .ds-inbox-panel,
+  .ds-summary-board {
     border-radius: 18px;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
@@ -6540,6 +6541,162 @@
     border-color: var(--ribbon-blue-border);
     background-color: var(--ribbon-blue-bg);
     color: var(--ribbon-blue-ink);
+  }
+
+  /* =========================================================================
+   * 5F. EXECUTIVE SCOREBOARD CHI TIẾT TỔNG HỢP (/summary/summary-list-detail)
+   * ========================================================================= */
+  .ds-summary-board {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        ellipse at 0% 0%,
+        color-mix(in srgb, var(--deoca-blue) 7%, transparent) 0%,
+        transparent 55%
+      ),
+      var(--color-background-surface);
+  }
+
+  .ds-summary-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 14px;
+    border-radius: 13px;
+    border: 1px solid var(--color-border);
+    background-color: color-mix(in srgb, var(--shell-well) 48%, var(--color-background-surface));
+  }
+
+  .ds-summary-stat[data-tone="blue"] {
+    border-color: var(--ribbon-blue-border);
+    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 52%, var(--color-background-surface));
+  }
+
+  .ds-summary-stat[data-tone="green"] {
+    border-color: var(--ribbon-green-border);
+    background-color: color-mix(in srgb, var(--ribbon-green-bg) 50%, var(--color-background-surface));
+  }
+
+  .ds-summary-stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-primary);
+  }
+
+  .ds-summary-stat[data-tone="blue"] .ds-summary-stat-val {
+    color: var(--ribbon-blue-ink);
+  }
+
+  .ds-summary-stat[data-tone="green"] .ds-summary-stat-val {
+    color: var(--ribbon-green-ink);
+  }
+
+  .ds-band-bar {
+    display: flex;
+    height: 12px;
+    width: 100%;
+    gap: 3px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--color-background-muted);
+    padding: 2px;
+  }
+
+  .ds-band-seg {
+    height: 100%;
+    min-width: 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .ds-band-seg:hover {
+    opacity: 0.9;
+    transform: scaleY(1.12);
+  }
+
+  .ds-band-seg[data-dimmed="true"] {
+    opacity: 0.28;
+  }
+
+  .ds-band-seg[data-tier="A"] {
+    background-color: var(--ribbon-green-dot, #16a34a);
+  }
+
+  .ds-band-seg[data-tier="B"] {
+    background-color: var(--deoca-blue);
+  }
+
+  .ds-band-seg[data-tier="C"] {
+    background-color: var(--deoca-orange);
+  }
+
+  .ds-band-seg[data-tier="D"] {
+    background-color: var(--deoca-red);
+  }
+
+  .ds-band-seg[data-tier="unknown"] {
+    background-color: var(--color-border-emphasized);
+  }
+
+  .ds-band-legend-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-surface);
+    color: var(--color-text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
+  }
+
+  .ds-band-legend-btn:hover {
+    border-color: var(--color-border-emphasized);
+    background-color: var(--color-background-muted);
+  }
+
+  .ds-band-legend-btn[data-active="true"] {
+    border-color: var(--ribbon-blue-border);
+    background-color: var(--ribbon-blue-bg);
+    color: var(--ribbon-blue-ink);
+  }
+
+  .ds-band-legend-btn[data-dimmed="true"] {
+    opacity: 0.52;
+  }
+
+  .ds-band-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .ds-band-dot[data-tier="A"] {
+    background-color: var(--ribbon-green-dot, #16a34a);
+  }
+
+  .ds-band-dot[data-tier="B"] {
+    background-color: var(--deoca-blue);
+  }
+
+  .ds-band-dot[data-tier="C"] {
+    background-color: var(--deoca-orange);
+  }
+
+  .ds-band-dot[data-tier="D"] {
+    background-color: var(--deoca-red);
+  }
+
+  .ds-band-dot[data-tier="unknown"] {
+    background-color: var(--color-border-emphasized);
   }
 }
 
