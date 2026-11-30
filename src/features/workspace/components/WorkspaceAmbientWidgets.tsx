@@ -158,22 +158,38 @@ export function WorkspaceAmbientWidget() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8_000);
+    setWeather(null);
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code&timezone=auto`;
 
     fetch(url, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (controller.signal.aborted || !data?.current) return;
+        if (controller.signal.aborted) return;
+        const rawTemp = Number(data?.current?.temperature_2m);
+        if (!Number.isFinite(rawTemp)) {
+          setWeather(null);
+          return;
+        }
+        const rawCode = Number(data?.current?.weather_code ?? 0);
         setWeather({
-          temp: Math.round(data.current.temperature_2m),
-          code: Number(data.current.weather_code ?? 0),
+          temp: Math.round(rawTemp),
+          code: Number.isFinite(rawCode) ? rawCode : 0,
         });
       })
       .catch(() => {
-        // Keep clock-only mode quietly if offline
+        if (!controller.signal.aborted) {
+          setWeather(null);
+        }
+      })
+      .finally(() => {
+        window.clearTimeout(timeoutId);
       });
 
-    return () => controller.abort();
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [city.lat, city.lon]);
 
   const selectCity = (nextId: string) => {

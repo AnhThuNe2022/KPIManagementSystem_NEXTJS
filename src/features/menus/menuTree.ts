@@ -11,9 +11,10 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
 
 export function normalizeMenuHref(url: string | null | undefined): string {
   const internal = resolveInternalLink(url);
-  if (!internal) return "#";
+  if (!internal || internal.startsWith("//")) return "#";
   try {
     const parsed = new URL(internal, "http://internal.local");
+    if (parsed.origin !== "http://internal.local") return "#";
     const lowerPath = parsed.pathname.replace(/\/+$/, "").toLowerCase() || "/";
     const mappedPath = LEGACY_ROUTE_MAP[lowerPath] ?? (parsed.pathname.replace(/\/+$/, "") || "/");
     return `${mappedPath}${parsed.search}${parsed.hash}`;
@@ -91,18 +92,22 @@ export function matchesMenuQuery(item: MenuDto, query: string): boolean {
 export function findMenuBreadcrumbTrail(items: MenuDto[], pathname: string): MenuDto[] {
   const target = (pathname.replace(/\/+$/, "") || "/").toLowerCase();
   const dfs = (nodes: MenuDto[], trail: MenuDto[]): MenuDto[] | null => {
+    let prefixFallback: MenuDto[] | null = null;
     for (const node of nodes) {
       const nextTrail = [...trail, node];
       const key = normalizeRouteKey(node.url);
-      if (key && (target === key || target.startsWith(`${key}/`))) {
+      if (key && target === key) {
         return nextTrail;
       }
       if (Array.isArray(node.children) && node.children.length > 0) {
         const found = dfs(node.children, nextTrail);
         if (found) return found;
       }
+      if (!prefixFallback && key && target.startsWith(`${key}/`)) {
+        prefixFallback = nextTrail;
+      }
     }
-    return null;
+    return prefixFallback;
   };
   return dfs(items, []) ?? [];
 }

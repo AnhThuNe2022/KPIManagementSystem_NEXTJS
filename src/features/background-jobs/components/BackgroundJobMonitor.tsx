@@ -34,7 +34,6 @@ import {
   pixel,
   proportional,
   type ActiveFilterChip,
-  type MetricCardItem,
   type SelectOption,
   type TableColumn,
 } from "@/components/ds";
@@ -47,7 +46,6 @@ import {
   JOB_TYPE_OPTIONS,
   type BackgroundJobItem,
   type BackgroundJobStatistics,
-  type JobBadgeTone,
 } from "../types";
 import { formatJobDateTime, jobStatusInfo, jobTypeLabel } from "../utils";
 import { BackgroundJobDetailDialog } from "./BackgroundJobDetailDialog";
@@ -83,13 +81,6 @@ const TYPE_SELECT_OPTIONS: SelectOption[] = JOB_TYPE_OPTIONS.map((item) => ({
 const STATUS_OPTION_BY_ID = Object.fromEntries(
   JOB_STATUS_OPTIONS.map((item) => [item.id, item]),
 );
-
-type MetricTone = NonNullable<MetricCardItem["tone"]>;
-
-function toMetricTone(badgeVariant: JobBadgeTone): MetricTone {
-  // .ds-metric-card defines 5 gradient tones (blue/green/orange/red/neutral); RetryWaiting ("purple") maps to "orange".
-  return badgeVariant === "purple" ? "orange" : badgeVariant;
-}
 
 function JobTypeIcon({ jobType }: { jobType: string }) {
   switch (jobType) {
@@ -280,6 +271,9 @@ export function BackgroundJobMonitor() {
     return chips;
   }, [applied, clearFilterField]);
 
+  const advancedActiveCount =
+    Number(Boolean(draft.fromDate)) + Number(Boolean(draft.toDate));
+
   const statTiles = useMemo(() => {
     const statusTile = (
       key: string,
@@ -293,7 +287,6 @@ export function BackgroundJobMonitor() {
         key,
         label: option?.name ?? jobStatusInfo(status).label,
         value,
-        tone: toMetricTone(option?.badgeVariant ?? "neutral"),
         statusId,
         icon,
       };
@@ -302,41 +295,40 @@ export function BackgroundJobMonitor() {
     return [
       {
         key: "total",
-        label: "Tổng số Job",
+        label: "Tất cả",
         value: stats?.total ?? 0,
-        tone: "neutral" as MetricTone,
         statusId: "",
-        icon: <Layers className="h-4 w-4" aria-hidden="true" />,
+        icon: <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
       },
       statusTile(
         "pending",
         BackgroundJobStatus.Pending,
         stats?.pending ?? 0,
-        <Clock className="h-4 w-4" aria-hidden="true" />,
+        <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
       ),
       statusTile(
         "processing",
         BackgroundJobStatus.Processing,
         stats?.processing ?? 0,
-        <Loader2 className="h-4 w-4" aria-hidden="true" />,
+        <Loader2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
       ),
       statusTile(
         "success",
         BackgroundJobStatus.Success,
         stats?.success ?? 0,
-        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
       ),
       statusTile(
         "failed",
         BackgroundJobStatus.Failed,
         stats?.failed ?? 0,
-        <XCircle className="h-4 w-4" aria-hidden="true" />,
+        <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
       ),
       statusTile(
         "retryWaiting",
         BackgroundJobStatus.RetryWaiting,
         stats?.retryWaiting ?? 0,
-        <RotateCcw className="h-4 w-4" aria-hidden="true" />,
+        <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
       ),
     ];
   }, [stats]);
@@ -347,26 +339,26 @@ export function BackgroundJobMonitor() {
         key: "jobName",
         header: "Tác vụ (Job)",
         headerIcon: <Cpu className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: proportional(1.6, { minWidth: 240 }),
+        width: proportional(1.6, { minWidth: 195 }),
         renderCell: (row) => (
           <button
             type="button"
-            className="group flex max-w-full flex-col items-start gap-1 text-left"
+            className="group flex w-full min-w-0 max-w-full flex-col items-start gap-0.5 text-left"
             onClick={() => setSelectedJob(row)}
           >
-            <div className="flex max-w-full items-center gap-2">
+            <div className="flex w-full min-w-0 items-center gap-1.5">
               <span className="shrink-0 rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-accent">
                 #{row.id}
               </span>
               <span
-                className="truncate text-sm font-semibold text-primary group-hover:text-accent"
+                className="min-w-0 truncate text-sm font-semibold text-primary group-hover:text-accent"
                 title={row.jobName}
               >
                 {row.jobName || "—"}
               </span>
             </div>
             {row.lastError ? (
-              <span className="line-clamp-1 text-xs text-error" title={row.lastError}>
+              <span className="line-clamp-1 max-w-full text-xs text-error" title={row.lastError}>
                 {row.lastError}
               </span>
             ) : null}
@@ -377,22 +369,32 @@ export function BackgroundJobMonitor() {
         key: "jobType",
         header: "Loại Job",
         headerIcon: <Tag className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(165),
-        renderCell: (row) => (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-primary">
-            <JobTypeIcon jobType={row.jobType} />
-            <span>{jobTypeLabel(row.jobType)}</span>
-          </span>
-        ),
+        width: pixel(144),
+        renderCell: (row) => {
+          const label = jobTypeLabel(row.jobType);
+          return (
+            <span
+              className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-sm text-primary"
+              title={label}
+            >
+              <JobTypeIcon jobType={row.jobType} />
+              <span className="truncate">{label}</span>
+            </span>
+          );
+        },
       },
       {
         key: "status",
         header: "Trạng thái",
         headerIcon: <Activity className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(140),
+        width: pixel(128),
         renderCell: (row) => {
           const info = jobStatusInfo(row.status);
-          return <TagBadge tone={info.badgeVariant} label={info.label} />;
+          return (
+            <div className="flex min-w-0 max-w-full">
+              <TagBadge tone={info.badgeVariant} label={info.label} />
+            </div>
+          );
         },
       },
       {
@@ -400,7 +402,7 @@ export function BackgroundJobMonitor() {
         header: "Lần thử",
         headerIcon: <RotateCcw className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
         align: "center",
-        width: pixel(115),
+        width: pixel(86),
         renderCell: (row) => (
           <span
             className={`text-sm font-medium tabular-nums ${
@@ -415,14 +417,14 @@ export function BackgroundJobMonitor() {
         key: "scheduledAt",
         header: "Lịch chạy",
         headerIcon: <Clock className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(210),
+        width: pixel(168),
         renderCell: (row) => (
-          <div className="flex flex-col gap-0.5 tabular-nums">
-            <span className="text-xs font-medium text-primary">
+          <div className="flex min-w-0 flex-col gap-0.5 tabular-nums">
+            <span className="truncate text-xs font-medium text-primary">
               {formatJobDateTime(row.scheduledAt)}
             </span>
             {row.nextRetryAt ? (
-              <span className="text-xs font-medium text-warning">
+              <span className="truncate text-xs font-medium text-warning">
                 Thử lại: {formatJobDateTime(row.nextRetryAt)}
               </span>
             ) : null}
@@ -433,9 +435,9 @@ export function BackgroundJobMonitor() {
         key: "createdAt",
         header: "Ngày tạo",
         headerIcon: <Calendar className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(170),
+        width: pixel(140),
         renderCell: (row) => (
-          <span className="text-xs tabular-nums text-secondary">
+          <span className="whitespace-nowrap text-xs tabular-nums text-secondary">
             {formatJobDateTime(row.createdAt)}
           </span>
         ),
@@ -445,7 +447,7 @@ export function BackgroundJobMonitor() {
         header: "",
         headerIcon: false,
         align: "end",
-        width: pixel(52),
+        width: pixel(48),
         renderCell: (row) => (
           <AppIconButton
             label={`Xem chi tiết Job #${row.id}`}
@@ -459,15 +461,39 @@ export function BackgroundJobMonitor() {
   );
 
   const listHeaderSlot = (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-sm">
-      <div className="flex items-center gap-2.5">
-        <span className="text-sm font-semibold text-primary">Danh sách Background Jobs</span>
-        <TagBadge
-          tone="neutral"
-          label={result ? `${numberFormat.format(total)} Jobs` : "…"}
-        />
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc nhanh theo trạng thái Background Jobs">
+        {statTiles.map((tile) => {
+          const active =
+            tile.statusId === "" ? applied.status === "" : applied.status === tile.statusId;
+          return (
+            <button
+              key={tile.key}
+              type="button"
+              aria-pressed={active}
+              onClick={() => handleQuickStatus(tile.statusId)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ds-interactive cursor-pointer ${
+                active
+                  ? "border-blue-ring bg-blue-subtle text-blue-vivid shadow-sm"
+                  : "border-border bg-surface text-secondary hover:bg-muted/60 hover:text-primary"
+              }`}
+            >
+              {tile.icon}
+              <span className="whitespace-nowrap">{tile.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums leading-none ${
+                  active ? "bg-surface text-blue-vivid" : "bg-muted text-primary"
+                }`}
+              >
+                {stats ? numberFormat.format(tile.value) : "—"}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <span className="text-xs text-secondary">Nhấn vào một dòng để xem payload và lịch sử thử</span>
+      <span className="text-xs text-secondary tabular-nums">
+        {result ? `${numberFormat.format(total)} kết quả` : "…"}
+      </span>
     </div>
   );
 
@@ -476,7 +502,6 @@ export function BackgroundJobMonitor() {
       <PageHeader
         artwork="admin"
         icon={<Cpu className="h-5 w-5" />}
-        eyebrow="Quản trị · Giám sát tác vụ nền"
         title="Background Job Monitor"
         description="Theo dõi trạng thái, tiến độ xử lý và lịch sử thực thi các tác vụ chạy nền."
         badge={
@@ -488,6 +513,7 @@ export function BackgroundJobMonitor() {
           <AppButton
             label="Làm mới"
             variant="secondary"
+            size="sm"
             icon={<RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />}
             isDisabled={refreshing}
             onClick={() => setRevision((v) => v + 1)}
@@ -511,45 +537,10 @@ export function BackgroundJobMonitor() {
         />
       ) : null}
 
-      {/* Interactive Statistics Strip */}
-      <section
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6"
-        aria-label="Thống kê Background Jobs"
-      >
-        {statTiles.map((tile) => {
-          const active =
-            tile.statusId === "" ? applied.status === "" : applied.status === tile.statusId;
-          return (
-            <button
-              key={tile.key}
-              type="button"
-              data-tone={tile.tone}
-              aria-pressed={active}
-              onClick={() => handleQuickStatus(tile.statusId)}
-              className={`ds-metric-card cursor-pointer text-left transition-all ${
-                active ? "border-accent ring-2 ring-accent/25" : ""
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-semibold text-secondary">{tile.label}</div>
-                  <div className="mt-1.5 text-2xl font-extrabold tracking-tight tabular-nums text-primary">
-                    {stats ? numberFormat.format(tile.value) : "—"}
-                  </div>
-                </div>
-                <div className="ds-metric-icon" aria-hidden="true">
-                  {tile.icon}
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </section>
-
       <FilterBar
         primaryControls={
           <>
-            <div className="w-full sm:min-w-[220px] sm:flex-1">
+            <div className="w-full sm:min-w-[180px] sm:flex-1">
               <AppTextInput
                 label="Tìm kiếm Job"
                 value={draft.keyword}
@@ -561,7 +552,7 @@ export function BackgroundJobMonitor() {
               />
             </div>
 
-            <div className="w-full sm:w-[175px]">
+            <div className="w-full sm:w-[160px]">
               <AppSelect
                 label="Trạng thái"
                 value={draft.status}
@@ -572,7 +563,7 @@ export function BackgroundJobMonitor() {
               />
             </div>
 
-            <div className="w-full sm:w-[180px]">
+            <div className="w-full sm:w-[165px]">
               <AppSelect
                 label="Loại Job"
                 value={draft.jobType}
@@ -582,26 +573,26 @@ export function BackgroundJobMonitor() {
                 hasSearch={false}
               />
             </div>
-
-            <div className="w-full sm:w-[190px]">
-              <AppDateInput
-                label="Từ ngày"
-                value={draft.fromDate}
-                max={draft.toDate || undefined}
-                onChange={(fromDate) => setDraft((p) => ({ ...p, fromDate }))}
-              />
-            </div>
-
-            <div className="w-full sm:w-[190px]">
-              <AppDateInput
-                label="Đến ngày"
-                value={draft.toDate}
-                min={draft.fromDate || undefined}
-                onChange={(toDate) => setDraft((p) => ({ ...p, toDate }))}
-              />
-            </div>
           </>
         }
+        advancedControls={
+          <>
+            <AppDateInput
+              label="Từ ngày"
+              value={draft.fromDate}
+              max={draft.toDate || undefined}
+              onChange={(fromDate) => setDraft((p) => ({ ...p, fromDate }))}
+            />
+            <AppDateInput
+              label="Đến ngày"
+              value={draft.toDate}
+              min={draft.fromDate || undefined}
+              onChange={(toDate) => setDraft((p) => ({ ...p, toDate }))}
+            />
+          </>
+        }
+        defaultAdvancedOpen={false}
+        advancedActiveCount={advancedActiveCount}
         applyLabel="Lọc"
         onApply={handleApply}
         onReset={hasFilters ? handleReset : undefined}

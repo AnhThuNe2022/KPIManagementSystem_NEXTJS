@@ -10,6 +10,7 @@ import {
   AppTextInput,
   InlineErrorBanner,
   StatusFilterTabs,
+  useAppToast,
 } from "@/components/ds";
 import { NOTIFICATIONS_CHANGED_EVENT, subscribeAppEvent } from "@/lib/events/appEvents";
 import { formatDateTime, normalizeVietnamese } from "@/lib/format/formatters";
@@ -22,10 +23,12 @@ import { NotificationConversationDialog } from "./NotificationConversationDialog
 
 export function NotificationBell({ triggerClassName }: { triggerClassName?: string } = {}) {
   const router = useRouter();
+  const showToast = useAppToast();
   const [isOpen, setIsOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [markingAll, setMarkingAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [query, setQuery] = useState("");
@@ -119,7 +122,21 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
                 variant="ghost"
                 size="sm"
                 icon={<CheckCheck className="h-3.5 w-3.5" />}
-                onClick={() => void notificationApi.markAllRead()}
+                isLoading={markingAll}
+                isDisabled={markingAll}
+                onClick={async () => {
+                  setMarkingAll(true);
+                  try {
+                    await notificationApi.markAllRead();
+                  } catch (cause) {
+                    showToast(
+                      "error",
+                      getErrorMessage(cause, "Không thể đánh dấu tất cả đã đọc."),
+                    );
+                  } finally {
+                    setMarkingAll(false);
+                  }
+                }}
               />
             ) : null}
           </div>

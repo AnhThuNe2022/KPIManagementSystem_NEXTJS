@@ -145,6 +145,14 @@ export function PermissionsView() {
 
   const catalogCtrlRef = useRef<AbortController | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const prevSelectedParamRef = useRef<string | null>(null);
+  const selectedParamRef = useRef<string>(selectedParam);
+  const activeTabRef = useRef<string>(activeTab);
+
+  useEffect(() => {
+    selectedParamRef.current = selectedParam;
+    activeTabRef.current = activeTab;
+  }, [activeTab, selectedParam]);
 
   const updateUrlParams = useCallback(
     (patch: Record<string, string | null | undefined>) => {
@@ -215,6 +223,11 @@ export function PermissionsView() {
       .list(page, pageSize, queryKeyword, ctrl.signal)
       .then((res) => {
         if (ctrl.signal.aborted) return;
+        const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+        if (page > lastPage) {
+          updateUrlParams({ page: String(lastPage) });
+          return;
+        }
         setCatalogItems(res.items);
         setCatalogTotal(res.total);
       })
@@ -228,25 +241,42 @@ export function PermissionsView() {
       });
 
     return () => ctrl.abort();
-  }, [page, pageSize, queryKeyword, reloadTick]);
+  }, [page, pageSize, queryKeyword, reloadTick, updateUrlParams]);
 
   // Tải chi tiết quyền đang chọn
   useEffect(() => {
     setSaveServerError(null);
     setFormErrors({});
     if (isCreating) {
+      prevSelectedParamRef.current = null;
       setSelectedDetail(null);
       setDetailError(null);
       setDetailLoading(false);
       setDraft(EMPTY_DRAFT);
       setInitialDraft(EMPTY_DRAFT);
+      setAssignItems([]);
+      setAssignTotal(0);
       return;
     }
     if (!selectedParam) {
+      prevSelectedParamRef.current = null;
       setSelectedDetail(null);
       setDetailError(null);
       setDetailLoading(false);
+      setDraft(EMPTY_DRAFT);
+      setInitialDraft(EMPTY_DRAFT);
+      setAssignItems([]);
+      setAssignTotal(0);
       return;
+    }
+
+    if (prevSelectedParamRef.current !== selectedParam) {
+      prevSelectedParamRef.current = selectedParam;
+      setSelectedDetail(null);
+      setDraft(EMPTY_DRAFT);
+      setInitialDraft(EMPTY_DRAFT);
+      setAssignItems([]);
+      setAssignTotal(0);
     }
 
     const ctrl = new AbortController();
@@ -401,28 +431,35 @@ export function PermissionsView() {
     item: PermissionAssignmentItem,
     nextChecked: boolean,
   ) => {
-    if (!selectedParam) return;
-    const lockKey = `${tab}:${item.id}`;
+    const permParam = selectedParam;
+    if (!permParam) return;
+    const lockKey = `${permParam}:${tab}:${item.id}`;
     if (busyTargets.has(lockKey)) return;
 
     setBusyTargets((prev) => new Set([...prev, lockKey]));
     try {
-      await permissionApi.assign(selectedParam, tab, item.id, nextChecked);
-      setAssignItems((prev) => {
-        const mapped = prev.map((row) =>
-          String(row.id) === String(item.id) ? { ...row, isAssigned: nextChecked } : row,
-        );
-        return tab === "users" ? sortAssignedFirst(mapped) : mapped;
-      });
+      await permissionApi.assign(permParam, tab, item.id, nextChecked);
+      const isStillSameContext =
+        selectedParamRef.current === permParam && activeTabRef.current === tab;
+      if (isStillSameContext) {
+        setAssignItems((prev) => {
+          const mapped = prev.map((row) =>
+            String(row.id) === String(item.id) ? { ...row, isAssigned: nextChecked } : row,
+          );
+          return tab === "users" ? sortAssignedFirst(mapped) : mapped;
+        });
+      }
       const delta = nextChecked ? 1 : -1;
       const countField =
         tab === "menus" ? "menuCount" : tab === "roles" ? "roleCount" : "userCount";
       setSelectedDetail((prev) =>
-        prev ? { ...prev, [countField]: Math.max(0, (prev[countField] ?? 0) + delta) } : prev,
+        prev && String(prev.id) === permParam
+          ? { ...prev, [countField]: Math.max(0, (prev[countField] ?? 0) + delta) }
+          : prev,
       );
       setCatalogItems((prev) =>
         prev.map((perm) =>
-          String(perm.id) === selectedParam
+          String(perm.id) === permParam
             ? { ...perm, [countField]: Math.max(0, (perm[countField] ?? 0) + delta) }
             : perm,
         ),
@@ -495,7 +532,6 @@ export function PermissionsView() {
       <PageHeader
         artwork="admin"
         icon={<Shield className="h-5 w-5" />}
-        eyebrow="Quản trị hệ thống"
         title="Quản lý phân quyền (RBAC)"
         description="Quản lý danh mục quyền theo phân hệ và gán quyền trực tiếp cho Màn hình, Vai trò và Người dùng."
         actions={
@@ -503,12 +539,14 @@ export function PermissionsView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Tạo quyền mới"
               variant="primary"
+              size="sm"
               icon={<Plus className="h-4 w-4" />}
               onClick={startCreateNew}
             />
@@ -516,9 +554,15 @@ export function PermissionsView() {
         }
       />
 
-      <div className="ds-perm-workbench" data-mobile-view={mobileView}>
+      <div
+        className="ds-perm-workbench lg:grid-cols-[290px_minmax(0,1fr)] 2xl:grid-cols-[336px_minmax(0,1fr)]"
+        data-mobile-view={mobileView}
+      >
         {/* CỘT TRÁI: THƯ VIỆN QUYỀN THEO PHÂN HỆ */}
-        <section className="ds-perm-library" aria-labelledby="perm-library-heading">
+        <section
+          className="ds-perm-library lg:h-[calc(100dvh-196px)] lg:min-h-[440px]"
+          aria-labelledby="perm-library-heading"
+        >
           <div className="ds-perm-libHead">
             <div className="flex items-center gap-2">
               <h2 id="perm-library-heading" className="text-[15px] font-bold text-primary">
@@ -666,23 +710,26 @@ export function PermissionsView() {
         </section>
 
         {/* CỘT PHẢI: CHI TIẾT & PHÂN BỔ QUYỀN */}
-        <section className="ds-perm-inspector" aria-label="Chi tiết và phân quyền">
+        <section
+          className="ds-perm-inspector lg:h-[calc(100dvh-196px)] lg:min-h-[440px]"
+          aria-label="Chi tiết và phân quyền"
+        >
           {!selectedParam ? (
-            <div className="ds-perm-welcome ds-fade-in">
-              <span className="ds-perm-welcomeIcon" aria-hidden="true">
+            <div className="ds-perm-welcome px-6 py-6 ds-fade-in">
+              <span className="ds-perm-welcomeIcon mb-3.5" aria-hidden="true">
                 <Shield className="h-6 w-6" />
               </span>
-              <h2 className="text-[28px] font-extrabold leading-[1.2] tracking-[-0.03em] text-primary sm:text-[32px]">
+              <h2 className="text-2xl font-extrabold leading-[1.2] tracking-[-0.03em] text-primary sm:text-[26px]">
                 Quyền rõ ràng.
                 <br />
                 Kết nối đúng người.
               </h2>
-              <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-secondary">
+              <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-secondary">
                 Chọn một quyền ở thư viện bên trái để chỉnh sửa thông tin định danh và cấp quyền
                 trực tiếp cho từng màn hình, nhóm vai trò hoặc nhân sự cụ thể.
               </p>
 
-              <dl className="ds-perm-welcomePaths">
+              <dl className="ds-perm-welcomePaths my-4 gap-2.5">
                 <div className="ds-perm-welcomePath">
                   <dt className="flex items-center gap-2 text-sm font-bold text-accent">
                     <Monitor className="h-4 w-4" aria-hidden="true" />
@@ -722,7 +769,7 @@ export function PermissionsView() {
           ) : (
             <>
               {/* Phần đầu ngữ cảnh quyền đang mở */}
-              <div className="ds-perm-context">
+              <div className="ds-perm-context px-5 py-3.5">
                 <div className="ds-perm-backBtn">
                   <AppButton
                     label="Thư viện quyền"
@@ -749,23 +796,26 @@ export function PermissionsView() {
                   <span className="ds-perm-moduleBadge">
                     {isCreating ? "Tạo mới" : selectedDetail?.module || "Phân hệ"}
                   </span>
-                  <span className="ds-perm-codeBadge">
+                  <span
+                    className="ds-perm-codeBadge max-w-[240px] truncate"
+                    title={isCreating ? "NEW_PERMISSION" : selectedDetail?.code || `#${selectedParam}`}
+                  >
                     {isCreating ? "NEW_PERMISSION" : selectedDetail?.code || `#${selectedParam}`}
                   </span>
                   {!isCreating && selectedDetail ? (
-                    <div className="ml-auto flex items-center gap-2">
+                    <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1.5">
                       <PublicStatusBadge isPublic={selectedDetail.isPublic} />
-                      <ActiveStatus isActive={selectedDetail.isActive} />
+                      <ActiveStatus isActive={selectedDetail.isActive} compact />
                     </div>
                   ) : null}
                 </div>
 
-                <h2 className="mt-2.5 pr-10 text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-primary">
+                <h2 className="mt-2 truncate pr-10 text-lg font-extrabold leading-tight tracking-[-0.02em] text-primary sm:text-xl">
                   {isCreating
                     ? "Thiết lập quyền mới"
                     : selectedDetail?.name || `Quyền #${selectedParam}`}
                 </h2>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-secondary">
+                <p className="mt-0.5 text-[13px] leading-snug text-secondary">
                   {isCreating
                     ? "Khai báo mã định danh và phân hệ trước, sau đó cấp quyền cho Màn hình, Vai trò và Người dùng."
                     : selectedDetail?.description?.trim() ||
@@ -774,7 +824,7 @@ export function PermissionsView() {
               </div>
 
               {/* Thanh 4 Tab chia đều kiểu Segmented trượt + vạch đỏ thương hiệu Đèo Cả */}
-              <div className="ds-perm-tabSticky">
+              <div className="ds-perm-tabSticky px-5 pb-2.5">
                 <div
                   className="ds-perm-tabs"
                   role="tablist"
@@ -827,7 +877,7 @@ export function PermissionsView() {
               </div>
 
               {/* Nội dung theo từng Tab */}
-              <div className="ds-perm-panelBody">
+              <div className="ds-perm-panelBody gap-3 px-5 pb-4">
                 {activeTab === "detail" || isCreating ? (
                   detailLoading ? (
                     <LoadingOverlay label="Đang tải chi tiết quyền..." />
@@ -981,8 +1031,8 @@ export function PermissionsView() {
                 ) : (
                   <div className="ds-fade-in flex flex-col gap-3.5">
                     {/* Thanh tiêu đề + hướng dẫn lưu tức thì */}
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="min-w-0 flex-1">
                         <h3 className="text-[15px] font-bold text-primary">
                           {activeTab === "menus"
                             ? "Màn hình được phép truy cập"
@@ -1096,7 +1146,7 @@ export function PermissionsView() {
 
                         <div className="ds-perm-assignGrid" data-kind={activeTab}>
                           {visibleAssignItems.map((item) => {
-                            const lockKey = `${activeTab}:${item.id}`;
+                            const lockKey = `${selectedParam}:${activeTab}:${item.id}`;
                             const isBusy = busyTargets.has(lockKey);
                             const label = item.userName || item.name || String(item.id);
                             return (

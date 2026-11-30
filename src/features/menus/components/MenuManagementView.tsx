@@ -285,6 +285,7 @@ export function MenuManagementView() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving || !isDirty) return;
     const nextErrors: { code?: string; title?: string } = {};
     if (!draft.code.trim()) nextErrors.code = "Vui lòng nhập mã menu.";
     if (!draft.title.trim()) nextErrors.title = "Vui lòng nhập tên hiển thị.";
@@ -300,7 +301,18 @@ export function MenuManagementView() {
         "success",
         draft.id ? "Đã cập nhật menu thành công." : "Đã tạo menu mới thành công.",
       );
-      setInitialDraft({ ...draft });
+      if (draft.id) {
+        setInitialDraft({ ...draft });
+      } else {
+        const freshDraft: MenuDraft = {
+          ...EMPTY_DRAFT,
+          parentId: draft.parentId,
+          orderNo: draft.orderNo + 1,
+        };
+        setDraft(freshDraft);
+        setInitialDraft(freshDraft);
+        setFormErrors({});
+      }
       setReloadTick((t) => t + 1);
     } catch (err) {
       showToast("error", getErrorMessage(err, "Không thể lưu menu."));
@@ -348,7 +360,6 @@ export function MenuManagementView() {
       <PageHeader
         artwork="admin"
         icon={<FolderTree className="h-5 w-5" />}
-        eyebrow="Quản trị hệ thống"
         title="Quản lý cây menu điều hướng"
         description="Cấu hình cấu trúc thanh điều hướng, đường dẫn, biểu tượng và thứ tự hiển thị."
         actions={
@@ -356,12 +367,14 @@ export function MenuManagementView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Thêm menu mới"
               variant="primary"
+              size="sm"
               icon={<Plus className="h-4 w-4" />}
               onClick={startCreateRoot}
             />
@@ -371,10 +384,10 @@ export function MenuManagementView() {
 
       <MasterDetailFrame
         isDetailOpen
-        detailWidth="lg:w-[460px] xl:w-[520px]"
+        detailWidth="lg:w-[390px] xl:w-[420px] 2xl:w-[480px]"
         main={
-          <Card padding={4} elevation="low">
-            <div className="flex flex-col gap-3">
+          <Card padding={3} elevation="low">
+            <div className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <StatusFilterTabs
                   label="Lọc trạng thái menu"
@@ -382,7 +395,7 @@ export function MenuManagementView() {
                   value={statusFilter}
                   onChange={(v) => setStatusFilter(v as "all" | "active" | "inactive")}
                 />
-                <div className="inline-flex items-center gap-1">
+                <div className="inline-flex shrink-0 items-center gap-1">
                   <AppIconButton
                     label="Mở rộng toàn bộ cây"
                     icon={<ChevronsUpDown className="h-4 w-4" />}
@@ -422,7 +435,7 @@ export function MenuManagementView() {
                   isCompact
                 />
               ) : (
-                <ul className="flex max-h-[620px] flex-col gap-1 overflow-y-auto pr-1">
+                <ul className="flex max-h-[calc(100dvh-280px)] min-h-[340px] flex-col gap-0.5 overflow-y-auto pr-1">
                   {visibleFlat.map(({ item, depth, hasChildren }) => {
                     const ItemIcon = resolveMenuIcon(item.icon);
                     const isSelected = selectedId === item.id;
@@ -430,12 +443,12 @@ export function MenuManagementView() {
                     return (
                       <li key={item.id}>
                         <div
-                          className={`group flex items-center gap-2 rounded-md px-2.5 py-2 ds-interactive ${
+                          className={`group flex items-center gap-1.5 rounded-md px-2 py-1.5 ds-interactive ${
                             isSelected
                               ? "border border-blue-ring bg-blue-subtle/70 text-primary"
                               : "border border-transparent hover:bg-overlay-hover"
                           }`}
-                          style={{ paddingLeft: `${depth * 20 + 10}px` }}
+                          style={{ paddingLeft: `${depth * 16 + 8}px` }}
                         >
                           {hasChildren ? (
                             <button
@@ -457,23 +470,23 @@ export function MenuManagementView() {
                           <button
                             type="button"
                             onClick={() => selectMenu(item)}
-                            className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                            className="flex min-w-0 flex-1 items-center gap-2 text-left"
                           >
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
                               <ItemIcon className="h-4 w-4" />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="truncate text-sm font-medium text-primary">
+                              <div className="truncate text-sm font-medium text-primary" title={item.title}>
                                 {item.title}
                               </div>
-                              <div className="truncate text-xs text-secondary">
+                              <div className="truncate text-xs text-secondary" title={item.url ? `${item.code} · ${item.url}` : item.code}>
                                 {item.code}
                                 {item.url ? ` · ${item.url}` : ""}
                               </div>
                             </div>
                           </button>
 
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className="flex shrink-0 items-center gap-1.5">
                             <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs tabular-nums text-secondary">
                               #{item.orderNo}
                             </span>
@@ -489,10 +502,10 @@ export function MenuManagementView() {
           </Card>
         }
         detail={
-          <Card padding={5} elevation="low">
-            <form onSubmit={handleSave} className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
-                <div>
+          <Card padding={4} elevation="low">
+            <form onSubmit={handleSave} className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-2.5">
+                <div className="min-w-0 flex-1">
                   <Heading level={4}>
                     {selectedNode ? `Chỉnh sửa: ${selectedNode.title}` : "Tạo menu mới"}
                   </Heading>
@@ -505,27 +518,29 @@ export function MenuManagementView() {
                   </Text>
                 </div>
                 {selectedNode ? (
-                  <AppButton
-                    label="Thêm menu con"
-                    variant="secondary"
-                    size="sm"
-                    icon={<FolderPlus className="h-4 w-4" />}
-                    onClick={() => startCreateChild(selectedNode)}
-                  />
+                  <div className="shrink-0">
+                    <AppButton
+                      label="Thêm menu con"
+                      variant="secondary"
+                      size="sm"
+                      icon={<FolderPlus className="h-4 w-4" />}
+                      onClick={() => startCreateChild(selectedNode)}
+                    />
+                  </div>
                 ) : null}
               </div>
 
               {/* Live Sidebar Preview */}
-              <div className="rounded-lg border border-border bg-muted/40 p-3">
-                <div className="mb-1.5 text-xs font-medium text-secondary">
+              <div className="rounded-lg border border-border bg-muted/40 p-2.5">
+                <div className="mb-1 text-xs font-medium text-secondary">
                   Xem trước trên thanh điều hướng
                 </div>
-                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 shadow-sm">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5 shadow-sm">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-subtle text-blue-vivid">
                       <PreviewIcon className="h-4 w-4" />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium text-primary">
                         {draft.title.trim() || "Tên menu hiển thị"}
                       </div>
@@ -534,7 +549,9 @@ export function MenuManagementView() {
                       </div>
                     </div>
                   </div>
-                  <ActiveStatus isActive={draft.isActive} compact />
+                  <div className="shrink-0">
+                    <ActiveStatus isActive={draft.isActive} compact />
+                  </div>
                 </div>
               </div>
 
@@ -616,7 +633,7 @@ export function MenuManagementView() {
                 </div>
               </AppForm>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                 <div>
                   {selectedNode ? (
                     <AppButton
@@ -648,7 +665,7 @@ export function MenuManagementView() {
                     size="sm"
                     icon={<Save className="h-4 w-4" />}
                     isLoading={isSaving}
-                    isDisabled={isSaving || (Boolean(selectedNode) && !isDirty)}
+                    isDisabled={isSaving || !isDirty}
                   />
                 </div>
               </div>

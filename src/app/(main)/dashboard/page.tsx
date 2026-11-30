@@ -38,7 +38,6 @@ export default function DashboardPage() {
       <PageHeader
         artwork="dashboard"
         icon={<LayoutDashboard className="h-5 w-5" />}
-        eyebrow="Hệ thống quản trị KPI · Tập đoàn Đèo Cả"
         title={`Xin chào, ${displayName}`}
         description="Tổng quan tiến độ đánh giá hiệu suất KPI và lối tắt nhanh đến các khu vực làm việc."
         actions={
@@ -46,12 +45,14 @@ export default function DashboardPage() {
             <AppButton
               label="Đánh giá của tôi"
               variant="primary"
+              size="sm"
               icon={<ClipboardCheck className="h-4 w-4" />}
               href="/my-evaluation"
             />
             <AppButton
               label="Thông tin cá nhân"
               variant="secondary"
+              size="sm"
               icon={<UserCircle2 className="h-4 w-4" />}
               href="/user-infor"
             />
@@ -96,20 +97,20 @@ export default function DashboardPage() {
         ]}
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card padding={5} elevation="low">
-          <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <Card padding={4} elevation="low">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <div>
+              <div className="min-w-0 flex-1">
                 <Heading level={4}>Phân bổ xếp loại KPI theo đơn vị</Heading>
                 <Text type="supporting">Biểu đồ thống kê đang chờ tích hợp API tổng hợp.</Text>
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-blue-subtle text-blue-vivid">
-                <BarChart3 className="h-5 w-5" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-subtle text-blue-vivid">
+                <BarChart3 className="h-4 w-4" />
               </span>
             </div>
-            <div className="flex h-56 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 p-6 text-center">
-              <BarChart3 className="h-8 w-8 text-secondary" />
+            <div className="flex h-40 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/40 p-4 text-center xl:h-48">
+              <BarChart3 className="h-7 w-7 text-secondary" />
               <div className="text-sm font-medium text-primary">
                 Khu vực biểu đồ cột (Placeholder)
               </div>
@@ -120,19 +121,19 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        <Card padding={5} elevation="low">
-          <div className="flex flex-col gap-4">
+        <Card padding={4} elevation="low">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <div>
+              <div className="min-w-0 flex-1">
                 <Heading level={4}>Tỷ lệ hoàn thành theo trạng thái</Heading>
                 <Text type="supporting">Tổng hợp tiến độ toàn tập đoàn theo kỳ hiện hành.</Text>
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-red-subtle text-red-vivid">
-                <PieChart className="h-5 w-5" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-red-subtle text-red-vivid">
+                <PieChart className="h-4 w-4" />
               </span>
             </div>
-            <div className="flex h-56 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 p-6 text-center">
-              <PieChart className="h-8 w-8 text-secondary" />
+            <div className="flex h-40 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/40 p-4 text-center xl:h-48">
+              <PieChart className="h-7 w-7 text-secondary" />
               <div className="text-sm font-medium text-primary">
                 Khu vực biểu đồ tròn (Placeholder)
               </div>
@@ -144,15 +145,15 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <Card padding={4} elevation="low">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+      <Card padding={3} elevation="low">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold text-primary">Truy cập nhanh quy trình KPI</div>
             <div className="text-xs text-secondary">
               Chuyển nhanh tới danh sách đánh giá cá nhân, hồ sơ chờ duyệt hoặc tổng hợp kỳ.
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <AppButton
               label="Chờ duyệt (Quản lý)"
               variant="secondary"

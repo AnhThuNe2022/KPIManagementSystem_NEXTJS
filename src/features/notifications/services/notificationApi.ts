@@ -30,11 +30,21 @@ export const notificationApi = {
     }
 
     const collected: NotificationItem[] = [...normalizedFirst.items];
-    const totalPages = Math.ceil(normalizedFirst.total / pageSize);
-    for (let nextPage = 2; nextPage <= totalPages; nextPage += 1) {
+    const effectivePageSize = Math.max(
+      1,
+      normalizedFirst.items.length > 0 && normalizedFirst.items.length < normalizedFirst.total
+        ? Math.min(normalizedFirst.pageSize || pageSize, normalizedFirst.items.length)
+        : normalizedFirst.pageSize || pageSize,
+    );
+    const totalPages = Math.ceil(normalizedFirst.total / effectivePageSize);
+    for (
+      let nextPage = 2;
+      nextPage <= totalPages && collected.length < normalizedFirst.total;
+      nextPage += 1
+    ) {
       if (params.signal?.aborted) break;
       const chunk = await request<NotificationPage>(
-        `/notifications?page=${nextPage}&pagesize=${pageSize}`,
+        `/notifications?page=${nextPage}&pagesize=${effectivePageSize}`,
         { signal: params.signal },
       );
       if (Array.isArray(chunk?.items) && chunk.items.length > 0) {

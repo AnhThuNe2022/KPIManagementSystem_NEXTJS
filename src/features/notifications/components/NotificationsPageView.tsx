@@ -2,11 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@astryxdesign/core/Card";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import {
   Bell,
   CheckCheck,
-  CheckCircle2,
   ExternalLink,
   MailOpen,
   MessageSquare,
@@ -99,6 +97,13 @@ export function NotificationsPageView() {
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
+      if (!needsAllFetch) {
+        const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+      }
       setItems(res.items);
       setTotal(res.total);
       setUnreadCount(res.unreadCount);
@@ -135,6 +140,12 @@ export function NotificationsPageView() {
   }, [items, keyword, needsAllFetch, readFilter]);
 
   const effectiveTotal = needsAllFetch ? filteredItems.length : total;
+
+  useEffect(() => {
+    if (!needsAllFetch || isLoading) return;
+    const lastPage = Math.max(1, Math.ceil(effectiveTotal / pageSize));
+    if (page > lastPage) setPage(lastPage);
+  }, [effectiveTotal, isLoading, needsAllFetch, page, pageSize]);
   const visibleItems = useMemo(() => {
     if (!needsAllFetch) return items;
     const start = (page - 1) * pageSize;
@@ -224,20 +235,33 @@ export function NotificationsPageView() {
       <PageHeader
         artwork="personal"
         icon={<Bell className="h-5 w-5" />}
-        eyebrow="Trung tâm thông báo"
         title="Thông báo của bạn"
         description="Theo dõi các cập nhật phê duyệt KPI, phản hồi từ nhân sự và thông báo hệ thống."
+        badge={
+          total > 0 ? (
+            <TagBadge
+              label={
+                unreadCount > 0
+                  ? `${unreadCount} chưa đọc · Đã đọc ${readPercent}%`
+                  : "Đã đọc 100%"
+              }
+              tone={unreadCount > 0 ? "orange" : "green"}
+            />
+          ) : undefined
+        }
         actions={
           <>
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Đọc tất cả"
               variant="secondary"
+              size="sm"
               icon={<CheckCheck className="h-4 w-4" />}
               isLoading={isMarkingAll}
               isDisabled={unreadCount === 0 || isMarkingAll}
@@ -246,6 +270,7 @@ export function NotificationsPageView() {
             <AppButton
               label="Xóa tất cả"
               variant="destructive"
+              size="sm"
               icon={<Trash2 className="h-4 w-4" />}
               isDisabled={total === 0}
               onClick={() => setDeleteAllOpen(true)}
@@ -254,47 +279,8 @@ export function NotificationsPageView() {
         }
       />
 
-      {/* Overview card */}
-      <Card padding={4} elevation="low">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-red-subtle text-red-vivid">
-                <Bell className="h-5 w-5" />
-              </span>
-              <div>
-                <div className="text-xs text-secondary">Chưa đọc</div>
-                <div className="text-2xl font-bold text-primary">{unreadCount}</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-green-subtle text-green-vivid">
-                <CheckCircle2 className="h-5 w-5" />
-              </span>
-              <div>
-                <div className="text-xs text-secondary">Đã đọc</div>
-                <div className="text-2xl font-bold text-primary">{readCount}</div>
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-secondary">Tổng cộng</div>
-              <div className="text-2xl font-bold text-primary">{total}</div>
-            </div>
-          </div>
-
-          <div className="w-full md:w-72">
-            <ProgressBar
-              label={`Tiến độ đọc (${readPercent}%)`}
-              value={readPercent}
-              max={100}
-              variant={readPercent === 100 ? "success" : "accent"}
-            />
-          </div>
-        </div>
-      </Card>
-
-      {/* Filter bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Compact filter bar (tabs already carry unread/read/total counts) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <StatusFilterTabs
           label="Lọc trạng thái đọc"
           value={readFilter}
@@ -308,7 +294,7 @@ export function NotificationsPageView() {
             { value: "read", label: "Đã đọc", count: readCount },
           ]}
         />
-        <div className="w-full sm:w-80">
+        <div className="w-full sm:w-72">
           <AppTextInput
             label="Tìm nội dung thông báo"
             isLabelHidden
@@ -346,9 +332,9 @@ export function NotificationsPageView() {
           />
         </Card>
       ) : (
-        <div className="flex flex-col gap-5 ds-fade-in">
+        <div className="flex flex-col gap-3 ds-fade-in">
           {groupedByDay.map(([dayLabel, groupItems]) => (
-            <section key={dayLabel} className="flex flex-col gap-2">
+            <section key={dayLabel} className="flex flex-col gap-1.5">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">
                 {dayLabel} ({groupItems.length})
               </h3>
@@ -361,20 +347,20 @@ export function NotificationsPageView() {
                     return (
                       <li
                         key={item.id}
-                        className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between ds-interactive ${
+                        className={`flex flex-col gap-2.5 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between ds-interactive ${
                           item.isRead ? "bg-surface" : "bg-blue-subtle/35"
                         }`}
                       >
-                        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <ReadStatusBadge isRead={item.isRead} />
                             {complaint ? <TagBadge label="Khiếu nại" tone="orange" /> : null}
-                            <span className="text-xs text-secondary">
+                            <span className="text-xs tabular-nums text-secondary">
                               {formatDateTime(item.createdAt)}
                             </span>
                           </div>
                           <p
-                            className={`text-sm leading-relaxed ${
+                            className={`break-words text-sm leading-snug ${
                               item.isRead ? "text-secondary" : "font-medium text-primary"
                             }`}
                           >

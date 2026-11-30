@@ -54,9 +54,17 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (authLoading) return;
     const userId = user?.id ?? "";
+    if (!userId) {
+      forceRefreshRef.current = false;
+      setAllMenus([]);
+      setActiveWorkspaceId(null);
+      setError(null);
+      setIsLoading(false);
+      return;
+    }
     const force = forceRefreshRef.current;
 
-    if (!force && userId) {
+    if (!force) {
       const cached = readCachedMenus(userId);
       if (cached) {
         setAllMenus(cached);
@@ -66,7 +74,6 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    forceRefreshRef.current = false;
     const ctrl = new AbortController();
     setIsLoading(true);
     setError(null);
@@ -74,12 +81,14 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
       .my(ctrl.signal)
       .then((items) => {
         if (ctrl.signal.aborted) return;
+        forceRefreshRef.current = false;
         const sorted = sortMenuTree(items);
         if (userId) writeCachedMenus(userId, sorted);
         setAllMenus(sorted);
       })
       .catch((cause) => {
         if (!isAbortError(cause) && !ctrl.signal.aborted) {
+          forceRefreshRef.current = false;
           setAllMenus([]);
           setError(getErrorMessage(cause, "Không thể tải danh mục menu."));
         }
