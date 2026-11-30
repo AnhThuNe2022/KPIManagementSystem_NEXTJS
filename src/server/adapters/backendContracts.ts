@@ -53,6 +53,7 @@ export const BACKEND_PATHS = {
   evaluationSteps: (id: string) => `/KPIEvaluation/GetListSteps/${encodeURIComponent(id)}`,
   evaluationDefByIds: "/KPIEvaluation/GetListEvalautionAndDefByIds",
   kpiEmailAlert: "/kpi/email-alert",
+  kpiReports: "/kpi/kpi-reports",
   evaluationSendEmailAlert: "/kpievaluation/SendEmailAlert",
 
   // Export File
@@ -69,6 +70,8 @@ export const BACKEND_PATHS = {
   periodGetById: (id: string) => `/kpi-evaluation-periods/get-by-id/${encodeURIComponent(id)}`,
   periodGetAll: "/kpi-evaluation-periods/get-all",
   periodGetPage: "/kpi-evaluation-periods/get-page",
+  periodGetSupport: (typeId: string) =>
+    `/kpi-evaluation-periods/get-periods-support/${encodeURIComponent(typeId)}`,
   evaluationTypesGetAll: "/kpi-evaluation-types/get-all",
   kpiTemplateList: "/KPITemplate",
 
