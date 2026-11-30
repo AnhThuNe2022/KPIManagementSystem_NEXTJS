@@ -5,37 +5,56 @@ import type {
   LoginResponse,
 } from "@/features/auth/types";
 
+export class AuthUpstreamError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "AuthUpstreamError";
+  }
+}
+
 export async function authenticate(
   credentials: LoginCredentials
 ): Promise<LoginResponse> {
   const apiUrl = process.env.AUTH_API_URL;
 
   if (!apiUrl) {
-    throw new Error("API_URL_NOT_CONFIGURED");
+    throw new AuthUpstreamError(503, "API_URL_NOT_CONFIGURED");
   }
 
   const url = `${apiUrl.replace(/\/$/, "")}/auth/login`;
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      emailOrUserName: credentials.username,
-      password: credentials.password,
-    }),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        emailOrUserName: credentials.username,
+        password: credentials.password,
+      }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new AuthUpstreamError(502, "AUTH_UPSTREAM_UNREACHABLE");
+  }
 
-  const data = await response.json();
+  if (response.status >= 500) {
+    throw new AuthUpstreamError(502, `AUTH_UPSTREAM_${response.status}`);
+  }
+
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
     throw new Error("INVALID_CREDENTIALS");
   }
 
-  if (!data.token) {
-    throw new Error("INVALID_AUTH_RESPONSE");
+  if (!data?.token) {
+    throw new AuthUpstreamError(502, "INVALID_AUTH_RESPONSE");
   }
 
   const accessToken = data.token;
@@ -93,10 +112,6 @@ export async function authenticate(
       maxAge: 60 * 60 * 12,
     }
   );
-
-  console.log("→ Access token saved to HttpOnly Cookie");
-  console.log("→ User ID:", data.userId);
-  console.log("→ Roles:", data.roles);
 
   return {
     accessToken,

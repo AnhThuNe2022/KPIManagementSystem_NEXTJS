@@ -132,9 +132,17 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (authLoading) return;
     const userId = user?.id ?? "";
+    if (!userId) {
+      forceRefreshRef.current = false;
+      setAllMenus([]);
+      setActiveWorkspaceId(null);
+      setError("");
+      setLoading(false);
+      return;
+    }
     const force = forceRefreshRef.current;
 
-    if (!force && userId) {
+    if (!force) {
       const cached = readCachedMenus(userId);
       if (cached) {
         setAllMenus(cached);

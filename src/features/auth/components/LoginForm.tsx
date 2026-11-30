@@ -7,6 +7,7 @@ import { ArrowLeftIcon, ArrowRightIcon, EnvelopeClosedIcon } from "@radix-ui/rea
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { clearWorkspaceCache } from "@/features/workspace/workspaces";
 import { request } from "@/lib/api/request";
 
 type Errors = { username?: string; password?: string };
@@ -63,6 +64,7 @@ export function LoginForm() {
         throw new Error(data.message || "Đăng nhập thất bại.");
       }
 
+      clearWorkspaceCache();
       await refresh();
 
       const next = params.get("next");
@@ -258,7 +260,7 @@ export function ResetPasswordForm() {
   const params = useSearchParams();
   const router = useRouter();
   const email = params.get("email")?.trim() ?? "";
-  const token = params.get("token") ?? "";
+  const token = params.get("token")?.trim() ?? "";
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [mismatch, setMismatch] = useState(false);
