@@ -78,12 +78,16 @@ export const summaryApi = {
     companyIds: string[],
     pageSize: number,
     signal?: AbortSignal,
+    extraFilters?: { jobPositionId?: string; typeId?: string },
   ): Promise<PagedResult<SummaryDetail>> {
+    const safePageSize = Math.min(Math.max(pageSize, 100), 500);
     const body = {
-      PageSize: pageSize,
+      PageSize: safePageSize,
       Filters: {
         listperiodtemplateid: Array.from(new Set(periodIds)).join(";"),
-        companyids: companyIds.join(";"),
+        companyids: Array.from(new Set(companyIds.filter(Boolean))).join(";"),
+        jobpositionid: extraFilters?.jobPositionId ?? "",
+        kpievaluationtypeid: extraFilters?.typeId || null,
         typeScreenRole: mode === "HrSummary" ? "HrSummary" : "Director",
         typeScreen: "Summary",
       },

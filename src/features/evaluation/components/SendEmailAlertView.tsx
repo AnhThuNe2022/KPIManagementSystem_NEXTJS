@@ -48,7 +48,7 @@ function RecipientChipList({ recipients }: { recipients: EmailAlertRecipient[] }
   }
 
   return (
-    <ul className="flex flex-wrap items-center gap-1.5" aria-label="Người nhận email">
+    <ul className="flex min-w-0 flex-wrap items-center gap-1.5" aria-label="Người nhận email">
       {recipients.map((recipient) => {
         const displayName = recipient.userName || recipient.fullName || recipient.userIdStr;
         const tooltip = [
@@ -60,7 +60,7 @@ function RecipientChipList({ recipients }: { recipients: EmailAlertRecipient[] }
           .join(" ");
 
         return (
-          <li key={recipient.id} className="max-w-full">
+          <li key={recipient.id} className="min-w-0 max-w-full">
             <span className="ds-recipient-chip" title={tooltip || undefined}>
               <Mail className="h-3 w-3 shrink-0 opacity-80" aria-hidden="true" />
               <span className="truncate">{displayName}</span>
@@ -420,7 +420,7 @@ export function SendEmailAlertView() {
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.5, { minWidth: 210 }),
+        width: proportional(1.5, { minWidth: 196 }),
         renderCell: (row) => (
           <UserIdentityCell
             name={row.userFullName}
@@ -431,7 +431,7 @@ export function SendEmailAlertView() {
       {
         key: "company",
         header: "Đơn vị",
-        width: proportional(1.6, { minWidth: 220 }),
+        width: proportional(1.5, { minWidth: 185 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} />
@@ -447,10 +447,10 @@ export function SendEmailAlertView() {
       {
         key: "jobPosition",
         header: "Chức vụ",
-        width: proportional(1.1, { minWidth: 150 }),
+        width: proportional(1.1, { minWidth: 140 }),
         renderCell: (row) => (
           <span
-            className="line-clamp-2 text-sm text-primary"
+            className="block line-clamp-2 text-sm text-primary"
             title={row.jobPositionName ?? undefined}
           >
             {row.jobPositionName || "—"}
@@ -460,7 +460,7 @@ export function SendEmailAlertView() {
       {
         key: "period",
         header: "Kỳ đánh giá",
-        width: proportional(1.1, { minWidth: 155 }),
+        width: proportional(1.05, { minWidth: 144 }),
         renderCell: (row) => (
           <PeriodBadgeCell
             label={row.period}
@@ -472,7 +472,7 @@ export function SendEmailAlertView() {
         key: "recipients",
         header: "Người nhận email",
         headerIcon: <Mail className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: proportional(1.8, { minWidth: 240 }),
+        width: proportional(1.8, { minWidth: 220 }),
         renderCell: (row) => <RecipientChipList recipients={row.emailRecipients} />,
       },
     ],
@@ -490,13 +490,15 @@ export function SendEmailAlertView() {
       : undefined;
 
   const listHeaderSlot = applied ? (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-sm">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="text-sm font-semibold text-primary">Danh sách bản đánh giá</span>
         {result ? (
           <span className="ds-count-pill">{numberFormat.format(total)}</span>
         ) : null}
-        <EvaluationStatusBadge status={applied.status} compact />
+        <div className="min-w-0 max-w-full">
+          <EvaluationStatusBadge status={applied.status} compact />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -527,9 +529,8 @@ export function SendEmailAlertView() {
       <PageHeader
         artwork="evaluation"
         icon={<Mail className="h-5 w-5" />}
-        eyebrow="Quản trị · Gửi email nhắc duyệt theo trạng thái"
         title="Gửi email thông báo"
-        description="Lọc đúng kỳ duyệt và trạng thái hồ sơ để gửi email nhắc nhở tới đúng người nhận."
+        description="Chọn kỳ duyệt và trạng thái hồ sơ để gửi email nhắc nhở tới đúng người nhận."
         badge={
           applied && result ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-subtle px-2.5 py-0.5 text-xs font-semibold text-blue-vivid">
@@ -543,6 +544,7 @@ export function SendEmailAlertView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               isDisabled={typesLoading || listLoading || sending}
               onClick={() => {
@@ -556,6 +558,7 @@ export function SendEmailAlertView() {
             <AppButton
               label={sendLabel}
               variant="primary"
+              size="sm"
               icon={<Send className="h-4 w-4" />}
               isLoading={sending}
               isDisabled={sending || selectedCount === 0}
@@ -568,7 +571,7 @@ export function SendEmailAlertView() {
       <FilterBar
         primaryControls={
           <>
-            <div className="w-full sm:min-w-[220px] sm:flex-1">
+            <div className="w-full sm:min-w-[180px] sm:flex-1">
               <AppSelect
                 label="Tên bản đánh giá"
                 value={typeId}
@@ -581,7 +584,7 @@ export function SendEmailAlertView() {
               />
             </div>
 
-            <div className="w-full sm:min-w-[200px] sm:flex-1">
+            <div className="w-full sm:min-w-[170px] sm:flex-1">
               <AppSelect
                 label="Kỳ đánh giá"
                 value={periodId}
@@ -599,7 +602,7 @@ export function SendEmailAlertView() {
               />
             </div>
 
-            <div className="w-full sm:min-w-[220px] sm:flex-1">
+            <div className="w-full sm:min-w-[190px] sm:flex-1">
               <AppSelect
                 label="Trạng thái"
                 value={status}
@@ -648,7 +651,7 @@ export function SendEmailAlertView() {
       ) : null}
 
       {!applied ? (
-        <Card padding={6} elevation="low">
+        <Card padding={4} elevation="low">
           <AppEmptyState
             icon={<Mail className="h-6 w-6" />}
             title="Chọn điều kiện để xem danh sách"

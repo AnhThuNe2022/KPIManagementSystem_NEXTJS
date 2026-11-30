@@ -265,37 +265,37 @@ export function MyEvaluationProfileSidebar({
   return (
     <aside
       aria-label="Hồ sơ cá nhân"
-      className="ds-cv-card flex flex-col overflow-hidden @[1000px]/page:sticky @[1000px]/page:top-[calc(var(--shell-header-height,76px)+24px)] @[1000px]/page:max-h-[min(calc(100dvh-var(--shell-header-height,76px)-44px),740px)]"
+      className="ds-cv-card flex flex-col overflow-hidden @[900px]/page:sticky @[900px]/page:top-[calc(var(--shell-header-height,64px)+16px)] @[900px]/page:max-h-[min(calc(100dvh-var(--shell-header-height,64px)-32px),720px)]"
     >
-      {/* Narrow (<1000px): Compact horizontal Deoca CV banner above the list */}
-      <div className="@[1000px]/page:hidden">
+      {/* Narrow (<900px): Compact horizontal Deoca CV banner above the list */}
+      <div className="@[900px]/page:hidden">
         <div className="ds-brand-stripe h-[3px] w-full" aria-hidden="true" />
-        <div className="flex flex-col gap-4 p-4 sm:p-5 @[640px]/page:flex-row @[640px]/page:flex-wrap @[640px]/page:items-center @[640px]/page:justify-between">
-          <div className="flex min-w-0 items-center gap-4 @[640px]/page:flex-1">
+        <div className="flex flex-col gap-3 p-3.5 @[640px]/page:flex-row @[640px]/page:flex-wrap @[640px]/page:items-center @[640px]/page:justify-between">
+          <div className="flex min-w-0 items-center gap-3 @[640px]/page:flex-1">
             {showProfileSkeleton ? (
               <>
-                <Skeleton width={64} height={64} radius="rounded" index={0} />
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <Skeleton width={156} height={20} index={1} />
-                  <Skeleton width={116} height={16} index={2} />
-                  <Skeleton width={180} height={14} index={3} />
+                <Skeleton width={56} height={56} radius="rounded" index={0} />
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <Skeleton width={156} height={18} index={1} />
+                  <Skeleton width={116} height={14} index={2} />
+                  <Skeleton width={180} height={13} index={3} />
                 </div>
               </>
             ) : (
               <>
                 <div className="shrink-0">
-                  <MyEvaluationMascotAvatar mood={mascotMood} size={64} />
+                  <MyEvaluationMascotAvatar mood={mascotMood} size={56} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3
-                    className="truncate text-base font-extrabold leading-snug text-primary"
+                    className="truncate text-sm font-extrabold leading-snug text-primary"
                     title={displayName}
                   >
                     {displayName}
                   </h3>
                   {jobTitle ? (
                     <p
-                      className="mt-0.5 truncate text-sm font-medium text-secondary"
+                      className="mt-0.5 truncate text-xs font-medium text-secondary"
                       title={jobTitle}
                     >
                       {jobTitle}
@@ -317,10 +317,10 @@ export function MyEvaluationProfileSidebar({
             waitingCount={waitingCount}
             doneCount={doneCount}
             compact
-            className="@[640px]/page:min-w-[240px]"
+            className="@[640px]/page:min-w-[220px]"
           />
 
-          <div className="flex w-full flex-col items-center gap-2 @[640px]/page:w-auto">
+          <div className="flex w-full flex-col items-center gap-1.5 @[640px]/page:w-auto">
             <ProfileActions
               compact
               onMascotMoodChange={onMascotMoodChange}
@@ -329,40 +329,40 @@ export function MyEvaluationProfileSidebar({
         </div>
       </div>
 
-      {/* Wide (>=1000px): Viewport-safe sticky Deoca Executive CV Rail */}
-      <div className="hidden min-h-0 flex-1 flex-col @[1000px]/page:flex">
+      {/* Wide (>=900px): Viewport-safe sticky Deoca Executive CV Rail */}
+      <div className="hidden min-h-0 flex-1 flex-col @[900px]/page:flex">
         {/* Scrollable upper CV content (scrolls gracefully ONLY on short laptops like 1366x768) */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {/* Deoca navy-royal cover header */}
-          <div className="ds-cv-cover flex h-[76px] w-full shrink-0 items-start justify-between px-4 pt-3">
+          <div className="ds-cv-cover flex h-[60px] w-full shrink-0 items-start justify-between px-4 pt-2.5">
             <span className="ds-cv-cover-pill">Hồ sơ KPI</span>
           </div>
 
           {/* Body */}
-          <div className="flex flex-col gap-3.5 px-5 pb-4 pt-0">
+          <div className="flex flex-col gap-3 px-4 pb-3 pt-0">
             {/* Overlapping Portrait + Identity */}
             <div className="flex flex-col items-center text-center">
               {showProfileSkeleton ? (
                 <>
-                  <div className="-mt-12 rounded-full ring-4 ring-surface">
-                    <Skeleton width={96} height={96} radius="rounded" index={0} />
+                  <div className="-mt-10 rounded-full ring-4 ring-surface">
+                    <Skeleton width={80} height={80} radius="rounded" index={0} />
                   </div>
-                  <div className="mt-3 flex w-full flex-col items-center gap-1.5">
-                    <Skeleton width={164} height={22} index={1} />
-                    <Skeleton width={128} height={16} index={2} />
-                    <Skeleton width={110} height={22} index={3} />
+                  <div className="mt-2 flex w-full flex-col items-center gap-1.5">
+                    <Skeleton width={152} height={20} index={1} />
+                    <Skeleton width={120} height={14} index={2} />
+                    <Skeleton width={104} height={20} index={3} />
                   </div>
                 </>
               ) : (
                 <>
                   <MyEvaluationMascotAvatar
                     mood={mascotMood}
-                    size={96}
-                    className="-mt-12 ring-4 ring-surface"
+                    size={80}
+                    className="-mt-10 ring-4 ring-surface"
                   />
 
                   <h3
-                    className="mt-2.5 max-w-full truncate text-lg font-extrabold tracking-tight text-primary"
+                    className="mt-2 max-w-full truncate text-base font-extrabold tracking-tight text-primary"
                     title={displayName}
                   >
                     {displayName}
@@ -370,7 +370,7 @@ export function MyEvaluationProfileSidebar({
 
                   {jobTitle ? (
                     <p
-                      className="mt-0.5 max-w-full truncate text-sm font-medium text-secondary"
+                      className="mt-0.5 max-w-full truncate text-xs font-medium text-secondary"
                       title={jobTitle}
                     >
                       {jobTitle}
@@ -388,11 +388,12 @@ export function MyEvaluationProfileSidebar({
             </div>
 
             {/* Soft Tinted KPI Mini-Stat Tiles + Progress */}
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               <ProfileStatsGrid
                 totalItems={totalItems}
                 waitingCount={waitingCount}
                 doneCount={doneCount}
+                compact
               />
 
               <div className="flex flex-col gap-1">
@@ -416,27 +417,27 @@ export function MyEvaluationProfileSidebar({
 
             {/* Deoca-accented Work Facts */}
             {showProfileSkeleton ? (
-              <div className="flex flex-col gap-2.5 border-t border-border pt-3.5">
+              <div className="flex flex-col gap-2 border-t border-border pt-2.5">
                 <Skeleton width={112} height={12} index={0} />
-                <Skeleton width="100%" height={34} index={1} />
-                <Skeleton width="88%" height={34} index={2} />
+                <Skeleton width="100%" height={30} index={1} />
+                <Skeleton width="88%" height={30} index={2} />
               </div>
             ) : hasWorkFacts ? (
-              <div className="flex flex-col gap-2.5 border-t border-border pt-3.5">
+              <div className="flex flex-col gap-2 border-t border-border pt-2.5">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-secondary">
                   Thông tin công tác
                 </div>
 
-                <dl className="flex flex-col gap-2">
+                <dl className="flex flex-col gap-1.5">
                   {departmentName ? (
-                    <div className="flex items-start gap-2.5">
+                    <div className="flex items-start gap-2">
                       <span className="ds-cv-fact-icon" aria-hidden="true">
                         <Building2 className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <dt className="text-[11px] font-medium text-secondary">Đơn vị</dt>
                         <dd
-                          className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-primary"
+                          className="line-clamp-2 text-[13px] font-semibold leading-snug text-primary"
                           title={
                             concurrentCount > 0
                               ? `${departmentName} (+${concurrentCount} kiêm nhiệm)`
@@ -455,7 +456,7 @@ export function MyEvaluationProfileSidebar({
                   ) : null}
 
                   {managerName ? (
-                    <div className="flex items-start gap-2.5">
+                    <div className="flex items-start gap-2">
                       <span className="ds-cv-fact-icon" data-tone="cyan" aria-hidden="true">
                         <UserCheck className="h-3.5 w-3.5" />
                       </span>
@@ -464,7 +465,7 @@ export function MyEvaluationProfileSidebar({
                           Quản lý trực tiếp
                         </dt>
                         <dd
-                          className="truncate text-[13.5px] font-semibold text-primary"
+                          className="truncate text-[13px] font-semibold text-primary"
                           title={managerName}
                         >
                           {managerName}
@@ -474,14 +475,14 @@ export function MyEvaluationProfileSidebar({
                   ) : null}
 
                   {email ? (
-                    <div className="flex items-start gap-2.5">
+                    <div className="flex items-start gap-2">
                       <span className="ds-cv-fact-icon" data-tone="orange" aria-hidden="true">
                         <Mail className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <dt className="text-[11px] font-medium text-secondary">Email</dt>
                         <dd
-                          className="truncate text-[13.5px] font-semibold text-primary"
+                          className="truncate text-[13px] font-semibold text-primary"
                           title={email}
                         >
                           {email}
@@ -518,7 +519,7 @@ export function MyEvaluationProfileSidebar({
                             />
                           </span>
                         </div>
-                        <div>
+                        <div className="min-w-0 max-w-full">
                           <EvaluationStatusBadge status={latestEvaluation.status} compact />
                         </div>
                       </div>
@@ -531,7 +532,7 @@ export function MyEvaluationProfileSidebar({
         </div>
 
         {/* Always-visible pinned action footer (never clipped on short viewports) */}
-        <div className="flex shrink-0 flex-col items-center gap-2 border-t border-border bg-surface px-5 py-3.5">
+        <div className="flex shrink-0 flex-col items-center gap-1.5 border-t border-border bg-surface px-4 py-2.5">
           <ProfileActions
             editableCount={editableCount}
             onMascotMoodChange={onMascotMoodChange}

@@ -93,6 +93,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
 
   const [companies, setCompanies] = useState<LookupOption[]>([]);
   const [departments, setDepartments] = useState<LookupOption[]>([]);
+  const [deptNameById, setDeptNameById] = useState<Record<string, string>>({});
   const [types, setTypes] = useState<EvaluationTypeOption[]>([]);
   const [fallbackPeriods, setFallbackPeriods] = useState<LookupOption[]>([]);
 
@@ -129,7 +130,16 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
     evaluationLookupApi
       .getDepartments(draft.companyId, level, ctrl.signal)
       .then((list) => {
-        if (!ctrl.signal.aborted) setDepartments(list);
+        if (!ctrl.signal.aborted) {
+          setDepartments(list);
+          if (list.length > 0) {
+            setDeptNameById((prev) => {
+              const next = { ...prev };
+              for (const d of list) next[d.id] = d.name;
+              return next;
+            });
+          }
+        }
       })
       .catch((err) => {
         if (!isAbortError(err) && !ctrl.signal.aborted) setDepartments([]);
@@ -165,6 +175,11 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
+      const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+        return;
+      }
       setItems(res.items);
       setTotal(res.total);
     } catch (err) {
@@ -235,7 +250,10 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       });
     }
     if (isHr && applied.departmentId) {
-      const name = departments.find((d) => d.id === applied.departmentId)?.name ?? applied.departmentId;
+      const name =
+        departments.find((d) => d.id === applied.departmentId)?.name ??
+        deptNameById[applied.departmentId] ??
+        applied.departmentId;
       chips.push({
         key: "departmentId",
         label: `Phòng ban: ${name}`,
@@ -259,7 +277,11 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       });
     }
     if (isHr && applied.periodId) {
-      const name = periodOptions.find((p) => p.value === applied.periodId)?.label ?? applied.periodId;
+      const name =
+        periodOptions.find((p) => p.value === applied.periodId)?.label ??
+        fallbackPeriods.find((p) => p.id === applied.periodId)?.name ??
+        types.flatMap((t) => t.periods).find((p) => p.id === applied.periodId)?.name ??
+        applied.periodId;
       chips.push({
         key: "periodId",
         label: `Kỳ: ${name}`,
@@ -293,14 +315,14 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       });
     }
     return chips;
-  }, [applied, companies, departments, isHr, periodOptions, types]);
+  }, [applied, companies, departments, deptNameById, fallbackPeriods, isHr, periodOptions, types]);
 
   const columns = useMemo<TableColumn<ReviewedEvaluationDto>[]>(
     () => [
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(2.1, { minWidth: 220 }),
+        width: proportional(1.9, { minWidth: 180 }),
         renderCell: (row) => (
           <UserIdentityCell
             name={row.employeeName}
@@ -312,19 +334,23 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "period",
         header: "Kỳ đánh giá",
-        width: proportional(1.25, { minWidth: 165 }),
+        width: proportional(1.0, { minWidth: 118 }),
         renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} />,
       },
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(208),
-        renderCell: (row) => <EvaluationStatusBadge status={row.status} compact />,
+        width: pixel(164),
+        renderCell: (row) => (
+          <div className="min-w-0 max-w-full">
+            <EvaluationStatusBadge status={row.status} compact />
+          </div>
+        ),
       },
       {
         key: "approvedDate",
         header: "Người & Ngày xử lý",
-        width: proportional(1.25, { minWidth: 170 }),
+        width: proportional(1.15, { minWidth: 132 }),
         renderCell: (row) => (
           <ApproverTimeCell
             name={row.approverName}
@@ -335,7 +361,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "scores",
         header: "Điểm đánh giá",
-        width: pixel(172),
+        width: pixel(128),
         align: "center",
         renderCell: (row) => (
           <ScorePairCell
@@ -349,14 +375,14 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "band",
         header: "Xếp loại",
-        width: pixel(112),
+        width: pixel(80),
         align: "center",
         renderCell: (row) => <BandBadge band={row.band} />,
       },
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(128),
+        width: pixel(88),
         align: "end",
         renderCell: (row) => (
           <AppButton
@@ -377,35 +403,24 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       <PageHeader
         artwork="evaluation"
         icon={<FileCheck2 className="h-5 w-5" />}
-        eyebrow={isHr ? "Nhân sự (HR)" : "Quản lý trực tiếp"}
         title={isHr ? "Hồ sơ HR đã xử lý" : "Hồ sơ quản lý đã xử lý"}
-        description="Tra cứu lịch sử các bản đánh giá KPI đã phê duyệt hoặc trả lại, kèm điểm số, xếp loại và lý do."
+        description="Tra cứu bản đánh giá KPI đã phê duyệt hoặc trả lại, kèm điểm số và xếp loại."
         actions={
           <AppButton
             label="Làm mới"
             variant="secondary"
+            size="sm"
             icon={<RefreshCw className="h-4 w-4" />}
             onClick={() => setReloadTick((t) => t + 1)}
           />
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <StatusFilterTabs
-          label="Lọc kết quả xử lý"
-          items={STATUS_TAB_OPTIONS}
-          value={applied.status}
-          onChange={handleStatusTabChange}
-        />
-        <span className="text-sm text-secondary">
-          Tổng số <strong className="font-semibold text-primary">{total}</strong> hồ sơ
-        </span>
-      </div>
-
       <FilterBar
+        defaultAdvancedOpen={false}
         primaryControls={
           <>
-            <div className="min-w-[220px] flex-1">
+            <div className="min-w-[200px] flex-1">
               <AppTextInput
                 label="Tìm kiếm"
                 value={draft.keyword}
@@ -416,7 +431,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
                 onEnter={handleApply}
               />
             </div>
-            <div className="w-full sm:w-[220px]">
+            <div className="w-full sm:w-[204px]">
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
@@ -425,19 +440,6 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
                 }
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
                 placeholder="Tất cả công ty"
-              />
-            </div>
-            <div className="w-full sm:w-[200px]">
-              <AppSelect
-                label="Sắp xếp"
-                value={sortBy}
-                onChange={(next) => {
-                  setSortBy(next || "date_desc");
-                  setPage(1);
-                }}
-                options={SORT_OPTIONS}
-                hasClear={false}
-                hasSearch={false}
               />
             </div>
           </>
@@ -507,6 +509,36 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
         onRetry={() => setReloadTick((t) => t + 1)}
         emptyTitle="Chưa có hồ sơ đã xử lý"
         emptyDescription="Không tìm thấy bản đánh giá nào khớp với điều kiện lọc hiện tại."
+        headerSlot={
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <StatusFilterTabs
+                label="Lọc kết quả xử lý"
+                items={STATUS_TAB_OPTIONS}
+                value={applied.status}
+                onChange={handleStatusTabChange}
+              />
+              <span className="text-xs text-secondary">
+                Tổng số <strong className="font-semibold text-primary tabular-nums">{total}</strong> hồ sơ
+              </span>
+            </div>
+            <div className="w-full sm:w-[184px]">
+              <AppSelect
+                label="Sắp xếp"
+                isLabelHidden
+                size="sm"
+                value={sortBy}
+                onChange={(next) => {
+                  setSortBy(next || "date_desc");
+                  setPage(1);
+                }}
+                options={SORT_OPTIONS}
+                hasClear={false}
+                hasSearch={false}
+              />
+            </div>
+          </div>
+        }
         pagination={{
           page,
           pageSize,

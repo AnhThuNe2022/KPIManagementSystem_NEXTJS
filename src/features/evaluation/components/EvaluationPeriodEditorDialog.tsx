@@ -266,11 +266,21 @@ export function EvaluationPeriodEditorDialog({
     }));
   }, [draft.templateIds, templateOptions]);
 
+  const clearErrors = (...fields: string[]) => {
+    setErrors((prev) => {
+      if (!fields.some((field) => field in prev)) return prev;
+      const next = { ...prev };
+      for (const field of fields) delete next[field];
+      return next;
+    });
+  };
+
   const removeTemplateId = (idToRemove: number) => {
     setDraft((p) => ({
       ...p,
       templateIds: p.templateIds.filter((id) => id !== idToRemove),
     }));
+    clearErrors("templateIds");
   };
 
   return (
@@ -328,7 +338,10 @@ export function EvaluationPeriodEditorDialog({
                 <AppTextInput
                   label="Tên kỳ đánh giá"
                   value={draft.name}
-                  onChange={(v) => setDraft((p) => ({ ...p, name: v }))}
+                  onChange={(v) => {
+                    setDraft((p) => ({ ...p, name: v }));
+                    clearErrors("name");
+                  }}
                   placeholder="Ví dụ: Đánh giá mức độ hoàn thành công việc tháng 11/2026"
                   isRequired
                   error={errors.name}
@@ -339,14 +352,15 @@ export function EvaluationPeriodEditorDialog({
                     label="Loại kỳ"
                     options={PERIOD_TYPE_OPTIONS}
                     value={draft.periodType}
-                    onChange={(v) =>
+                    onChange={(v) => {
                       setDraft((p) => ({
                         ...p,
                         periodType: v || "Month",
                         month: v === "Month" ? (p.month ?? new Date().getMonth() + 1) : null,
                         quarter: v === "Quarter" ? (p.quarter ?? 1) : null,
-                      }))
-                    }
+                      }));
+                      clearErrors("periodType", "month", "quarter");
+                    }}
                     hasClear={false}
                     isRequired
                     error={errors.periodType}
@@ -356,9 +370,10 @@ export function EvaluationPeriodEditorDialog({
                     label="Loại đánh giá"
                     options={typeOptions}
                     value={draft.evaluationTypeId ? String(draft.evaluationTypeId) : ""}
-                    onChange={(v) =>
-                      setDraft((p) => ({ ...p, evaluationTypeId: v ? Number(v) : null }))
-                    }
+                    onChange={(v) => {
+                      setDraft((p) => ({ ...p, evaluationTypeId: v ? Number(v) : null }));
+                      clearErrors("evaluationTypeId");
+                    }}
                     placeholder="Chọn loại đánh giá..."
                     isRequired
                     error={errors.evaluationTypeId}
@@ -383,7 +398,10 @@ export function EvaluationPeriodEditorDialog({
                   <AppNumberInput
                     label="Năm"
                     value={draft.year}
-                    onChange={(v) => setDraft((p) => ({ ...p, year: v }))}
+                    onChange={(v) => {
+                      setDraft((p) => ({ ...p, year: v }));
+                      clearErrors("year");
+                    }}
                     min={1}
                     max={9999}
                     error={errors.year}
@@ -393,7 +411,10 @@ export function EvaluationPeriodEditorDialog({
                     <AppNumberInput
                       label="Tháng"
                       value={draft.month}
-                      onChange={(v) => setDraft((p) => ({ ...p, month: v }))}
+                      onChange={(v) => {
+                        setDraft((p) => ({ ...p, month: v }));
+                        clearErrors("month");
+                      }}
                       min={1}
                       max={12}
                       error={errors.month}
@@ -402,7 +423,10 @@ export function EvaluationPeriodEditorDialog({
                     <AppNumberInput
                       label="Quý"
                       value={draft.quarter}
-                      onChange={(v) => setDraft((p) => ({ ...p, quarter: v }))}
+                      onChange={(v) => {
+                        setDraft((p) => ({ ...p, quarter: v }));
+                        clearErrors("quarter");
+                      }}
                       min={1}
                       max={4}
                       error={errors.quarter}
@@ -422,14 +446,20 @@ export function EvaluationPeriodEditorDialog({
                   <AppDateInput
                     label="Bắt đầu"
                     value={draft.startDate ?? ""}
-                    onChange={(v) => setDraft((p) => ({ ...p, startDate: v || null }))}
+                    onChange={(v) => {
+                      setDraft((p) => ({ ...p, startDate: v || null }));
+                      clearErrors("endDate");
+                    }}
                   />
 
                   <AppDateInput
                     label="Kết thúc"
                     value={draft.endDate ?? ""}
                     min={draft.startDate ?? undefined}
-                    onChange={(v) => setDraft((p) => ({ ...p, endDate: v || null }))}
+                    onChange={(v) => {
+                      setDraft((p) => ({ ...p, endDate: v || null }));
+                      clearErrors("endDate");
+                    }}
                     error={errors.endDate}
                   />
                 </div>
@@ -471,12 +501,13 @@ export function EvaluationPeriodEditorDialog({
                   isLabelHidden
                   options={templateOptions}
                   value={draft.templateIds.map(String)}
-                  onChange={(vals) =>
+                  onChange={(vals) => {
                     setDraft((p) => ({
                       ...p,
                       templateIds: vals.map(Number).filter((n) => Number.isFinite(n) && n > 0),
-                    }))
-                  }
+                    }));
+                    clearErrors("templateIds");
+                  }}
                   placeholder="Tìm & chọn biểu mẫu..."
                   isRequired
                   error={errors.templateIds}

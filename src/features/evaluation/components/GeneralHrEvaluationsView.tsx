@@ -129,6 +129,7 @@ export function GeneralHrEvaluationsView() {
   // Lookups
   const [companies, setCompanies] = useState<LookupOption[]>([]);
   const [departments, setDepartments] = useState<LookupOption[]>([]);
+  const [deptNameById, setDeptNameById] = useState<Record<string, string>>({});
   const [reviewers, setReviewers] = useState<ReviewerOption[]>([]);
   const [types, setTypes] = useState<EvaluationTypeOption[]>([]);
   const [fallbackPeriods, setFallbackPeriods] = useState<LookupOption[]>([]);
@@ -190,7 +191,15 @@ export function GeneralHrEvaluationsView() {
       .getAll(draft.companyId, { signal: ctrl.signal })
       .then((list) => {
         if (!ctrl.signal.aborted) {
-          setDepartments(list.map((d) => ({ id: String(d.id), name: d.name })));
+          const mapped = list.map((d) => ({ id: String(d.id), name: d.name }));
+          setDepartments(mapped);
+          if (mapped.length > 0) {
+            setDeptNameById((prev) => {
+              const next = { ...prev };
+              for (const d of mapped) next[d.id] = d.name;
+              return next;
+            });
+          }
         }
       })
       .catch((err) => {
@@ -226,8 +235,17 @@ export function GeneralHrEvaluationsView() {
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
+      const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+        return;
+      }
       setItems(res.items);
       setTotal(res.total);
+      setTrackedEval((prev) => {
+        if (!prev) return prev;
+        return res.items.find((row) => row.id === prev.id) ?? prev;
+      });
     } catch (err) {
       if (isAbortError(err) || ctrl.signal.aborted) return;
       setError(getErrorMessage(err, "Không thể tải danh sách bản đánh giá toàn hệ thống."));
@@ -315,19 +333,60 @@ export function GeneralHrEvaluationsView() {
     exportCtrlRef.current = ctrl;
     setExportState({
       active: true,
-      progress: 25,
-      label: "Đang tải toàn bộ dữ liệu theo bộ lọc...",
+      progress: 10,
+      label: "Đang tải dữ liệu theo bộ lọc...",
     });
 
     try {
-      const allData = await generalHrEvaluationApi.getPaged({
-        page: 1,
-        pageSize: Math.max(total, 100),
-        filters: applied,
-        signal: ctrl.signal,
-      });
+      const EXPORT_PAGE_SIZE = 200;
+      const MAX_EXPORT_PAGES = 500;
+      const allItems: GeneralHrEvaluationDto[] = [];
+      const seenIds = new Set<number>();
+      let currentPage = 1;
+      let expectedTotal = total;
+
+      while (currentPage <= MAX_EXPORT_PAGES) {
+        if (ctrl.signal.aborted) return;
+        const pageData = await generalHrEvaluationApi.getPaged({
+          page: currentPage,
+          pageSize: EXPORT_PAGE_SIZE,
+          filters: applied,
+          signal: ctrl.signal,
+        });
+        if (ctrl.signal.aborted) return;
+
+        expectedTotal = pageData.total;
+        if (pageData.items.length === 0) break;
+
+        let added = 0;
+        for (const item of pageData.items) {
+          if (!seenIds.has(item.id)) {
+            seenIds.add(item.id);
+            allItems.push(item);
+            added += 1;
+          }
+        }
+        if (added === 0) break;
+
+        const progress =
+          expectedTotal > 0
+            ? Math.min(65, Math.max(15, Math.round((allItems.length / expectedTotal) * 65)))
+            : 65;
+        setExportState({
+          active: true,
+          progress,
+          label:
+            expectedTotal > 0
+              ? `Đang tải dữ liệu (${allItems.length}/${expectedTotal} hồ sơ)...`
+              : `Đang tải dữ liệu (${allItems.length} hồ sơ)...`,
+        });
+
+        if (allItems.length >= expectedTotal) break;
+        currentPage += 1;
+      }
+
       if (ctrl.signal.aborted) return;
-      if (allData.items.length === 0) {
+      if (allItems.length === 0) {
         showToast("warning", "Không có bản đánh giá nào để xuất Excel.");
         setExportState({ active: false, progress: 0, label: "" });
         return;
@@ -335,10 +394,10 @@ export function GeneralHrEvaluationsView() {
 
       setExportState({
         active: true,
-        progress: 70,
-        label: `Đang tạo tệp Excel (${allData.items.length} hồ sơ)...`,
+        progress: 75,
+        label: `Đang tạo tệp Excel (${allItems.length} hồ sơ)...`,
       });
-      const filename = await exportEvaluationsApi.downloadListExcel(allData.items, ctrl.signal);
+      const filename = await exportEvaluationsApi.downloadListExcel(allItems, ctrl.signal);
       if (ctrl.signal.aborted) return;
 
       setExportState({ active: true, progress: 100, label: `Đã tải xuống ${filename}` });
@@ -362,6 +421,7 @@ export function GeneralHrEvaluationsView() {
     if (applied.reviewerId) count++;
     if (applied.typeId) count++;
     if (applied.periodId) count++;
+    if (applied.sortOrder !== "desc") count++;
     return count;
   }, [applied]);
 
@@ -391,7 +451,10 @@ export function GeneralHrEvaluationsView() {
       });
     }
     if (applied.departmentId) {
-      const name = departments.find((d) => d.id === applied.departmentId)?.name ?? applied.departmentId;
+      const name =
+        departments.find((d) => d.id === applied.departmentId)?.name ??
+        deptNameById[applied.departmentId] ??
+        applied.departmentId;
       chips.push({
         key: "departmentId",
         label: `Phòng ban: ${name}`,
@@ -427,7 +490,11 @@ export function GeneralHrEvaluationsView() {
       });
     }
     if (applied.periodId) {
-      const name = periodOptions.find((p) => p.value === applied.periodId)?.label ?? applied.periodId;
+      const name =
+        periodOptions.find((p) => p.value === applied.periodId)?.label ??
+        fallbackPeriods.find((p) => p.id === applied.periodId)?.name ??
+        types.flatMap((t) => t.periods).find((p) => p.id === applied.periodId)?.name ??
+        applied.periodId;
       chips.push({
         key: "periodId",
         label: `Kỳ: ${name}`,
@@ -449,15 +516,26 @@ export function GeneralHrEvaluationsView() {
         },
       });
     }
+    if (applied.sortOrder === "asc") {
+      chips.push({
+        key: "sortOrder",
+        label: "Sắp xếp: Cũ nhất trước",
+        onRemove: () => {
+          setDraft((p) => ({ ...p, sortOrder: "desc" }));
+          setApplied((p) => ({ ...p, sortOrder: "desc" }));
+          setPage(1);
+        },
+      });
+    }
     return chips;
-  }, [applied, companies, departments, periodOptions, reviewers, types]);
+  }, [applied, companies, departments, deptNameById, fallbackPeriods, periodOptions, reviewers, types]);
 
   const columns = useMemo<TableColumn<GeneralHrEvaluationDto>[]>(
     () => [
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(2),
+        width: proportional(1.8, { minWidth: 164 }),
         renderCell: (row) => (
           <UserIdentityCell
             name={row.name}
@@ -468,18 +546,23 @@ export function GeneralHrEvaluationsView() {
       {
         key: "companyDept",
         header: "Đơn vị / Phòng ban",
-        width: proportional(1.6),
+        width: proportional(1.25, { minWidth: 124 }),
         renderCell: (row) => (
-          <div className="flex flex-col gap-0.5 min-w-0">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} />
-            <span className="truncate text-xs text-secondary">{row.departmentName || "—"}</span>
+            <span
+              className="truncate text-xs text-secondary"
+              title={row.departmentName ?? undefined}
+            >
+              {row.departmentName || "—"}
+            </span>
           </div>
         ),
       },
       {
         key: "periodTemplate",
         header: "Kỳ & Biểu mẫu",
-        width: proportional(1.6, { minWidth: 185 }),
+        width: proportional(1.3, { minWidth: 132 }),
         renderCell: (row) => (
           <PeriodBadgeCell label={row.period} sublabel={row.templateName} />
         ),
@@ -487,9 +570,14 @@ export function GeneralHrEvaluationsView() {
       {
         key: "manager",
         header: "Quản lý trực tiếp",
-        width: proportional(1.2),
+        width: proportional(1.0, { minWidth: 104 }),
         renderCell: (row) => (
-          <span className="text-sm font-medium text-primary">{row.strDirectManager || "—"}</span>
+          <span
+            className="block truncate text-sm font-medium text-primary"
+            title={row.strDirectManager ?? undefined}
+          >
+            {row.strDirectManager || "—"}
+          </span>
         ),
       },
       ...(!isTrackingOpen
@@ -497,7 +585,7 @@ export function GeneralHrEvaluationsView() {
             {
               key: "submitDate",
               header: "Ngày nộp",
-              width: pixel(172),
+              width: pixel(120),
               renderCell: (row: GeneralHrEvaluationDto) => (
                 <ApproverTimeCell timestamp={formatDateTime(row.submitDate)} />
               ),
@@ -507,18 +595,22 @@ export function GeneralHrEvaluationsView() {
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(212),
-        renderCell: (row) => <EvaluationStatusBadge status={row.status} compact />,
+        width: pixel(154),
+        renderCell: (row) => (
+          <div className="min-w-0 max-w-full">
+            <EvaluationStatusBadge status={row.status} compact />
+          </div>
+        ),
       },
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(198),
+        width: pixel(130),
         align: "end",
         renderCell: (row) => {
           const isCurrentTracked = isTrackingOpen && trackedEval?.id === row.id;
           return (
-            <div className="flex flex-nowrap items-center justify-end gap-1.5">
+            <div className="flex flex-nowrap items-center justify-end gap-1">
               <AppButton
                 label="Theo dõi"
                 variant={isCurrentTracked ? "primary" : "secondary"}
@@ -588,9 +680,9 @@ export function GeneralHrEvaluationsView() {
 
   const trackingPanel = (
     <div ref={trackingPanelRef}>
-    <Card padding={4} elevation="low">
-      <div className="flex flex-col gap-3.5">
-        <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
+    <Card padding={3} elevation="low">
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-start justify-between gap-2 border-b border-border pb-2.5">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-accent">
               <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -633,9 +725,11 @@ export function GeneralHrEvaluationsView() {
         ) : (
           <>
             <div className="ds-track-summary flex flex-col gap-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <CompanyChip companyCode={trackedEval.companyCode} />
-                <EvaluationStatusBadge status={trackedEval.status} compact />
+                <div className="min-w-0 max-w-full">
+                  <EvaluationStatusBadge status={trackedEval.status} compact />
+                </div>
               </div>
               {trackedEval.submitDate ? (
                 <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2 text-xs">
@@ -754,14 +848,14 @@ export function GeneralHrEvaluationsView() {
       <PageHeader
         artwork="evaluation"
         icon={<ClipboardCheck className="h-5 w-5" />}
-        eyebrow="Quản trị nhân sự (HR)"
         title="Danh sách đánh giá toàn hệ thống"
-        description="Theo dõi tiến độ phê duyệt KPI, lọc đa điều kiện, điều chỉnh trạng thái và xuất báo cáo Excel."
+        description="Theo dõi tiến độ phê duyệt KPI, lọc đa điều kiện, đổi trạng thái và xuất Excel."
         actions={
           <>
             <AppButton
               label={isTrackingOpen ? "Ẩn theo dõi" : "Mở theo dõi"}
               variant="secondary"
+              size="sm"
               icon={
                 isTrackingOpen ? (
                   <PanelRightClose className="h-4 w-4" />
@@ -774,6 +868,7 @@ export function GeneralHrEvaluationsView() {
             <AppButton
               label="Xuất Excel"
               variant="secondary"
+              size="sm"
               icon={<Download className="h-4 w-4" />}
               isLoading={exportState.active}
               isDisabled={exportState.active || total === 0}
@@ -782,6 +877,7 @@ export function GeneralHrEvaluationsView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
@@ -798,9 +894,10 @@ export function GeneralHrEvaluationsView() {
       ) : null}
 
       <FilterBar
+        defaultAdvancedOpen={false}
         primaryControls={
           <>
-            <div className="w-full sm:min-w-[200px] sm:flex-1">
+            <div className="w-full sm:min-w-[180px] sm:flex-[1.2_1_180px]">
               <AppTextInput
                 label="Tìm kiếm"
                 value={draft.keyword}
@@ -811,7 +908,7 @@ export function GeneralHrEvaluationsView() {
                 onEnter={handleApply}
               />
             </div>
-            <div className="w-full sm:w-[210px]">
+            <div className="w-full sm:w-[176px] xl:w-[200px]">
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
@@ -822,25 +919,13 @@ export function GeneralHrEvaluationsView() {
                 placeholder="Tất cả công ty"
               />
             </div>
-            <div className="w-full sm:w-[250px]">
+            <div className="w-full sm:w-[200px] xl:w-[230px]">
               <AppMultiSelect
                 label="Trạng thái"
                 value={draft.statuses}
                 onChange={(statuses) => setDraft((p) => ({ ...p, statuses }))}
                 options={STATUS_FILTER_OPTIONS}
                 placeholder="Tất cả trạng thái (9)"
-              />
-            </div>
-            <div className="w-full sm:w-[170px]">
-              <AppSelect
-                label="Sắp xếp"
-                value={draft.sortOrder}
-                onChange={(val) =>
-                  setDraft((p) => ({ ...p, sortOrder: val === "asc" ? "asc" : "desc" }))
-                }
-                options={SORT_OPTIONS}
-                hasClear={false}
-                hasSearch={false}
               />
             </div>
           </>
@@ -880,6 +965,16 @@ export function GeneralHrEvaluationsView() {
               options={periodOptions}
               placeholder="Tất cả kỳ đánh giá"
             />
+            <AppSelect
+              label="Sắp xếp"
+              value={draft.sortOrder}
+              onChange={(val) =>
+                setDraft((p) => ({ ...p, sortOrder: val === "asc" ? "asc" : "desc" }))
+              }
+              options={SORT_OPTIONS}
+              hasClear={false}
+              hasSearch={false}
+            />
           </>
         }
         advancedActiveCount={advancedActiveCount}
@@ -891,6 +986,7 @@ export function GeneralHrEvaluationsView() {
 
       <MasterDetailFrame
         isDetailOpen={isTrackingOpen}
+        detailWidth="lg:w-[320px] xl:w-[336px] 2xl:w-[380px]"
         main={
           <>
             <div className={!isLoading && !error && items.length > 0 ? "hidden md:block" : "block"}>

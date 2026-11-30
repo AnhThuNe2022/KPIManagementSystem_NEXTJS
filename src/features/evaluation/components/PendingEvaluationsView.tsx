@@ -44,51 +44,51 @@ const EMPTY_FILTERS: PendingEvaluationFilters = {
 };
 
 const SORT_OPTIONS: SelectOption[] = [
-  { value: "submittedDate_desc", label: "Ngày nộp: Mới nhất" },
-  { value: "submittedDate_asc", label: "Ngày nộp: Cũ nhất" },
-  { value: "employee_asc", label: "Nhân viên: A → Z" },
-  { value: "employee_desc", label: "Nhân viên: Z → A" },
+  { value: "submittedDate_desc", label: "Mới nhất" },
+  { value: "submittedDate_asc", label: "Cũ nhất" },
+  { value: "employee_asc", label: "Tên: A → Z" },
+  { value: "employee_desc", label: "Tên: Z → A" },
 ];
 
 function QueueSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-5 @[980px]/pending:grid-cols-[minmax(340px,38%)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-3.5 @[900px]/pending:grid-cols-[minmax(324px,35%)_minmax(0,1fr)] @[1220px]/pending:grid-cols-[380px_minmax(0,1fr)]">
       <div className="ds-inbox-panel overflow-hidden">
-        <div className="ds-eval-list-head flex items-center justify-between px-4 py-3">
-          <Skeleton width={132} height={18} index={0} />
-          <Skeleton width={64} height={18} index={1} />
+        <div className="ds-eval-list-head flex items-center justify-between px-3 py-2.5">
+          <Skeleton width={124} height={16} index={0} />
+          <Skeleton width={116} height={28} index={1} />
         </div>
         <div className="divide-y divide-border">
           {Array.from({ length: 5 }).map((_, idx) => (
-            <div key={idx} className="flex items-start gap-3 px-4 py-3.5">
-              <Skeleton width={36} height={36} radius="rounded" index={idx * 2} />
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Skeleton width="72%" height={16} index={idx * 2 + 1} />
+            <div key={idx} className="flex items-start gap-2.5 px-3 py-2.5">
+              <Skeleton width={32} height={32} radius="rounded" index={idx * 2} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <Skeleton width="72%" height={15} index={idx * 2 + 1} />
                 <Skeleton width="54%" height={12} index={idx * 2 + 2} />
-                <Skeleton width="42%" height={18} radius="rounded" index={idx * 2 + 2} />
+                <Skeleton width="46%" height={16} radius="rounded" index={idx * 2 + 2} />
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="ds-inbox-panel hidden flex-col gap-5 p-5 @[980px]/pending:flex">
-        <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
+      <div className="ds-inbox-panel hidden flex-col gap-4 p-4 @[900px]/pending:flex">
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <Skeleton width={42} height={42} radius="rounded" index={0} />
-            <div className="flex flex-col gap-2">
-              <Skeleton width={180} height={18} index={1} />
-              <Skeleton width={140} height={13} index={2} />
+            <Skeleton width={36} height={36} radius="rounded" index={0} />
+            <div className="flex flex-col gap-1.5">
+              <Skeleton width={170} height={16} index={1} />
+              <Skeleton width={130} height={12} index={2} />
             </div>
           </div>
-          <Skeleton width={120} height={26} radius="rounded" index={2} />
+          <Skeleton width={120} height={24} radius="rounded" index={2} />
         </div>
-        <div className="grid grid-cols-3 gap-3">
-          <Skeleton width="100%" height={76} radius={3} index={0} />
-          <Skeleton width="100%" height={76} radius={3} index={1} />
-          <Skeleton width="100%" height={76} radius={3} index={2} />
+        <div className="grid grid-cols-3 gap-2.5">
+          <Skeleton width="100%" height={64} radius={3} index={0} />
+          <Skeleton width="100%" height={64} radius={3} index={1} />
+          <Skeleton width="100%" height={64} radius={3} index={2} />
         </div>
-        <Skeleton width="100%" height={160} radius={3} index={1} />
+        <Skeleton width="100%" height={140} radius={3} index={1} />
       </div>
     </div>
   );
@@ -108,6 +108,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
 
   const [companies, setCompanies] = useState<LookupOption[]>([]);
   const [departments, setDepartments] = useState<LookupOption[]>([]);
+  const [deptNameById, setDeptNameById] = useState<Record<string, string>>({});
   const [periods, setPeriods] = useState<LookupOption[]>([]);
   const [evaluationTypes, setEvaluationTypes] = useState<EvaluationTypeOption[]>([]);
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -132,7 +133,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     const el = workspaceRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const sync = () => {
-      const wide = el.clientWidth >= 980;
+      const wide = el.clientWidth >= 900;
       setIsSplitMode(wide);
       if (wide) setMobileDetailKey(null);
     };
@@ -182,7 +183,16 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     evaluationLookupApi
       .getDepartments(filters.companyId, level, ctrl.signal)
       .then((list) => {
-        if (!ctrl.signal.aborted) setDepartments(list);
+        if (!ctrl.signal.aborted) {
+          setDepartments(list);
+          if (list.length > 0) {
+            setDeptNameById((prev) => {
+              const next = { ...prev };
+              for (const d of list) next[d.id] = d.name;
+              return next;
+            });
+          }
+        }
       })
       .catch(() => {
         if (!ctrl.signal.aborted) setDepartments([]);
@@ -377,7 +387,8 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     let completed = 0;
     let firstError: string | null = null;
 
-    for (const target of rejectTargets) {
+    for (let idx = 0; idx < rejectTargets.length; idx += 1) {
+      const target = rejectTargets[idx];
       try {
         await pendingEvaluationApi.rejectOne({
           id: target.id,
@@ -387,10 +398,20 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
         });
         completed += 1;
       } catch (cause) {
-        remaining.push(target);
+        const isAuthError =
+          cause instanceof ApiRequestError &&
+          (cause.status === 401 || cause.status === 403 || cause.code === "UNAUTHORIZED");
         if (!firstError) {
           firstError = getErrorMessage(cause, "Không thể từ chối hồ sơ.");
         }
+        if (isAuthError) {
+          if (cause instanceof ApiRequestError && (cause.status === 401 || cause.code === "UNAUTHORIZED")) {
+            setUnauthorized(true);
+          }
+          remaining.push(...rejectTargets.slice(idx));
+          break;
+        }
+        remaining.push(target);
       }
     }
 
@@ -479,7 +500,9 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     }
     if (applied.departmentId) {
       const name =
-        departments.find((d) => d.id === applied.departmentId)?.name ?? applied.departmentId;
+        departments.find((d) => d.id === applied.departmentId)?.name ??
+        deptNameById[applied.departmentId] ??
+        applied.departmentId;
       chips.push({
         key: "dept",
         label: `Phòng ban: ${name}`,
@@ -492,7 +515,10 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       });
     }
     if (applied.periodId) {
-      const name = periods.find((p) => p.id === applied.periodId)?.name ?? applied.periodId;
+      const name =
+        periods.find((p) => p.id === applied.periodId)?.name ??
+        evaluationTypes.flatMap((t) => t.periods).find((p) => p.id === applied.periodId)?.name ??
+        applied.periodId;
       chips.push({
         key: "period",
         label: `Kỳ: ${name}`,
@@ -505,7 +531,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       });
     }
     return chips;
-  }, [applied, companies, departments, periods]);
+  }, [applied, companies, departments, deptNameById, evaluationTypes, periods]);
 
   const loginNextPath = hr ? "/hr/pending" : "/manager/pending";
   const isInitialLoading = loading && snapshot === null;
@@ -515,12 +541,11 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       <PageHeader
         artwork="evaluation"
         icon={<ClipboardList className="h-5 w-5" />}
-        eyebrow={hr ? "Nhân sự rà soát" : "Đánh giá nhân sự"}
         title={hr ? "Danh sách chờ nhận xét" : "Danh sách NS chờ đánh giá"}
         description={
           hr
-            ? "Chọn từng hồ sơ ở cột trái để xem nhanh lịch sử phê duyệt và xử lý ngay bên phải."
-            : "Rà soát hàng chờ đánh giá theo kiểu hộp thư — bấm chọn nhân sự để xem tiến trình và xử lý trực tiếp."
+            ? "Chọn hồ sơ bên trái để rà soát lịch sử phê duyệt và xử lý trực tiếp."
+            : "Chọn nhân sự bên trái để xem tiến trình phê duyệt và xử lý trực tiếp."
         }
         actions={
           <AppButton
@@ -541,6 +566,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       <FilterBar
         advancedOpen={advancedOpen}
         onAdvancedOpenChange={setAdvancedOpen}
+        defaultAdvancedOpen={false}
         isDirty={isDirty}
         isApplyDisabled={hrPeriodRequiredMissing && availablePeriods.length === 0}
         onApply={handleApply}
@@ -549,7 +575,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
         advancedActiveCount={(filters.typeId ? 1 : 0) + (filters.periodId ? 1 : 0)}
         primaryControls={
           <>
-            <div className="min-w-[220px] flex-1">
+            <div className="min-w-[180px] flex-[1.35_1_180px]">
               <AppTextInput
                 label="Tìm kiếm"
                 type="search"
@@ -562,7 +588,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
                 hasClear
               />
             </div>
-            <div className="w-full sm:w-48">
+            <div className="w-full sm:w-[168px] lg:w-[184px]">
               <AppSelect
                 label="Công ty"
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
@@ -571,7 +597,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
                 placeholder="Tất cả công ty"
               />
             </div>
-            <div className="w-full sm:w-48">
+            <div className="w-full sm:w-[168px] lg:w-[184px]">
               <AppSelect
                 label="Phòng ban"
                 options={departments.map((d) => ({ value: d.id, label: d.name }))}
@@ -580,19 +606,6 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
                 isDisabled={!filters.companyId || deptLoading}
                 disabledMessage="Chọn công ty trước"
                 placeholder={deptLoading ? "Đang tải..." : "Tất cả phòng ban"}
-              />
-            </div>
-            <div className="w-full sm:w-44">
-              <AppSelect
-                label="Sắp xếp"
-                options={SORT_OPTIONS}
-                value={sortBy}
-                onChange={(v) => {
-                  setSortBy(v || "submittedDate_desc");
-                  setPage(1);
-                }}
-                hasClear={false}
-                hasSearch={false}
               />
             </div>
           </>
@@ -667,8 +680,8 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
             ) : null}
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 items-start gap-5 @[980px]/pending:grid-cols-[minmax(340px,38%)_minmax(0,1fr)] @[1280px]/pending:grid-cols-[420px_minmax(0,1fr)]">
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 items-start gap-3.5 @[900px]/pending:grid-cols-[minmax(324px,35%)_minmax(0,1fr)] @[1220px]/pending:grid-cols-[380px_minmax(0,1fr)]">
               {/* LEFT PANE: Scrollable Approval Queue */}
               <PendingQueueList
                 items={visibleItems}
@@ -688,12 +701,18 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
                   setActiveKey(key);
                   if (!isSplitMode) setMobileDetailKey(key);
                 }}
+                sortBy={sortBy}
+                sortOptions={SORT_OPTIONS}
+                onSortChange={(v) => {
+                  setSortBy(v || "submittedDate_desc");
+                  setPage(1);
+                }}
               />
 
-              {/* RIGHT PANE: Always-Open Review Dossier (Desktop >=980px) */}
+              {/* RIGHT PANE: Always-Open Review Dossier (Desktop >=900px) */}
               <section
                 aria-label="Chi tiết hồ sơ đang chọn"
-                className="hidden min-w-0 @[980px]/pending:block @[980px]/pending:h-[min(calc(100dvh-220px),680px)]"
+                className="hidden min-w-0 @[900px]/pending:block @[900px]/pending:h-[min(calc(100dvh-224px),700px)] @[900px]/pending:min-h-[420px]"
               >
                 {activeItem ? (
                   <PendingReviewDetailPane

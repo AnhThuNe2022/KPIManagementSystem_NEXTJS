@@ -2,12 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Building2,
-  Calendar,
   Download,
   Eye,
   FileSpreadsheet,
-  Layers,
   RefreshCw,
 } from "lucide-react";
 import {
@@ -19,7 +16,6 @@ import {
   ExportProgressBar,
   FilterBar,
   InlineErrorBanner,
-  MetricStrip,
   PageFrame,
   PageHeader,
   PeriodBadgeCell,
@@ -188,12 +184,26 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
         progress: 55,
         label: `Đang tổng hợp ${totalEvalCount} hồ sơ chi tiết...`,
       });
+      const effectiveCompanyIds =
+        filters.companyIds.length > 0
+          ? filters.companyIds
+          : Array.from(
+              new Set(
+                groups.items
+                  .map((r) => (r.companyId && r.companyId > 0 ? String(r.companyId) : ""))
+                  .filter(Boolean),
+              ),
+            );
       const details = await summaryApi.collectAllDetailsForExport(
         mode,
         groups.items.map((r) => r.periodId),
-        filters.companyIds,
+        effectiveCompanyIds,
         totalEvalCount,
         ctrl.signal,
+        {
+          jobPositionId: filters.jobPositionId,
+          typeId: filters.typeId,
+        },
       );
       if (ctrl.signal.aborted) return;
       if (!details.total) {
@@ -278,9 +288,9 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       {
         key: "period",
         header: "Kỳ đánh giá",
-        width: proportional(1.5, { minWidth: 185 }),
+        width: proportional(1.5, { minWidth: 170 }),
         renderCell: (row) => (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <PeriodBadgeCell label={row.period} />
             {row.period === latestPeriod ? <TagBadge tone="blue" label="Mới nhất" /> : null}
           </div>
@@ -289,25 +299,33 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       {
         key: "template",
         header: "Biểu mẫu",
-        width: proportional(1.6),
-        renderCell: (row) => (
-          <span className="text-sm text-primary">
-            {row.periodName && row.periodName !== row.period
+        width: proportional(1.6, { minWidth: 162 }),
+        renderCell: (row) => {
+          const text =
+            row.periodName && row.periodName !== row.period
               ? row.periodName
-              : `Đánh giá định kỳ · ${row.period}`}
-          </span>
-        ),
+              : `Đánh giá định kỳ · ${row.period}`;
+          return (
+            <span className="block min-w-0 truncate text-sm text-primary" title={text}>
+              {text}
+            </span>
+          );
+        },
       },
       {
         key: "jobPosition",
         header: "Nhóm chức danh",
-        width: proportional(1.2),
-        renderCell: (row) => <TagBadge tone="neutral" label={row.jobPosition || "—"} />,
+        width: proportional(1.1, { minWidth: 122 }),
+        renderCell: (row) => (
+          <div className="flex min-w-0 flex-wrap gap-1">
+            <TagBadge tone="neutral" label={row.jobPosition || "—"} />
+          </div>
+        ),
       },
       {
         key: "company",
         header: "Công ty",
-        width: proportional(1.5),
+        width: proportional(1.4, { minWidth: 142 }),
         renderCell: (row) => (
           <CompanyChip companyCode={row.companyName} companyName={row.companyName} />
         ),
@@ -315,14 +333,14 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       {
         key: "totalEval",
         header: "Tổng hồ sơ",
-        width: pixel(190),
+        width: pixel(146),
         align: "end",
         renderCell: (row) => {
           const share = pageTotalEval > 0 ? Math.round((row.totalEval / pageTotalEval) * 100) : 0;
           const barPct = Math.round((row.totalEval / maxTotal) * 100);
           return (
-            <div className="flex items-center justify-end gap-2.5 tabular-nums">
-              <div className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-muted sm:block">
+            <div className="flex shrink-0 items-center justify-end gap-1.5 tabular-nums">
+              <div className="hidden h-1.5 w-10 overflow-hidden rounded-full bg-muted xl:block">
                 <div className="h-full rounded-full bg-accent-bg" style={{ width: `${barPct}%` }} />
               </div>
               <span className="font-semibold text-primary">
@@ -336,7 +354,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(148),
+        width: pixel(114),
         align: "end",
         renderCell: (row) => (
           <AppButton
@@ -357,7 +375,6 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       <PageHeader
         artwork="summary"
         icon={<FileSpreadsheet className="h-5 w-5" />}
-        eyebrow={isHrSummary ? "Nhân sự tổng hợp" : "Ban lãnh đạo"}
         title={isHrSummary ? "Tổng hợp đánh giá (HR)" : "Tổng hợp đánh giá (Cấp cao)"}
         description="Tổng hợp bản đánh giá KPI theo kỳ, biểu mẫu, nhóm chức danh và công ty thành viên."
         actions={
@@ -365,6 +382,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
             <AppButton
               label="Excel tổng hợp"
               variant="primary"
+              size="sm"
               icon={<Download className="h-4 w-4" />}
               isLoading={exportState.active}
               isDisabled={isLoading || Boolean(error) || total === 0 || exportState.active}
@@ -373,6 +391,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
@@ -390,43 +409,10 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
 
       {lookupError ? <InlineErrorBanner message={lookupError} /> : null}
 
-      <MetricStrip
-        items={[
-          {
-            id: "groups",
-            label: "Nhóm tổng hợp",
-            value: total.toLocaleString("vi-VN"),
-            tone: "blue",
-            icon: <Layers className="h-5 w-5" />,
-          },
-          {
-            id: "evals",
-            label: "Hồ sơ trên trang",
-            value: pageTotalEval.toLocaleString("vi-VN"),
-            tone: "red",
-            icon: <FileSpreadsheet className="h-5 w-5" />,
-          },
-          {
-            id: "companies",
-            label: "Đơn vị tham gia",
-            value: `${uniqueCompanies} công ty`,
-            tone: "green",
-            icon: <Building2 className="h-5 w-5" />,
-          },
-          {
-            id: "period",
-            label: "Kỳ mới nhất",
-            value: latestPeriod,
-            tone: "orange",
-            icon: <Calendar className="h-5 w-5" />,
-          },
-        ]}
-      />
-
       <FilterBar
         primaryControls={
           <>
-            <div className="min-w-[220px] flex-1">
+            <div className="min-w-[185px] flex-1">
               <AppMultiSelect
                 label="Công ty"
                 value={filters.companyIds}
@@ -439,7 +425,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
                 isLoading={lookupLoading}
               />
             </div>
-            <div className="w-full sm:w-[210px]">
+            <div className="w-full sm:w-[170px]">
               <AppSelect
                 label="Loại đánh giá"
                 value={filters.typeId}
@@ -452,7 +438,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
                 isDisabled={lookupLoading}
               />
             </div>
-            <div className="w-full sm:w-[210px]">
+            <div className="w-full sm:w-[170px]">
               <AppSelect
                 label="Kỳ đánh giá"
                 value={filters.periodId}
@@ -465,7 +451,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
                 isDisabled={lookupLoading || !filters.typeId}
               />
             </div>
-            <div className="w-full sm:w-[190px]">
+            <div className="w-full sm:w-[155px]">
               <AppSelect
                 label="Vị trí công việc"
                 value={filters.jobPositionId}
@@ -493,6 +479,29 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
         isUnauthorized={isUnauthorized}
         loginNextPath={routePath}
         onRetry={() => setReloadTick((t) => t + 1)}
+        headerSlot={
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-primary">Nhóm tổng hợp</span>
+              <TagBadge tone="blue" label={`${total.toLocaleString("vi-VN")} nhóm`} />
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-secondary">
+              <span>
+                Hồ sơ trang này:{" "}
+                <strong className="font-semibold text-primary">
+                  {pageTotalEval.toLocaleString("vi-VN")}
+                </strong>
+              </span>
+              <span>
+                Đơn vị:{" "}
+                <strong className="font-semibold text-primary">{uniqueCompanies} công ty</strong>
+              </span>
+              <span>
+                Kỳ mới nhất: <strong className="font-semibold text-primary">{latestPeriod}</strong>
+              </span>
+            </div>
+          </div>
+        }
         emptyTitle="Chưa có kết quả tổng hợp"
         emptyDescription="Thử thay đổi bộ lọc công ty, kỳ đánh giá hoặc vị trí công việc."
         pagination={{

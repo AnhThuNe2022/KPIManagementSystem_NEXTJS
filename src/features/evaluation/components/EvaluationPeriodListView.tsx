@@ -21,6 +21,7 @@ import {
   AppIconButton,
   AppPagination,
   AppSearchInput,
+  AppSelect,
   ConfirmDialog,
   InlineErrorBanner,
   PageFrame,
@@ -30,9 +31,10 @@ import {
   StatusFilterTabs,
   TagBadge,
   useAppToast,
+  type SelectOption,
 } from "@/components/ds";
 import {
-  ACTIVE_FILTER_OPTIONS,
+  ACTIVE_STATUS_REGISTRY,
   normalizePeriodType,
   resolvePeriodStatus,
 } from "@/design-system/registries";
@@ -51,13 +53,48 @@ interface PeriodProgressMeta {
   isInWindow: boolean;
 }
 
+const DATE_ONLY_OR_MIDNIGHT_RE = /^(\d{4})-(\d{2})-(\d{2})(?:$|T00:00(?::00(?:\.0+)?)?$)/;
+
+function parsePeriodBoundaryMs(value: string | null | undefined, boundary: "start" | "end"): number {
+  if (!value) return Number.NaN;
+  const trimmed = value.trim();
+  if (!trimmed) return Number.NaN;
+
+  const dateOnly = DATE_ONLY_OR_MIDNIGHT_RE.exec(trimmed);
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]);
+    const day = Number(dateOnly[3]);
+    if (year < 1900) return Number.NaN;
+    return boundary === "end"
+      ? new Date(year, month - 1, day, 23, 59, 59, 999).getTime()
+      : new Date(year, month - 1, day, 0, 0, 0, 0).getTime();
+  }
+
+  const parsed = new Date(trimmed);
+  if (!Number.isFinite(parsed.getTime()) || parsed.getFullYear() < 1900) {
+    return Number.NaN;
+  }
+  return parsed.getTime();
+}
+
+function isSameLocalDay(aMs: number, bMs: number): boolean {
+  const a = new Date(aMs);
+  const b = new Date(bMs);
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
 function resolvePeriodProgress(
   startDate: string | null | undefined,
   endDate: string | null | undefined,
 ): PeriodProgressMeta {
-  const startMs = startDate ? Date.parse(startDate) : Number.NaN;
-  const endMs = endDate ? Date.parse(endDate) : Number.NaN;
-  if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
+  const startMs = parsePeriodBoundaryMs(startDate, "start");
+  const endMs = parsePeriodBoundaryMs(endDate, "end");
+  if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs < startMs) {
     return { percent: 0, label: "Chưa thiết lập hạn", tone: "normal", isInWindow: false };
   }
 
@@ -83,11 +120,21 @@ function resolvePeriodProgress(
     };
   }
 
-  const percent = Math.min(100, Math.max(2, Math.round(((now - startMs) / (endMs - startMs)) * 100)));
-  const daysLeft = Math.max(0, Math.ceil((endMs - now) / dayMs));
+  const span = Math.max(1, endMs - startMs);
+  const percent = Math.min(100, Math.max(2, Math.round(((now - startMs) / span) * 100)));
+  if (isSameLocalDay(now, endMs)) {
+    return {
+      percent,
+      label: "Hết hạn hôm nay",
+      tone: "soon",
+      isInWindow: true,
+    };
+  }
+
+  const daysLeft = Math.max(1, Math.ceil((endMs - now) / dayMs));
   return {
     percent,
-    label: daysLeft === 0 ? "Hết hạn hôm nay" : `Còn ${daysLeft} ngày`,
+    label: `Còn ${daysLeft} ngày`,
     tone: daysLeft <= 3 ? "soon" : "normal",
     isInWindow: true,
   };
@@ -129,6 +176,14 @@ function getTemplateNames(item: EvaluationPeriodDto): string[] {
 
 const PERIOD_TYPE_FILTER_KEYS = ["Month", "Quarter", "HaftYear", "Year"] as const;
 
+const PERIOD_TYPE_FILTER_OPTIONS: SelectOption[] = [
+  { value: "", label: "Mọi loại" },
+  ...PERIOD_TYPE_FILTER_KEYS.map((key) => ({
+    value: key,
+    label: PERIOD_TYPE_REGISTRY[key].label,
+  })),
+];
+
 function countTemplates(item: EvaluationPeriodDto): number {
   return item.templatePeriodDtos?.length || item.listTemplateId?.length || 0;
 }
@@ -149,36 +204,36 @@ function inferYear(item: EvaluationPeriodDto): number {
 
 function PeriodRoadmapSkeleton() {
   return (
-    <div className="flex flex-col gap-5" aria-busy="true" aria-label="Đang tải lịch kỳ đánh giá">
-      <div className="ds-period-spotlight p-5">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-4">
-            <Skeleton width={56} height={56} radius={4} index={0} />
-            <div className="flex flex-col gap-2">
-              <Skeleton width={160} height={14} index={1} />
-              <Skeleton width={220} height={22} index={2} />
-              <Skeleton width={260} height={14} index={3} />
+    <div className="@container/periods flex flex-col gap-4" aria-busy="true" aria-label="Đang tải lịch kỳ đánh giá">
+      <div className="ds-period-spotlight p-3.5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-3">
+            <Skeleton width={48} height={48} radius={4} index={0} />
+            <div className="flex flex-col gap-1.5">
+              <Skeleton width={150} height={13} index={1} />
+              <Skeleton width={210} height={20} index={2} />
+              <Skeleton width={240} height={13} index={3} />
             </div>
           </div>
-          <Skeleton width={132} height={36} index={2} />
+          <Skeleton width={124} height={34} index={2} />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 @[620px]/periods:grid-cols-2 @[1040px]/periods:grid-cols-3">
         {Array.from({ length: 6 }).map((_, idx) => (
-          <div key={idx} className="ds-period-card gap-3.5 p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Skeleton width={48} height={48} radius={3} index={idx * 2} />
+          <div key={idx} className="ds-period-card gap-2.5 p-3">
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="flex items-center gap-2.5">
+                <Skeleton width={44} height={44} radius={3} index={idx * 2} />
                 <div className="flex flex-col gap-1.5">
-                  <Skeleton width={130} height={16} index={idx * 2 + 1} />
-                  <Skeleton width={88} height={14} index={idx * 2 + 2} />
+                  <Skeleton width={130} height={15} index={idx * 2 + 1} />
+                  <Skeleton width={84} height={13} index={idx * 2 + 2} />
                 </div>
               </div>
-              <Skeleton width={64} height={22} radius="rounded" index={idx * 2 + 1} />
+              <Skeleton width={60} height={20} radius="rounded" index={idx * 2 + 1} />
             </div>
-            <Skeleton width="100%" height={28} index={idx * 2 + 2} />
-            <Skeleton width="76%" height={24} index={idx * 2 + 2} />
+            <Skeleton width="100%" height={22} index={idx * 2 + 2} />
+            <Skeleton width="76%" height={20} index={idx * 2 + 2} />
           </div>
         ))}
       </div>
@@ -381,9 +436,8 @@ export function EvaluationPeriodListView() {
       <PageHeader
         artwork="organization"
         icon={<Calendar className="h-5 w-5" />}
-        eyebrow="Lịch hành trình KPI"
         title="Kỳ đánh giá KPI"
-        description="Theo dõi các chu kỳ đánh giá theo năm, thời hạn mở kỳ và biểu mẫu đang áp dụng."
+        description="Theo dõi chu kỳ đánh giá theo năm, thời hạn mở kỳ và biểu mẫu áp dụng."
         actions={
           <>
             <AppButton
@@ -405,72 +459,76 @@ export function EvaluationPeriodListView() {
         }
       />
 
-      {/* Compact Year + Type + Status + Search Control Bar */}
-      <div className="ds-eval-toolbar flex flex-col gap-3 px-4 py-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Year Pills */}
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc theo năm">
+      {/* Single-Row Year + Type + Status + Search Control Bar */}
+      <div className="ds-eval-toolbar flex flex-wrap items-center gap-2 px-2.5 py-2 lg:flex-nowrap">
+        {/* Year Pills */}
+        <div
+          className="flex shrink-0 flex-wrap items-center gap-1"
+          role="group"
+          aria-label="Lọc theo năm"
+        >
+          <button
+            type="button"
+            data-active={selectedYear === "all" ? "true" : undefined}
+            onClick={() => setSelectedYear("all")}
+            className="ds-period-year-pill"
+            title={`Tất cả năm (${totalItems})`}
+          >
+            <span>Tất cả</span>
+          </button>
+          {availableYears.map((yr) => (
             <button
+              key={yr}
               type="button"
-              data-active={selectedYear === "all" ? "true" : undefined}
-              onClick={() => setSelectedYear("all")}
+              data-active={selectedYear === String(yr) ? "true" : undefined}
+              onClick={() => setSelectedYear(String(yr))}
               className="ds-period-year-pill"
             >
-              <span>Tất cả năm</span>
-              <span className="opacity-75">({totalItems})</span>
+              {yr}
             </button>
-            {availableYears.map((yr) => (
-              <button
-                key={yr}
-                type="button"
-                data-active={selectedYear === String(yr) ? "true" : undefined}
-                onClick={() => setSelectedYear(String(yr))}
-                className="ds-period-year-pill"
-              >
-                {yr}
-              </button>
-            ))}
-          </div>
-
-          {/* Search */}
-          <div className="w-full sm:w-64">
-            <AppSearchInput
-              label="Tìm kỳ đánh giá"
-              placeholder="Tìm tên kỳ, biểu mẫu..."
-              value={search}
-              onChange={setSearch}
-            />
-          </div>
+          ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-          <StatusFilterTabs
+        <div className="w-[116px] shrink-0">
+          <AppSelect
             label="Loại kỳ"
+            isLabelHidden
+            size="sm"
             value={typeFilter}
             onChange={setTypeFilter}
-            items={[
-              { value: "", label: "Mọi loại" },
-              ...PERIOD_TYPE_FILTER_KEYS.map((key) => ({
-                value: key,
-                label: PERIOD_TYPE_REGISTRY[key].label,
-              })),
-            ]}
+            options={PERIOD_TYPE_FILTER_OPTIONS}
+            hasClear={false}
+            hasSearch={false}
           />
+        </div>
 
+        <div className="shrink-0">
           <StatusFilterTabs
             label="Trạng thái kích hoạt"
             value={statusFilter}
             onChange={setStatusFilter}
-            items={ACTIVE_FILTER_OPTIONS.map((opt) => ({
-              value: opt.value,
-              label: opt.label,
-              count:
-                opt.value === "all"
-                  ? pageItems.length
-                  : opt.value === "active"
-                    ? activeCountOnPage
-                    : pageItems.length - activeCountOnPage,
-            }))}
+            items={[
+              { value: "all", label: "Tất cả", count: pageItems.length },
+              {
+                value: "active",
+                label: ACTIVE_STATUS_REGISTRY.active.shortLabel,
+                count: activeCountOnPage,
+              },
+              {
+                value: "inactive",
+                label: ACTIVE_STATUS_REGISTRY.inactive.shortLabel,
+                count: pageItems.length - activeCountOnPage,
+              },
+            ]}
+          />
+        </div>
+
+        <div className="w-full min-w-[140px] flex-1 lg:ml-auto lg:max-w-[216px]">
+          <AppSearchInput
+            label="Tìm kỳ đánh giá"
+            placeholder="Tìm tên kỳ, biểu mẫu..."
+            value={search}
+            onChange={setSearch}
           />
         </div>
       </div>
@@ -518,12 +576,12 @@ export function EvaluationPeriodListView() {
           )}
         </div>
       ) : (
-        <div className="flex flex-col gap-6 ds-fade-in">
-          {/* Spotlight Card: Current Open Period */}
+        <div className="@container/periods flex flex-col gap-4 ds-fade-in">
+          {/* Compact Spotlight Card: Current Open Period */}
           {spotlightPeriod && spotlightMeta && spotlightStamp ? (
-            <section aria-label="Kỳ đánh giá tiêu điểm" className="ds-period-spotlight p-5 sm:p-6">
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex min-w-0 flex-1 items-start gap-4">
+            <section aria-label="Kỳ đánh giá tiêu điểm" className="ds-period-spotlight p-3.5 sm:px-4 sm:py-3.5">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
                   <div className="ds-period-stamp" aria-hidden="true">
                     <span className="text-base font-extrabold leading-none tracking-tight">
                       {spotlightStamp.primary}
@@ -534,38 +592,39 @@ export function EvaluationPeriodListView() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Kỳ đang mở tiêu điểm</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-accent">
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        <span>Tiêu điểm</span>
                       </span>
                       <PeriodTypeBadge periodType={spotlightPeriod.periodType} />
                       <PeriodStatusBadge status={spotlightPeriod.statusPeriod} />
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => openEdit(spotlightPeriod)}
-                      className="mt-1 block truncate text-left text-xl font-extrabold tracking-tight text-primary ds-interactive hover:text-accent"
-                    >
-                      {spotlightPeriod.name}
-                    </button>
+                    <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(spotlightPeriod)}
+                        className="max-w-full truncate text-left text-lg font-extrabold tracking-tight text-primary ds-interactive hover:text-accent"
+                        title={spotlightPeriod.name}
+                      >
+                        {spotlightPeriod.name}
+                      </button>
 
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-secondary">
-                      <span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-secondary">
                         <Clock className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
                         <span>
                           {formatDate(spotlightPeriod.startDate)} →{" "}
                           {formatDate(spotlightPeriod.endDate)}
                         </span>
                       </span>
-                      <span className="font-semibold text-primary">{spotlightMeta.label}</span>
-                      <span className="font-mono text-secondary">#{spotlightPeriod.id}</span>
+                      <span className="text-xs font-semibold text-primary">{spotlightMeta.label}</span>
+                      <span className="font-mono text-xs text-secondary">#{spotlightPeriod.id}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <AppButton
                     label="Chỉnh sửa"
                     variant="secondary"
@@ -583,7 +642,7 @@ export function EvaluationPeriodListView() {
               </div>
 
               {/* Elapsed Time Progress + Real Template Name Chips */}
-              <div className="mt-5 grid grid-cols-1 gap-4 border-t border-border pt-4 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)] lg:items-center">
+              <div className="mt-3 grid grid-cols-1 gap-3 border-t border-border pt-2.5 lg:grid-cols-[minmax(200px,260px)_minmax(0,1fr)] lg:items-center">
                 <ProgressBar
                   label="Tiến độ thời hạn kỳ"
                   value={spotlightMeta.percent}
@@ -592,10 +651,10 @@ export function EvaluationPeriodListView() {
                   variant={spotlightMeta.tone === "soon" ? "warning" : "accent"}
                 />
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-secondary">
                     <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Biểu mẫu áp dụng:</span>
+                    <span>Biểu mẫu:</span>
                   </span>
                   {spotlightTemplates.length > 0 ? (
                     <>
@@ -605,7 +664,7 @@ export function EvaluationPeriodListView() {
                           className="ds-period-tpl-chip"
                           title={tplName}
                         >
-                          <span className="truncate max-w-[240px]">{tplName}</span>
+                          <span className="max-w-[220px] truncate">{tplName}</span>
                         </span>
                       ))}
                       {spotlightTemplates.length > 3 ? (
@@ -627,8 +686,8 @@ export function EvaluationPeriodListView() {
 
           {/* Year-Grouped Season Calendar Grids */}
           {yearGroups.map((group) => (
-            <section key={group.year} aria-label={group.label} className="flex flex-col gap-3.5">
-              <div className="flex items-center gap-3">
+            <section key={group.year} aria-label={group.label} className="flex flex-col gap-2.5">
+              <div className="flex items-center gap-2.5">
                 <h2 className="text-sm font-extrabold tracking-tight text-primary">
                   {group.label}
                 </h2>
@@ -641,7 +700,7 @@ export function EvaluationPeriodListView() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 @[620px]/periods:grid-cols-2 @[1040px]/periods:grid-cols-3">
                 {group.items.map((item) => {
                   const open = isOpenStatus(item);
                   const stamp = getStampParts(item);
@@ -653,13 +712,13 @@ export function EvaluationPeriodListView() {
                     <Card
                       key={item.id}
                       variant={open ? "default" : "muted"}
-                      padding={4}
+                      padding={3}
                       data-muted={!open ? "true" : undefined}
-                      className="ds-period-card flex flex-col gap-3.5"
+                      className="ds-period-card flex flex-col gap-2.5"
                     >
                       {/* Top Row: Calendar Stamp + Title + Open/Closed Status */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 flex-1 items-start gap-3">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
                           <div
                             className="ds-period-stamp-sm"
                             data-tone={open ? stamp.tone : "neutral"}
@@ -677,7 +736,7 @@ export function EvaluationPeriodListView() {
                             <button
                               type="button"
                               onClick={() => openEdit(item)}
-                              className="block max-w-full truncate text-left text-[15px] font-bold leading-snug text-primary ds-interactive hover:text-accent"
+                              className="block max-w-full truncate text-left text-sm font-bold leading-snug text-primary ds-interactive hover:text-accent"
                               title={item.name}
                             >
                               {item.name}
@@ -697,11 +756,14 @@ export function EvaluationPeriodListView() {
                       </div>
 
                       {/* Schedule Window + Astryx ProgressBar */}
-                      <div className="flex flex-col gap-1.5">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="inline-flex items-center gap-1.5 tabular-nums text-secondary">
+                      <div className="flex flex-col gap-1">
+                        <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
+                          <span
+                            className="inline-flex min-w-0 items-center gap-1.5 tabular-nums text-secondary"
+                            title={`${formatDate(item.startDate)} → ${formatDate(item.endDate)}`}
+                          >
                             <Clock className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                            <span>
+                            <span className="truncate">
                               {formatDate(item.startDate)} → {formatDate(item.endDate)}
                             </span>
                           </span>
@@ -736,7 +798,7 @@ export function EvaluationPeriodListView() {
                                   className="h-3 w-3 shrink-0 text-secondary"
                                   aria-hidden="true"
                                 />
-                                <span className="max-w-[180px] truncate">{tplName}</span>
+                                <span className="max-w-[168px] truncate">{tplName}</span>
                               </span>
                             ))}
                             {tplNames.length > 2 ? (
@@ -755,7 +817,7 @@ export function EvaluationPeriodListView() {
                       </div>
 
                       {/* Card Footer */}
-                      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
+                      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2">
                         <ActiveStatus isActive={item.isActive} compact />
 
                         <div className="flex items-center gap-1">

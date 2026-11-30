@@ -88,7 +88,7 @@ function EvaluationListSkeleton({ count = 5 }: { count?: number }) {
       aria-busy="true"
       aria-label="Đang tải danh sách bản đánh giá"
     >
-      <div className="ds-eval-list-head flex items-center justify-between px-5 py-3">
+      <div className="ds-eval-list-head flex items-center justify-between px-4 py-2">
         <Skeleton width={160} height={16} index={0} />
         <Skeleton width={96} height={14} index={1} />
       </div>
@@ -96,18 +96,18 @@ function EvaluationListSkeleton({ count = 5 }: { count?: number }) {
         {Array.from({ length: count }).map((_, idx) => (
           <div
             key={idx}
-            className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div className="flex min-w-0 flex-1 items-center gap-3.5">
-              <Skeleton width={40} height={40} radius={3} index={idx * 3} />
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Skeleton width="66%" height={18} index={idx * 3 + 1} />
-                <Skeleton width="48%" height={14} index={idx * 3 + 2} />
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <Skeleton width={38} height={38} radius={3} index={idx * 3} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <Skeleton width="66%" height={16} index={idx * 3 + 1} />
+                <Skeleton width="48%" height={13} index={idx * 3 + 2} />
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <Skeleton width={132} height={26} radius="rounded" index={idx * 3 + 1} />
-              <Skeleton width={82} height={36} index={idx * 3 + 2} />
+            <div className="flex items-center gap-2.5">
+              <Skeleton width={132} height={24} radius="rounded" index={idx * 3 + 1} />
+              <Skeleton width={76} height={34} index={idx * 3 + 2} />
             </div>
           </div>
         ))}
@@ -215,17 +215,16 @@ export function MyEvaluationListView() {
     <PageFrame maxWidth="full">
       {/* Balanced 2-column executive workspace: PageHeader + List (left) | Full-height Deoca CV Sidebar starting flush at top (right) */}
       <div className="@container/page w-full">
-        <div className="grid grid-cols-1 items-start gap-5 @[1000px]/page:grid-cols-[minmax(0,1fr)_316px] @[1000px]/page:items-stretch @[1280px]/page:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 items-start gap-3.5 @[900px]/page:grid-cols-[minmax(0,1fr)_268px] @[900px]/page:items-stretch @[1280px]/page:grid-cols-[minmax(0,1fr)_304px]">
           {/* Left column: Deoca PageHeader + Filter toolbar + Unified elevated evaluation list + Pagination */}
           <section
             aria-label="Danh sách bản đánh giá của tôi"
-            className="@container/list order-2 flex min-w-0 flex-col gap-4 @[1000px]/page:order-1"
+            className="@container/list order-2 flex min-w-0 flex-col gap-3 @[900px]/page:order-1"
           >
             <PageHeader
               artwork="personal"
-              eyebrow="Hồ sơ cá nhân"
               title="Đánh giá của tôi"
-              description="Theo dõi tiến trình tự đánh giá KPI và trạng thái phê duyệt các kỳ của bạn."
+              description="Theo dõi tiến trình tự đánh giá KPI và trạng thái phê duyệt các kỳ."
               icon={<ClipboardCheck className="h-5 w-5" />}
               actions={
                 <div
@@ -244,35 +243,37 @@ export function MyEvaluationListView() {
               }
             />
 
-            <div className="ds-eval-toolbar flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <StatusFilterTabs
-                label="Nhóm trạng thái"
-                value={statusGroup}
-                onChange={setStatusGroup}
-                items={[
-                  { value: "all", label: "Tất cả", count: groupCounts.all },
-                  {
-                    value: "waiting",
-                    label: "Đang xử lý",
-                    count: groupCounts.waiting,
-                    tone: "orange",
-                  },
-                  {
-                    value: "done",
-                    label: "Hoàn thành",
-                    count: groupCounts.done,
-                    tone: "green",
-                  },
-                  {
-                    value: "other",
-                    label: "Cần sửa / Nháp",
-                    count: groupCounts.other,
-                    tone: "neutral",
-                  },
-                ]}
-              />
+            <div className="ds-eval-toolbar flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 @[640px]/list:flex-nowrap">
+              <div className="min-w-0 shrink-0">
+                <StatusFilterTabs
+                  label="Nhóm trạng thái"
+                  value={statusGroup}
+                  onChange={setStatusGroup}
+                  items={[
+                    { value: "all", label: "Tất cả", count: groupCounts.all },
+                    {
+                      value: "waiting",
+                      label: "Đang xử lý",
+                      count: groupCounts.waiting,
+                      tone: "orange",
+                    },
+                    {
+                      value: "done",
+                      label: "Hoàn thành",
+                      count: groupCounts.done,
+                      tone: "green",
+                    },
+                    {
+                      value: "other",
+                      label: "Cần sửa",
+                      count: groupCounts.other,
+                      tone: "neutral",
+                    },
+                  ]}
+                />
+              </div>
               <div
-                className="w-full @[820px]/list:w-64"
+                className="w-full @[640px]/list:min-w-[140px] @[640px]/list:max-w-[230px] @[640px]/list:flex-1"
                 onFocus={() => setMascotMood("curious")}
                 onBlur={() => setMascotMood("idle")}
                 onMouseEnter={() => setMascotMood("curious")}
@@ -338,7 +339,7 @@ export function MyEvaluationListView() {
             ) : (
               <div className="ds-eval-list-shell flex flex-col overflow-hidden ds-fade-in">
                 {/* Subtle unified list header bar */}
-                <div className="ds-eval-list-head flex items-center justify-between gap-3 px-5 py-3 text-xs font-semibold text-secondary">
+                <div className="ds-eval-list-head flex items-center justify-between gap-3 px-4 py-2 text-xs font-semibold text-secondary">
                   <span className="inline-flex items-center gap-2">
                     <ClipboardCheck className="h-4 w-4 text-accent" aria-hidden="true" />
                     <span className="text-primary">Bản đánh giá cá nhân</span>
@@ -367,11 +368,11 @@ export function MyEvaluationListView() {
                         key={row.id}
                         onMouseEnter={() => setMascotMood(rowHoverMood)}
                         onMouseLeave={() => setMascotMood("idle")}
-                        className="ds-eval-list-row flex flex-col gap-3 px-5 py-4 @[680px]/list:flex-row @[680px]/list:items-center @[680px]/list:justify-between"
+                        className="ds-eval-list-row flex flex-col gap-2.5 px-4 py-2.5 @[640px]/list:flex-row @[640px]/list:items-center @[640px]/list:justify-between"
                       >
-                        <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                        <div className="flex min-w-0 flex-1 items-start gap-3 @[640px]/list:items-center">
                           <span
-                            className="ds-eval-row-icon mt-0.5"
+                            className="ds-eval-row-icon"
                             data-tone={visual.tone}
                             aria-hidden="true"
                           >
@@ -379,12 +380,12 @@ export function MyEvaluationListView() {
                           </span>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                               <Link
                                 href={`/evaluationDetail/${row.id}`}
                                 onMouseEnter={() => setMascotMood("surprised")}
                                 onMouseLeave={() => setMascotMood(rowHoverMood)}
-                                className="truncate text-[15px] font-bold leading-snug text-primary ds-interactive hover:text-accent"
+                                className="max-w-full truncate text-sm font-bold leading-snug text-primary ds-interactive hover:text-accent"
                                 title={title}
                               >
                                 {title}
@@ -397,10 +398,10 @@ export function MyEvaluationListView() {
                               ) : null}
                             </div>
 
-                            <div className="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-secondary">
+                            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-secondary">
                               {row.departmentName ? (
                                 <span
-                                  className="inline-flex min-w-0 items-center gap-1.5"
+                                  className="inline-flex max-w-[240px] min-w-0 items-center gap-1 @[840px]/list:max-w-[300px]"
                                   title={row.departmentName}
                                 >
                                   <Building2
@@ -413,7 +414,7 @@ export function MyEvaluationListView() {
 
                               {row.strDirectManager ? (
                                 <span
-                                  className="inline-flex min-w-0 items-center gap-1.5"
+                                  className="inline-flex max-w-[180px] min-w-0 items-center gap-1"
                                   title={`Quản lý trực tiếp: ${row.strDirectManager}`}
                                 >
                                   <UserCheck
@@ -424,7 +425,7 @@ export function MyEvaluationListView() {
                                 </span>
                               ) : null}
 
-                              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                              <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
                                 <Clock className="ds-clock-icon h-3.5 w-3.5" aria-hidden="true" />
                                 <span>
                                   {submittedText === "—" ? "Chưa nộp" : `Nộp ${submittedText}`}
@@ -434,10 +435,12 @@ export function MyEvaluationListView() {
                           </div>
                         </div>
 
-                        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 pl-[54px] @[680px]/list:flex-nowrap @[680px]/list:justify-end @[680px]/list:pl-0">
-                          <EvaluationStatusBadge status={row.status} />
+                        <div className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2 pl-[52px] @[640px]/list:shrink-0 @[640px]/list:flex-nowrap @[640px]/list:justify-end @[640px]/list:pl-0">
+                          <div className="min-w-0 max-w-[200px] @[840px]/list:max-w-[260px]">
+                            <EvaluationStatusBadge status={row.status} />
+                          </div>
 
-                          <div className="flex shrink-0 flex-nowrap items-center gap-2">
+                          <div className="flex shrink-0 flex-nowrap items-center gap-1.5">
                             {/* Preserve exact legacy routes */}
                             <div
                               onMouseEnter={() => setMascotMood("surprised")}
@@ -495,7 +498,7 @@ export function MyEvaluationListView() {
           </section>
 
           {/* Right column: Full-height stretched Deoca Executive CV Rail */}
-          <div className="order-1 @[1000px]/page:order-2">
+          <div className="order-1 @[900px]/page:order-2">
             <MyEvaluationProfileSidebar
               totalItems={totalItems}
               loadedCount={pageItems.length}

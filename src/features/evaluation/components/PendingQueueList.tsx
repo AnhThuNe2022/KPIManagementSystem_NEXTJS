@@ -6,13 +6,15 @@ import {
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
 import { useListFocus } from "@astryxdesign/core/hooks";
-import { Building2, Calendar, Clock, XCircle } from "lucide-react";
+import { Building2, Calendar, XCircle } from "lucide-react";
 import {
   AppButton,
   AppCheckbox,
+  AppSelect,
   CompanyChip,
   EvaluationStatusBadge,
   TagBadge,
+  type SelectOption,
 } from "@/components/ds";
 import { formatDate, formatScore, getInitials } from "@/lib/format/formatters";
 import type { PendingEvaluationDto } from "../types";
@@ -44,6 +46,9 @@ export interface PendingQueueListProps {
   onClearSelection: () => void;
   onBulkReject: () => void;
   onSelectItem: (key: string) => void;
+  sortBy?: string;
+  sortOptions?: SelectOption[];
+  onSortChange?: (next: string) => void;
 }
 
 export function PendingQueueList({
@@ -61,6 +66,9 @@ export function PendingQueueList({
   onClearSelection,
   onBulkReject,
   onSelectItem,
+  sortBy,
+  sortOptions,
+  onSortChange,
 }: PendingQueueListProps) {
   const {
     listRef,
@@ -80,12 +88,12 @@ export function PendingQueueList({
   return (
     <section
       aria-label="Hàng chờ duyệt"
-      className="ds-inbox-panel flex flex-col overflow-hidden @[980px]/pending:h-[min(calc(100dvh-220px),680px)]"
+      className="ds-inbox-panel flex flex-col overflow-hidden @[900px]/pending:h-[min(calc(100dvh-224px),700px)] @[900px]/pending:min-h-[420px]"
     >
       {/* Queue Header */}
-      <div className="ds-eval-list-head flex shrink-0 flex-col gap-2 px-4 py-3">
+      <div className="ds-eval-list-head flex shrink-0 flex-col gap-2 px-3 py-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
             <AppCheckbox
               label="Chọn tất cả hồ sơ trên trang"
               isLabelHidden
@@ -98,31 +106,46 @@ export function PendingQueueList({
               }
               onChange={onToggleSelectAll}
             />
-            <span className="text-xs font-bold text-primary">Hàng chờ duyệt</span>
+            <span className="truncate text-xs font-bold text-primary">Hàng chờ duyệt</span>
             <TagBadge label={String(totalItems)} tone="neutral" />
           </div>
 
-          {rejectedCount > 0 ? (
-            <SegmentedControl
-              label="Lọc hàng chờ"
-              size="sm"
-              value={queueFilter}
-              onChange={(next) =>
-                onQueueFilterChange(next === "rejected" ? "rejected" : "all")
-              }
-            >
-              <SegmentedControlItem value="all" label="Tất cả" />
-              <SegmentedControlItem
-                value="rejected"
-                label={`Trả lại (${rejectedCount})`}
+          {sortOptions && sortOptions.length > 0 && onSortChange ? (
+            <div className="w-[136px] shrink-0">
+              <AppSelect
+                label="Sắp xếp hàng chờ"
+                isLabelHidden
+                size="sm"
+                options={sortOptions}
+                value={sortBy ?? sortOptions[0].value}
+                onChange={onSortChange}
+                hasClear={false}
+                hasSearch={false}
               />
-            </SegmentedControl>
+            </div>
           ) : null}
         </div>
 
+        {rejectedCount > 0 ? (
+          <SegmentedControl
+            label="Lọc hàng chờ"
+            size="sm"
+            value={queueFilter}
+            onChange={(next) =>
+              onQueueFilterChange(next === "rejected" ? "rejected" : "all")
+            }
+          >
+            <SegmentedControlItem value="all" label="Tất cả" />
+            <SegmentedControlItem
+              value="rejected"
+              label={`Trả lại (${rejectedCount})`}
+            />
+          </SegmentedControl>
+        ) : null}
+
         {/* Inline Bulk Action Strip when >=1 item is checked */}
         {selectedCount > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-2 ds-fade-in">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5 ds-fade-in">
             <span className="text-xs font-semibold text-primary">
               Đã chọn <span className="tabular-nums">{selectedCount}</span> hồ sơ
             </span>
@@ -160,6 +183,13 @@ export function PendingQueueList({
           const isChecked = selectedKeys.has(key);
           const displayName = row.userName?.trim() || "Chưa có tên";
           const tone = hashAvatarTone(`${displayName}:${row.sysTemCode ?? row.userCode ?? ""}`);
+          const submittedText = formatDate(row.submittedDate);
+          const periodDateSummary = [
+            row.periodLabel?.trim(),
+            submittedText !== "—" ? submittedText : null,
+          ]
+            .filter(Boolean)
+            .join(" · ");
 
           return (
             <li
@@ -179,11 +209,11 @@ export function PendingQueueList({
                   onSelectItem(key);
                 }
               }}
-              className="ds-inbox-item flex cursor-pointer items-start gap-2.5 px-4 py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+              className="ds-inbox-item flex cursor-pointer items-start gap-2 px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
             >
               {/* Checkbox (click/Enter/Space stops propagation so ticking doesn't hijack view) */}
               <div
-                className="mt-1 shrink-0"
+                className="mt-0.5 shrink-0"
                 onClick={(event) => event.stopPropagation()}
                 onKeyDown={(event) => event.stopPropagation()}
               >
@@ -197,18 +227,18 @@ export function PendingQueueList({
 
               {/* Gradient Initials Avatar */}
               <span
-                className="ds-avatar-grad mt-0.5 h-9 w-9 shrink-0 text-xs"
+                className="ds-avatar-grad mt-0.5 h-8 w-8 shrink-0 text-[11px]"
                 data-tone={tone}
                 aria-hidden="true"
               >
                 {getInitials(displayName)}
               </span>
 
-              {/* Crisp 3-Line Queue Summary */}
+              {/* Compact 3-Line Queue Summary */}
               <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <span
-                    className="truncate text-sm font-bold leading-snug text-primary"
+                    className="truncate text-[13.5px] font-bold leading-snug text-primary"
                     title={displayName}
                   >
                     {displayName}
@@ -220,13 +250,15 @@ export function PendingQueueList({
                   ) : null}
                 </div>
 
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-secondary">
+                <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-secondary">
                   {row.companyCode ? (
-                    <CompanyChip companyCode={row.companyCode} size="sm" />
+                    <div className="shrink-0">
+                      <CompanyChip companyCode={row.companyCode} size="sm" />
+                    </div>
                   ) : null}
                   {row.departmentName ? (
                     <span
-                      className="inline-flex min-w-0 items-center gap-1 truncate"
+                      className="inline-flex min-w-0 flex-1 items-center gap-1"
                       title={row.departmentName}
                     >
                       <Building2 className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
@@ -235,26 +267,23 @@ export function PendingQueueList({
                   ) : null}
                 </div>
 
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] text-secondary">
-                    {row.periodLabel ? (
-                      <span className="inline-flex items-center gap-1 font-medium">
-                        <Calendar className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
-                        <span>{row.periodLabel}</span>
-                      </span>
-                    ) : null}
-                    <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Clock className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
-                      <span>{formatDate(row.submittedDate)}</span>
-                    </span>
-                  </div>
+                <div className="mt-1 flex min-w-0 items-center justify-between gap-1.5">
+                  <span
+                    className="inline-flex min-w-0 flex-1 items-center gap-1 text-[11px] tabular-nums text-secondary"
+                    title={periodDateSummary || undefined}
+                  >
+                    <Calendar className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+                    <span className="truncate">{periodDateSummary || "—"}</span>
+                  </span>
 
-                  <EvaluationStatusBadge
-                    status={row.status}
-                    isRejected={row.isRejected}
-                    displayLabel={row.isRejected ? "Bị trả lại" : undefined}
-                    compact
-                  />
+                  <div className="min-w-0 max-w-[60%] shrink-0">
+                    <EvaluationStatusBadge
+                      status={row.status}
+                      isRejected={row.isRejected}
+                      displayLabel={row.isRejected ? "Bị trả lại" : undefined}
+                      compact
+                    />
+                  </div>
                 </div>
               </div>
             </li>

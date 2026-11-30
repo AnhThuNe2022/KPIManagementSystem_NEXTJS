@@ -154,29 +154,32 @@ export function PendingReviewDetailPane({
       <div
         className={
           embeddedInDialog
-            ? "flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4"
-            : "ds-inbox-detail-head flex shrink-0 flex-wrap items-start justify-between gap-3 px-5 py-4"
+            ? "flex flex-wrap items-start justify-between gap-2.5 border-b border-border pb-3"
+            : "ds-inbox-detail-head flex shrink-0 flex-wrap items-center justify-between gap-2.5 px-4 py-2.5"
         }
       >
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[200px] flex-1">
           <UserIdentityCell
             name={item.userName}
             code={employeeCode}
             companyCode={item.companyCode}
             department={item.departmentName}
-            size="md"
+            size="sm"
           />
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <EvaluationStatusBadge
-            status={item.status}
-            isRejected={item.isRejected}
-            displayLabel={item.isRejected ? "Bị trả lại" : undefined}
-          />
+        <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
+          <div className="min-w-0 max-w-[240px]">
+            <EvaluationStatusBadge
+              status={item.status}
+              isRejected={item.isRejected}
+              displayLabel={item.isRejected ? "Bị trả lại" : undefined}
+              compact
+            />
+          </div>
 
           {!embeddedInDialog && totalInList > 1 ? (
-            <div className="inline-flex items-center gap-2">
+            <div className="inline-flex shrink-0 items-center gap-1.5">
               <span className="text-xs font-semibold tabular-nums text-secondary">
                 {currentIndex + 1}/{totalInList}
               </span>
@@ -209,19 +212,19 @@ export function PendingReviewDetailPane({
       <div
         className={
           embeddedInDialog
-            ? "flex flex-col gap-4"
-            : "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+            ? "flex flex-col gap-3.5"
+            : "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3"
         }
       >
-        <div className="flex flex-col gap-5">
-          {/* 3 Airy Snapshot Tiles */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="flex flex-col gap-3.5">
+          {/* 3 Compact Snapshot Tiles */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <div className="ds-inbox-kpi-tile" data-tone="blue">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary">
-                <Star className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                <span>Điểm tự đánh giá</span>
+                <Star className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <span className="truncate">Điểm tự đánh giá</span>
               </div>
-              <div className="ds-inbox-kpi-value mt-1.5">
+              <div className="ds-inbox-kpi-value mt-1">
                 {formatScore(item.selfScore)}
                 {item.selfScore !== null && item.selfScore !== undefined ? (
                   <span className="ml-1 text-xs font-medium text-secondary">/ 100</span>
@@ -231,20 +234,20 @@ export function PendingReviewDetailPane({
 
             <div className="ds-inbox-kpi-tile" data-tone="purple">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary">
-                <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                <span>Kỳ đánh giá</span>
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <span className="truncate">Kỳ đánh giá</span>
               </div>
-              <div className="ds-inbox-kpi-value mt-2 truncate" title={item.periodLabel || undefined}>
+              <div className="ds-inbox-kpi-value mt-1 truncate" title={item.periodLabel || undefined}>
                 {item.periodLabel || "—"}
               </div>
             </div>
 
             <div className="ds-inbox-kpi-tile">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary">
-                <Clock className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
-                <span>Thời điểm gửi</span>
+                <Clock className="h-3.5 w-3.5 shrink-0 text-secondary" aria-hidden="true" />
+                <span className="truncate">Thời điểm gửi</span>
               </div>
-              <div className="mt-2 truncate text-sm font-bold tabular-nums text-primary">
+              <div className="mt-1.5 truncate text-sm font-bold tabular-nums text-primary">
                 {formatDateTime(item.submittedDate)}
               </div>
             </div>
@@ -260,9 +263,9 @@ export function PendingReviewDetailPane({
           ) : null}
 
           {/* Approver Steps Strip (real /evaluation/[id]/steps) */}
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
                 <Users className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 <span>Người duyệt theo bước</span>
               </div>
@@ -308,8 +311,8 @@ export function PendingReviewDetailPane({
           </div>
 
           {/* Live Approval Timeline (real /evaluation/[id]/approval-history) */}
-          <div className="flex flex-col gap-3 border-t border-border pt-4">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+          <div className="flex flex-col gap-2.5 border-t border-border pt-3">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
               <FileCheck2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span>Lịch sử xử lý hồ sơ</span>
             </div>
@@ -319,9 +322,9 @@ export function PendingReviewDetailPane({
             ) : null}
 
             {metaLoading ? (
-              <div className="flex flex-col gap-3">
-                <Skeleton width="100%" height={76} radius={3} index={0} />
-                <Skeleton width="100%" height={76} radius={3} index={1} />
+              <div className="flex flex-col gap-2.5">
+                <Skeleton width="100%" height={68} radius={3} index={0} />
+                <Skeleton width="100%" height={68} radius={3} index={1} />
               </div>
             ) : (
               <ApprovalTimeline
@@ -338,8 +341,8 @@ export function PendingReviewDetailPane({
       <div
         className={
           embeddedInDialog
-            ? "flex flex-col gap-3 border-t border-border pt-4"
-            : "flex shrink-0 flex-col gap-3 border-t border-border bg-surface px-5 py-3.5"
+            ? "flex flex-col gap-2.5 border-t border-border pt-3"
+            : "flex shrink-0 flex-col gap-2.5 border-t border-border bg-surface px-4 py-2.5"
         }
       >
         {rejectOpen ? (

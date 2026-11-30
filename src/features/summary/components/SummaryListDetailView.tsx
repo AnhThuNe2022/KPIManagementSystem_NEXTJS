@@ -602,7 +602,7 @@ export function SummaryListDetailView({
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.9, { minWidth: 205 }),
+        width: proportional(1.8, { minWidth: 170 }),
         renderCell: (row) => (
           <UserIdentityCell name={row.userName} code={row.userId} department={row.jobName} />
         ),
@@ -610,7 +610,7 @@ export function SummaryListDetailView({
       {
         key: "org",
         header: "Đơn vị / Phòng ban",
-        width: proportional(1.4, { minWidth: 165 }),
+        width: proportional(1.3, { minWidth: 138 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} companyName={row.companyName} />
@@ -621,7 +621,7 @@ export function SummaryListDetailView({
       {
         key: "scores",
         header: "Điểm ĐG",
-        width: pixel(158),
+        width: pixel(134),
         align: "center",
         renderCell: (row) => (
           <ScorePairCell
@@ -635,7 +635,7 @@ export function SummaryListDetailView({
       {
         key: "result",
         header: "Xếp loại & R%",
-        width: pixel(136),
+        width: pixel(98),
         align: "center",
         renderCell: (row) => {
           const pct =
@@ -643,7 +643,7 @@ export function SummaryListDetailView({
               ? Math.round(toCompletionPercent(row.rPercent))
               : null;
           return (
-            <div className="inline-flex flex-col items-center gap-1">
+            <div className="inline-flex flex-col items-center gap-0.5">
               <BandBadge band={row.band} />
               <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
                 {pct !== null ? `R = ${pct}%` : "R = —"}
@@ -655,9 +655,9 @@ export function SummaryListDetailView({
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(194),
+        width: pixel(178),
         renderCell: (row) => (
-          <div className="flex flex-col items-start gap-0.5">
+          <div className="flex min-w-0 max-w-full flex-col items-start gap-0.5 overflow-hidden">
             <EvaluationStatusBadge
               status={row.status}
               displayLabel={row.statusDisplay}
@@ -665,10 +665,15 @@ export function SummaryListDetailView({
               compact
             />
             {row.userDoing ? (
-              <span className="truncate text-xs text-secondary">{row.userDoing}</span>
+              <span
+                className="block max-w-full truncate text-xs text-secondary"
+                title={row.userDoing}
+              >
+                {row.userDoing}
+              </span>
             ) : null}
             {!row.isCanApprove ? (
-              <span className="text-[11.5px] font-medium text-status-warning">
+              <span className="max-w-full truncate text-[11.5px] font-medium text-status-warning">
                 Chưa đủ quyền duyệt
               </span>
             ) : null}
@@ -678,7 +683,7 @@ export function SummaryListDetailView({
       {
         key: "note",
         header: "Ý kiến BĐH",
-        width: proportional(1.2, { minWidth: 145 }),
+        width: proportional(1.1, { minWidth: 118 }),
         renderCell: (row) => (
           <button
             type="button"
@@ -686,11 +691,11 @@ export function SummaryListDetailView({
               setNoteTarget(row);
               setNoteValue(row.note ?? "");
             }}
-            className="flex max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
+            className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
             title={row.note || "Nhấn để thêm ý kiến Ban điều hành"}
           >
             <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
-            <span className="line-clamp-2">
+            <span className="line-clamp-2 min-w-0">
               {row.note?.trim() || <span className="text-secondary">Thêm ý kiến...</span>}
             </span>
           </button>
@@ -699,7 +704,7 @@ export function SummaryListDetailView({
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(88),
+        width: pixel(68),
         align: "end",
         renderCell: (row) => (
           <RowActionMenu
@@ -751,21 +756,10 @@ export function SummaryListDetailView({
 
   return (
     <PageFrame maxWidth="full">
-      <div>
-        <AppButton
-          label="Quay lại danh sách tổng hợp"
-          variant="ghost"
-          size="sm"
-          icon={<ArrowLeft className="h-4 w-4" />}
-          href={`/summary/summary-list/${mode}`}
-        />
-      </div>
-
-      {/* Cleaner PageHeader (only primary review CTA + Refresh; batch/export tools sit neatly below) */}
+      {/* Compact PageHeader with inline Back action + Refresh + Approve All */}
       <PageHeader
         artwork="summary"
         icon={<FileSpreadsheet className="h-5 w-5" />}
-        eyebrow={isHrSummary ? "HR tổng hợp" : "Tổng hợp cấp cao"}
         title={contextRow?.periodName || `Tổng hợp kỳ đánh giá #${periodId}`}
         description={
           contextRow
@@ -775,6 +769,13 @@ export function SummaryListDetailView({
         badge={<TagBadge label={`${total} hồ sơ`} tone="blue" />}
         actions={
           <>
+            <AppButton
+              label="Quay lại"
+              variant="secondary"
+              size="sm"
+              icon={<ArrowLeft className="h-4 w-4" />}
+              href={`/summary/summary-list/${mode}`}
+            />
             <AppButton
               label="Làm mới"
               variant="secondary"
@@ -827,7 +828,7 @@ export function SummaryListDetailView({
       <FilterBar
         primaryControls={
           <>
-            <div className="min-w-[200px] flex-1">
+            <div className="min-w-[175px] flex-1">
               <AppTextInput
                 label="Tìm kiếm"
                 value={searchInput}
@@ -837,7 +838,7 @@ export function SummaryListDetailView({
                 hasClear
               />
             </div>
-            <div className="w-full sm:w-[210px]">
+            <div className="w-full sm:w-[170px]">
               <AppSelect
                 label="Công ty"
                 value={filters.companyId === "-1" ? "" : filters.companyId}
@@ -855,7 +856,7 @@ export function SummaryListDetailView({
                 placeholder="Tất cả công ty"
               />
             </div>
-            <div className="w-full sm:w-[210px]">
+            <div className="w-full sm:w-[170px]">
               <AppSelect
                 label="Phòng ban"
                 value={filters.departmentId === "-1" ? "" : filters.departmentId}
@@ -869,7 +870,7 @@ export function SummaryListDetailView({
                 placeholder="Tất cả phòng ban"
               />
             </div>
-            <div className="w-full sm:w-[210px]">
+            <div className="w-full sm:w-[175px]">
               <AppSelect
                 label="Trạng thái"
                 value={filters.status}
