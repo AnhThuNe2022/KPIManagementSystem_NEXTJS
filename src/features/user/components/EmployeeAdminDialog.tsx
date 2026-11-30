@@ -106,6 +106,17 @@ function sameItems(a: readonly string[], b: readonly string[]) {
   return left.every((value, i) => value === right[i]);
 }
 
+function isProfileDifferent(a: ProfileForm, b: ProfileForm) {
+  return (
+    a.fullName.trim() !== b.fullName.trim() ||
+    a.userName.trim() !== b.userName.trim() ||
+    a.email.trim() !== b.email.trim() ||
+    a.systemCode.trim() !== b.systemCode.trim() ||
+    a.jobPositionId !== b.jobPositionId ||
+    !sameItems(a.roles, b.roles)
+  );
+}
+
 function todayStartOfDayIso(): string {
   const now = new Date();
   const yyyy = now.getFullYear();
@@ -149,12 +160,19 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
   const employeeId = employee?.userId || employee?.id || "";
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const hrHydratedRef = useRef(false);
+  const lastHrUnitPairsKeyRef = useRef("");
 
   const [tab, setTab] = useState<"info" | "password" | "assignments">("info");
   const [detail, setDetail] = useState(employee);
   const [baseline, setBaseline] = useState<ProfileForm>(() => toProfileForm(employee));
   const [profile, setProfile] = useState<ProfileForm>(() => toProfileForm(employee));
   const [showPassword, setShowPassword] = useState(false);
+
+  const [createdUserId, setCreatedUserId] = useState<string | null>(null);
+  const [createdProfileBaseline, setCreatedProfileBaseline] = useState<ProfileForm | null>(null);
+  const [createdAssignmentsSaved, setCreatedAssignmentsSaved] = useState(false);
+  const [passwordResetCount, setPasswordResetCount] = useState(0);
 
   const [assignments, setAssignments] = useState<UserOrganizationDto[]>([]);
   const [assignmentsLoading, setAssignmentsLoading] = useState(!creating);
@@ -170,10 +188,13 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
   const [selectedHrIds, setSelectedHrIds] = useState<string[]>([]);
   const [hrLoading, setHrLoading] = useState(true);
   const [hrUnitLoading, setHrUnitLoading] = useState(false);
+  const [hrUnitLoadedKey, setHrUnitLoadedKey] = useState("");
 
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
   const [error, setError] = useState("");
+
+  const effectiveUserId = employeeId || createdUserId || "";
 
   useEffect(() => {
     const node = dialog.current;
@@ -286,8 +307,10 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
 
   // Load default HRs by unit companyId + departmentId (API 2, deduped)
   useEffect(() => {
+    if (assignmentsLoading) return;
     if (!unitPairs.length) {
       setUnitDefaultHrs([]);
+      setHrUnitLoadedKey("");
       setHrUnitLoading(false);
       return;
     }
@@ -318,12 +341,21 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
         if (!controller.signal.aborted) setUnitDefaultHrs([]);
       })
       .finally(() => {
-        if (!controller.signal.aborted) setHrUnitLoading(false);
+        if (!controller.signal.aborted) {
+          setHrUnitLoadedKey(unitPairsKey);
+          setHrUnitLoading(false);
+        }
       });
 
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unitPairsKey]);
+  }, [unitPairsKey, assignmentsLoading]);
+
+  const hrBusy =
+    hrLoading ||
+    assignmentsLoading ||
+    hrUnitLoading ||
+    Boolean(unitPairsKey && hrUnitLoadedKey !== unitPairsKey);
 
   const hrOptions = useMemo(() => {
     const map = new Map<string, HrOption>();
@@ -336,7 +368,11 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
 
   // Sync baseline & selected HRs when unit defaults / responsible-hr / selectable HRs settle
   useEffect(() => {
-    if (hrLoading || hrUnitLoading) return;
+    if (hrBusy) return;
+    const isInitialHydration = !hrHydratedRef.current;
+    const unitPairsChanged = lastHrUnitPairsKeyRef.current !== unitPairsKey;
+    if (!isInitialHydration && !unitPairsChanged) return;
+
     const unitIds = unitDefaultHrs.map((hr) => hr.id);
     const selectableSet = new Set(selectableHrs.map((hr) => hr.id));
     const unitInSelectable = selectableSet.size > 0
@@ -346,7 +382,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
     const validOptionSet = new Set(hrOptions.map((hr) => hr.id));
 
     let nextIds = defaultIds;
-    if (!creating && !assignmentsChanged && previousHr) {
+    if (isInitialHydration && !creating && !assignmentsChanged && previousHr) {
       if (previousHr.sourceType === 2) {
         nextIds = previousHr.userIds.filter((uid) => validOptionSet.has(uid));
       } else if (previousHr.userIds.length > 0) {
@@ -356,9 +392,20 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
       }
     }
 
+    hrHydratedRef.current = true;
+    lastHrUnitPairsKeyRef.current = unitPairsKey;
     setHrBaselineIds(nextIds);
     setSelectedHrIds(nextIds);
-  }, [creating, assignmentsChanged, hrLoading, hrUnitLoading, selectableHrs, unitDefaultHrs, hrOptions, previousHr]);
+  }, [
+    creating,
+    assignmentsChanged,
+    hrBusy,
+    unitPairsKey,
+    selectableHrs,
+    unitDefaultHrs,
+    hrOptions,
+    previousHr,
+  ]);
 
   const roleOptions = useMemo(() => {
     const base = roles.map((role) => ({ id: role.name, name: role.label }));
@@ -394,7 +441,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
     setDraft({
       index: assignments.length,
       value: {
-        userId: employeeId,
+        userId: effectiveUserId,
         userName: profile.fullName.trim(),
         systemCode: profile.systemCode.trim(),
         employeeCode: detail?.employeeCode ?? "",
@@ -468,14 +515,11 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
     await userOrganizationApi.upsert(targetUserId, payload);
   }
 
-  const profileDirty =
-    profile.fullName.trim() !== baseline.fullName.trim() ||
-    profile.userName.trim() !== baseline.userName.trim() ||
-    profile.email.trim() !== baseline.email.trim() ||
-    profile.systemCode.trim() !== baseline.systemCode.trim() ||
-    profile.jobPositionId !== baseline.jobPositionId ||
-    !sameItems(profile.roles, baseline.roles);
+  const profileDirty = isProfileDifferent(profile, baseline);
   const hrDirty = !sameItems(selectedHrIds, hrBaselineIds);
+  const hasInfoChanges = profileDirty || hrDirty;
+  const hasAssignmentChanges = assignmentsChanged;
+  const hasAnyChanges = hasInfoChanges || hasAssignmentChanges;
   const selectedConditionAssignmentIds = selectedHrIds
     .map((uid) => hrOptions.find((hr) => hr.id === uid)?.assignmentId)
     .filter((cid): cid is number => cid != null);
@@ -486,7 +530,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
     setError("");
 
     if (creating) {
-      const validationError = validateProfile(profile, true);
+      const validationError = validateProfile(profile, !createdUserId);
       if (validationError) {
         setTab("info");
         setError(validationError);
@@ -499,45 +543,36 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
       }
 
       setBusy(true);
+      let targetUserId = createdUserId;
+      let assignmentsDone = createdAssignmentsSaved && !assignmentsChanged;
+      let persistedInAttempt = false;
+      let failedStage: "create" | "profile" | "assignments" | "hr" = "create";
       try {
-        const newUserId = await userApi.create({
-          FullName: profile.fullName.trim(),
-          UserName: profile.userName.trim(),
-          Email: profile.email.trim(),
-          Password: profile.password,
-          JobPositionId: Number(profile.jobPositionId),
-          DepartmentId: primaryAssignment.departmentId,
-          roles: profile.roles,
-          SystemCode: profile.systemCode.trim(),
-          EmployeeCode: (primaryAssignment.employeeCode ?? "").trim(),
-          JobTitle: (primaryAssignment.jobTitle ?? "").trim(),
-          CompanyId: primaryAssignment.companyId,
-        });
-        await saveAssignments(newUserId);
-        if (hrDirty) {
-          await conditionAssignmentApi.syncDetail(newUserId, selectedConditionAssignmentIds);
-        }
-        notify("success", "Đã tạo nhân viên và lưu đơn vị công tác.");
-        onSaved();
-        close(true);
-      } catch (cause) {
-        setError(employeeErrorMessage(cause, "Chưa tạo được nhân viên. Vui lòng thử lại."));
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-
-    if (tab === "info") {
-      const validationError = validateProfile(profile, false);
-      if (validationError) {
-        setError(validationError);
-        return;
-      }
-      setBusy(true);
-      try {
-        if (profileDirty) {
-          await userApi.update(employeeId, {
+        if (!targetUserId) {
+          failedStage = "create";
+          const newUserId = await userApi.create({
+            FullName: profile.fullName.trim(),
+            UserName: profile.userName.trim(),
+            Email: profile.email.trim(),
+            Password: profile.password,
+            JobPositionId: Number(profile.jobPositionId),
+            DepartmentId: primaryAssignment.departmentId,
+            roles: profile.roles,
+            SystemCode: profile.systemCode.trim(),
+            EmployeeCode: (primaryAssignment.employeeCode ?? "").trim(),
+            JobTitle: (primaryAssignment.jobTitle ?? "").trim(),
+            CompanyId: primaryAssignment.companyId,
+          });
+          if (!newUserId) {
+            throw new Error("Không nhận được mã tài khoản sau khi tạo nhân viên.");
+          }
+          targetUserId = newUserId;
+          setCreatedUserId(newUserId);
+          setCreatedProfileBaseline(profile);
+          persistedInAttempt = true;
+        } else if (createdProfileBaseline && isProfileDifferent(profile, createdProfileBaseline)) {
+          failedStage = "profile";
+          await userApi.update(targetUserId, {
             FullName: profile.fullName.trim(),
             UserName: profile.userName.trim(),
             JobPositionId: Number(profile.jobPositionId),
@@ -545,33 +580,110 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
             SystemCode: profile.systemCode.trim(),
             roles: profile.roles,
           });
+          setCreatedProfileBaseline(profile);
+          persistedInAttempt = true;
         }
+
+        if (!assignmentsDone) {
+          failedStage = "assignments";
+          await saveAssignments(targetUserId);
+          assignmentsDone = true;
+          setCreatedAssignmentsSaved(true);
+          setAssignmentsChanged(false);
+          persistedInAttempt = true;
+        }
+
         if (hrDirty) {
-          await conditionAssignmentApi.syncDetail(employeeId, selectedConditionAssignmentIds);
+          failedStage = "hr";
+          await conditionAssignmentApi.syncDetail(targetUserId, selectedConditionAssignmentIds);
+          setHrBaselineIds(selectedHrIds);
+          persistedInAttempt = true;
         }
-        notify("success", "Đã cập nhật thông tin nhân viên.");
+
+        notify("success", "Đã tạo nhân viên và lưu đơn vị công tác.");
         onSaved();
         close(true);
       } catch (cause) {
-        setError(employeeErrorMessage(cause, "Chưa cập nhật được thông tin nhân viên. Vui lòng thử lại."));
+        if (persistedInAttempt) onSaved();
+        if (failedStage === "assignments") {
+          setError(
+            `${employeeErrorMessage(cause, "Chưa lưu được đơn vị công tác.")} Tài khoản đã được tạo — bấm Tiếp tục lưu để thử lại mà không tạo trùng.`,
+          );
+        } else if (failedStage === "hr") {
+          setError(
+            `${employeeErrorMessage(cause, "Chưa đồng bộ được HR phụ trách.")} Nhân viên và đơn vị công tác đã được lưu — bấm Tiếp tục lưu để hoàn tất.`,
+          );
+        } else {
+          setError(employeeErrorMessage(cause, "Chưa tạo được nhân viên. Vui lòng thử lại."));
+        }
       } finally {
         setBusy(false);
       }
       return;
     }
 
-    if (tab === "assignments" && assignmentsChanged) {
-      setBusy(true);
-      try {
-        await saveAssignments(employeeId);
-        notify("success", "Đã lưu đơn vị công tác.");
-        onSaved();
-        close(true);
-      } catch (cause) {
-        setError(employeeErrorMessage(cause, "Chưa lưu được đơn vị công tác. Vui lòng thử lại."));
-      } finally {
-        setBusy(false);
+    if (!hasAnyChanges) return;
+
+    if (profileDirty) {
+      const validationError = validateProfile(profile, false);
+      if (validationError) {
+        setTab("info");
+        setError(validationError);
+        return;
       }
+    }
+
+    setBusy(true);
+    let savedProfile = false;
+    let savedAssignments = false;
+    let savedHr = false;
+    try {
+      if (profileDirty) {
+        await userApi.update(employeeId, {
+          FullName: profile.fullName.trim(),
+          UserName: profile.userName.trim(),
+          JobPositionId: Number(profile.jobPositionId),
+          Email: profile.email.trim(),
+          SystemCode: profile.systemCode.trim(),
+          roles: profile.roles,
+        });
+        setBaseline(profile);
+        savedProfile = true;
+      }
+      if (assignmentsChanged) {
+        await saveAssignments(employeeId);
+        setAssignmentsChanged(false);
+        savedAssignments = true;
+      }
+      if (hrDirty) {
+        await conditionAssignmentApi.syncDetail(employeeId, selectedConditionAssignmentIds);
+        setHrBaselineIds(selectedHrIds);
+        savedHr = true;
+      }
+
+      const savedInfo = savedProfile || savedHr;
+      const successMessage =
+        savedInfo && savedAssignments
+          ? "Đã lưu thông tin nhân viên và đơn vị công tác."
+          : savedAssignments
+            ? "Đã lưu đơn vị công tác."
+            : "Đã cập nhật thông tin nhân viên.";
+      notify("success", successMessage);
+      onSaved();
+      close(true);
+    } catch (cause) {
+      const anySaved = savedProfile || savedAssignments || savedHr;
+      if (anySaved) onSaved();
+      setError(
+        employeeErrorMessage(
+          cause,
+          anySaved
+            ? "Một phần thay đổi đã được lưu, nhưng phần còn lại gặp lỗi. Vui lòng bấm Lưu lại để hoàn tất."
+            : "Chưa lưu được thay đổi. Vui lòng thử lại.",
+        ),
+      );
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -581,7 +693,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
   const visibleAssignments = assignments.filter((row) => !row.isDeleted);
   const hasPrimaryAssignment = visibleAssignments.some((row) => row.assignmentType === AssignmentType.Primary);
   const showSave = creating || tab === "info" || tab === "assignments";
-  const canSave = creating ? true : tab === "info" ? (profileDirty || hrDirty) : assignmentsChanged && !assignmentsLoading;
+  const canSave = creating ? !hrBusy : hasAnyChanges && !assignmentsLoading && !hrBusy;
   const subtitle = creating
     ? "Nhập thông tin tài khoản và gán ít nhất 1 đơn vị công tác chính."
     : [detail?.fullName || detail?.userName, detail?.systemCode].filter(Boolean).join(" · ");
@@ -765,7 +877,8 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
                       <div className="emp-password-wrap">
                         <input
                           id={id + "-password-input"}
-                          required
+                          required={!createdUserId}
+                          disabled={Boolean(createdUserId)}
                           type={showPassword ? "text" : "password"}
                           autoComplete="new-password"
                           value={profile.password}
@@ -775,6 +888,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
                         <button
                           type="button"
                           className="emp-password-toggle"
+                          disabled={Boolean(createdUserId)}
                           aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                           onClick={() => setShowPassword((value) => !value)}
                         >
@@ -822,12 +936,15 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
                       multiple
                       value={selectedHrIds}
                       placeholder={
-                        unitPairs.length > 0
-                          ? "Chọn HR phụ trách"
-                          : "Thêm đơn vị công tác để tự lấy HR mặc định"
+                        hrBusy
+                          ? "Đang tải HR phụ trách…"
+                          : unitPairs.length > 0
+                            ? "Chọn HR phụ trách"
+                            : "Thêm đơn vị công tác để tự lấy HR mặc định"
                       }
                       options={hrOptions}
-                      loading={hrLoading || hrUnitLoading || assignmentsLoading}
+                      disabled={busy || hrBusy}
+                      loading={hrBusy}
                       onChange={setSelectedHrIds}
                     />
                     {selectedHrLabels.length > 0 && (
@@ -837,6 +954,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
                             <span>{hr.name}</span>
                             <button
                               type="button"
+                              disabled={busy || hrBusy}
                               aria-label={`Bỏ ${hr.name}`}
                               onClick={() => setSelectedHrIds((prev) => prev.filter((item) => item !== hr.id))}
                             >
@@ -933,6 +1051,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
               >
                 {tab === "password" && (
                   <PasswordChange
+                    key={passwordResetCount}
                     isAdmin
                     onPasswordSubmit={async (model) => {
                       setError("");
@@ -943,8 +1062,13 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
                           model.newPassword ?? "",
                           model.confirmPassword ?? "",
                         );
-                        notify("success", "Đã đổi mật khẩu nhân viên.");
-                        close(true);
+                        if (hasAnyChanges) {
+                          setPasswordResetCount((value) => value + 1);
+                          notify("success", "Đã đổi mật khẩu nhân viên. Bạn vẫn còn thay đổi chưa lưu ở tab khác.");
+                        } else {
+                          notify("success", "Đã đổi mật khẩu nhân viên.");
+                          close(true);
+                        }
                       } catch (cause) {
                         setError(employeeErrorMessage(cause, "Chưa đổi được mật khẩu. Vui lòng thử lại."));
                       } finally {
@@ -980,10 +1104,14 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
                   {busy
                     ? "Đang lưu…"
                     : creating
-                      ? "Tạo nhân viên"
-                      : tab === "info"
-                        ? "Lưu thông tin"
-                        : "Lưu đơn vị công tác"}
+                      ? createdUserId
+                        ? "Tiếp tục lưu"
+                        : "Tạo nhân viên"
+                      : hasInfoChanges && hasAssignmentChanges
+                        ? "Lưu tất cả thay đổi"
+                        : hasAssignmentChanges
+                          ? "Lưu đơn vị công tác"
+                          : "Lưu thông tin"}
                 </span>
               </button>
             )}
@@ -994,7 +1122,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
       {draft && (
         <AssignmentDialog
           open
-          userId={employeeId}
+          userId={effectiveUserId}
           model={draft.value}
           isEdit={draft.index < assignments.length}
           editableDetails
