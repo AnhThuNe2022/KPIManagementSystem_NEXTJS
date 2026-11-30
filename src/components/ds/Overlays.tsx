@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, type ReactNode } from "react";
+import React, { useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -80,7 +80,9 @@ export function ConfirmDialog({
               variant={confirmVariant}
               isLoading={isLoading}
               isDisabled={isLoading}
-              onClick={() => void onConfirm()}
+              onClick={() => {
+                void Promise.resolve(onConfirm()).catch(() => {});
+              }}
             />
           </span>
         </div>
@@ -169,6 +171,10 @@ export function FormDialog({
 }) {
   const [discardPromptOpen, setDiscardPromptOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) setDiscardPromptOpen(false);
+  }, [isOpen]);
+
   const handleRequestClose = (nextOpen: boolean) => {
     if (nextOpen) {
       onOpenChange(true);
@@ -194,6 +200,7 @@ export function FormDialog({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (submitDisabled || isSubmitting) return;
             onSubmit?.();
           }}
           className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
@@ -292,6 +299,10 @@ export function FormDrawer({
 }) {
   const [discardPromptOpen, setDiscardPromptOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) setDiscardPromptOpen(false);
+  }, [isOpen]);
+
   const handleRequestClose = (nextOpen: boolean) => {
     if (nextOpen) {
       onOpenChange(true);
@@ -320,6 +331,7 @@ export function FormDrawer({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (submitDisabled || isSubmitting) return;
             onSubmit?.();
           }}
           className="flex h-full min-h-0 flex-col"

@@ -58,22 +58,27 @@ function normalizeRibbonTone(variant: string): string {
 
 function StatusRibbonPill({
   label,
+  title,
   tone,
   reviewing = false,
+  compact = false,
 }: {
   label: string;
+  title?: string;
   tone: string;
   reviewing?: boolean;
+  compact?: boolean;
 }) {
   return (
     <span
       className="ds-status-ribbon"
       data-tone={normalizeRibbonTone(tone)}
       data-reviewing={reviewing ? "true" : "false"}
-      title={label}
+      data-compact={compact ? "true" : undefined}
+      title={title ?? label}
     >
       <span className="ds-status-ribbon-dot" aria-hidden="true" />
-      <span className="truncate">{label}</span>
+      <span className="ds-status-ribbon-label">{label}</span>
     </span>
   );
 }
@@ -97,7 +102,7 @@ export function ActiveStatus({
   }
 
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+    <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap">
       <StatusDot variant={spec.dotVariant} label={text} />
       <Text type="supporting">{text}</Text>
     </span>
@@ -119,12 +124,16 @@ export function EvaluationStatusBadge({
   displayLabel?: string | null;
   compact?: boolean;
 }) {
+  const trimmedDisplay = displayLabel?.trim() || "";
+
   if (isRejected) {
     const spec = resolveEvaluationStatus(status, { isRejected: true });
     return (
       <StatusRibbonPill
         tone={spec.badgeVariant}
-        label={displayLabel?.trim() || (compact ? spec.shortLabel : spec.label)}
+        compact={compact}
+        label={trimmedDisplay || (compact ? spec.shortLabel : spec.label)}
+        title={trimmedDisplay || spec.label}
       />
     );
   }
@@ -132,7 +141,7 @@ export function EvaluationStatusBadge({
   if (typeof status === "string" && status.includes(";")) {
     const parts = splitEvaluationStatuses(status);
     return (
-      <span className="inline-flex flex-wrap items-center gap-1">
+      <span className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-1">
         {parts.map((part, index) => {
           const spec = resolveEvaluationStatus(part);
           return (
@@ -140,7 +149,9 @@ export function EvaluationStatusBadge({
               key={`${part}-${index}`}
               tone={spec.badgeVariant}
               reviewing={spec.isReviewingStep}
+              compact={compact}
               label={compact ? spec.shortLabel : spec.label}
+              title={spec.label}
             />
           );
         })}
@@ -153,7 +164,9 @@ export function EvaluationStatusBadge({
     <StatusRibbonPill
       tone={spec.badgeVariant}
       reviewing={spec.isReviewingStep}
-      label={displayLabel?.trim() || (compact ? spec.shortLabel : spec.label)}
+      compact={compact}
+      label={trimmedDisplay || (compact ? spec.shortLabel : spec.label)}
+      title={trimmedDisplay || spec.label}
     />
   );
 }
@@ -238,7 +251,7 @@ export function CompanyChip({
   const imgClass = size === "md" ? "h-6 w-6" : "h-5 w-5";
 
   return (
-    <span className="inline-flex items-center gap-2 min-w-0">
+    <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logoSrc}
@@ -284,7 +297,7 @@ export function UserIdentityCell({
   const hasRichMeta = Boolean(companyCode || code || department);
 
   return (
-    <div className="flex items-center gap-2.5 min-w-0">
+    <div className="flex max-w-full items-center gap-2.5 min-w-0">
       {avatarVariant === "icon" ? (
         <span className="ds-identity-tile" aria-hidden="true">
           <User className="h-4 w-4" />
@@ -338,7 +351,7 @@ export function PeriodBadgeCell({
 }) {
   const text = label?.trim() || "—";
   return (
-    <div className="flex items-center gap-2.5 min-w-0">
+    <div className="flex max-w-full items-center gap-2 min-w-0">
       <span className="ds-period-tile" aria-hidden="true">
         <Calendar className="h-3.5 w-3.5" />
       </span>
@@ -400,14 +413,17 @@ export function ApproverTimeCell({
   timestamp?: string | null;
 }) {
   return (
-    <div className="flex flex-col gap-0.5 min-w-0">
+    <div className="flex max-w-full flex-col gap-0.5 min-w-0">
       {name ? (
         <span className="truncate text-sm font-semibold text-primary" title={name}>
           {name}
         </span>
       ) : null}
       {timestamp ? (
-        <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-secondary">
+        <span
+          className="inline-flex min-w-0 max-w-full items-center gap-1 text-xs tabular-nums text-secondary"
+          title={timestamp}
+        >
           <Clock className="ds-clock-icon h-3.5 w-3.5" aria-hidden="true" />
           <span className="truncate">{timestamp}</span>
         </span>

@@ -90,11 +90,20 @@ export function ExecutiveSidebar({
     [filteredNav, normalizedPathname],
   );
 
-  const highlightedIndex = hoveredIndex ?? focusedIndex ?? activeIndex;
+  useEffect(() => {
+    setFocusedIndex(null);
+    setHoveredIndex(null);
+  }, [searchQuery]);
+
+  const safeHoveredIndex =
+    hoveredIndex !== null && hoveredIndex < filteredNav.length ? hoveredIndex : null;
+  const safeFocusedIndex =
+    focusedIndex !== null && focusedIndex < filteredNav.length ? focusedIndex : null;
+  const highlightedIndex = safeHoveredIndex ?? safeFocusedIndex ?? activeIndex;
   const showIndicator = highlightedIndex >= 0;
 
   const flyoutIndex =
-    visiblyCollapsed && !visiblyFullscreen ? (hoveredIndex ?? focusedIndex) : null;
+    visiblyCollapsed && !visiblyFullscreen ? (safeHoveredIndex ?? safeFocusedIndex) : null;
   const flyoutItem =
     visiblyCollapsed && !visiblyFullscreen
       ? filteredNav[flyoutIndex ?? lastFlyoutIndex] ?? null
@@ -156,11 +165,14 @@ export function ExecutiveSidebar({
     };
   }, [filteredNav.length, flyoutIndex, highlightedIndex, openGroups, visiblyCollapsed]);
 
-  // Escape key closes fullscreen dock or flyout
+  // Escape key closes fullscreen dock or flyout (ignored while any modal/dialog is open)
   useEffect(() => {
     if (!visiblyFullscreen && flyoutIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]')) {
+        return;
+      }
       if (dockOpenIndex !== null) {
         setDockOpenIndex(null);
       } else if (visiblyFullscreen) {
@@ -507,7 +519,7 @@ export function ExecutiveSidebar({
                   onInteract={cancelLeave}
                 />
               </nav>
-            ) : (
+            ) : normalizeMenuHref(flyoutItem.url) !== "#" ? (
               <Link
                 href={normalizeMenuHref(flyoutItem.url)}
                 className="dcg-sidebar-subitem"
@@ -515,6 +527,10 @@ export function ExecutiveSidebar({
               >
                 <span>Mở {flyoutItem.title}</span>
               </Link>
+            ) : (
+              <span className="block px-2.5 py-1.5 text-xs text-secondary">
+                Chưa gán đường dẫn
+              </span>
             )}
           </div>
         </div>

@@ -92,9 +92,21 @@ export function DataTable<T extends object>({
   const tableColumns = React.useMemo<AstryxTableColumn<Record<string, unknown>>[]>(
     () =>
       columns.map((col) => {
-        const { headerIcon, header, ...rest } = col;
+        const { headerIcon, header, renderCell, ...rest } = col;
+        const safeRenderCell = renderCell
+          ? (item: Record<string, unknown>, index: number) => (
+              <div className="ds-table-cell-inner min-w-0 max-w-full">
+                {renderCell(item as T, index)}
+              </div>
+            )
+          : undefined;
+
         if (headerIcon === false || !header) {
-          return { ...rest, header } as unknown as AstryxTableColumn<Record<string, unknown>>;
+          return {
+            ...rest,
+            header,
+            renderCell: safeRenderCell,
+          } as unknown as AstryxTableColumn<Record<string, unknown>>;
         }
         const IconComp =
           headerIcon === undefined
@@ -116,8 +128,9 @@ export function DataTable<T extends object>({
 
         return {
           ...rest,
+          renderCell: safeRenderCell,
           header: (
-            <span className={`inline-flex max-w-full items-center gap-1.5 ${alignClass}`}>
+            <span className={`inline-flex min-w-0 max-w-full items-center gap-1.5 ${alignClass}`}>
               {iconNode}
               <span className="truncate">{header}</span>
             </span>
@@ -151,10 +164,10 @@ export function DataTable<T extends object>({
   const selectedCount = selection?.selectedKeys.size ?? selectionState.selectedCount;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-2.5">
       {headerSlot}
 
-      <div className="ds-table-shell overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+      <div className="ds-table-shell min-w-0 overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
         {error ? (
           <div className="p-4">
             <InlineErrorBanner
@@ -169,7 +182,7 @@ export function DataTable<T extends object>({
         ) : data.length === 0 ? (
           <AppEmptyState title={emptyTitle} description={emptyDescription} actions={emptyActions} />
         ) : viewMode === "grid" && renderCard ? (
-          <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 ds-fade-in">
+          <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3 ds-fade-in">
             {data.map((item, idx) => (
               <React.Fragment key={typeof idKey === "function" ? idKey(item) : String(item[idKey])}>
                 {renderCard(item, idx)}
@@ -177,7 +190,7 @@ export function DataTable<T extends object>({
             ))}
           </div>
         ) : (
-          <div className="w-full overflow-x-auto ds-fade-in">
+          <div className="ds-table-shell-scroll w-full overflow-x-auto ds-fade-in">
             <Table
               data={tableData}
               columns={tableColumns}
@@ -245,17 +258,19 @@ export function AppPagination({
   onPageSizeChange,
   itemLabel = "bản ghi",
 }: DataTablePaginationConfig) {
-  const start = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
-  const end = Math.min(totalItems, page * pageSize);
+  const lastPage = Math.max(1, Math.ceil(totalItems / Math.max(1, pageSize)));
+  const safePage = Math.min(Math.max(1, page), lastPage);
+  const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const end = totalItems === 0 ? 0 : Math.min(totalItems, safePage * pageSize);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs">
       <span className="text-secondary">
         Hiển thị <strong className="font-semibold text-primary">{start}–{end}</strong> /{" "}
         <strong className="font-semibold text-primary">{totalItems}</strong> {itemLabel}
       </span>
       <Pagination
-        page={page}
+        page={safePage}
         pageSize={pageSize}
         totalItems={totalItems}
         pageSizeOptions={onPageSizeChange ? pageSizeOptions : undefined}

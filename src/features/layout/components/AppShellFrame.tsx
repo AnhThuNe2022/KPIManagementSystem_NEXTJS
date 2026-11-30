@@ -30,6 +30,7 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/manager/kpi-evaluation-periods": [{ label: "Quản lý" }, { label: "Kỳ đánh giá KPI" }],
   "/hr/pending": [{ label: "Nhân sự" }, { label: "HR chờ duyệt" }],
   "/hr/reviewed": [{ label: "Nhân sự" }, { label: "HR đã duyệt" }],
+  "/hr/reports": [{ label: "Nhân sự" }, { label: "Báo cáo KPI nhân sự" }],
 };
 
 export function AppShellFrame({
@@ -126,7 +127,7 @@ export function AppShellFrame({
         onLogout={() => void handleLogout()}
       />
 
-      <div className="flex items-start">
+      <div className="flex min-w-0 items-start">
         <ExecutiveSidebar
           navigation={navigation}
           workspaceName={activeWorkspaceName}
@@ -144,7 +145,7 @@ export function AppShellFrame({
           onExitFullscreen={() => setFullscreen(false)}
         />
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1 overflow-x-clip">{children}</main>
       </div>
 
       {/* Responsive Mobile Navigation Drawer backed by Astryx Drawer */}
@@ -152,7 +153,7 @@ export function AppShellFrame({
         isOpen={mobileOpen}
         onOpenChange={setMobileOpen}
         label="Menu điều hướng Đèo Cả KPI"
-        width={304}
+        width={284}
       >
         <ExecutiveSidebar
           navigation={navigation}

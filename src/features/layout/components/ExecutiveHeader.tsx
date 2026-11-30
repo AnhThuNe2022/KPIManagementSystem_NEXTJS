@@ -63,14 +63,14 @@ export function ExecutiveHeader({
   return (
     <header className="dcg-header">
       {/* Left: Mobile drawer button + Signature Deoca Brand Wedge */}
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileNav}
           aria-label="Mở menu điều hướng"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface/15 text-on-accent ds-interactive hover:bg-surface/25 lg:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface/15 text-on-accent ds-interactive hover:bg-surface/25 lg:hidden"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-4 w-4" />
         </button>
 
         <Link
@@ -84,10 +84,10 @@ export function ExecutiveHeader({
             <img
               src="/brand/deoca-icon.svg"
               alt="Đèo Cả Group"
-              className="h-9 w-9 object-contain"
+              className="h-7 w-7 object-contain"
             />
           </span>
-          <span className="dcg-header-brandText flex flex-col gap-0.5 min-w-0">
+          <span className="dcg-header-brandText flex flex-col min-w-0">
             <span className="dcg-header-title truncate">Hệ thống KPI</span>
             <span className="dcg-header-company truncate">ĐÈO CẢ GROUP</span>
           </span>
@@ -98,16 +98,16 @@ export function ExecutiveHeader({
       {breadcrumbs.length > 0 ? (
         <nav
           aria-label="Đường dẫn trang"
-          className="hidden min-w-0 flex-1 items-center text-sm text-secondary md:flex"
+          className="hidden min-w-0 flex-1 items-center text-xs text-secondary md:flex"
         >
-          <ol className="flex min-w-0 items-center gap-2">
+          <ol className="flex min-w-0 items-center gap-1.5">
             <li className="shrink-0">
               <Link
                 href="/dashboard"
                 aria-label="Trang tổng quan"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-secondary ds-interactive hover:bg-overlay-hover hover:text-primary"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-secondary ds-interactive hover:bg-overlay-hover hover:text-primary"
               >
-                <Home className="h-4 w-4" />
+                <Home className="h-3.5 w-3.5" />
               </Link>
             </li>
             {breadcrumbs.map((crumb, idx) => {
@@ -115,7 +115,7 @@ export function ExecutiveHeader({
               return (
                 <li
                   key={`${crumb.label}-${idx}`}
-                  className={`flex min-w-0 items-center gap-2 ${
+                  className={`flex min-w-0 items-center gap-1.5 ${
                     isLast ? "font-semibold text-primary" : "shrink-0 text-secondary"
                   }`}
                   aria-current={isLast ? "page" : undefined}
@@ -143,7 +143,7 @@ export function ExecutiveHeader({
       )}
 
       {/* Right: Workspace Switcher + Recessed Tools Well + Account Pill */}
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex shrink-0 items-center gap-2">
         <WorkspaceSwitcherButton />
         <div className="dcg-header-tools">
           <NotificationBell triggerClassName="dcg-header-toolBtn" />
@@ -158,9 +158,9 @@ export function ExecutiveHeader({
             title={resolvedMode === "dark" ? "Giao diện sáng" : "Giao diện tối"}
           >
             {resolvedMode === "dark" ? (
-              <Sun className="h-[18px] w-[18px]" />
+              <Sun className="h-4 w-4" />
             ) : (
-              <Moon className="h-[18px] w-[18px]" />
+              <Moon className="h-4 w-4" />
             )}
           </button>
 
@@ -173,9 +173,9 @@ export function ExecutiveHeader({
             title={isFullscreen ? "Hiện lại thanh điều hướng (Esc)" : "Chế độ tập trung toàn màn hình"}
           >
             {isFullscreen ? (
-              <Minimize2 className="h-[18px] w-[18px]" />
+              <Minimize2 className="h-4 w-4" />
             ) : (
-              <Maximize2 className="h-[18px] w-[18px]" />
+              <Maximize2 className="h-4 w-4" />
             )}
           </button>
         </div>
@@ -199,10 +199,10 @@ export function ExecutiveHeader({
               >
                 <Avatar name={getInitials(userName)} size="sm" shape="circle" />
                 <div className="hidden min-w-0 flex-col sm:flex">
-                  <span className="max-w-[160px] truncate text-sm font-bold leading-tight text-primary">
+                  <span className="max-w-[148px] truncate text-xs font-bold leading-tight text-primary">
                     {userName}
                   </span>
-                  <span className="text-xs leading-tight text-secondary">Tài khoản DCG</span>
+                  <span className="text-[11px] leading-tight text-secondary">Tài khoản DCG</span>
                 </div>
                 <ChevronDown className="hidden h-3.5 w-3.5 text-secondary sm:block" />
               </button>
