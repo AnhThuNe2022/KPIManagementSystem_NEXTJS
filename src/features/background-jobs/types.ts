@@ -131,9 +131,10 @@ export function formatAttemptDuration(startedAt?: string | null, finishedAt?: st
   if (!start || !end) return "—";
   const ms = Math.max(0, end.getTime() - start.getTime());
   if (ms < 1000) return `${ms} ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1).replace(".", ",")} giây`;
-  const mins = Math.floor(ms / 60_000);
-  const secs = Math.round((ms % 60_000) / 1000);
+  if (ms < 59_950) return `${(ms / 1000).toFixed(1).replace(".", ",")} giây`;
+  const totalSecs = Math.round(ms / 1000);
+  const mins = Math.floor(totalSecs / 60);
+  const secs = totalSecs % 60;
   return `${mins}p ${secs}s`;
 }
 

@@ -221,19 +221,33 @@ export function NotificationConversationDialog({ notification, onClose }: Props)
     el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
   }, [reply]);
 
+  const peer =
+    messages.find(
+      (item) =>
+        item.codeNoti !== EnumCodeNoti.COMPLAINT_ADMIN &&
+        item.senderUserId &&
+        item.senderUserId !== currentUserId
+    ) ??
+    messages.find(
+      (item) => item.senderUserId && item.senderUserId !== currentUserId
+    ) ??
+    (notification.senderUserId && notification.senderUserId !== currentUserId ? notification : null);
+
+  const recipientUserId = peer?.senderUserId ?? notification.senderUserId ?? "";
+
   const canSend =
-    !submitting && Boolean(reply.trim()) && Boolean(currentUserId) && Boolean(notification.senderUserId);
+    !submitting && Boolean(reply.trim()) && Boolean(currentUserId) && Boolean(recipientUserId);
 
   async function sendReply() {
     const message = reply.trim();
-    if (submitting || !message || !currentUserId || !notification.senderUserId) return;
+    if (submitting || !message || !currentUserId || !recipientUserId) return;
 
     setSubmitting(true);
     setReplyError("");
     try {
       await notificationApi.sendMessage({
         alertGroupId,
-        userId: notification.senderUserId,
+        userId: recipientUserId,
         senderUserId: currentUserId,
         codeNoti: EnumCodeNoti.RESOLVED,
         message,
@@ -264,14 +278,6 @@ export function NotificationConversationDialog({ notification, onClose }: Props)
       if (canSend) void sendReply();
     }
   }
-
-  const peer =
-    messages.find(
-      (item) =>
-        item.codeNoti !== EnumCodeNoti.COMPLAINT_ADMIN &&
-        item.senderUserId &&
-        item.senderUserId !== currentUserId
-    ) ?? (notification.senderUserId !== currentUserId ? notification : null);
 
   const peerLabel = peer
     ? [peer.userName, peer.userSystemCode].filter(Boolean).join(" · ")
