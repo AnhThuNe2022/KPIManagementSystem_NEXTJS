@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 import NextLink from "next/link";
 import { Theme, type ThemeMode } from "@astryxdesign/core/theme";
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
@@ -25,17 +33,33 @@ interface NextLinkAdapterProps extends React.AnchorHTMLAttributes<HTMLAnchorElem
   href: string;
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+function sanitizeLinkHref(rawHref: string): { href: string; external: boolean } {
+  const trimmed = rawHref.trim();
+  if (!trimmed) return { href: "#", external: false };
+  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) {
+    return { href: trimmed, external: true };
+  }
+  // Block dangerous schemes (javascript:, data:, vbscript:) and protocol-relative URLs (//evil)
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return { href: "#", external: false };
+  }
+  return { href: trimmed, external: false };
+}
+
 function NextLinkAdapter({ href, children, className, style, ...rest }: NextLinkAdapterProps) {
-  const isExternal = /^(https?:|mailto:|tel:)/i.test(href);
-  if (isExternal) {
+  const safe = sanitizeLinkHref(href);
+  if (safe.external) {
     return (
-      <a href={href} className={className} style={style} {...rest}>
+      <a href={safe.href} className={className} style={style} {...rest}>
         {children}
       </a>
     );
   }
   return (
-    <NextLink href={href} className={className} style={style} {...rest}>
+    <NextLink href={safe.href} className={className} style={style} {...rest}>
       {children}
     </NextLink>
   );
@@ -44,8 +68,9 @@ function NextLinkAdapter({ href, children, className, style, ...rest }: NextLink
 export function DesignSystemProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>("light");
   const [systemDark, setSystemDark] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const mq = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-color-scheme: dark)")
       : null;
@@ -63,6 +88,7 @@ export function DesignSystemProvider({ children }: { children: React.ReactNode }
     } else if (mq?.matches) {
       setModeState("dark");
     }
+    setHydrated(true);
 
     if (!mq) return;
     const onMediaChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
@@ -74,11 +100,13 @@ export function DesignSystemProvider({ children }: { children: React.ReactNode }
     mode === "system" ? (systemDark ? "dark" : "light") : mode;
 
   useEffect(() => {
+    if (!hydrated) return;
     const root = document.documentElement;
     root.classList.toggle("dark", resolvedMode === "dark");
     root.dataset.colorMode = resolvedMode;
+    root.dataset.theme = resolvedMode;
     root.style.colorScheme = resolvedMode;
-  }, [resolvedMode]);
+  }, [hydrated, resolvedMode]);
 
   const setMode = useCallback((next: ThemeMode) => {
     setModeState(next);

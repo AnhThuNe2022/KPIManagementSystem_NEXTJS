@@ -12,9 +12,9 @@ export function ResetPasswordView() {
   const searchParams = useSearchParams();
   const toast = useAppToast();
 
-  const email = searchParams.get("email") ?? "";
-  const token = searchParams.get("token") ?? "";
-  const hasParams = Boolean(email.trim() && token.trim());
+  const email = searchParams.get("email")?.trim() ?? "";
+  const token = searchParams.get("token")?.trim() ?? "";
+  const hasParams = Boolean(email && token);
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");

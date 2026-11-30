@@ -12,6 +12,7 @@ import {
   useAppToast,
 } from "@/components/ds";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { clearWorkspaceCache } from "@/features/workspace/workspaces";
 import { safeInternalRedirect } from "@/lib/security/redirect";
 
 export function LoginView() {
@@ -63,6 +64,7 @@ export function LoginView() {
         return;
       }
 
+      clearWorkspaceCache();
       await refresh();
       const target = safeInternalRedirect(searchParams.get("next"), "/dashboard");
       toast("success", "Đăng nhập thành công.");

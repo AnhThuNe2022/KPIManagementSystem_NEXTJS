@@ -34,7 +34,10 @@ export async function POST(request: Request) {
   try {
     baseUrl = getBackendBaseUrl();
   } catch {
-    return NextResponse.json({ message: "Chưa cấu hình AUTH_API_URL." }, { status: 502 });
+    return NextResponse.json(
+      { message: "Hệ thống đăng nhập đang tạm thời gián đoạn. Vui lòng thử lại sau." },
+      { status: 503 },
+    );
   }
 
   try {
@@ -46,6 +49,13 @@ export async function POST(request: Request) {
       signal: request.signal,
     });
 
+    if (upstream.status >= 500) {
+      return NextResponse.json(
+        { message: "Hệ thống đăng nhập đang tạm thời gián đoạn. Vui lòng thử lại sau." },
+        { status: 502 },
+      );
+    }
+
     const raw = await upstream.text();
     let data: LoginUpstreamResponse = {};
     if (raw.trim()) {
@@ -56,11 +66,18 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!upstream.ok || !data.token || !data.userId) {
+    if (!upstream.ok) {
       const status = upstream.status === 401 || upstream.status === 400 ? upstream.status : 401;
       return NextResponse.json(
         { message: data.message || "Tên đăng nhập hoặc mật khẩu không chính xác." },
         { status },
+      );
+    }
+
+    if (!data.token || !data.userId) {
+      return NextResponse.json(
+        { message: "Hệ thống đăng nhập đang tạm thời gián đoạn. Vui lòng thử lại sau." },
+        { status: 502 },
       );
     }
 

@@ -43,7 +43,12 @@ export const AVAILABLE_MENU_ICON_NAMES: string[] = Object.keys(RADIX_ICON_RECORD
   .sort();
 
 export function resolveMenuIcon(iconName: string | null | undefined): RadixIconComponent {
-  if (iconName && iconName in RADIX_ICON_RECORD && typeof RADIX_ICON_RECORD[iconName] === "function") {
+  if (
+    iconName &&
+    iconName.endsWith("Icon") &&
+    Object.prototype.hasOwnProperty.call(RADIX_ICON_RECORD, iconName) &&
+    typeof RADIX_ICON_RECORD[iconName] === "function"
+  ) {
     return RADIX_ICON_RECORD[iconName];
   }
   return RadixIcons.DotFilledIcon as unknown as RadixIconComponent;
@@ -51,7 +56,11 @@ export function resolveMenuIcon(iconName: string | null | undefined): RadixIconC
 
 export function isSupportedMenuIcon(iconName: string | null | undefined): boolean {
   if (!iconName) return true;
-  return iconName in RADIX_ICON_RECORD && typeof RADIX_ICON_RECORD[iconName] === "function";
+  return (
+    iconName.endsWith("Icon") &&
+    Object.prototype.hasOwnProperty.call(RADIX_ICON_RECORD, iconName) &&
+    typeof RADIX_ICON_RECORD[iconName] === "function"
+  );
 }
 
 interface IconRule {

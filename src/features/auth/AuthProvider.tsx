@@ -21,30 +21,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(() => !SKIP_INITIAL_FETCH_PATHS.has(pathname ?? ""));
   const versionRef = useRef(0);
+  const abortCtrlRef = useRef<AbortController | null>(null);
+  const hasLoadedRef = useRef(false);
+  const userRef = useRef<AuthUser | null>(null);
 
   const refresh = useCallback(async (): Promise<AuthUser | null> => {
+    abortCtrlRef.current?.abort();
+    const ctrl = new AbortController();
+    abortCtrlRef.current = ctrl;
     const version = ++versionRef.current;
     setIsLoading(true);
     try {
       const response = await fetch("/api/auth/me", {
         credentials: "include",
         cache: "no-store",
+        signal: ctrl.signal,
       });
-      if (version !== versionRef.current) return null;
+      if (version !== versionRef.current || ctrl.signal.aborted) return userRef.current;
       if (!response.ok) {
-        clearWorkspaceCache();
-        setUser(null);
-        return null;
+        if (response.status === 401 || response.status === 403) {
+          hasLoadedRef.current = true;
+          clearWorkspaceCache();
+          userRef.current = null;
+          setUser(null);
+          return null;
+        }
+        return userRef.current;
       }
       const data = (await response.json()) as { user?: AuthUser | null };
       const nextUser = data?.user ?? null;
+      hasLoadedRef.current = true;
+      userRef.current = nextUser;
       setUser(nextUser);
       return nextUser;
-    } catch {
-      if (version === versionRef.current) {
-        setUser(null);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return userRef.current;
       }
-      return null;
+      return userRef.current;
     } finally {
       if (version === versionRef.current) {
         setIsLoading(false);
@@ -53,6 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    abortCtrlRef.current?.abort();
     versionRef.current += 1;
     try {
       await fetch("/api/auth/logout", {
@@ -61,7 +76,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         cache: "no-store",
       });
     } finally {
+      hasLoadedRef.current = false;
       clearWorkspaceCache();
+      userRef.current = null;
       setUser(null);
       setIsLoading(false);
     }
@@ -72,8 +89,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(false);
       return;
     }
-    void refresh();
+    if (!hasLoadedRef.current) {
+      void refresh();
+    }
   }, [pathname, refresh]);
+
+  useEffect(() => () => abortCtrlRef.current?.abort(), []);
 
   const value = useMemo<AuthContextValue>(
     () => ({ user, isLoading, refresh, logout }),
