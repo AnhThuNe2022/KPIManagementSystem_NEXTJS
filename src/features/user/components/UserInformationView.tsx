@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -54,7 +53,11 @@ import {
 } from "../assignmentState";
 import { userApi } from "../services/userApi";
 import { userOrganizationApi } from "../services/userOrganizationApi";
-import type { EmployeeInforDto, UserOrganizationDto } from "../types";
+import {
+  isDirectorOrAbove,
+  type EmployeeInforDto,
+  type UserOrganizationDto,
+} from "../types";
 import { AssignmentFormDialog } from "./AssignmentFormDialog";
 import { ComplaintDialog } from "./ComplaintDialog";
 import { PasswordChangeView } from "./PasswordChangeView";
@@ -231,15 +234,18 @@ export function UserInformationView() {
       {
         key: "type",
         header: "Loại",
-        width: pixel(126),
+        width: pixel(118),
         renderCell: (row) => <AssignmentTypeBadge type={row.assignmentType} />,
       },
       {
         key: "employeeCode",
         header: "Mã NV",
-        width: pixel(132),
+        width: pixel(116),
         renderCell: (row) => (
-          <span className="font-mono text-sm font-medium text-primary">
+          <span
+            className="block truncate font-mono text-sm font-medium tabular-nums text-primary"
+            title={row.employeeCode || undefined}
+          >
             {row.employeeCode || "—"}
           </span>
         ),
@@ -247,23 +253,29 @@ export function UserInformationView() {
       {
         key: "companyDept",
         header: "Công ty / Phòng ban",
-        width: proportional(1.8),
+        width: proportional(1.8, { minWidth: 185 }),
         renderCell: (row) => (
-          <div className="flex flex-col gap-0.5 min-w-0">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} companyName={row.companyName} />
-            <span className="truncate text-xs text-secondary">{row.departmentName || "—"}</span>
+            <span className="truncate text-xs text-secondary" title={row.departmentName || undefined}>
+              {row.departmentName || "—"}
+            </span>
           </div>
         ),
       },
       {
         key: "jobTitle",
         header: "Chức danh",
-        width: proportional(1.3),
+        width: proportional(1.3, { minWidth: 150 }),
         renderCell: (row) => (
-          <div className="flex flex-col min-w-0">
-            <span className="truncate text-sm font-medium text-primary">{row.jobTitle || "—"}</span>
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-medium text-primary" title={row.jobTitle || undefined}>
+              {row.jobTitle || "—"}
+            </span>
             {row.jobPositionName ? (
-              <span className="truncate text-xs text-secondary">{row.jobPositionName}</span>
+              <span className="truncate text-xs text-secondary" title={row.jobPositionName}>
+                {row.jobPositionName}
+              </span>
             ) : null}
           </div>
         ),
@@ -271,7 +283,7 @@ export function UserInformationView() {
       {
         key: "manager",
         header: "Quản lý trực tiếp",
-        width: proportional(1.5),
+        width: proportional(1.5, { minWidth: 175 }),
         renderCell: (row) =>
           row.managerName ? (
             <UserIdentityCell
@@ -289,10 +301,10 @@ export function UserInformationView() {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(120),
+        width: pixel(104),
         align: "end",
         renderCell: (row) => (
-          <div className="inline-flex items-center gap-1">
+          <div className="inline-flex shrink-0 items-center gap-1">
             <AppIconButton
               label="Chỉnh sửa đơn vị công tác"
               icon={<Pencil className="h-4 w-4" />}
@@ -323,7 +335,6 @@ export function UserInformationView() {
       <PageHeader
         artwork="personal"
         icon={<UserCircle2 className="h-5 w-5" />}
-        eyebrow="Hồ sơ cá nhân"
         title="Thông tin tài khoản & Đơn vị công tác"
         description="Quản lý đơn vị công tác chính / kiêm nhiệm, quản lý trực tiếp và mật khẩu đăng nhập."
         actions={
@@ -331,12 +342,14 @@ export function UserInformationView() {
             <AppButton
               label="Báo sai thông tin"
               variant="secondary"
+              size="sm"
               icon={<AlertTriangle className="h-4 w-4" />}
               onClick={() => setComplaintOpen(true)}
             />
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
@@ -370,24 +383,29 @@ export function UserInformationView() {
           onRetry={() => setReloadTick((t) => t + 1)}
         />
       ) : activeTab === "general" ? (
-        <div className="flex flex-col gap-5 ds-fade-in">
-          {/* Executive Employee Identity & Deoca Staff Credential Card */}
+        <div className="flex flex-col gap-3 ds-fade-in">
+          {/* Compact Employee Identity & Key Profile Facts */}
           <section className="ds-profile-card" aria-label="Thông tin định danh nhân sự">
-            <div className="relative z-10 grid min-h-[210px] grid-cols-1 items-center gap-6 px-5 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-7 lg:px-7 lg:py-6">
-              <div className="flex min-w-0 items-center gap-5">
-                <div className="ds-profile-avatar" aria-hidden="true">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                <div className="ds-profile-avatar !h-12 !w-12 shrink-0 !text-base" aria-hidden="true">
                   {displayInitials}
                 </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-accent">
-                    Họ và tên
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <Heading level={3}>{displayName}</Heading>
+                    <span className="ds-timeline-pill shrink-0">
+                      {visibleAssignments.length} đơn vị công tác
+                    </span>
                   </div>
-                  <div className="mt-1">
-                    <Heading level={2}>{displayName}</Heading>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                    {primaryAssignment ? (
-                      <span className="ds-profile-meta-pill">
+                  {primaryAssignment ? (
+                    <div className="mt-1 flex min-w-0 items-center">
+                      <span
+                        className="ds-profile-meta-pill max-w-full"
+                        title={[primaryAssignment.companyName, primaryAssignment.departmentName]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      >
                         <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span className="truncate">
                           {[primaryAssignment.companyName, primaryAssignment.departmentName]
@@ -395,64 +413,21 @@ export function UserInformationView() {
                             .join(" · ")}
                         </span>
                       </span>
-                    ) : null}
-                    <span className="ds-timeline-pill">
-                      {visibleAssignments.length} đơn vị công tác
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="ds-credential-scene mx-auto lg:mx-0 lg:mr-2.5" aria-hidden="true">
-                <div className="ds-credential-card">
-                  <div className="flex items-center gap-2.5">
-                    <span className="ds-credential-logo">
-                      <Image
-                        src="/brand/deoca-icon.svg"
-                        alt=""
-                        width={26}
-                        height={26}
-                        className="h-full w-full object-contain"
-                      />
-                    </span>
-                    <div className="min-w-0 leading-tight">
-                      <div className="text-[11px] font-extrabold tracking-[0.04em]">
-                        ĐÈO CẢ GROUP
-                      </div>
-                      <div className="ds-dialog-hero-muted mt-0.5 text-[10px] font-medium tracking-[0.03em]">
-                        THẺ NHÂN SỰ · KPI
-                      </div>
                     </div>
-                    <IdCard className="ml-auto h-5 w-5 shrink-0 opacity-70" />
-                  </div>
-
-                  <div className="mt-2 line-clamp-2 pr-4 text-[15px] font-bold leading-snug tracking-tight">
-                    {displayName}
-                  </div>
-
-                  <div className="ds-dialog-hero-muted flex flex-wrap items-center justify-between gap-2 pr-7 pt-1.5 text-[11px]">
-                    <span className="font-mono font-semibold tracking-[0.08em]">
-                      {employee?.systemCode || "Hồ sơ nội bộ"}
-                    </span>
-                    <span className="font-medium">Cùng kiến tạo giá trị.</span>
-                  </div>
+                  ) : null}
                 </div>
-
-                <span className="ds-credential-seal">
-                  <Briefcase className="h-4 w-4" />
-                </span>
               </div>
             </div>
 
             <div className="relative z-10 grid grid-cols-1 divide-y divide-border border-t border-border bg-surface/80 md:grid-cols-3 md:divide-x md:divide-y-0">
-              <div className="flex min-w-0 items-center gap-3.5 px-5 py-3.5 md:px-6 md:py-4">
-                <span className="ds-profile-fact-icon" aria-hidden="true">
+              <div className="flex min-w-0 items-center gap-3 px-4 py-2.5">
+                <span className="ds-profile-fact-icon shrink-0" aria-hidden="true">
                   <Mail className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="text-xs text-secondary">Email</div>
                   <div
-                    className="mt-0.5 truncate text-sm font-semibold text-primary"
+                    className="truncate text-sm font-semibold text-primary"
                     title={employee?.email || user?.email || undefined}
                   >
                     {employee?.email || user?.email || "—"}
@@ -460,28 +435,28 @@ export function UserInformationView() {
                 </div>
               </div>
 
-              <div className="flex min-w-0 items-center gap-3.5 px-5 py-3.5 md:px-6 md:py-4">
-                <span className="ds-profile-fact-icon" data-tone="cyan" aria-hidden="true">
+              <div className="flex min-w-0 items-center gap-3 px-4 py-2.5">
+                <span className="ds-profile-fact-icon shrink-0" data-tone="cyan" aria-hidden="true">
                   <IdCard className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="text-xs text-secondary">Mã hệ thống</div>
-                  <div className="mt-1">
-                    <span className="ds-profile-code-pill font-mono">
+                  <div className="mt-0.5">
+                    <span className="ds-profile-code-pill max-w-full truncate font-mono">
                       {employee?.systemCode || "—"}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex min-w-0 items-center gap-3.5 px-5 py-3.5 md:px-6 md:py-4">
-                <span className="ds-profile-fact-icon" data-tone="orange" aria-hidden="true">
+              <div className="flex min-w-0 items-center gap-3 px-4 py-2.5">
+                <span className="ds-profile-fact-icon shrink-0" data-tone="orange" aria-hidden="true">
                   <Briefcase className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="text-xs text-secondary">Nhóm chức vụ</div>
                   <div
-                    className="mt-0.5 truncate text-sm font-semibold text-primary"
+                    className="truncate text-sm font-semibold text-primary"
                     title={employee?.jobPosition?.name || employee?.jobTitle || undefined}
                   >
                     {employee?.jobPosition?.name || employee?.jobTitle || "—"}
@@ -517,43 +492,45 @@ export function UserInformationView() {
             />
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-accent" />
-              <Heading level={4}>Danh sách đơn vị công tác</Heading>
-              <Text type="supporting">({visibleAssignments.length})</Text>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <AppButton
-                label="Thêm đơn vị công tác"
-                variant="secondary"
-                size="sm"
-                icon={<Plus className="h-4 w-4" />}
-                onClick={openCreateAssignment}
-              />
-              <AppButton
-                label="Lưu thay đổi"
-                variant="primary"
-                size="sm"
-                icon={<Save className="h-4 w-4" />}
-                isLoading={isSaving}
-                isDisabled={!hasPendingChanges || isSaving}
-                onClick={handleSaveAssignments}
-              />
-            </div>
-          </div>
-
           <DataTable
             data={visibleAssignments}
             columns={columns}
             idKey={(row) => getAssignmentKey(row)}
             isLoading={isLoading}
+            headerSlot={
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Building2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <Heading level={4}>Danh sách đơn vị công tác</Heading>
+                  <Text type="supporting">({visibleAssignments.length})</Text>
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                  <AppButton
+                    label="Thêm đơn vị công tác"
+                    variant="secondary"
+                    size="sm"
+                    icon={<Plus className="h-4 w-4" />}
+                    onClick={openCreateAssignment}
+                  />
+                  <AppButton
+                    label="Lưu thay đổi"
+                    variant="primary"
+                    size="sm"
+                    icon={<Save className="h-4 w-4" />}
+                    isLoading={isSaving}
+                    isDisabled={!hasPendingChanges || isSaving}
+                    onClick={handleSaveAssignments}
+                  />
+                </div>
+              </div>
+            }
             emptyTitle="Chưa có đơn vị công tác nào"
             emptyDescription="Thêm đơn vị công tác chính để hệ thống xác định quản lý trực tiếp và luồng duyệt KPI."
             emptyActions={
               <AppButton
                 label="Thêm đơn vị công tác"
                 variant="primary"
+                size="sm"
                 icon={<Plus className="h-4 w-4" />}
                 onClick={openCreateAssignment}
               />
@@ -561,13 +538,13 @@ export function UserInformationView() {
           />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 ds-fade-in">
-          <div className="lg:col-span-2">
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3 ds-fade-in">
+          <div className="min-w-0 lg:col-span-2">
             {user?.id ? <PasswordChangeView userId={user.id} isAdmin={false} /> : null}
           </div>
-          <Card padding={5} elevation="low">
-            <div className="flex flex-col gap-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-red-subtle text-red-vivid">
+          <Card padding={4} elevation="low">
+            <div className="flex flex-col gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-subtle text-red-vivid">
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <Heading level={4}>Một lớp bảo vệ. An tâm làm việc.</Heading>
@@ -576,15 +553,15 @@ export function UserInformationView() {
               </Text>
               <ul className="flex flex-col gap-2 text-sm text-primary">
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-success shrink-0" />
+                  <Check className="h-4 w-4 shrink-0 text-success" />
                   Không chia sẻ thông tin đăng nhập cho người khác
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-success shrink-0" />
+                  <Check className="h-4 w-4 shrink-0 text-success" />
                   Đăng xuất khi sử dụng máy tính dùng chung
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-success shrink-0" />
+                  <Check className="h-4 w-4 shrink-0 text-success" />
                   Nên kết hợp chữ hoa, chữ số và ký tự đặc biệt
                 </li>
               </ul>
@@ -604,7 +581,10 @@ export function UserInformationView() {
           model={editingAssignment}
           hasPrimaryAssignment={hasActivePrimaryAssignment(assignments, editingAssignment)}
           companies={companies}
-          isDirector={false}
+          isDirector={isDirectorOrAbove(
+            employee?.roles ?? user?.roles,
+            employee?.jobPositionId ?? employee?.jobPosition?.id,
+          )}
           onSubmit={handleAssignmentSubmit}
         />
       ) : null}

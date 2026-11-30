@@ -5,10 +5,7 @@ import { Card } from "@astryxdesign/core/Card";
 import {
   Building2,
   Check,
-  CheckCircle2,
   Copy,
-  Layers,
-  PauseCircle,
   Pencil,
   Plus,
   RefreshCw,
@@ -28,10 +25,10 @@ import {
   DataTable,
   FilterBar,
   FormDrawer,
-  MetricStrip,
   PageFrame,
   PageHeader,
   StatusFilterTabs,
+  TagBadge,
   ViewModeToggle,
   pixel,
   proportional,
@@ -120,12 +117,14 @@ export function DepartmentManagementView() {
 
   // Debounce keyword 300ms
   useEffect(() => {
+    const trimmed = keywordInput.trim();
+    if (trimmed === debouncedKeyword) return;
     const timer = window.setTimeout(() => {
-      setDebouncedKeyword(keywordInput.trim());
+      setDebouncedKeyword(trimmed);
       setPage(1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [keywordInput]);
+  }, [debouncedKeyword, keywordInput]);
 
   // Load companies (HR compile scope)
   useEffect(() => {
@@ -332,6 +331,7 @@ export function DepartmentManagementView() {
         onRemove: () => {
           setKeywordInput("");
           setDebouncedKeyword("");
+          setPage(1);
         },
       });
     }
@@ -354,15 +354,15 @@ export function DepartmentManagementView() {
       {
         key: "name",
         header: "Phòng ban",
-        width: proportional(2),
+        width: proportional(2.2, { minWidth: 230 }),
         renderCell: (row) => {
           const DeptIcon = resolveDepartmentIcon(row.name);
           return (
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex min-w-0 items-center gap-2.5">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-subtle text-blue-vivid">
                 <DeptIcon className="h-4 w-4" />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => openEdit(row)}
@@ -384,7 +384,7 @@ export function DepartmentManagementView() {
       {
         key: "company",
         header: "Công ty trực thuộc",
-        width: proportional(1.5),
+        width: proportional(1.5, { minWidth: 185 }),
         renderCell: (row) => {
           const company = companyMap.get(row.companyId);
           return (
@@ -398,16 +398,16 @@ export function DepartmentManagementView() {
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(165),
-        renderCell: (row) => <ActiveStatus isActive={row.isActive} />,
+        width: pixel(148),
+        renderCell: (row) => <ActiveStatus isActive={row.isActive} compact />,
       },
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(156),
+        width: pixel(140),
         align: "end",
         renderCell: (row) => (
-          <div className="inline-flex items-center gap-1">
+          <div className="inline-flex shrink-0 items-center gap-1">
             <AppIconButton
               label={`Sao chép tên ${row.name}`}
               icon={<Copy className="h-4 w-4" />}
@@ -436,7 +436,6 @@ export function DepartmentManagementView() {
       <PageHeader
         artwork="organization"
         icon={<Building2 className="h-5 w-5" />}
-        eyebrow="Cơ cấu tổ chức"
         title="Quản lý phòng ban"
         description="Thiết lập danh mục phòng ban trực thuộc các đơn vị thành viên Tập đoàn Đèo Cả."
         actions={
@@ -444,12 +443,14 @@ export function DepartmentManagementView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Thêm phòng ban"
               variant="primary"
+              size="sm"
               icon={<Plus className="h-4 w-4" />}
               onClick={openCreate}
             />
@@ -457,65 +458,10 @@ export function DepartmentManagementView() {
         }
       />
 
-      <MetricStrip
-        items={[
-          {
-            id: "total",
-            label: "Tổng phòng ban",
-            value: stats.total,
-            tone: "blue",
-            icon: <Layers className="h-5 w-5" />,
-          },
-          {
-            id: "active",
-            label: "Đang hoạt động",
-            value: stats.active,
-            tone: "green",
-            icon: <CheckCircle2 className="h-5 w-5" />,
-          },
-          {
-            id: "inactive",
-            label: "Tạm ngưng",
-            value: stats.inactive,
-            tone: "orange",
-            icon: <PauseCircle className="h-5 w-5" />,
-          },
-          {
-            id: "companies",
-            label: "Đơn vị có phòng ban",
-            value: stats.companies,
-            tone: "neutral",
-            icon: <Building2 className="h-5 w-5" />,
-          },
-        ]}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <StatusFilterTabs
-          label="Lọc theo trạng thái hoạt động"
-          value={statusFilter}
-          onChange={(val) => {
-            setStatusFilter(val as "all" | "active" | "inactive");
-            setPage(1);
-          }}
-          items={ACTIVE_FILTER_OPTIONS.map((opt) => ({
-            value: opt.value,
-            label: opt.label,
-            count:
-              opt.value === "all"
-                ? stats.total
-                : opt.value === "active"
-                  ? stats.active
-                  : stats.inactive,
-          }))}
-        />
-        <ViewModeToggle value={viewMode} onChange={handleViewModeChange} gridLabel="Lưới" />
-      </div>
-
       <FilterBar
         primaryControls={
           <>
-            <div className="min-w-[220px] flex-1">
+            <div className="min-w-[200px] flex-1">
               <AppTextInput
                 label="Tìm kiếm phòng ban"
                 value={keywordInput}
@@ -525,7 +471,7 @@ export function DepartmentManagementView() {
                 hasClear
               />
             </div>
-            <div className="w-full sm:w-[260px]">
+            <div className="w-full sm:w-[240px]">
               <AppSelect
                 label="Công ty"
                 value={companyId}
@@ -556,6 +502,32 @@ export function DepartmentManagementView() {
         isUnauthorized={isUnauthorized}
         loginNextPath="/departments"
         onRetry={() => setReloadTick((t) => t + 1)}
+        headerSlot={
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <StatusFilterTabs
+              label="Lọc theo trạng thái hoạt động"
+              value={statusFilter}
+              onChange={(val) => {
+                setStatusFilter(val as "all" | "active" | "inactive");
+                setPage(1);
+              }}
+              items={ACTIVE_FILTER_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: opt.label,
+                count:
+                  opt.value === "all"
+                    ? stats.total
+                    : opt.value === "active"
+                      ? stats.active
+                      : stats.inactive,
+              }))}
+            />
+            <div className="flex items-center gap-2.5">
+              <TagBadge label={`${stats.companies} công ty`} tone="neutral" />
+              <ViewModeToggle value={viewMode} onChange={handleViewModeChange} gridLabel="Lưới" />
+            </div>
+          </div>
+        }
         emptyTitle="Chưa có phòng ban nào"
         emptyDescription="Thử thay đổi bộ lọc hoặc nhấn Thêm phòng ban để khởi tạo."
         emptyActions={
@@ -573,11 +545,11 @@ export function DepartmentManagementView() {
             <Card padding={4} elevation="low">
               <div className="flex h-full flex-col justify-between gap-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-subtle text-blue-vivid">
                       <DeptIcon className="h-4 w-4" />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold text-primary" title={dept.name}>
                         {dept.name}
                       </div>
@@ -589,7 +561,9 @@ export function DepartmentManagementView() {
                       </div>
                     </div>
                   </div>
-                  <ActiveStatus isActive={dept.isActive} compact />
+                  <div className="shrink-0">
+                    <ActiveStatus isActive={dept.isActive} compact />
+                  </div>
                 </div>
 
                 <p className="line-clamp-2 min-h-[36px] text-xs text-secondary">

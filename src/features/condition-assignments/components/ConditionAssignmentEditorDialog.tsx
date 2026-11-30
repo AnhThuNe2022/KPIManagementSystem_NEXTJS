@@ -107,9 +107,13 @@ export function ConditionAssignmentEditorDialog({
             if (ctrl.signal.aborted) return;
             const found = allDepts.find((d) => String(d.id) === next.departmentId);
             if (found?.companyId) {
-              const patched = { ...next, companyId: String(found.companyId) };
-              setForm(patched);
-              setInitialSnapshot(patched);
+              const resolvedCompanyId = String(found.companyId);
+              setForm((prev) =>
+                prev.companyId ? prev : { ...prev, companyId: resolvedCompanyId },
+              );
+              setInitialSnapshot((prev) =>
+                prev && !prev.companyId ? { ...prev, companyId: resolvedCompanyId } : prev,
+              );
             }
           })
           .catch(() => {});

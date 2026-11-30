@@ -120,6 +120,7 @@ export function ConditionAssignmentListView() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchCtrlRef = useRef<AbortController | null>(null);
+  const deptLookupDoneRef = useRef(false);
 
   useEffect(() => {
     setViewMode(readSavedViewMode());
@@ -138,14 +139,14 @@ export function ConditionAssignmentListView() {
 
   // Debounce keyword 300ms
   useEffect(() => {
+    const trimmed = keywordInput.trim();
+    if (trimmed === filters.keyword) return;
     const timer = window.setTimeout(() => {
-      setFilters((prev) =>
-        prev.keyword === keywordInput.trim() ? prev : { ...prev, keyword: keywordInput.trim() },
-      );
+      setFilters((prev) => (prev.keyword === trimmed ? prev : { ...prev, keyword: trimmed }));
       setPage(1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [keywordInput]);
+  }, [filters.keyword, keywordInput]);
 
   // Initial lookups
   useEffect(() => {
@@ -198,6 +199,11 @@ export function ConditionAssignmentListView() {
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
+      const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+        return;
+      }
       setItems(res.items);
       setTotal(res.total);
     } catch (err) {
@@ -214,29 +220,34 @@ export function ConditionAssignmentListView() {
     return () => fetchCtrlRef.current?.abort();
   }, [loadPage, reloadTick]);
 
-  // Lazy lookup missing department names for department-scoped rows
+  // Lazy lookup missing department names for department-scoped rows (at most once)
   useEffect(() => {
-    const missingDeptIds = items.some(
+    if (deptLookupDoneRef.current) return;
+    const hasMissingDept = items.some(
       (item) =>
         Number(item.scopeType) === AssignmentScopeType.Department &&
         !item.departmentName &&
         !item.scopeValue &&
-        item.idValue &&
-        !deptNameCache[item.idValue],
+        Boolean(item.idValue),
     );
-    if (!missingDeptIds) return;
+    if (!hasMissingDept) return;
     const ctrl = new AbortController();
     departmentApi
       .list("", "", { byUnitHrCompile: false, signal: ctrl.signal })
       .then((list) => {
         if (ctrl.signal.aborted) return;
+        deptLookupDoneRef.current = true;
         const map: Record<string, string> = {};
         for (const dept of list) map[String(dept.id)] = dept.name;
         setDeptNameCache((prev) => ({ ...prev, ...map }));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!ctrl.signal.aborted) {
+          deptLookupDoneRef.current = true;
+        }
+      });
     return () => ctrl.abort();
-  }, [deptNameCache, items]);
+  }, [items]);
 
   const companyById = useMemo(() => {
     const map = new Map<string, CompanyDto>();
@@ -354,6 +365,7 @@ export function ConditionAssignmentListView() {
         onRemove: () => {
           setKeywordInput("");
           setFilters((p) => ({ ...p, keyword: "" }));
+          setPage(1);
         },
       });
     }
@@ -408,7 +420,7 @@ export function ConditionAssignmentListView() {
       {
         key: "user",
         header: "Nhân sự",
-        width: proportional(1.8),
+        width: proportional(1.7, { minWidth: 155 }),
         renderCell: (row) => (
           <UserIdentityCell name={row.fullName} subtitle={row.systemCodeUser ?? undefined} />
         ),
@@ -416,31 +428,37 @@ export function ConditionAssignmentListView() {
       {
         key: "condition",
         header: "Điều kiện nghiệp vụ",
-        width: proportional(1.5),
+        width: proportional(1.4, { minWidth: 140 }),
         renderCell: (row) => (
-          <ConditionStatusTag
-            statusCondition={String(row.statusCondition ?? "")}
-            fallbackName={row.conditionName}
-          />
+          <div className="flex min-w-0 max-w-full flex-wrap gap-1">
+            <ConditionStatusTag
+              statusCondition={String(row.statusCondition ?? "")}
+              fallbackName={row.conditionName}
+            />
+          </div>
         ),
       },
       {
         key: "scopeType",
         header: "Phạm vi",
-        width: pixel(124),
+        width: pixel(96),
         renderCell: (row) => <ScopeTypeBadge scopeType={row.scopeType} />,
       },
       {
         key: "scopeTarget",
         header: "Đơn vị áp dụng",
-        width: proportional(1.8),
+        width: proportional(1.7, { minWidth: 150 }),
         renderCell: (row) => {
           const scope = resolveScopeDisplay(row);
           return Number(row.scopeType) === AssignmentScopeType.Department ? (
-            <div className="flex flex-col min-w-0">
-              <span className="truncate text-sm font-medium text-primary">{scope.title}</span>
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-medium text-primary" title={scope.title}>
+                {scope.title}
+              </span>
               {scope.companyName ? (
-                <span className="truncate text-xs text-secondary">{scope.companyName}</span>
+                <span className="truncate text-xs text-secondary" title={scope.companyName}>
+                  {scope.companyName}
+                </span>
               ) : null}
             </div>
           ) : (
@@ -451,24 +469,29 @@ export function ConditionAssignmentListView() {
       {
         key: "description",
         header: "Mô tả",
-        width: proportional(1.2),
+        width: proportional(1.0, { minWidth: 105 }),
         renderCell: (row) => (
-          <span className="line-clamp-2 text-xs text-secondary">{row.description || "—"}</span>
+          <span
+            className="line-clamp-2 min-w-0 text-xs text-secondary"
+            title={row.description || undefined}
+          >
+            {row.description || "—"}
+          </span>
         ),
       },
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(178),
-        renderCell: (row) => <ActiveStatus isActive={row.isActive} />,
+        width: pixel(124),
+        renderCell: (row) => <ActiveStatus isActive={row.isActive} compact />,
       },
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(120),
+        width: pixel(92),
         align: "end",
         renderCell: (row) => (
-          <div className="inline-flex items-center gap-1">
+          <div className="inline-flex shrink-0 items-center gap-1">
             <AppIconButton
               label="Chỉnh sửa phân quyền"
               icon={<Pencil className="h-4 w-4" />}
@@ -494,7 +517,6 @@ export function ConditionAssignmentListView() {
       <PageHeader
         artwork="organization"
         icon={<SlidersHorizontal className="h-5 w-5" />}
-        eyebrow="Phân quyền quy trình"
         title="Phân quyền theo điều kiện"
         description="Thiết lập phạm vi phụ trách phê duyệt, chấm điểm và tổng hợp KPI theo công ty hoặc phòng ban."
         actions={
@@ -502,12 +524,14 @@ export function ConditionAssignmentListView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Thêm phân quyền"
               variant="primary"
+              size="sm"
               icon={<Plus className="h-4 w-4" />}
               onClick={() => {
                 setEditingItem(null);
@@ -518,28 +542,10 @@ export function ConditionAssignmentListView() {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <StatusFilterTabs
-          label="Trạng thái kích hoạt"
-          items={STATUS_TABS}
-          value={filters.isActive}
-          onChange={(isActive) => {
-            setFilters((p) => ({ ...p, isActive }));
-            setPage(1);
-          }}
-        />
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-secondary">
-            Tổng <strong className="font-semibold text-primary">{total}</strong> bản ghi
-          </span>
-          <ViewModeToggle value={viewMode} onChange={handleViewModeChange} gridLabel="Nhóm" />
-        </div>
-      </div>
-
       <FilterBar
         primaryControls={
           <>
-            <div className="min-w-[200px] flex-1">
+            <div className="min-w-[175px] flex-1">
               <AppTextInput
                 label="Tìm kiếm"
                 value={keywordInput}
@@ -549,7 +555,7 @@ export function ConditionAssignmentListView() {
                 hasClear
               />
             </div>
-            <div className="w-full sm:w-[220px]">
+            <div className="w-full sm:w-[205px]">
               <AppSelect
                 label="Điều kiện nghiệp vụ"
                 value={filters.statusCondition}
@@ -564,7 +570,7 @@ export function ConditionAssignmentListView() {
                 placeholder="Tất cả điều kiện"
               />
             </div>
-            <div className="w-full sm:w-[170px]">
+            <div className="w-full sm:w-[155px]">
               <AppSelect
                 label="Loại phạm vi"
                 value={filters.scopeType}
@@ -629,112 +635,138 @@ export function ConditionAssignmentListView() {
         onReset={activeChips.length > 0 || filters.isActive ? handleReset : undefined}
       />
 
-      {viewMode === "grid" && !isLoading && !error && groupedClusters.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 ds-fade-in">
-            {groupedClusters.map((cluster) => (
-              <Card key={cluster.key} padding={4} elevation="low">
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
-                    <UserIdentityCell
-                      name={cluster.fullName}
-                      subtitle={cluster.systemCodeUser ?? undefined}
-                    />
-                    <ConditionStatusTag
-                      statusCondition={cluster.statusCondition}
-                      fallbackName={cluster.conditionName}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    {cluster.rows.map((row) => {
-                      const scope = resolveScopeDisplay(row);
-                      return (
-                        <div
-                          key={row.id}
-                          className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-2.5 py-2"
-                        >
-                          <div className="flex min-w-0 flex-col gap-1">
-                            <div className="flex items-center gap-1.5">
-                              <ScopeTypeBadge scopeType={row.scopeType} />
-                              <span className="truncate text-xs font-medium text-primary">
-                                {scope.title}
-                              </span>
-                            </div>
-                            <ActiveStatus isActive={row.isActive} compact />
-                          </div>
-                          <div className="inline-flex shrink-0 items-center gap-0.5">
-                            <AppIconButton
-                              label="Chỉnh sửa"
-                              icon={<Pencil className="h-3.5 w-3.5" />}
-                              onClick={() => {
-                                setEditingItem(row);
-                                setEditorOpen(true);
-                              }}
-                            />
-                            <AppIconButton
-                              label="Xóa"
-                              icon={<Trash2 className="h-3.5 w-3.5 text-error" />}
-                              onClick={() => setDeleteTarget(row)}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
-          <AppPagination
-            page={page}
-            pageSize={pageSize}
-            totalItems={total}
-            pageSizeOptions={[10, 20, 50]}
-            onPageChange={setPage}
-            onPageSizeChange={(nextSize) => {
-              setPageSize(nextSize);
+      <div className="flex flex-col gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <StatusFilterTabs
+            label="Trạng thái kích hoạt"
+            items={STATUS_TABS}
+            value={filters.isActive}
+            onChange={(isActive) => {
+              setFilters((p) => ({ ...p, isActive }));
               setPage(1);
             }}
-            itemLabel="phân quyền"
           />
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs text-secondary tabular-nums">
+              Tổng <strong className="font-semibold text-primary">{total}</strong> bản ghi
+            </span>
+            <ViewModeToggle value={viewMode} onChange={handleViewModeChange} gridLabel="Nhóm" />
+          </div>
         </div>
-      ) : (
-        <DataTable
-          data={items}
-          columns={columns}
-          idKey={(row) => String(row.id)}
-          isLoading={isLoading}
-          error={error}
-          isUnauthorized={isUnauthorized}
-          loginNextPath="/condition-assignments"
-          onRetry={() => setReloadTick((t) => t + 1)}
-          emptyTitle="Chưa có phân quyền điều kiện nào"
-          emptyDescription="Nhấn Thêm phân quyền để gán phạm vi xử lý cho nhân sự."
-          emptyActions={
-            <AppButton
-              label="Thêm phân quyền"
-              variant="primary"
-              icon={<Plus className="h-4 w-4" />}
-              onClick={() => {
-                setEditingItem(null);
-                setEditorOpen(true);
+
+        {viewMode === "grid" && !isLoading && !error && groupedClusters.length > 0 ? (
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 ds-fade-in">
+              {groupedClusters.map((cluster) => (
+                <Card key={cluster.key} padding={4} elevation="low">
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-2.5">
+                      <div className="min-w-0 flex-1">
+                        <UserIdentityCell
+                          name={cluster.fullName}
+                          subtitle={cluster.systemCodeUser ?? undefined}
+                        />
+                      </div>
+                      <div className="shrink-0">
+                        <ConditionStatusTag
+                          statusCondition={cluster.statusCondition}
+                          fallbackName={cluster.conditionName}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      {cluster.rows.map((row) => {
+                        const scope = resolveScopeDisplay(row);
+                        return (
+                          <div
+                            key={row.id}
+                            className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-2.5 py-1.5"
+                          >
+                            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                              <div className="flex min-w-0 items-center gap-1.5">
+                                <span className="shrink-0">
+                                  <ScopeTypeBadge scopeType={row.scopeType} />
+                                </span>
+                                <span className="truncate text-xs font-medium text-primary" title={scope.title}>
+                                  {scope.title}
+                                </span>
+                              </div>
+                              <ActiveStatus isActive={row.isActive} compact />
+                            </div>
+                            <div className="inline-flex shrink-0 items-center gap-0.5">
+                              <AppIconButton
+                                label="Chỉnh sửa"
+                                icon={<Pencil className="h-3.5 w-3.5" />}
+                                onClick={() => {
+                                  setEditingItem(row);
+                                  setEditorOpen(true);
+                                }}
+                              />
+                              <AppIconButton
+                                label="Xóa"
+                                icon={<Trash2 className="h-3.5 w-3.5 text-error" />}
+                                onClick={() => setDeleteTarget(row)}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+            <AppPagination
+              page={page}
+              pageSize={pageSize}
+              totalItems={total}
+              pageSizeOptions={[10, 20, 50]}
+              onPageChange={setPage}
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
               }}
+              itemLabel="phân quyền"
             />
-          }
-          pagination={{
-            page,
-            pageSize,
-            totalItems: total,
-            pageSizeOptions: [10, 20, 50],
-            onPageChange: setPage,
-            onPageSizeChange: (nextSize) => {
-              setPageSize(nextSize);
-              setPage(1);
-            },
-            itemLabel: "phân quyền",
-          }}
-        />
-      )}
+          </div>
+        ) : (
+          <DataTable
+            data={items}
+            columns={columns}
+            idKey={(row) => String(row.id)}
+            isLoading={isLoading}
+            error={error}
+            isUnauthorized={isUnauthorized}
+            loginNextPath="/condition-assignments"
+            onRetry={() => setReloadTick((t) => t + 1)}
+            emptyTitle="Chưa có phân quyền điều kiện nào"
+            emptyDescription="Nhấn Thêm phân quyền để gán phạm vi xử lý cho nhân sự."
+            emptyActions={
+              <AppButton
+                label="Thêm phân quyền"
+                variant="primary"
+                icon={<Plus className="h-4 w-4" />}
+                onClick={() => {
+                  setEditingItem(null);
+                  setEditorOpen(true);
+                }}
+              />
+            }
+            pagination={{
+              page,
+              pageSize,
+              totalItems: total,
+              pageSizeOptions: [10, 20, 50],
+              onPageChange: setPage,
+              onPageSizeChange: (nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              },
+              itemLabel: "phân quyền",
+            }}
+          />
+        )}
+      </div>
 
       <ConditionAssignmentEditorDialog
         isOpen={editorOpen}

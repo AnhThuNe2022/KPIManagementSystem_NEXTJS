@@ -250,11 +250,12 @@ export function EmployeeManagementView() {
 
   const advancedActiveCount = useMemo(() => {
     let count = 0;
+    if (applied.jobId) count++;
     if (applied.roleId) count++;
     if (applied.missingInfo !== "0") count++;
     if (applied.sortOrder !== "EmployeeAsc") count++;
     return count;
-  }, [applied.missingInfo, applied.roleId, applied.sortOrder]);
+  }, [applied.jobId, applied.missingInfo, applied.roleId, applied.sortOrder]);
 
   const activeChips = useMemo<ActiveFilterChip[]>(() => {
     const chips: ActiveFilterChip[] = [];
@@ -391,7 +392,7 @@ export function EmployeeManagementView() {
       {
         key: "employee",
         header: "Họ tên",
-        width: proportional(2.1, { minWidth: 220 }),
+        width: proportional(1.9, { minWidth: 175 }),
         renderCell: (row) => {
           const fullName = row.fullName?.trim() || row.userName?.trim() || "Chưa có tên";
           const rowId = row.userId || row.id;
@@ -400,7 +401,7 @@ export function EmployeeManagementView() {
               type="button"
               disabled={!rowId}
               onClick={() => openEditEmployee(row)}
-              className="w-full text-left ds-interactive hover:opacity-85 disabled:cursor-default"
+              className="w-full min-w-0 text-left ds-interactive hover:opacity-85 disabled:cursor-default"
             >
               <UserIdentityCell
                 name={fullName}
@@ -414,11 +415,13 @@ export function EmployeeManagementView() {
       {
         key: "jobPosition",
         header: "Nhóm chức vụ",
-        width: pixel(158),
+        width: pixel(138),
         renderCell: (row) => {
           const jobName = row.jobPosition?.name || row.jobPositionName || "";
           return jobName ? (
-            <TagBadge label={jobName} tone="blue" />
+            <div className="flex min-w-0 flex-wrap gap-1">
+              <TagBadge label={jobName} tone="blue" />
+            </div>
           ) : (
             <span className="text-xs text-secondary">—</span>
           );
@@ -427,11 +430,13 @@ export function EmployeeManagementView() {
       {
         key: "department",
         header: "Phòng ban",
-        width: proportional(1.4, { minWidth: 150 }),
+        width: proportional(1.3, { minWidth: 125 }),
         renderCell: (row) => {
           const deptName = row.department?.name || row.departmentName || "";
           return deptName ? (
-            <span className="line-clamp-2 text-sm text-primary">{deptName}</span>
+            <span className="line-clamp-2 min-w-0 text-sm text-primary" title={deptName}>
+              {deptName}
+            </span>
           ) : (
             <span className="text-xs text-secondary">—</span>
           );
@@ -441,11 +446,11 @@ export function EmployeeManagementView() {
         key: "email",
         header: "Email",
         headerIcon: <Mail className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: proportional(1.5, { minWidth: 175 }),
+        width: proportional(1.4, { minWidth: 145 }),
         renderCell: (row) => {
           const email = row.email?.trim() ?? "";
           return email ? (
-            <span className="block truncate text-sm text-secondary" title={email}>
+            <span className="block min-w-0 truncate text-sm text-secondary" title={email}>
               {email}
             </span>
           ) : (
@@ -457,11 +462,13 @@ export function EmployeeManagementView() {
         key: "employeeCode",
         header: "Mã HT",
         headerIcon: <IdCard className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(136),
+        width: pixel(108),
         renderCell: (row) => {
           const code = row.systemCode?.trim() ?? "";
           return code ? (
-            <span className="ds-profile-code-pill">{code}</span>
+            <span className="ds-profile-code-pill max-w-full truncate" title={code}>
+              {code}
+            </span>
           ) : (
             <TagBadge label="Thiếu Mã HT" tone="orange" />
           );
@@ -470,7 +477,7 @@ export function EmployeeManagementView() {
       {
         key: "company",
         header: "Công ty",
-        width: proportional(1.4, { minWidth: 160 }),
+        width: proportional(1.3, { minWidth: 135 }),
         renderCell: (row) => {
           const matched = row.companyId != null ? companiesById.get(row.companyId) : undefined;
           const companyName = row.companyName || matched?.companyName || "";
@@ -495,13 +502,13 @@ export function EmployeeManagementView() {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(120),
+        width: pixel(92),
         align: "end",
         renderCell: (row) => {
           const rowId = row.userId || row.id;
           const fullName = row.fullName?.trim() || row.userName?.trim() || "";
           return (
-            <div className="inline-flex items-center gap-1">
+            <div className="inline-flex shrink-0 items-center gap-1">
               <AppIconButton
                 label={`Chỉnh sửa ${fullName}`}
                 tooltip="Chỉnh sửa"
@@ -529,7 +536,6 @@ export function EmployeeManagementView() {
       <PageHeader
         artwork="organization"
         icon={<Users className="h-5 w-5" />}
-        eyebrow="Quản trị hệ thống · Nhân sự"
         title="Quản lý nhân viên"
         description="Tra cứu hồ sơ nhân sự, phân nhóm biểu mẫu, vai trò, HR phụ trách và tình trạng đồng bộ thông tin."
         actions={
@@ -537,6 +543,7 @@ export function EmployeeManagementView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
+              size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
               isDisabled={isLoading}
               onClick={() => setRevision((v) => v + 1)}
@@ -544,6 +551,7 @@ export function EmployeeManagementView() {
             <AppButton
               label="Thêm nhân viên"
               variant="primary"
+              size="sm"
               icon={<Plus className="h-4 w-4" />}
               onClick={() => {
                 setDialogEmployee(null);
@@ -557,7 +565,7 @@ export function EmployeeManagementView() {
       <FilterBar
         primaryControls={
           <>
-            <div ref={searchWrapRef} className="w-full sm:min-w-[200px] sm:flex-1">
+            <div ref={searchWrapRef} className="w-full sm:min-w-[180px] sm:flex-1">
               <AppTextInput
                 label="Tìm kiếm"
                 value={draft.keyword}
@@ -568,7 +576,7 @@ export function EmployeeManagementView() {
                 onEnter={handleApplyFilters}
               />
             </div>
-            <div className="w-full sm:w-[210px]">
+            <div className="w-full sm:w-[185px]">
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
@@ -579,7 +587,7 @@ export function EmployeeManagementView() {
                 placeholder="Tất cả công ty"
               />
             </div>
-            <div className="w-full sm:w-[210px]">
+            <div className="w-full sm:w-[185px]">
               <AppSelect
                 label="Phòng ban"
                 value={draft.departmentId}
@@ -595,19 +603,17 @@ export function EmployeeManagementView() {
                 isDisabled={!draft.companyId || departmentsLoading}
               />
             </div>
-            <div className="w-full sm:w-[190px]">
-              <AppSelect
-                label="Nhóm chức vụ"
-                value={draft.jobId}
-                onChange={(jobId) => setDraft((p) => ({ ...p, jobId }))}
-                options={jobOptions}
-                placeholder="Tất cả chức vụ"
-              />
-            </div>
           </>
         }
         advancedControls={
           <>
+            <AppSelect
+              label="Nhóm chức vụ"
+              value={draft.jobId}
+              onChange={(jobId) => setDraft((p) => ({ ...p, jobId }))}
+              options={jobOptions}
+              placeholder="Tất cả chức vụ"
+            />
             <AppSelect
               label="Nhóm vai trò"
               value={draft.roleId}
@@ -691,15 +697,15 @@ export function EmployeeManagementView() {
           )
         }
         headerSlot={
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-sm">
-            <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+            <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-primary">Danh sách nhân viên</span>
               <span className="ds-count-pill">
                 {isLoading ? "…" : total.toLocaleString("vi-VN")}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <AppButton
                 label={applied.sortOrder === "EmployeeDesc" ? "Tên: Z → A" : "Tên: A → Z"}
                 variant="secondary"

@@ -121,6 +121,7 @@ export const conditionAssignmentApi = {
         SystemCodeUser: draft.systemCodeUser,
         IsActive: draft.isActive,
         ScopeType: draft.scopeType,
+        Description: draft.description.trim() || null,
       }),
     });
   },
