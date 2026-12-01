@@ -1131,7 +1131,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
             (row, index) => index !== draft.index && !row.isDeleted && row.assignmentType === AssignmentType.Primary,
           )}
           companies={companies}
-          isDirector={isOnlyDirectorRole(form.roles)}
+          isDirector={isOnlyDirectorRole(profile.roles)}
           onClose={() => setDraft(undefined)}
           onSubmit={saveDraft}
         />

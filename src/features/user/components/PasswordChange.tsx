@@ -144,7 +144,7 @@ export default function PasswordChange({
   ) => {
     event.preventDefault();
 
-    if (!validate()) {
+    if (isSaving || !validate()) {
       return;
     }
 

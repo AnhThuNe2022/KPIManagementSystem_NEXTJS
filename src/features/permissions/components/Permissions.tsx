@@ -146,7 +146,7 @@ export function Permissions() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (mutationLock.current || (!creating && !current)) return;
+    if (mutationLock.current || (!creating && (!current || !dirty))) return;
     mutationLock.current = true; setBusy("save"); setNotice(null);
     try {
       await permissionApi.save(draft, creating ? undefined : selectedId);
