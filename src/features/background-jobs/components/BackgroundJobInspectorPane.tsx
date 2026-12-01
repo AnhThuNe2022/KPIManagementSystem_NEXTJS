@@ -456,7 +456,7 @@ export function BackgroundJobInspectorPane({
                 {emailPreviewDoc ? (
                   <div className="overflow-hidden rounded-xl border border-border bg-surface">
                     <iframe
-                      className="block h-[420px] max-h-[54dvh] w-full border-0"
+                      className="block h-[min(400px,46dvh)] w-full border-0"
                       title={`Xem trước email của Job #${current.id}`}
                       srcDoc={emailPreviewDoc}
                       sandbox=""
@@ -477,7 +477,7 @@ export function BackgroundJobInspectorPane({
                 code={parsedPayload.prettyJson}
                 language="json"
                 width="100%"
-                maxHeight={420}
+                maxHeight={embeddedInDialog ? 360 : 420}
                 size="sm"
                 isWrapped
                 hasCopyButton

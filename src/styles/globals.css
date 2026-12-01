@@ -76,17 +76,27 @@
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
     transition:
       grid-template-rows var(--duration-medium, 260ms) var(--ease-move, cubic-bezier(0.2, 0, 0, 1)),
-      opacity var(--duration-fast, 135ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+      opacity var(--duration-fast, 135ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+      visibility var(--duration-medium, 260ms) step-end;
   }
 
   .ds-collapsible[data-open="true"] {
     grid-template-rows: 1fr;
     opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      grid-template-rows var(--duration-medium, 260ms) var(--ease-move, cubic-bezier(0.2, 0, 0, 1)),
+      opacity var(--duration-fast, 135ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+      visibility 0ms step-start;
   }
 
   .ds-collapsible-inner {
+    min-height: 0;
     overflow: hidden;
   }
 
@@ -6812,117 +6822,233 @@
   }
 
   /* =========================================================================
-   * 5D. BACKGROUND JOB OPS CONSOLE (/admin/background-jobs)
+   * 5D. BACKGROUND JOB EXECUTIVE DASHBOARD (/admin/background-jobs)
    * ========================================================================= */
-  .ds-ops-health {
+  .ds-jobs-card {
+    position: relative;
     border-radius: 16px;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
-    box-shadow: 0 6px 20px -16px var(--shell-shadow-strong), 0 1px 4px -2px var(--shell-shadow-soft);
+    box-shadow: 0 8px 24px -20px var(--shell-shadow-strong), 0 1px 4px -2px var(--shell-shadow-soft);
   }
 
-  .ds-ops-health-bar {
-    display: flex;
-    width: 100%;
-    height: 7px;
-    gap: 2px;
-    overflow: hidden;
-    border-radius: 999px;
-    background-color: var(--color-background-muted);
+  .ds-jobs-donut-track {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-border-emphasized) 38%, transparent);
   }
 
-  .ds-ops-health-seg {
-    height: 100%;
-    min-width: 6px;
-    border: 0;
-    padding: 0;
+  .ds-jobs-donut-seg {
+    fill: none;
     cursor: pointer;
-    transition: opacity 150ms ease, filter 150ms ease;
+    transition: opacity 160ms ease, filter 160ms ease, stroke-width 160ms ease;
   }
 
-  .ds-ops-health-seg:hover {
-    filter: brightness(1.08);
+  .ds-jobs-donut-seg[data-dimmed="true"] {
+    opacity: 0.24;
   }
 
-  .ds-ops-health-seg[data-dimmed="true"] {
-    opacity: 0.32;
+  .ds-jobs-donut-seg[data-highlighted="true"],
+  .ds-jobs-donut-seg:hover {
+    filter: brightness(1.1);
   }
 
-  .ds-ops-health-seg[data-tone="green"],
+  .ds-jobs-donut-seg[data-tone="green"] {
+    stroke: var(--ribbon-green-dot, #16a34a);
+  }
+
+  .ds-jobs-donut-seg[data-tone="blue"] {
+    stroke: var(--ribbon-blue-dot, var(--deoca-blue));
+  }
+
+  .ds-jobs-donut-seg[data-tone="orange"] {
+    stroke: var(--ribbon-orange-dot, var(--deoca-orange));
+  }
+
+  .ds-jobs-donut-seg[data-tone="purple"] {
+    stroke: var(--ribbon-purple-dot, #7c3aed);
+  }
+
+  .ds-jobs-donut-seg[data-tone="red"] {
+    stroke: var(--ribbon-red-dot, var(--deoca-red));
+  }
+
+  .ds-jobs-donut-seg[data-tone="neutral"] {
+    stroke: var(--color-border-emphasized);
+  }
+
   .ds-ops-dot[data-tone="green"],
-  .ds-ops-rail[data-tone="green"] {
+  .ds-ops-rail[data-tone="green"],
+  .ds-jobs-bar-fill[data-tone="green"] {
     background-color: var(--ribbon-green-dot, #16a34a);
   }
 
-  .ds-ops-health-seg[data-tone="blue"],
   .ds-ops-dot[data-tone="blue"],
-  .ds-ops-rail[data-tone="blue"] {
-    background-color: var(--deoca-blue);
+  .ds-ops-rail[data-tone="blue"],
+  .ds-jobs-bar-fill[data-tone="blue"] {
+    background-color: var(--ribbon-blue-dot, var(--deoca-blue));
   }
 
-  .ds-ops-health-seg[data-tone="orange"],
   .ds-ops-dot[data-tone="orange"],
-  .ds-ops-rail[data-tone="orange"] {
-    background-color: var(--deoca-orange);
+  .ds-ops-rail[data-tone="orange"],
+  .ds-jobs-bar-fill[data-tone="orange"] {
+    background-color: var(--ribbon-orange-dot, var(--deoca-orange));
   }
 
-  .ds-ops-health-seg[data-tone="purple"],
   .ds-ops-dot[data-tone="purple"],
-  .ds-ops-rail[data-tone="purple"] {
+  .ds-ops-rail[data-tone="purple"],
+  .ds-jobs-bar-fill[data-tone="purple"] {
     background-color: var(--ribbon-purple-dot, #7c3aed);
   }
 
-  .ds-ops-health-seg[data-tone="red"],
   .ds-ops-dot[data-tone="red"],
-  .ds-ops-rail[data-tone="red"] {
-    background-color: var(--deoca-red);
+  .ds-ops-rail[data-tone="red"],
+  .ds-jobs-bar-fill[data-tone="red"] {
+    background-color: var(--ribbon-red-dot, var(--deoca-red));
   }
 
-  .ds-ops-health-seg[data-tone="neutral"],
   .ds-ops-dot[data-tone="neutral"],
-  .ds-ops-rail[data-tone="neutral"] {
+  .ds-ops-rail[data-tone="neutral"],
+  .ds-jobs-bar-fill[data-tone="neutral"] {
     background-color: var(--color-border-emphasized);
   }
 
-  .ds-ops-pill {
+  .ds-ops-dot[data-pulsing="true"] {
+    --rb-dot: var(--ribbon-blue-dot, var(--deoca-blue));
+    animation: dsRibbonPulse 1.8s ease-in-out infinite;
+  }
+
+  .ds-jobs-bar-row {
+    display: grid;
+    grid-template-columns: minmax(96px, 114px) minmax(56px, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 4.5px 8px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      opacity 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .ds-jobs-bar-row:hover,
+  .ds-jobs-bar-row[data-highlighted="true"] {
+    border-color: var(--color-border);
+    background-color: color-mix(in srgb, var(--color-background-muted) 68%, transparent);
+  }
+
+  .ds-jobs-bar-row:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 34%, transparent);
+  }
+
+  .ds-jobs-bar-row[data-dimmed="true"] {
+    opacity: 0.45;
+  }
+
+  .ds-jobs-bar-row[data-dimmed="true"]:hover {
+    opacity: 0.9;
+  }
+
+  .ds-jobs-bar-row[data-active="true"] {
+    border-color: var(--ribbon-blue-border);
+    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 75%, var(--color-background-surface));
+    box-shadow: 0 2px 8px -4px var(--shell-shadow-soft);
+  }
+
+  .ds-jobs-bar-row[data-alert="true"]:not([data-active="true"]) {
+    border-color: color-mix(in srgb, var(--ribbon-red-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--ribbon-red-bg) 42%, transparent);
+  }
+
+  .ds-jobs-bar-row[data-alert="true"][data-active="true"] {
+    border-color: var(--deoca-red);
+    background-color: var(--ribbon-red-bg);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--deoca-red) 30%, transparent);
+  }
+
+  .ds-jobs-bar-track {
+    height: 6px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-border-emphasized) 32%, var(--color-background-muted));
+  }
+
+  .ds-jobs-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ds-jobs-feed-item {
+    position: relative;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 10px 8px 13px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .ds-jobs-feed-item:hover {
+    border-color: var(--color-border);
+    background-color: color-mix(in srgb, var(--color-background-muted) 68%, transparent);
+  }
+
+  .ds-jobs-feed-item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 34%, transparent);
+  }
+
+  .ds-jobs-feed-rail {
+    position: absolute;
+    left: 3px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 999px;
+  }
+
+  .ds-jobs-healthy-card {
+    border-radius: 12px;
+    border: 1px solid var(--ribbon-green-border);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ribbon-green-bg) 56%, var(--color-background-surface)) 0%,
+      var(--color-background-surface) 100%
+    );
+  }
+
+  .ds-jobs-stat-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 0.3125rem 0.625rem;
-    border-radius: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
     color: var(--color-text-secondary);
     font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
   }
 
-  .ds-ops-pill:hover {
+  .ds-jobs-stat-chip:hover {
     border-color: var(--color-border-emphasized);
     background-color: var(--color-background-muted);
     color: var(--color-text-primary);
-  }
-
-  .ds-ops-pill[data-active="true"] {
-    border-color: var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-    box-shadow: 0 2px 8px -4px var(--shell-shadow-soft);
-  }
-
-  .ds-ops-pill[data-alert="true"]:not([data-active="true"]) {
-    border-color: var(--ribbon-red-border);
-    background-color: var(--ribbon-red-bg);
-    color: var(--ribbon-red-ink);
-  }
-
-  .ds-ops-pill[data-alert="true"][data-active="true"] {
-    border-color: var(--deoca-red);
-    background-color: var(--ribbon-red-bg);
-    color: var(--ribbon-red-ink);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--deoca-red) 35%, transparent);
   }
 
   .ds-ops-panel {
@@ -6930,43 +7056,6 @@
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
     box-shadow: 0 8px 24px -20px var(--shell-shadow-strong), 0 1px 4px -2px var(--shell-shadow-soft);
-  }
-
-  .ds-ops-row {
-    position: relative;
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    gap: 4px;
-    padding: 10px 12px 10px 15px;
-    text-align: left;
-    cursor: pointer;
-    background-color: transparent;
-    transition: background-color 140ms ease;
-  }
-
-  .ds-ops-row:hover {
-    background-color: color-mix(in srgb, var(--color-background-muted) 65%, transparent);
-  }
-
-  .ds-ops-row[data-selected="true"] {
-    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 70%, var(--color-background-surface));
-  }
-
-  .ds-ops-row-rail {
-    position: absolute;
-    left: 0;
-    top: 6px;
-    bottom: 6px;
-    width: 3px;
-    border-radius: 0 999px 999px 0;
-    opacity: 0.72;
-    transition: width 140ms ease, opacity 140ms ease;
-  }
-
-  .ds-ops-row[data-selected="true"] .ds-ops-row-rail {
-    width: 4px;
-    opacity: 1;
   }
 
   .ds-ops-timeline {
@@ -7148,6 +7237,7 @@
   .ds-floating-bar,
   .ds-selection-pill,
   .ds-status-ribbon-dot,
+  .ds-ops-dot[data-pulsing="true"],
   .dcg-dock,
   .ds-auth-orb,
   .ds-auth-clay-art,
