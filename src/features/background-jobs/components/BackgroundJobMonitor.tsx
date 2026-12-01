@@ -1,41 +1,36 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Kbd } from "@astryxdesign/core/Kbd";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
-  Activity,
-  Bell,
-  Calendar,
+  AlertTriangle,
   CheckCircle2,
-  ChevronRight,
   Clock,
   Cpu,
-  FileSpreadsheet,
   Layers,
   Loader2,
-  Mail,
   RefreshCw,
   RotateCcw,
-  Tag,
+  Search,
+  SlidersHorizontal,
   XCircle,
 } from "lucide-react";
 import {
+  ActiveFilterChips,
   AppButton,
   AppDateInput,
-  AppIconButton,
+  AppEmptyState,
+  AppPagination,
   AppSelect,
   AppTextInput,
-  DataTable,
-  FilterBar,
+  InlineErrorBanner,
   PageFrame,
   PageHeader,
   TagBadge,
-  pixel,
-  proportional,
   type ActiveFilterChip,
   type SelectOption,
-  type TableColumn,
 } from "@/components/ds";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import type { PagedResult } from "@/server/api/types";
@@ -46,9 +41,11 @@ import {
   JOB_TYPE_OPTIONS,
   type BackgroundJobItem,
   type BackgroundJobStatistics,
+  type JobBadgeTone,
 } from "../types";
 import { formatJobDateTime, jobStatusInfo, jobTypeLabel } from "../utils";
 import { BackgroundJobDetailDialog } from "./BackgroundJobDetailDialog";
+import { BackgroundJobInspectorPane, JobTypeGlyph } from "./BackgroundJobInspectorPane";
 
 interface AppliedFilters {
   keyword: string;
@@ -68,11 +65,6 @@ const EMPTY_FILTERS: AppliedFilters = {
 
 const numberFormat = new Intl.NumberFormat("vi-VN");
 
-const STATUS_SELECT_OPTIONS: SelectOption[] = JOB_STATUS_OPTIONS.map((item) => ({
-  value: item.id,
-  label: item.name,
-}));
-
 const TYPE_SELECT_OPTIONS: SelectOption[] = JOB_TYPE_OPTIONS.map((item) => ({
   value: item.id,
   label: item.name,
@@ -82,46 +74,44 @@ const STATUS_OPTION_BY_ID = Object.fromEntries(
   JOB_STATUS_OPTIONS.map((item) => [item.id, item]),
 );
 
-function JobTypeIcon({ jobType }: { jobType: string }) {
-  switch (jobType) {
-    case "SendEmail":
-      return <Mail className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />;
-    case "SendNotification":
-      return <Bell className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />;
-    case "SyncData":
-      return <RefreshCw className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />;
-    case "GenerateReport":
-      return <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />;
-    default:
-      return <Tag className="h-3.5 w-3.5 shrink-0 text-secondary" aria-hidden="true" />;
-  }
+function formatClock(date: Date | null): string {
+  if (!date) return "—";
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  const ss = String(date.getSeconds()).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
 }
 
 export function BackgroundJobMonitor() {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isSplitView, setIsSplitView] = useState(true);
   const [stats, setStats] = useState<BackgroundJobStatistics | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState<string | null>(null);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<Date | null>(null);
 
   const [draft, setDraft] = useState<AppliedFilters>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<AppliedFilters>(EMPTY_FILTERS);
+  const [dateFilterOpen, setDateFilterOpen] = useState(false);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(15);
   const [revision, setRevision] = useState(0);
 
   const [result, setResult] = useState<PagedResult<BackgroundJobItem> | null>(null);
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
   const [isUnauthorized, setIsUnauthorized] = useState(false);
-  const [selectedJob, setSelectedJob] = useState<BackgroundJobItem | null>(null);
+  const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
+  const [mobileDialogJob, setMobileDialogJob] = useState<BackgroundJobItem | null>(null);
+  const workbenchRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(max-width: 767px)");
-    const sync = () => setIsMobile(mq.matches);
+    const el = workbenchRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const sync = () => setIsSplitView(el.clientWidth >= 960);
     sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   useEffect(() => {
@@ -131,7 +121,10 @@ export function BackgroundJobMonitor() {
     backgroundJobsApi
       .getStatistics(ctrl.signal)
       .then((data) => {
-        if (!ctrl.signal.aborted) setStats(data);
+        if (!ctrl.signal.aborted) {
+          setStats(data);
+          setLastUpdatedAt(new Date());
+        }
       })
       .catch((cause: unknown) => {
         if (isAbortError(cause) || ctrl.signal.aborted) return;
@@ -173,6 +166,7 @@ export function BackgroundJobMonitor() {
           return;
         }
         setResult(data);
+        setLastUpdatedAt(new Date());
       })
       .catch((cause: unknown) => {
         if (isAbortError(cause) || ctrl.signal.aborted) return;
@@ -195,9 +189,64 @@ export function BackgroundJobMonitor() {
   const total = result?.total ?? 0;
   const refreshing = statsLoading || listLoading;
 
+  // Keep selectedJobId aligned with loaded page items (preferring failed/first item on fresh load)
+  useEffect(() => {
+    if (items.length === 0) {
+      setSelectedJobId(null);
+      return;
+    }
+    setSelectedJobId((prev) => {
+      if (prev != null && items.some((item) => item.id === prev)) return prev;
+      return items[0].id;
+    });
+  }, [items]);
+
+  const selectedIndex = useMemo(
+    () => (selectedJobId == null ? -1 : items.findIndex((item) => item.id === selectedJobId)),
+    [items, selectedJobId],
+  );
+  const selectedJob = selectedIndex >= 0 ? items[selectedIndex] : (items[0] ?? null);
+
+  const handleSelectPrev = useCallback(() => {
+    if (selectedIndex > 0) setSelectedJobId(items[selectedIndex - 1].id);
+  }, [items, selectedIndex]);
+
+  const handleSelectNext = useCallback(() => {
+    if (selectedIndex >= 0 && selectedIndex < items.length - 1) {
+      setSelectedJobId(items[selectedIndex + 1].id);
+    }
+  }, [items, selectedIndex]);
+
+  // Keyboard J / K / ArrowDown / ArrowUp quick stream navigation (ignored while typing)
+  useEffect(() => {
+    if (!isSplitView || items.length < 2) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable ||
+          target.closest("[role='dialog']"))
+      ) {
+        return;
+      }
+      if (e.key === "j" || e.key === "J" || e.key === "ArrowDown") {
+        e.preventDefault();
+        handleSelectNext();
+      } else if (e.key === "k" || e.key === "K" || e.key === "ArrowUp") {
+        e.preventDefault();
+        handleSelectPrev();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleSelectNext, handleSelectPrev, isSplitView, items.length]);
+
   const isFilterDirty =
     draft.keyword.trim() !== applied.keyword ||
-    draft.status !== applied.status ||
     draft.jobType !== applied.jobType ||
     draft.fromDate !== applied.fromDate ||
     draft.toDate !== applied.toDate;
@@ -205,6 +254,8 @@ export function BackgroundJobMonitor() {
   const hasFilters =
     Object.values(draft).some((v) => v.trim() !== "") ||
     Object.values(applied).some((v) => v !== "");
+
+  const dateActiveCount = Number(Boolean(draft.fromDate)) + Number(Boolean(draft.toDate));
 
   const handleApply = () => {
     setPage(1);
@@ -271,15 +322,19 @@ export function BackgroundJobMonitor() {
     return chips;
   }, [applied, clearFilterField]);
 
-  const advancedActiveCount =
-    Number(Boolean(draft.fromDate)) + Number(Boolean(draft.toDate));
+  const showCancelledPill =
+    (stats?.cancelled ?? 0) > 0 ||
+    (!stats && !statsLoading) ||
+    applied.status === String(BackgroundJobStatus.Cancelled);
 
-  const statTiles = useMemo(() => {
-    const statusTile = (
+  const statPills = useMemo(() => {
+    const makePill = (
       key: string,
       status: number,
       value: number,
+      tone: JobBadgeTone,
       icon: React.ReactNode,
+      alert = false,
     ) => {
       const statusId = String(status);
       const option = STATUS_OPTION_BY_ID[statusId];
@@ -288,214 +343,105 @@ export function BackgroundJobMonitor() {
         label: option?.name ?? jobStatusInfo(status).label,
         value,
         statusId,
+        tone,
         icon,
+        alert,
       };
     };
 
-    return [
+    const list = [
       {
         key: "total",
         label: "Tất cả",
         value: stats?.total ?? 0,
         statusId: "",
+        tone: "blue" as JobBadgeTone,
         icon: <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+        alert: false,
       },
-      statusTile(
-        "pending",
-        BackgroundJobStatus.Pending,
-        stats?.pending ?? 0,
-        <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-      ),
-      statusTile(
-        "processing",
-        BackgroundJobStatus.Processing,
-        stats?.processing ?? 0,
-        <Loader2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-      ),
-      statusTile(
-        "success",
-        BackgroundJobStatus.Success,
-        stats?.success ?? 0,
-        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-      ),
-      statusTile(
+      makePill(
         "failed",
         BackgroundJobStatus.Failed,
         stats?.failed ?? 0,
+        "red",
         <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+        (stats?.failed ?? 0) > 0,
       ),
-      statusTile(
+      makePill(
         "retryWaiting",
         BackgroundJobStatus.RetryWaiting,
         stats?.retryWaiting ?? 0,
+        "purple",
         <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
       ),
+      makePill(
+        "processing",
+        BackgroundJobStatus.Processing,
+        stats?.processing ?? 0,
+        "blue",
+        <Loader2
+          className={`h-3.5 w-3.5 shrink-0 ${(stats?.processing ?? 0) > 0 ? "animate-spin" : ""}`}
+          aria-hidden="true"
+        />,
+      ),
+      makePill(
+        "pending",
+        BackgroundJobStatus.Pending,
+        stats?.pending ?? 0,
+        "orange",
+        <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+      ),
+      makePill(
+        "success",
+        BackgroundJobStatus.Success,
+        stats?.success ?? 0,
+        "green",
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+      ),
     ];
+
+    if (showCancelledPill) {
+      list.push(
+        makePill(
+          "cancelled",
+          BackgroundJobStatus.Cancelled,
+          stats?.cancelled ?? 0,
+          "neutral",
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+        ),
+      );
+    }
+    return list;
+  }, [showCancelledPill, stats]);
+
+  const healthSegments = useMemo(() => {
+    if (!stats || stats.total <= 0) return [];
+    const raw = [
+      { key: "success", statusId: String(BackgroundJobStatus.Success), label: "Thành công", value: stats.success, tone: "green" as JobBadgeTone },
+      { key: "processing", statusId: String(BackgroundJobStatus.Processing), label: "Đang xử lý", value: stats.processing, tone: "blue" as JobBadgeTone },
+      { key: "pending", statusId: String(BackgroundJobStatus.Pending), label: "Chờ xử lý", value: stats.pending, tone: "orange" as JobBadgeTone },
+      { key: "retryWaiting", statusId: String(BackgroundJobStatus.RetryWaiting), label: "Chờ thử lại", value: stats.retryWaiting, tone: "purple" as JobBadgeTone },
+      { key: "failed", statusId: String(BackgroundJobStatus.Failed), label: "Thất bại", value: stats.failed, tone: "red" as JobBadgeTone },
+      { key: "cancelled", statusId: String(BackgroundJobStatus.Cancelled), label: "Đã hủy", value: stats.cancelled, tone: "neutral" as JobBadgeTone },
+    ];
+    return raw
+      .filter((s) => s.value > 0)
+      .map((s) => ({ ...s, pct: (s.value / stats.total) * 100 }));
   }, [stats]);
 
-  const columns = useMemo<TableColumn<BackgroundJobItem>[]>(
-    () => [
-      {
-        key: "jobName",
-        header: "Tác vụ (Job)",
-        headerIcon: <Cpu className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: proportional(1.6, { minWidth: 195 }),
-        renderCell: (row) => (
-          <button
-            type="button"
-            className="group flex w-full min-w-0 max-w-full flex-col items-start gap-0.5 text-left"
-            onClick={() => setSelectedJob(row)}
-          >
-            <div className="flex w-full min-w-0 items-center gap-1.5">
-              <span className="shrink-0 rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-accent">
-                #{row.id}
-              </span>
-              <span
-                className="min-w-0 truncate text-sm font-semibold text-primary group-hover:text-accent"
-                title={row.jobName}
-              >
-                {row.jobName || "—"}
-              </span>
-            </div>
-            {row.lastError ? (
-              <span className="line-clamp-1 max-w-full text-xs text-error" title={row.lastError}>
-                {row.lastError}
-              </span>
-            ) : null}
-          </button>
-        ),
-      },
-      {
-        key: "jobType",
-        header: "Loại Job",
-        headerIcon: <Tag className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(144),
-        renderCell: (row) => {
-          const label = jobTypeLabel(row.jobType);
-          return (
-            <span
-              className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-sm text-primary"
-              title={label}
-            >
-              <JobTypeIcon jobType={row.jobType} />
-              <span className="truncate">{label}</span>
-            </span>
-          );
-        },
-      },
-      {
-        key: "status",
-        header: "Trạng thái",
-        headerIcon: <Activity className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(128),
-        renderCell: (row) => {
-          const info = jobStatusInfo(row.status);
-          return (
-            <div className="flex min-w-0 max-w-full">
-              <TagBadge tone={info.badgeVariant} label={info.label} />
-            </div>
-          );
-        },
-      },
-      {
-        key: "retryCount",
-        header: "Lần thử",
-        headerIcon: <RotateCcw className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        align: "center",
-        width: pixel(86),
-        renderCell: (row) => (
-          <span
-            className={`text-sm font-medium tabular-nums ${
-              row.retryCount > 0 ? "font-semibold text-warning" : "text-primary"
-            }`}
-          >
-            {row.retryCount} / {row.maxRetryCount}
-          </span>
-        ),
-      },
-      {
-        key: "scheduledAt",
-        header: "Lịch chạy",
-        headerIcon: <Clock className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(168),
-        renderCell: (row) => (
-          <div className="flex min-w-0 flex-col gap-0.5 tabular-nums">
-            <span className="truncate text-xs font-medium text-primary">
-              {formatJobDateTime(row.scheduledAt)}
-            </span>
-            {row.nextRetryAt ? (
-              <span className="truncate text-xs font-medium text-warning">
-                Thử lại: {formatJobDateTime(row.nextRetryAt)}
-              </span>
-            ) : null}
-          </div>
-        ),
-      },
-      {
-        key: "createdAt",
-        header: "Ngày tạo",
-        headerIcon: <Calendar className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(140),
-        renderCell: (row) => (
-          <span className="whitespace-nowrap text-xs tabular-nums text-secondary">
-            {formatJobDateTime(row.createdAt)}
-          </span>
-        ),
-      },
-      {
-        key: "actions",
-        header: "",
-        headerIcon: false,
-        align: "end",
-        width: pixel(48),
-        renderCell: (row) => (
-          <AppIconButton
-            label={`Xem chi tiết Job #${row.id}`}
-            icon={<ChevronRight className="h-4 w-4" />}
-            onClick={() => setSelectedJob(row)}
-          />
-        ),
-      },
-    ],
-    [],
-  );
+  const successRate = useMemo(() => {
+    if (!stats) return null;
+    const finished = stats.success + stats.failed;
+    if (finished === 0) return null;
+    return Math.round((stats.success / finished) * 1000) / 10;
+  }, [stats]);
 
-  const listHeaderSlot = (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc nhanh theo trạng thái Background Jobs">
-        {statTiles.map((tile) => {
-          const active =
-            tile.statusId === "" ? applied.status === "" : applied.status === tile.statusId;
-          return (
-            <button
-              key={tile.key}
-              type="button"
-              aria-pressed={active}
-              onClick={() => handleQuickStatus(tile.statusId)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ds-interactive cursor-pointer ${
-                active
-                  ? "border-blue-ring bg-blue-subtle text-blue-vivid shadow-sm"
-                  : "border-border bg-surface text-secondary hover:bg-muted/60 hover:text-primary"
-              }`}
-            >
-              {tile.icon}
-              <span className="whitespace-nowrap">{tile.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums leading-none ${
-                  active ? "bg-surface text-blue-vivid" : "bg-muted text-primary"
-                }`}
-              >
-                {stats ? numberFormat.format(tile.value) : "—"}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <span className="text-xs text-secondary tabular-nums">
-        {result ? `${numberFormat.format(total)} kết quả` : "…"}
-      </span>
-    </div>
-  );
+  const handleRowClick = (job: BackgroundJobItem) => {
+    setSelectedJobId(job.id);
+    if (!isSplitView) {
+      setMobileDialogJob(job);
+    }
+  };
 
   return (
     <PageFrame>
@@ -503,21 +449,23 @@ export function BackgroundJobMonitor() {
         artwork="admin"
         icon={<Cpu className="h-5 w-5" />}
         title="Background Job Monitor"
-        description="Theo dõi trạng thái, tiến độ xử lý và lịch sử thực thi các tác vụ chạy nền."
-        badge={
-          stats ? (
-            <TagBadge tone="blue" label={`${numberFormat.format(stats.total)} Jobs`} />
-          ) : undefined
-        }
+        description="Giám sát sức khỏe hàng đợi, tra cứu nguyên nhân lỗi và soi nội dung email hệ thống."
         actions={
-          <AppButton
-            label="Làm mới"
-            variant="secondary"
-            size="sm"
-            icon={<RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />}
-            isDisabled={refreshing}
-            onClick={() => setRevision((v) => v + 1)}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {lastUpdatedAt ? (
+              <span className="hidden text-xs tabular-nums text-secondary sm:inline">
+                Cập nhật lúc {formatClock(lastUpdatedAt)}
+              </span>
+            ) : null}
+            <AppButton
+              label="Làm mới"
+              variant="secondary"
+              size="sm"
+              icon={<RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />}
+              isDisabled={refreshing}
+              onClick={() => setRevision((v) => v + 1)}
+            />
+          </div>
         }
       />
 
@@ -537,46 +485,132 @@ export function BackgroundJobMonitor() {
         />
       ) : null}
 
-      <FilterBar
-        primaryControls={
-          <>
-            <div className="w-full sm:min-w-[180px] sm:flex-1">
-              <AppTextInput
-                label="Tìm kiếm Job"
-                value={draft.keyword}
-                onChange={(keyword) => setDraft((p) => ({ ...p, keyword }))}
-                placeholder="Tên Job…"
-                startIcon="search"
-                hasClear
-                onEnter={handleApply}
-              />
-            </div>
+      {/* Top Queue Health Strip + Inline Filter Controls */}
+      <section className="ds-ops-health flex flex-col gap-3 p-3.5" aria-label="Sức khỏe hàng đợi và bộ lọc">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc nhanh theo trạng thái">
+            {statPills.map((pill) => {
+              const active =
+                pill.statusId === "" ? applied.status === "" : applied.status === pill.statusId;
+              return (
+                <button
+                  key={pill.key}
+                  type="button"
+                  aria-pressed={active}
+                  data-active={active ? "true" : "false"}
+                  data-alert={pill.alert ? "true" : "false"}
+                  onClick={() => handleQuickStatus(pill.statusId)}
+                  className="ds-ops-pill"
+                >
+                  {pill.statusId !== "" ? (
+                    <span className="ds-ops-dot h-2 w-2 rounded-full" data-tone={pill.tone} aria-hidden="true" />
+                  ) : (
+                    pill.icon
+                  )}
+                  <span className="whitespace-nowrap">{pill.label}</span>
+                  <span className="rounded-full bg-muted/90 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-primary">
+                    {stats ? numberFormat.format(pill.value) : "—"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="w-full sm:w-[160px]">
-              <AppSelect
-                label="Trạng thái"
-                value={draft.status}
-                onChange={(status) => setDraft((p) => ({ ...p, status }))}
-                options={STATUS_SELECT_OPTIONS}
-                placeholder="Tất cả trạng thái"
-                hasSearch={false}
+          {successRate !== null ? (
+            <div className="flex shrink-0 items-center gap-2 text-xs tabular-nums">
+              <span className="text-secondary">Tỷ lệ thành công</span>
+              <TagBadge
+                tone={successRate >= 90 ? "green" : successRate >= 70 ? "orange" : "red"}
+                label={`${successRate.toFixed(1)}%`}
               />
             </div>
+          ) : null}
+        </div>
 
-            <div className="w-full sm:w-[165px]">
-              <AppSelect
-                label="Loại Job"
-                value={draft.jobType}
-                onChange={(jobType) => setDraft((p) => ({ ...p, jobType }))}
-                options={TYPE_SELECT_OPTIONS}
-                placeholder="Tất cả loại Job"
-                hasSearch={false}
-              />
-            </div>
-          </>
-        }
-        advancedControls={
-          <>
+        {/* Segmented Queue Health Distribution Bar */}
+        {healthSegments.length > 0 ? (
+          <div className="ds-ops-health-bar" role="group" aria-label="Phân bố trạng thái hàng đợi">
+            {healthSegments.map((seg) => {
+              const dimmed = Boolean(applied.status) && applied.status !== seg.statusId;
+              return (
+                <button
+                  key={seg.key}
+                  type="button"
+                  className="ds-ops-health-seg"
+                  data-tone={seg.tone}
+                  data-dimmed={dimmed ? "true" : "false"}
+                  style={{ width: `${seg.pct}%` }}
+                  title={`${seg.label}: ${numberFormat.format(seg.value)} (${seg.pct.toFixed(1)}%) — Nhấn để lọc`}
+                  aria-label={`Lọc ${seg.label}: ${seg.value} tác vụ`}
+                  onClick={() => handleQuickStatus(seg.statusId)}
+                />
+              );
+            })}
+          </div>
+        ) : null}
+
+        {/* Compact Single-Row Filter Bar (no duplicate Status dropdown) */}
+        <div className="flex flex-wrap items-end gap-2 border-t border-border pt-2.5">
+          <div className="w-full min-w-[200px] flex-1">
+            <AppTextInput
+              label="Tìm kiếm tác vụ"
+              isLabelHidden
+              size="sm"
+              value={draft.keyword}
+              onChange={(keyword) => setDraft((p) => ({ ...p, keyword }))}
+              placeholder="Tìm tên Job, #ID hoặc nội dung lỗi…"
+              startIcon="search"
+              hasClear
+              onEnter={handleApply}
+            />
+          </div>
+
+          <div className="w-full sm:w-[192px]">
+            <AppSelect
+              label="Loại tác vụ"
+              isLabelHidden
+              size="sm"
+              value={draft.jobType}
+              onChange={(jobType) => {
+                setDraft((p) => ({ ...p, jobType }));
+                setApplied((p) => ({ ...p, jobType }));
+                setPage(1);
+              }}
+              options={TYPE_SELECT_OPTIONS}
+              placeholder="Tất cả loại tác vụ"
+              hasSearch={false}
+            />
+          </div>
+
+          <AppButton
+            label={dateActiveCount > 0 ? `Ngày (${dateActiveCount})` : "Khoảng ngày"}
+            variant={dateFilterOpen || dateActiveCount > 0 ? "primary" : "secondary"}
+            size="sm"
+            icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
+            onClick={() => setDateFilterOpen((v) => !v)}
+          />
+
+          <AppButton
+            label="Tìm"
+            variant={isFilterDirty ? "primary" : "secondary"}
+            size="sm"
+            icon={<Search className="h-3.5 w-3.5" />}
+            onClick={handleApply}
+          />
+
+          {hasFilters ? (
+            <AppButton
+              label="Xóa lọc"
+              variant="ghost"
+              size="sm"
+              icon={<RotateCcw className="h-3.5 w-3.5" />}
+              onClick={handleReset}
+            />
+          ) : null}
+        </div>
+
+        {dateFilterOpen ? (
+          <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-border bg-muted/25 p-3 sm:grid-cols-2 lg:max-w-[480px] ds-fade-in">
             <AppDateInput
               label="Từ ngày"
               value={draft.fromDate}
@@ -589,96 +623,185 @@ export function BackgroundJobMonitor() {
               min={draft.fromDate || undefined}
               onChange={(toDate) => setDraft((p) => ({ ...p, toDate }))}
             />
-          </>
-        }
-        defaultAdvancedOpen={false}
-        advancedActiveCount={advancedActiveCount}
-        applyLabel="Lọc"
-        onApply={handleApply}
-        onReset={hasFilters ? handleReset : undefined}
-        isDirty={isFilterDirty}
-        chips={activeChips}
-      />
+          </div>
+        ) : null}
 
-      <DataTable
-        data={items}
-        columns={columns}
-        idKey={(row) => String(row.id)}
-        viewMode={isMobile ? "grid" : "table"}
-        isLoading={listLoading}
-        error={listError}
-        isUnauthorized={isUnauthorized}
-        loginNextPath="/admin/background-jobs"
-        onRetry={() => setRevision((v) => v + 1)}
-        emptyTitle="Chưa có Background Job phù hợp"
-        emptyDescription="Không tìm thấy Background Job nào phù hợp với bộ lọc hiện tại."
-        emptyActions={
-          hasFilters ? (
-            <AppButton
-              label="Xóa bộ lọc"
-              variant="secondary"
-              icon={<RotateCcw className="h-4 w-4" />}
-              onClick={handleReset}
+        {activeChips.length > 0 ? <ActiveFilterChips chips={activeChips} /> : null}
+      </section>
+
+      {/* Main 2-Column Ops Workbench: Left Log Stream + Right Live Inspector */}
+      <div ref={workbenchRef} className="@container/jobs flex min-w-0 flex-col gap-3">
+        {listError ? (
+          <InlineErrorBanner
+            message={listError}
+            isUnauthorized={isUnauthorized}
+            loginNextPath="/admin/background-jobs"
+            onRetry={() => setRevision((v) => v + 1)}
+          />
+        ) : listLoading && items.length === 0 ? (
+          <div className="grid grid-cols-1 gap-3.5 @[960px]/jobs:grid-cols-[minmax(336px,36%)_minmax(0,1fr)] @[1320px]/jobs:grid-cols-[410px_minmax(0,1fr)]">
+            <div className="ds-ops-panel overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border bg-muted/25 px-3.5 py-2.5">
+                <Skeleton width={120} height={16} index={0} />
+                <Skeleton width={64} height={18} index={1} />
+              </div>
+              <div className="divide-y divide-border">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div key={idx} className="flex flex-col gap-1.5 px-4 py-3">
+                    <Skeleton width="76%" height={15} index={idx * 2} />
+                    <Skeleton width="52%" height={12} index={idx * 2 + 1} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="ds-ops-panel hidden p-5 @[960px]/jobs:flex @[960px]/jobs:flex-col @[960px]/jobs:gap-4">
+              <Skeleton width="45%" height={20} index={0} />
+              <Skeleton width="100%" height={56} index={1} />
+              <Skeleton width="100%" height={220} index={2} />
+            </div>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="ds-ops-panel p-6">
+            <AppEmptyState
+              title="Chưa có Background Job phù hợp"
+              description="Không tìm thấy tác vụ nào khớp với điều kiện lọc hiện tại."
+              actions={
+                hasFilters ? (
+                  <AppButton
+                    label="Xóa bộ lọc"
+                    variant="secondary"
+                    size="sm"
+                    icon={<RotateCcw className="h-4 w-4" />}
+                    onClick={handleReset}
+                  />
+                ) : undefined
+              }
             />
-          ) : undefined
-        }
-        headerSlot={listHeaderSlot}
-        renderCard={(job) => {
-          const info = jobStatusInfo(job.status);
-          return (
-            <ClickableCard
-              width="100%"
-              padding={4}
-              elevation="low"
-              label={`Xem chi tiết Job #${job.id} ${job.jobName || ""}`.trim()}
-              onClick={() => setSelectedJob(job)}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 items-start gap-3.5 @[960px]/jobs:grid-cols-[minmax(336px,36%)_minmax(0,1fr)] @[1320px]/jobs:grid-cols-[410px_minmax(0,1fr)]">
+            {/* Left Column: Compact Scannable Job Log Stream */}
+            <section
+              aria-label="Luồng tác vụ chạy nền"
+              className="ds-ops-panel flex min-w-0 flex-col overflow-hidden @[960px]/jobs:h-[min(calc(100dvh-258px),720px)] @[960px]/jobs:min-h-[450px]"
             >
-              <div className="flex w-full flex-col gap-2.5 text-left">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold tabular-nums text-accent">
-                    #{job.id}
-                  </span>
-                  <TagBadge tone={info.badgeVariant} label={info.label} />
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-muted/25 px-3.5 py-2.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-xs font-bold text-primary">Luồng tác vụ</span>
+                  <TagBadge tone="neutral" label={`${numberFormat.format(total)} job`} />
                 </div>
-
-                <div className="line-clamp-2 text-sm font-semibold text-primary">
-                  {job.jobName || "—"}
-                </div>
-
-                {job.lastError ? (
-                  <p className="line-clamp-2 text-xs text-error">{job.lastError}</p>
-                ) : null}
-
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs text-secondary">
-                  <span>{jobTypeLabel(job.jobType)}</span>
-                  <span
-                    className={`tabular-nums ${
-                      job.retryCount > 0 ? "font-semibold text-warning" : ""
-                    }`}
-                  >
-                    Thử: {job.retryCount} / {job.maxRetryCount}
-                  </span>
-                  <span className="tabular-nums">{formatJobDateTime(job.scheduledAt)}</span>
+                <div className="hidden items-center gap-1 text-[11px] text-secondary @[960px]/jobs:inline-flex">
+                  <Kbd keys="J" />
+                  <Kbd keys="K" />
                 </div>
               </div>
-            </ClickableCard>
-          );
-        }}
-        pagination={{
-          page,
-          pageSize,
-          totalItems: total,
-          pageSizeOptions: [10, 20, 50],
-          onPageChange: setPage,
-          onPageSizeChange: (nextSize) => {
-            setPageSize(nextSize);
-            setPage(1);
-          },
-          itemLabel: "job",
-        }}
-      />
 
-      <BackgroundJobDetailDialog job={selectedJob} onClose={() => setSelectedJob(null)} />
+              <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+                {items.map((row) => {
+                  const info = jobStatusInfo(row.status);
+                  const isSelected = selectedJob?.id === row.id;
+                  return (
+                    <button
+                      key={row.id}
+                      type="button"
+                      data-selected={isSelected ? "true" : "false"}
+                      aria-current={isSelected ? "true" : undefined}
+                      onClick={() => handleRowClick(row)}
+                      className="ds-ops-row"
+                    >
+                      <span
+                        className="ds-ops-row-rail ds-ops-rail"
+                        data-tone={info.badgeVariant}
+                        aria-hidden="true"
+                      />
+
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <JobTypeGlyph jobType={row.jobType} />
+                        <span className="shrink-0 font-mono text-[11.5px] font-bold tabular-nums text-accent">
+                          #{row.id}
+                        </span>
+                        <span
+                          className="min-w-0 flex-1 truncate text-sm font-semibold text-primary"
+                          title={row.jobName}
+                        >
+                          {row.jobName || "—"}
+                        </span>
+                        {row.retryCount > 0 ? (
+                          <span
+                            className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-warning"
+                            title={`Đã thử ${row.retryCount}/${row.maxRetryCount} lần`}
+                          >
+                            {row.retryCount}/{row.maxRetryCount}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="flex min-w-0 items-center justify-between gap-2 text-xs text-secondary">
+                        <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                          <span
+                            className="ds-ops-dot h-2 w-2 shrink-0 rounded-full"
+                            data-tone={info.badgeVariant}
+                            aria-hidden="true"
+                          />
+                          <span className="font-medium text-primary">{info.label}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="truncate">{jobTypeLabel(row.jobType)}</span>
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap text-[11.5px] tabular-nums">
+                          {formatJobDateTime(row.scheduledAt || row.createdAt)}
+                        </span>
+                      </div>
+
+                      {row.lastError ? (
+                        <p
+                          className="line-clamp-1 text-xs font-medium text-error"
+                          title={row.lastError}
+                        >
+                          {row.lastError}
+                        </p>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Right Column: Always-Open Live Inspector on Desktop */}
+            <div className="hidden min-w-0 @[960px]/jobs:block">
+              <BackgroundJobInspectorPane
+                job={selectedJob}
+                currentIndex={selectedIndex}
+                totalInList={items.length}
+                hasPrev={selectedIndex > 0}
+                hasNext={selectedIndex >= 0 && selectedIndex < items.length - 1}
+                onPrev={handleSelectPrev}
+                onNext={handleSelectNext}
+              />
+            </div>
+          </div>
+        )}
+
+        {!listError && total > 0 ? (
+          <AppPagination
+            page={page}
+            pageSize={pageSize}
+            totalItems={total}
+            pageSizeOptions={[10, 15, 25, 50]}
+            onPageChange={setPage}
+            onPageSizeChange={(nextSize) => {
+              setPageSize(nextSize);
+              setPage(1);
+            }}
+            itemLabel="job"
+          />
+        ) : null}
+      </div>
+
+      {/* Responsive fallback dialog on narrow screens (<960px container) */}
+      <BackgroundJobDetailDialog
+        job={isSplitView ? null : mobileDialogJob}
+        onClose={() => setMobileDialogJob(null)}
+      />
     </PageFrame>
   );
 }
