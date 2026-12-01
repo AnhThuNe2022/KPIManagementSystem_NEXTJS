@@ -195,6 +195,7 @@ export function ConditionAssignmentEditorDialog({
   const selectedDept = departments.find((d) => String(d.id) === form.departmentId);
 
   const handleSubmit = async () => {
+    if (isSubmitting || (Boolean(editingItem) && !isDirty)) return;
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
     if (!form.userId) nextErrors.userId = "Vui lòng chọn nhân sự.";
     if (!form.statusCondition) nextErrors.statusCondition = "Vui lòng chọn điều kiện phân quyền.";
@@ -248,6 +249,7 @@ export function ConditionAssignmentEditorDialog({
       isDirty={isDirty}
       isSubmitting={isSubmitting}
       submitLabel={editingItem ? "Cập nhật" : "Tạo phân quyền"}
+      submitDisabled={Boolean(editingItem) && !isDirty}
       onSubmit={handleSubmit}
     >
       <div className="flex flex-col gap-4">

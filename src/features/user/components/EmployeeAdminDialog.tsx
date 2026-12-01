@@ -42,7 +42,7 @@ import {
   type UserOrganizationUpsertItem,
 } from "../services/userOrganizationApi";
 import {
-  isDirectorOrAbove,
+  isOnlyDirectorRole,
   JOB_POSITION_SCREEN_OPTIONS,
   JobPositionEnumScreen,
   type EmployeeListItemDto,
@@ -1241,7 +1241,7 @@ export function EmployeeAdminDialog({
             row.assignmentType === AssignmentType.Primary,
         )}
         companies={companies}
-        isDirector={isDirectorOrAbove(profile.roles, profile.jobPositionId)}
+        isDirector={isOnlyDirectorRole(profile.roles)}
         onSubmit={handleSaveDraftAssignment}
       />
     </>

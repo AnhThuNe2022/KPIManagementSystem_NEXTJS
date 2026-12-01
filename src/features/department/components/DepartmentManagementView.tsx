@@ -273,6 +273,7 @@ export function DepartmentManagementView() {
   };
 
   const handleSave = async () => {
+    if (isSaving || (draft.id > 0 && !isDrawerDirty)) return;
     const nextErrors: { name?: string; companyId?: string } = {};
     if (!draft.name.trim()) nextErrors.name = "Vui lòng nhập tên phòng ban.";
     if (!draft.companyId || draft.companyId <= 0) {

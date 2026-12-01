@@ -1,5 +1,3 @@
-import { UserRoleSystem } from "@/features/auth/types";
-
 export interface JobPosition {
   id: number;
   name: string;
@@ -109,28 +107,11 @@ export const ROLE_LABELS: Record<string, string> = {
   departmenthead: "Trưởng phòng",
 };
 
-const EXECUTIVE_ROLE_SET = new Set([
-  "director",
-  "directorsystem",
-  "chairman",
-  String(UserRoleSystem.ManagerSenior),
-  String(UserRoleSystem.ChairMan),
-  String(UserRoleSystem.DirectorSystem),
-]);
-
-export function isDirectorOrAbove(
-  roles?: readonly string[] | null,
-  jobPositionId?: number | string | null,
-): boolean {
-  if (
-    jobPositionId !== null &&
-    jobPositionId !== undefined &&
-    String(jobPositionId) === String(JobPositionEnumScreen.ManagerSenior)
-  ) {
-    return true;
-  }
-  if (!Array.isArray(roles)) return false;
-  return roles.some((role) => EXECUTIVE_ROLE_SET.has(String(role ?? "").trim().toLowerCase()));
+export function isOnlyDirectorRole(roles?: readonly string[] | null): boolean {
+  const normalized = (roles ?? [])
+    .map((role) => role.trim().toLowerCase())
+    .filter(Boolean);
+  return normalized.length === 1 && normalized[0] === "director";
 }
 
 export type EmployeeSortOrder = "EmployeeAsc" | "EmployeeDesc";

@@ -76,6 +76,7 @@ export function PasswordChangeView({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     setServerError(null);
     const nextErrors: Record<string, string> = {};
 

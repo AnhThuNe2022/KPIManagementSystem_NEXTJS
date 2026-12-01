@@ -54,7 +54,7 @@ import {
 import { userApi } from "../services/userApi";
 import { userOrganizationApi } from "../services/userOrganizationApi";
 import {
-  isDirectorOrAbove,
+  isOnlyDirectorRole,
   type EmployeeInforDto,
   type UserOrganizationDto,
 } from "../types";
@@ -581,10 +581,7 @@ export function UserInformationView() {
           model={editingAssignment}
           hasPrimaryAssignment={hasActivePrimaryAssignment(assignments, editingAssignment)}
           companies={companies}
-          isDirector={isDirectorOrAbove(
-            employee?.roles ?? user?.roles,
-            employee?.jobPositionId ?? employee?.jobPosition?.id,
-          )}
+          isDirector={isOnlyDirectorRole(employee?.roles ?? user?.roles)}
           onSubmit={handleAssignmentSubmit}
         />
       ) : null}

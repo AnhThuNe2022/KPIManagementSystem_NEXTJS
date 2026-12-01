@@ -285,7 +285,7 @@ export function MenuManagementView() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSaving || !isDirty) return;
+    if (isSaving || isLoading || !isDirty) return;
     const nextErrors: { code?: string; title?: string } = {};
     if (!draft.code.trim()) nextErrors.code = "Vui lòng nhập mã menu.";
     if (!draft.title.trim()) nextErrors.title = "Vui lòng nhập tên hiển thị.";
