@@ -30,7 +30,9 @@ export function resolveInternalLink(rawTarget: string | null | undefined): strin
   try {
     const parsed = new URL(trimmed, "http://internal.local");
     if (parsed.origin !== "http://internal.local") return null;
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    const normalized = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    if (!normalized.startsWith("/") || normalized.startsWith("//")) return null;
+    return normalized;
   } catch {
     return null;
   }

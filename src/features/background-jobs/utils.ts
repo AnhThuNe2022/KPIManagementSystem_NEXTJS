@@ -63,16 +63,23 @@ export function formatAttemptDuration(
 }
 
 export function prepareEmailPreviewHtml(rawHtml: string): string {
-  // Strip script tags and inline MIME cid: images (which browsers cannot resolve outside SMTP clients).
+  // Strip executable/redirect tags, inline event handlers, dangerous URLs, and inline MIME cid: images.
   const cleaned = rawHtml
     .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+    .replace(/<(?:iframe|object|embed)\b[^<]*(?:(?!<\/(?:iframe|object|embed)>)<[^<]*)*<\/(?:iframe|object|embed)>/gi, "")
+    .replace(/<(?:iframe|object|embed|base)\b[^>]*\/?>/gi, "")
+    .replace(/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refresh["']?[^>]*\/?>/gi, "")
+    .replace(/<\/?form\b[^>]*>/gi, "")
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\b(href|src|action)\s*=\s*(["'])\s*(?:javascript|vbscript|data\s*:\s*text\/html)\s*:[^"']*\2/gi, '$1=$2#$2')
     .replace(/<img\b[^>]*\bsrc\s*=\s*["']cid:[^"']*["'][^>]*\/?>/gi, "");
 
   const responsiveHead = [
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: http: data:; style-src \'unsafe-inline\';" />',
     '<meta name="viewport" content="width=device-width, initial-scale=1" />',
     "<style>",
     "*{box-sizing:border-box !important;}",
-    "html,body{margin:0 !important;height:auto !important;max-width:100% !important;overflow:hidden !important;}",
+    "html,body{margin:0 !important;height:auto !important;max-width:100% !important;overflow-x:hidden !important;overflow-y:auto !important;}",
     "img[src^='cid:']{display:none !important;}",
     "img{max-width:100% !important;height:auto !important;}",
     "table{max-width:100% !important;}",

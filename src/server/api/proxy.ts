@@ -37,8 +37,19 @@ export async function proxyApiRequest(
       const headers = new Headers();
       const ct = upstream.headers.get("content-type");
       const cd = upstream.headers.get("content-disposition");
+      const cl = upstream.headers.get("content-length");
       if (ct) headers.set("Content-Type", ct);
       if (cd) headers.set("Content-Disposition", cd);
+      if (cl) headers.set("Content-Length", cl);
+      headers.set("Cache-Control", "no-store");
+
+      if (upstream.status === 204 || upstream.status === 205 || upstream.status === 304) {
+        return new NextResponse(null, {
+          status: upstream.status,
+          headers,
+        });
+      }
+
       return new NextResponse(upstream.body, {
         status: upstream.status,
         headers,
@@ -52,10 +63,23 @@ export async function proxyApiRequest(
     return NextResponse.json(result ?? null, { status: 200 });
   } catch (error) {
     if (error instanceof ApiError) {
-      return new NextResponse(error.body || JSON.stringify({ message: "Backend API request failed" }), {
+      if (error.status >= 500) {
+        return NextResponse.json(
+          { message: "Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau." },
+          { status: error.status },
+        );
+      }
+      const isJson = error.contentType.includes("json");
+      if (!error.body.trim()) {
+        return NextResponse.json(
+          { message: "Backend API request failed" },
+          { status: error.status },
+        );
+      }
+      return new NextResponse(error.body, {
         status: error.status,
         headers: {
-          "Content-Type": error.contentType.includes("json")
+          "Content-Type": isJson
             ? "application/json; charset=utf-8"
             : "text/plain; charset=utf-8",
         },

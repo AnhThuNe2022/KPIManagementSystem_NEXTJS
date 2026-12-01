@@ -40,10 +40,24 @@ export async function POST(request: Request) {
     records = Array.isArray(raw) ? (raw as EvaluationWithDefRecord[]) : [];
   } catch (error) {
     if (error instanceof ApiError) {
-      return new NextResponse(error.body || JSON.stringify({ message: "Chưa xuất được file ZIP." }), {
-        status: error.status,
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-      });
+      if (error.status >= 500) {
+        return NextResponse.json(
+          { message: "Chưa xuất được file ZIP. Hệ thống máy chủ đang gặp sự cố." },
+          { status: error.status },
+        );
+      }
+      const trimmed = error.body.trim();
+      if (error.contentType.includes("json") && trimmed) {
+        try {
+          return NextResponse.json(JSON.parse(trimmed), { status: error.status });
+        } catch {
+          // Fall through to structured JSON error message
+        }
+      }
+      return NextResponse.json(
+        { message: trimmed || "Chưa xuất được file ZIP." },
+        { status: error.status },
+      );
     }
     const status = getApiErrorStatus(error);
     return NextResponse.json(
