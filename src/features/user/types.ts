@@ -151,3 +151,10 @@ export interface EmployeeListItemDto extends EmployeeInforDto {
   departmentName?: string;
   jobPositionName?: string;
 }
+
+export function isOnlyDirectorRole(roles?: readonly string[] | null): boolean {
+  const normalized = (roles ?? [])
+    .map((role) => role.trim().toLowerCase())
+    .filter(Boolean);
+  return normalized.length === 1 && normalized[0] === "director";
+}

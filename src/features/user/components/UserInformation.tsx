@@ -27,6 +27,7 @@ import { useUserInformation } from "../hooks/useUserInformation";
 import { useCallback, useEffect, useState } from "react";
 import {
   AssignmentType,
+  isOnlyDirectorRole,
   UserOrganizationDto,
 } from "@/features/user/types";
 
@@ -1190,7 +1191,7 @@ return (
               AssignmentType.Primary
           )}
           companies={companies}
-          isDirector={false}
+          isDirector={isOnlyDirectorRole(user?.roles)}
           onClose={closeAssignmentDialog}
           onSubmit={handleAssignmentSubmit}
         />

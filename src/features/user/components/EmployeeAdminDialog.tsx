@@ -25,6 +25,7 @@ import { userApi } from "../services/userApi";
 import { userOrganizationApi, type UserOrganizationUpsertItem } from "../services/userOrganizationApi";
 import {
   AssignmentType,
+  isOnlyDirectorRole,
   JOB_POSITION_SCREEN_OPTIONS,
   JobPositionEnumScreen,
   type EmployeeListItemDto,
@@ -1130,7 +1131,7 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
             (row, index) => index !== draft.index && !row.isDeleted && row.assignmentType === AssignmentType.Primary,
           )}
           companies={companies}
-          isDirector={false}
+          isDirector={isOnlyDirectorRole(form.roles)}
           onClose={() => setDraft(undefined)}
           onSubmit={saveDraft}
         />
