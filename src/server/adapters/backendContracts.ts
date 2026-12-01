@@ -54,6 +54,7 @@ export const BACKEND_PATHS = {
   evaluationDefByIds: "/KPIEvaluation/GetListEvalautionAndDefByIds",
   kpiEmailAlert: "/kpi/email-alert",
   kpiReports: "/kpi/kpi-reports",
+  kpiReportsExport: "/kpi/export",
   evaluationSendEmailAlert: "/kpievaluation/SendEmailAlert",
 
   // Export File

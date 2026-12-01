@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle,
   BarChart3,
+  Check,
   Download,
   RefreshCw,
   RotateCcw,
@@ -85,7 +86,9 @@ export function HrKpiReportsView() {
   const [isUnauthorized, setIsUnauthorized] = useState(false);
   const [report, setReport] = useState<KpiReportResponse | null>(null);
   const [selectedRow, setSelectedRow] = useState<KpiReportItemDto | null>(null);
+  const [exportState, setExportState] = useState<"idle" | "loading" | "complete">("idle");
 
+  const exportController = useRef<AbortController | null>(null);
   const resetController = useRef<AbortController | null>(null);
   const supportCacheRef = useRef<Map<string, PeriodSupportDto>>(new Map());
   const defaultTypeIdRef = useRef("");
@@ -310,7 +313,19 @@ export function HrKpiReportsView() {
     return () => controller.abort();
   }, [initialized, appliedFilters.evaluationTypeId, appliedPayload, page, pageSize, revision]);
 
-  useEffect(() => () => resetController.current?.abort(), []);
+  useEffect(
+    () => () => {
+      exportController.current?.abort();
+      resetController.current?.abort();
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (exportState !== "complete") return;
+    const timer = window.setTimeout(() => setExportState("idle"), 1400);
+    return () => window.clearTimeout(timer);
+  }, [exportState]);
 
   // Derived option lists
   const typeSelectOptions: SelectOption[] = useMemo(
@@ -546,6 +561,41 @@ export function HrKpiReportsView() {
     setRevision((v) => v + 1);
   }, [lookupError, types.length]);
 
+  const handleExportExcel = useCallback(async () => {
+    if (!total || exportController.current) return;
+    const controller = new AbortController();
+    exportController.current = controller;
+    setExportState("loading");
+    try {
+      const exportedCount = await kpiReportApi.exportExcel(appliedPayload, controller.signal);
+      if (controller.signal.aborted) return;
+      if (exportedCount > 0) {
+        setExportState("complete");
+        showToast(
+          "success",
+          `Đã xuất ${exportedCount.toLocaleString("vi-VN")} nhân sự ra file Excel.`,
+          "kpi-report-export-ok",
+        );
+      } else {
+        setExportState("idle");
+        showToast("info", "Không có dữ liệu phù hợp để xuất Excel.", "kpi-report-export-empty");
+      }
+    } catch (cause: unknown) {
+      if (!controller.signal.aborted && !isAbortError(cause)) {
+        setExportState("idle");
+        showToast(
+          "error",
+          getErrorMessage(cause, "Chưa xuất được file Excel. Vui lòng thử lại."),
+          "kpi-report-export-err",
+        );
+      }
+    } finally {
+      if (exportController.current === controller) exportController.current = null;
+    }
+  }, [appliedPayload, showToast, total]);
+
+  const exporting = exportState === "loading";
+
   const applyFilterPatch = useCallback((patch: Partial<KpiReportFilters>) => {
     resetController.current?.abort();
     setDraftFilters((prev) => ({ ...prev, ...patch }));
@@ -693,6 +743,7 @@ export function HrKpiReportsView() {
       {
         key: "evaluationCount",
         header: "Số kỳ",
+        headerIcon: false,
         width: pixel(74),
         align: "center",
         renderCell: (item) => (
@@ -754,15 +805,14 @@ export function HrKpiReportsView() {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(108),
+        width: pixel(92),
         align: "end",
         headerIcon: false,
         renderCell: (item) => (
           <AppButton
-            label="Chi tiết"
+            label="Xem"
             variant="secondary"
             size="sm"
-            icon={<BarChart3 className="h-3.5 w-3.5" />}
             onClick={() => setSelectedRow(item)}
           />
         ),
@@ -788,11 +838,25 @@ export function HrKpiReportsView() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <AppButton
-              label="Xuất Excel"
-              variant="secondary"
+              label={
+                exportState === "loading"
+                  ? "Đang xuất…"
+                  : exportState === "complete"
+                    ? "Đã xuất"
+                    : "Xuất Excel"
+              }
+              variant={total && total > 0 ? "primary" : "secondary"}
               size="sm"
-              icon={<Download className="h-4 w-4" />}
-              isDisabled
+              icon={
+                exportState === "complete" ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )
+              }
+              isLoading={exporting}
+              isDisabled={loading || !total || exporting}
+              onClick={() => void handleExportExcel()}
             />
             <AppButton
               label="Làm mới"

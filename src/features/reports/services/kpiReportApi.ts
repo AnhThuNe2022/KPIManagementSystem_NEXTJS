@@ -2,9 +2,10 @@ import { companyApi } from "@/features/company/services/companyApi";
 import { departmentApi } from "@/features/department/services/departmentApi";
 import { evaluationLookupApi } from "@/features/evaluation/services/evaluationLookupApi";
 import { employeeListApi } from "@/features/user/services/employeeListApi";
-import { request } from "@/lib/http/request";
+import { downloadFile, request } from "@/lib/http/request";
 import { unwrapApiData, type ApiResponse } from "@/server/api/types";
 import type {
+  KpiReportExportPayload,
   KpiReportRequest,
   KpiReportResponse,
   PeriodSupportDto,
@@ -63,5 +64,27 @@ export const kpiReportApi = {
       pageSize: Number(data?.pageSize ?? body.PageSize),
       items: Array.isArray(data?.items) ? data.items : [],
     };
+  },
+
+  async exportExcel(filter: KpiReportRequest, signal?: AbortSignal): Promise<number> {
+    const exportFilter: KpiReportRequest = { ...filter, IsExportAll: true, Page: 1 };
+    const result = await kpiReportApi.getReports(exportFilter, signal);
+    if (!result.items.length) return 0;
+
+    const payload: KpiReportExportPayload = {
+      SummaryData: result.items,
+      Filter: exportFilter,
+    };
+
+    await downloadFile("/kpi/export", "bao-cao-kpi.xlsx", {
+      method: "POST",
+      headers: {
+        Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      },
+      body: JSON.stringify(payload),
+      signal,
+    });
+
+    return result.items.length;
   },
 };

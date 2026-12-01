@@ -57,6 +57,11 @@ export interface KpiReportResponse {
   items: KpiReportItemDto[];
 }
 
+export interface KpiReportExportPayload {
+  SummaryData: KpiReportItemDto[];
+  Filter: KpiReportRequest;
+}
+
 export interface KpiReportFilters {
   evaluationTypeId: string;
   periodType: string;
