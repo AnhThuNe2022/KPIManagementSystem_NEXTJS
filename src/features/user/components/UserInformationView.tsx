@@ -301,7 +301,8 @@ export function UserInformationView() {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(104),
+        headerIcon: false,
+        width: pixel(96),
         align: "end",
         renderCell: (row) => (
           <div className="inline-flex shrink-0 items-center gap-1">
@@ -384,11 +385,11 @@ export function UserInformationView() {
         />
       ) : activeTab === "general" ? (
         <div className="flex flex-col gap-3 ds-fade-in">
-          {/* Compact Employee Identity & Key Profile Facts */}
+          {/* Employee Identity & Key Profile Facts */}
           <section className="ds-profile-card" aria-label="Thông tin định danh nhân sự">
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                <div className="ds-profile-avatar !h-12 !w-12 shrink-0 !text-base" aria-hidden="true">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
+                <div className="ds-profile-avatar" aria-hidden="true">
                   {displayInitials}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -399,7 +400,7 @@ export function UserInformationView() {
                     </span>
                   </div>
                   {primaryAssignment ? (
-                    <div className="mt-1 flex min-w-0 items-center">
+                    <div className="mt-1.5 flex min-w-0 items-center">
                       <span
                         className="ds-profile-meta-pill max-w-full"
                         title={[primaryAssignment.companyName, primaryAssignment.departmentName]
@@ -414,20 +415,24 @@ export function UserInformationView() {
                         </span>
                       </span>
                     </div>
-                  ) : null}
+                  ) : (
+                    <p className="mt-1 text-xs text-secondary">
+                      Chưa thiết lập đơn vị công tác chính — thêm bên dưới để xác định luồng duyệt KPI.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="relative z-10 grid grid-cols-1 divide-y divide-border border-t border-border bg-surface/80 md:grid-cols-3 md:divide-x md:divide-y-0">
-              <div className="flex min-w-0 items-center gap-3 px-4 py-2.5">
+            <div className="relative z-10 grid grid-cols-1 divide-y divide-border border-t border-border bg-surface/85 md:grid-cols-3 md:divide-x md:divide-y-0">
+              <div className="flex min-w-0 items-center gap-3 px-5 py-3">
                 <span className="ds-profile-fact-icon shrink-0" aria-hidden="true">
                   <Mail className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs text-secondary">Email</div>
+                  <div className="text-xs font-medium text-secondary">Email</div>
                   <div
-                    className="truncate text-sm font-semibold text-primary"
+                    className="mt-0.5 truncate text-sm font-semibold text-primary"
                     title={employee?.email || user?.email || undefined}
                   >
                     {employee?.email || user?.email || "—"}
@@ -435,13 +440,13 @@ export function UserInformationView() {
                 </div>
               </div>
 
-              <div className="flex min-w-0 items-center gap-3 px-4 py-2.5">
+              <div className="flex min-w-0 items-center gap-3 px-5 py-3">
                 <span className="ds-profile-fact-icon shrink-0" data-tone="cyan" aria-hidden="true">
                   <IdCard className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs text-secondary">Mã hệ thống</div>
-                  <div className="mt-0.5">
+                  <div className="text-xs font-medium text-secondary">Mã hệ thống</div>
+                  <div className="mt-1">
                     <span className="ds-profile-code-pill max-w-full truncate font-mono">
                       {employee?.systemCode || "—"}
                     </span>
@@ -449,14 +454,14 @@ export function UserInformationView() {
                 </div>
               </div>
 
-              <div className="flex min-w-0 items-center gap-3 px-4 py-2.5">
+              <div className="flex min-w-0 items-center gap-3 px-5 py-3">
                 <span className="ds-profile-fact-icon shrink-0" data-tone="orange" aria-hidden="true">
                   <Briefcase className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs text-secondary">Nhóm chức vụ</div>
+                  <div className="text-xs font-medium text-secondary">Nhóm chức vụ</div>
                   <div
-                    className="truncate text-sm font-semibold text-primary"
+                    className="mt-0.5 truncate text-sm font-semibold text-primary"
                     title={employee?.jobPosition?.name || employee?.jobTitle || undefined}
                   >
                     {employee?.jobPosition?.name || employee?.jobTitle || "—"}

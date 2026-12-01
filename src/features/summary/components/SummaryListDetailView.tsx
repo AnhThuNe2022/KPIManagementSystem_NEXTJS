@@ -602,15 +602,15 @@ export function SummaryListDetailView({
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.8, { minWidth: 170 }),
+        width: proportional(1.75, { minWidth: 162 }),
         renderCell: (row) => (
           <UserIdentityCell name={row.userName} code={row.userId} department={row.jobName} />
         ),
       },
       {
         key: "org",
-        header: "Đơn vị / Phòng ban",
-        width: proportional(1.3, { minWidth: 138 }),
+        header: "Đơn vị",
+        width: proportional(1.3, { minWidth: 136 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} companyName={row.companyName} />
@@ -635,7 +635,8 @@ export function SummaryListDetailView({
       {
         key: "result",
         header: "Xếp loại & R%",
-        width: pixel(98),
+        headerIcon: false,
+        width: pixel(114),
         align: "center",
         renderCell: (row) => {
           const pct =
@@ -655,7 +656,7 @@ export function SummaryListDetailView({
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(178),
+        width: pixel(164),
         renderCell: (row) => (
           <div className="flex min-w-0 max-w-full flex-col items-start gap-0.5 overflow-hidden">
             <EvaluationStatusBadge
@@ -704,7 +705,8 @@ export function SummaryListDetailView({
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(68),
+        headerIcon: false,
+        width: pixel(84),
         align: "end",
         renderCell: (row) => (
           <RowActionMenu

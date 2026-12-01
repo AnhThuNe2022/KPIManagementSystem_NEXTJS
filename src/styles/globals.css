@@ -36,6 +36,20 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Tự động nâng tỷ lệ hiển thị ~110% trên màn hình lớn 24–26 inch (>= 1760px)
+     và ~116% trên màn 27"+ QHD/4K (>= 2300px); giữ nguyên 100% trên laptop và trang Đăng nhập */
+  @media (min-width: 1760px) {
+    html:not(:has(.ds-auth-canvas)) {
+      font-size: 110%;
+    }
+  }
+
+  @media (min-width: 2300px) {
+    html:not(:has(.ds-auth-canvas)) {
+      font-size: 116%;
+    }
+  }
 }
 
 @layer components {
@@ -486,9 +500,9 @@
   .ds-status-ribbon[data-compact="true"],
   .ds-table-shell .ds-status-ribbon {
     gap: 5px;
-    min-height: 24px;
-    padding: 2px 9px 2px 12px;
-    font-size: 12px;
+    min-height: 1.5rem;
+    padding: 0.125rem 0.5625rem 0.125rem 0.75rem;
+    font-size: 0.75rem;
     line-height: 1.45;
     clip-path: polygon(6px 0%, 100% 0%, 100% 100%, 6px 100%, 0% 50%);
   }
@@ -1184,9 +1198,9 @@
 
   .ds-table-shell .astryx-table-header-cell,
   .ds-table-shell thead th {
-    padding-block: 8px;
-    padding-inline: 10px;
-    font-size: 12.5px;
+    padding-block: 0.5rem;
+    padding-inline: 0.625rem;
+    font-size: 0.78125rem;
     line-height: 1.35;
     min-width: 0;
     overflow: hidden;
@@ -1194,8 +1208,8 @@
 
   .ds-table-shell .astryx-table-cell,
   .ds-table-shell tbody td {
-    padding-block: 8px;
-    padding-inline: 10px;
+    padding-block: 0.5rem;
+    padding-inline: 0.625rem;
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
@@ -1873,9 +1887,9 @@
     display: inline-grid;
     place-items: center;
     flex-shrink: 0;
-    width: 78px;
-    height: 78px;
-    border-radius: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
     border: 1px solid color-mix(in srgb, var(--shell-on-wedge) 32%, transparent);
     color: var(--shell-on-wedge);
     background: linear-gradient(
@@ -1885,23 +1899,13 @@
       var(--shell-wedge-start) 100%
     );
     box-shadow:
-      inset 2px 3px 4px color-mix(in srgb, var(--shell-on-wedge) 24%, transparent),
-      inset -3px -4px 6px var(--shell-shadow-soft),
-      0 14px 24px -14px var(--shell-shadow-strong);
-    font-size: 29px;
+      inset 1.5px 2px 3px color-mix(in srgb, var(--shell-on-wedge) 24%, transparent),
+      inset -2px -3px 5px var(--shell-shadow-soft),
+      0 10px 20px -12px var(--shell-shadow-strong);
+    font-size: 20px;
     font-weight: 800;
     letter-spacing: -0.02em;
-  }
-
-  .ds-profile-avatar::after {
-    content: "";
-    position: absolute;
-    left: -2px;
-    top: 22px;
-    width: 3.5px;
-    height: 24px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, var(--deoca-red) 0%, var(--deoca-orange) 100%);
+    line-height: 1;
   }
 
   .ds-profile-meta-pill {
@@ -3106,7 +3110,7 @@
     --step: 48px;
     --motion: cubic-bezier(0.22, 0.8, 0.25, 1);
     --travel: 220ms;
-    --frame-width: 232px;
+    --frame-width: 14.5rem;
     position: sticky;
     top: calc(var(--shell-header-height, 60px) + 20px);
     z-index: 20;
@@ -3121,7 +3125,7 @@
   }
 
   .dcg-sidebar[data-collapsed="true"] {
-    --frame-width: 76px;
+    --frame-width: 4.75rem;
   }
 
   .dcg-sidebar[data-fullscreen="true"] {
@@ -3512,9 +3516,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     font-weight: 500;
-    line-height: 20px;
+    line-height: 1.25rem;
     transition: opacity 150ms ease, transform var(--travel) var(--motion);
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Check,
@@ -91,22 +91,50 @@ function sortAssignedFirst(items: PermissionAssignmentItem[]): PermissionAssignm
   return [...items].sort((a, b) => Number(b.isAssigned) - Number(a.isAssigned));
 }
 
+interface PermissionUrlState {
+  permission: string;
+  tab: PermissionInspectorTab;
+  page: number;
+  size: number;
+  q: string;
+  search: string;
+  userPage: number;
+  userSize: number;
+}
+
+function readUrlStateFromParams(params: Pick<URLSearchParams, "get">): PermissionUrlState {
+  return {
+    permission: params.get("permission") ?? "",
+    tab: parseTab(params.get("tab")),
+    page: parsePositiveInt(params.get("page"), 1),
+    size: parsePositiveInt(params.get("size"), 15),
+    q: params.get("q") ?? "",
+    search: params.get("search") ?? "",
+    userPage: parsePositiveInt(params.get("userPage"), 1),
+    userSize: parsePositiveInt(params.get("userSize"), 15),
+  };
+}
+
 export function PermissionsView() {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const showToast = useAppToast();
 
-  // Trạng thái đồng bộ URL
-  const selectedParam = searchParams.get("permission") ?? "";
+  // Giữ trạng thái điều hướng ở React state + đồng bộ URL bằng history.replaceState
+  // để chuyển tab không kích hoạt App Router reload cả trang hay tải lại thư viện bên trái
+  const [urlState, setUrlState] = useState<PermissionUrlState>(() =>
+    readUrlStateFromParams(searchParams),
+  );
+
+  const selectedParam = urlState.permission;
   const isCreating = selectedParam === "new";
-  const activeTab = parseTab(searchParams.get("tab"));
-  const page = parsePositiveInt(searchParams.get("page"), 1);
-  const pageSize = parsePositiveInt(searchParams.get("size"), 15);
-  const queryKeyword = searchParams.get("q") ?? "";
-  const assignSearchParam = searchParams.get("search") ?? "";
-  const userPage = parsePositiveInt(searchParams.get("userPage"), 1);
-  const userSize = parsePositiveInt(searchParams.get("userSize"), 15);
+  const activeTab = urlState.tab;
+  const page = urlState.page;
+  const pageSize = urlState.size;
+  const queryKeyword = urlState.q;
+  const assignSearchParam = urlState.search;
+  const userPage = urlState.userPage;
+  const userSize = urlState.userSize;
 
   const [catalogSearchInput, setCatalogSearchInput] = useState(queryKeyword);
   const [assignSearchInput, setAssignSearchInput] = useState(assignSearchParam);
@@ -156,16 +184,55 @@ export function PermissionsView() {
 
   const updateUrlParams = useCallback(
     (patch: Record<string, string | null | undefined>) => {
-      const next = new URLSearchParams(searchParams.toString());
-      for (const [k, v] of Object.entries(patch)) {
-        if (v === null || v === undefined || v === "") next.delete(k);
-        else next.set(k, v);
-      }
-      const qs = next.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      setUrlState((prev) => ({
+        permission: "permission" in patch ? (patch.permission ?? "") : prev.permission,
+        tab: "tab" in patch ? parseTab(patch.tab ?? null) : prev.tab,
+        page: "page" in patch ? parsePositiveInt(patch.page ?? null, 1) : prev.page,
+        size: "size" in patch ? parsePositiveInt(patch.size ?? null, 15) : prev.size,
+        q: "q" in patch ? (patch.q ?? "") : prev.q,
+        search: "search" in patch ? (patch.search ?? "") : prev.search,
+        userPage:
+          "userPage" in patch ? parsePositiveInt(patch.userPage ?? null, 1) : prev.userPage,
+        userSize:
+          "userSize" in patch ? parsePositiveInt(patch.userSize ?? null, 15) : prev.userSize,
+      }));
     },
-    [pathname, router, searchParams],
+    [],
   );
+
+  // Đồng bộ URL im lặng qua history.replaceState (không gây reload trang / RSC refetch)
+  const hasHydratedUrlRef = useRef(false);
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current) {
+      hasHydratedUrlRef.current = true;
+      return;
+    }
+    const nextParams = new URLSearchParams();
+    if (urlState.permission) nextParams.set("permission", urlState.permission);
+    if (urlState.tab !== "detail") nextParams.set("tab", urlState.tab);
+    if (urlState.page > 1) nextParams.set("page", String(urlState.page));
+    if (urlState.size !== 15) nextParams.set("size", String(urlState.size));
+    if (urlState.q) nextParams.set("q", urlState.q);
+    if (urlState.search) nextParams.set("search", urlState.search);
+    if (urlState.userPage > 1) nextParams.set("userPage", String(urlState.userPage));
+    if (urlState.userSize !== 15) nextParams.set("userSize", String(urlState.userSize));
+
+    const qs = nextParams.toString();
+    const nextUrl = qs ? `${pathname}?${qs}` : pathname;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(window.history.state, "", nextUrl);
+    }
+  }, [pathname, urlState]);
+
+  // Đồng bộ lại nếu người dùng nhấn Back/Forward trình duyệt
+  useEffect(() => {
+    const onPopState = () => {
+      setUrlState(readUrlStateFromParams(new URLSearchParams(window.location.search)));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   // Đồng bộ ô tìm kiếm khi URL đổi
   useEffect(() => setCatalogSearchInput(queryKeyword), [queryKeyword]);
@@ -224,7 +291,7 @@ export function PermissionsView() {
       .then((res) => {
         if (ctrl.signal.aborted) return;
         const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-        if (page > lastPage) {
+        if (res.total > 0 && page > lastPage) {
           updateUrlParams({ page: String(lastPage) });
           return;
         }
@@ -373,6 +440,7 @@ export function PermissionsView() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving || detailLoading || (!isCreating && (!selectedDetail || !isDirty))) return;
     setSaveServerError(null);
     const nextErrors: { code?: string; name?: string; module?: string } = {};
     if (!selectedDetail && !draft.code.trim()) nextErrors.code = "Vui lòng nhập mã quyền.";
@@ -853,15 +921,16 @@ export function PermissionsView() {
                         tabIndex={selected ? 0 : -1}
                         disabled={disabled}
                         className="ds-perm-tab"
-                        onClick={() =>
+                        onClick={() => {
+                          if (selected) return;
                           guardDirty(() =>
                             updateUrlParams({
                               tab: tabItem.id === "detail" ? null : tabItem.id,
                               search: null,
                               userPage: "1",
                             }),
-                          )
-                        }
+                          );
+                        }}
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="truncate">{tabItem.label}</span>

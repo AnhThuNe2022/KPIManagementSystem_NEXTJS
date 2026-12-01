@@ -81,7 +81,7 @@ function ProfileStatsGrid({
           data-compact={compact ? "true" : undefined}
         >
           <div className="ds-cv-stat-value">{tile.value}</div>
-          <div className="text-[11px] font-medium text-secondary">{tile.label}</div>
+          <div className="text-[0.6875rem] font-medium text-secondary">{tile.label}</div>
         </div>
       ))}
     </div>
@@ -406,7 +406,7 @@ export function MyEvaluationProfileSidebar({
                 />
                 {isStatsPartial ? (
                   <p
-                    className="text-right text-[11px] text-secondary"
+                    className="text-right text-[0.6875rem] text-secondary"
                     title={`Tiến độ và số trạng thái được tính trên ${pageSize} phiếu của trang hiện tại`}
                   >
                     Tính trên trang hiện tại
@@ -424,7 +424,7 @@ export function MyEvaluationProfileSidebar({
               </div>
             ) : hasWorkFacts ? (
               <div className="flex flex-col gap-2 border-t border-border pt-2.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-secondary">
+                <div className="text-[0.6875rem] font-bold uppercase tracking-wider text-secondary">
                   Thông tin công tác
                 </div>
 
@@ -435,9 +435,9 @@ export function MyEvaluationProfileSidebar({
                         <Building2 className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <dt className="text-[11px] font-medium text-secondary">Đơn vị</dt>
+                        <dt className="text-[0.6875rem] font-medium text-secondary">Đơn vị</dt>
                         <dd
-                          className="line-clamp-2 text-[13px] font-semibold leading-snug text-primary"
+                          className="line-clamp-2 text-[0.8125rem] font-semibold leading-snug text-primary"
                           title={
                             concurrentCount > 0
                               ? `${departmentName} (+${concurrentCount} kiêm nhiệm)`
@@ -461,11 +461,11 @@ export function MyEvaluationProfileSidebar({
                         <UserCheck className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <dt className="text-[11px] font-medium text-secondary">
+                        <dt className="text-[0.6875rem] font-medium text-secondary">
                           Quản lý trực tiếp
                         </dt>
                         <dd
-                          className="truncate text-[13px] font-semibold text-primary"
+                          className="truncate text-[0.8125rem] font-semibold text-primary"
                           title={managerName}
                         >
                           {managerName}
@@ -480,9 +480,9 @@ export function MyEvaluationProfileSidebar({
                         <Mail className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <dt className="text-[11px] font-medium text-secondary">Email</dt>
+                        <dt className="text-[0.6875rem] font-medium text-secondary">Email</dt>
                         <dd
-                          className="truncate text-[13px] font-semibold text-primary"
+                          className="truncate text-[0.8125rem] font-semibold text-primary"
                           title={email}
                         >
                           {email}
@@ -505,7 +505,7 @@ export function MyEvaluationProfileSidebar({
                     >
                       <div className="flex flex-col gap-1.5 px-1 py-0.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-secondary">
+                          <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-secondary">
                             <Calendar className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                             <span>Kỳ gần nhất</span>
                           </span>

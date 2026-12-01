@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text } from "@astryxdesign/core/Text";
-import { Eye, ExternalLink, FileCheck2, RefreshCw } from "lucide-react";
+import { ExternalLink, FileCheck2, RefreshCw } from "lucide-react";
 import {
   AppButton,
   AppDateInput,
@@ -322,7 +322,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.9, { minWidth: 180 }),
+        width: proportional(1.75, { minWidth: 162 }),
         renderCell: (row) => (
           <UserIdentityCell
             name={row.employeeName}
@@ -334,13 +334,13 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "period",
         header: "Kỳ đánh giá",
-        width: proportional(1.0, { minWidth: 118 }),
+        width: proportional(1.25, { minWidth: 146 }),
         renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} />,
       },
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(164),
+        width: pixel(154),
         renderCell: (row) => (
           <div className="min-w-0 max-w-full">
             <EvaluationStatusBadge status={row.status} compact />
@@ -349,8 +349,8 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       },
       {
         key: "approvedDate",
-        header: "Người & Ngày xử lý",
-        width: proportional(1.15, { minWidth: 132 }),
+        header: "Người xử lý",
+        width: proportional(1.15, { minWidth: 142 }),
         renderCell: (row) => (
           <ApproverTimeCell
             name={row.approverName}
@@ -361,7 +361,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "scores",
         header: "Điểm đánh giá",
-        width: pixel(128),
+        width: pixel(136),
         align: "center",
         renderCell: (row) => (
           <ScorePairCell
@@ -375,21 +375,21 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "band",
         header: "Xếp loại",
-        width: pixel(80),
+        width: pixel(102),
         align: "center",
         renderCell: (row) => <BandBadge band={row.band} />,
       },
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(88),
+        headerIcon: false,
+        width: pixel(92),
         align: "end",
         renderCell: (row) => (
           <AppButton
             label="Xem"
             variant="secondary"
             size="sm"
-            icon={<Eye className="h-3.5 w-3.5" />}
             onClick={() => setSelectedRow(row)}
           />
         ),
@@ -522,7 +522,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
                 Tổng số <strong className="font-semibold text-primary tabular-nums">{total}</strong> hồ sơ
               </span>
             </div>
-            <div className="w-full sm:w-[184px]">
+            <div className="w-full sm:w-[220px]">
               <AppSelect
                 label="Sắp xếp"
                 isLabelHidden

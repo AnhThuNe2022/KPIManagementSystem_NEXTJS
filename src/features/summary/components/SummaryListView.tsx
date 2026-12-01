@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Download,
-  Eye,
   FileSpreadsheet,
   RefreshCw,
 } from "lucide-react";
@@ -314,8 +313,8 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       },
       {
         key: "jobPosition",
-        header: "Nhóm chức danh",
-        width: proportional(1.1, { minWidth: 122 }),
+        header: "Chức danh",
+        width: proportional(1.1, { minWidth: 126 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-wrap gap-1">
             <TagBadge tone="neutral" label={row.jobPosition || "—"} />
@@ -354,14 +353,14 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(114),
+        headerIcon: false,
+        width: pixel(92),
         align: "end",
         renderCell: (row) => (
           <AppButton
-            label="Chi tiết"
+            label="Xem"
             variant="secondary"
             size="sm"
-            icon={<Eye className="h-3.5 w-3.5" />}
             href={`/summary/summary-list-detail/${mode}/${row.periodId}/${row.companyId}`}
           />
         ),

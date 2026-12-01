@@ -101,10 +101,17 @@ export function DataTable<T extends object>({
             )
           : undefined;
 
-        if (headerIcon === false || !header) {
+        if (headerIcon === false || !header || (headerIcon === undefined && col.key === "actions")) {
           return {
             ...rest,
-            header,
+            header:
+              typeof header === "string" ? (
+                <span className="inline-block min-w-0 max-w-full truncate" title={header}>
+                  {header}
+                </span>
+              ) : (
+                header
+              ),
             renderCell: safeRenderCell,
           } as unknown as AstryxTableColumn<Record<string, unknown>>;
         }
@@ -130,7 +137,10 @@ export function DataTable<T extends object>({
           ...rest,
           renderCell: safeRenderCell,
           header: (
-            <span className={`inline-flex min-w-0 max-w-full items-center gap-1.5 ${alignClass}`}>
+            <span
+              className={`inline-flex min-w-0 max-w-full items-center gap-1.5 ${alignClass}`}
+              title={typeof header === "string" ? header : undefined}
+            >
               {iconNode}
               <span className="truncate">{header}</span>
             </span>

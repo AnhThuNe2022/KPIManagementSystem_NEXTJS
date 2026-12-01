@@ -415,7 +415,7 @@ export function EmployeeManagementView() {
       {
         key: "jobPosition",
         header: "Nhóm chức vụ",
-        width: pixel(138),
+        width: pixel(146),
         renderCell: (row) => {
           const jobName = row.jobPosition?.name || row.jobPositionName || "";
           return jobName ? (

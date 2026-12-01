@@ -427,7 +427,7 @@ export function ConditionAssignmentListView() {
       },
       {
         key: "condition",
-        header: "Điều kiện nghiệp vụ",
+        header: "Điều kiện",
         width: proportional(1.4, { minWidth: 140 }),
         renderCell: (row) => (
           <div className="flex min-w-0 max-w-full flex-wrap gap-1">
@@ -441,7 +441,7 @@ export function ConditionAssignmentListView() {
       {
         key: "scopeType",
         header: "Phạm vi",
-        width: pixel(96),
+        width: pixel(110),
         renderCell: (row) => <ScopeTypeBadge scopeType={row.scopeType} />,
       },
       {

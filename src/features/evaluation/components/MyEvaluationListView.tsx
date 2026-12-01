@@ -215,7 +215,7 @@ export function MyEvaluationListView() {
     <PageFrame maxWidth="full">
       {/* Balanced 2-column executive workspace: PageHeader + List (left) | Full-height Deoca CV Sidebar starting flush at top (right) */}
       <div className="@container/page w-full">
-        <div className="grid grid-cols-1 items-start gap-3.5 @[900px]/page:grid-cols-[minmax(0,1fr)_268px] @[900px]/page:items-stretch @[1280px]/page:grid-cols-[minmax(0,1fr)_304px]">
+        <div className="grid grid-cols-1 items-start gap-3.5 @[900px]/page:grid-cols-[minmax(0,1fr)_16.75rem] @[900px]/page:items-stretch @[1280px]/page:grid-cols-[minmax(0,1fr)_19rem]">
           {/* Left column: Deoca PageHeader + Filter toolbar + Unified elevated evaluation list + Pagination */}
           <section
             aria-label="Danh sách bản đánh giá của tôi"

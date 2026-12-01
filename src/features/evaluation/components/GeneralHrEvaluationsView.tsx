@@ -535,7 +535,7 @@ export function GeneralHrEvaluationsView() {
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.8, { minWidth: 164 }),
+        width: proportional(1.65, { minWidth: 148 }),
         renderCell: (row) => (
           <UserIdentityCell
             name={row.name}
@@ -545,8 +545,8 @@ export function GeneralHrEvaluationsView() {
       },
       {
         key: "companyDept",
-        header: "Đơn vị / Phòng ban",
-        width: proportional(1.25, { minWidth: 124 }),
+        header: "Đơn vị",
+        width: proportional(1.2, { minWidth: 118 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} />
@@ -562,15 +562,15 @@ export function GeneralHrEvaluationsView() {
       {
         key: "periodTemplate",
         header: "Kỳ & Biểu mẫu",
-        width: proportional(1.3, { minWidth: 132 }),
+        width: proportional(1.3, { minWidth: 144 }),
         renderCell: (row) => (
           <PeriodBadgeCell label={row.period} sublabel={row.templateName} />
         ),
       },
       {
         key: "manager",
-        header: "Quản lý trực tiếp",
-        width: proportional(1.0, { minWidth: 104 }),
+        header: "Quản lý",
+        width: proportional(0.95, { minWidth: 102 }),
         renderCell: (row) => (
           <span
             className="block truncate text-sm font-medium text-primary"
@@ -585,7 +585,7 @@ export function GeneralHrEvaluationsView() {
             {
               key: "submitDate",
               header: "Ngày nộp",
-              width: pixel(120),
+              width: pixel(138),
               renderCell: (row: GeneralHrEvaluationDto) => (
                 <ApproverTimeCell timestamp={formatDateTime(row.submitDate)} />
               ),
@@ -595,7 +595,7 @@ export function GeneralHrEvaluationsView() {
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(154),
+        width: pixel(148),
         renderCell: (row) => (
           <div className="min-w-0 max-w-full">
             <EvaluationStatusBadge status={row.status} compact />
@@ -605,7 +605,8 @@ export function GeneralHrEvaluationsView() {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(130),
+        headerIcon: false,
+        width: pixel(136),
         align: "end",
         renderCell: (row) => {
           const isCurrentTracked = isTrackingOpen && trackedEval?.id === row.id;
@@ -615,7 +616,6 @@ export function GeneralHrEvaluationsView() {
                 label="Theo dõi"
                 variant={isCurrentTracked ? "primary" : "secondary"}
                 size="sm"
-                icon={<Activity className="h-3.5 w-3.5" />}
                 onClick={() => handleOpenTracking(row)}
               />
               <RowActionMenu
