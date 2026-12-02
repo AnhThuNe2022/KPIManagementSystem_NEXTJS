@@ -12,16 +12,23 @@ export async function proxyApiRequest(request: Request, endpoint: string, option
 
   try {
     const body = options.body ?? (method === "GET" || method === "HEAD" ? undefined : await request.text());
+    const requestHeaders = new Headers(requestOptions.headers);
+    const accept = request.headers.get("accept");
+    if (!requestHeaders.has("accept") && accept) {
+      requestHeaders.set("Accept", accept);
+    }
     const result = await apiClient(endpoint, {
-      ...requestOptions, method, body, signal: options.signal ?? request.signal,
+      ...requestOptions, headers: requestHeaders, method, body, signal: options.signal ?? request.signal,
     }, responseType);
     if (result instanceof Response) {
-      const headers = new Headers();
-      for (const name of ["Content-Type", "Content-Disposition"]) {
+      const responseHeaders = new Headers();
+      for (const name of ["Content-Type", "Content-Disposition", "Content-Length"]) {
         const value = result.headers.get(name);
-        if (value) headers.set(name, value);
+        if (value) responseHeaders.set(name, value);
       }
-      return new Response(result.body, { status: result.status, headers });
+      responseHeaders.set("Cache-Control", "no-store");
+      responseHeaders.set("X-Content-Type-Options", "nosniff");
+      return new Response(result.body, { status: result.status, headers: responseHeaders });
     }
     return NextResponse.json(result ?? null);
   } catch (error) {

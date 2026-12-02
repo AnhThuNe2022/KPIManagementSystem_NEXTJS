@@ -33,9 +33,26 @@ export async function request<T = unknown>(endpoint: string, options: RequestIni
   if (response.status === 401) throw new Error("UNAUTHORIZED");
   if (response.status === 403) throw new Error("FORBIDDEN");
   if (response.ok && responseType === "response") return response as T;
-  const data = response.status === 204 ? undefined
-    : response.headers.get("content-type")?.includes("json") ? await response.json() : await response.text();
-  if (!response.ok || data?.success === false) {
+  const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
+  let data: unknown;
+  if (response.status !== 204) {
+    const text = await response.text();
+    if (contentType.includes("json")) {
+      if (text.trim()) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = text;
+        }
+      }
+    } else {
+      data = text;
+    }
+  }
+  const failedFlag = Boolean(
+    data && typeof data === "object" && (data as { success?: unknown }).success === false,
+  );
+  if (!response.ok || failedFlag) {
     const fallback = response.ok ? "API_OPERATION_FAILED" : "API_ERROR_" + response.status;
     throw new Error(extractErrorMessage(data, fallback));
   }
@@ -47,14 +64,37 @@ export async function requestBlob(
   options: RequestInit = {},
 ): Promise<{ blob: Blob; filename?: string }> {
   const response = await request<Response>(endpoint, options, "response");
+  if (response.status === 204) {
+    throw new Error("Không có dữ liệu phù hợp để xuất file.");
+  }
+  const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
+  if (contentType.includes("json")) {
+    const text = await response.text();
+    let parsed: unknown = text;
+    if (text.trim()) {
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = text;
+      }
+    }
+    throw new Error(extractErrorMessage(parsed, "Không thể xuất file. Vui lòng thử lại."));
+  }
+  if (contentType.includes("text/html")) {
+    throw new Error("Không thể xuất file. Vui lòng thử lại.");
+  }
   const disposition = response.headers.get("content-disposition");
   const encodedName = disposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
   let filename = disposition?.match(/filename="?([^";]+)"?/i)?.[1]?.trim() || undefined;
   if (encodedName) {
     try { filename = decodeURIComponent(encodedName.trim()); } catch { filename = encodedName.trim(); }
   }
+  const blob = await response.blob();
+  if (blob.size === 0) {
+    throw new Error("File xuất ra trống. Vui lòng thử lại.");
+  }
   return {
-    blob: await response.blob(),
+    blob,
     filename,
   };
 }
