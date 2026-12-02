@@ -16,10 +16,7 @@ export interface PeriodSupportDto {
   hasHalfYear: boolean;
 }
 
-export interface KpiReportRequest {
-  IsExportAll: boolean;
-  Page: number;
-  PageSize: number;
+export interface KpiReportFilterPayload {
   Keyword: string | null;
   EvaluationTypeId: number | null;
   periodType: PeriodType | null;
@@ -35,6 +32,12 @@ export interface KpiReportRequest {
   ToYear: number | null;
   FromHalfYear: number | null;
   ToHalfYear: number | null;
+}
+
+export interface KpiReportRequest extends KpiReportFilterPayload {
+  IsExportAll: boolean;
+  Page: number;
+  PageSize: number;
 }
 
 export interface KpiReportItemDto {
@@ -55,6 +58,12 @@ export interface KpiReportResponse {
   page: number;
   pageSize: number;
   items: KpiReportItemDto[];
+}
+
+export interface KpiReportDetail {
+  periods: string[];
+  scores: number[];
+  avg: number;
 }
 
 export interface KpiReportExportPayload {
@@ -241,12 +250,10 @@ function parseOptionalInt(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-export function buildKpiReportPayload(
+export function buildKpiReportFiltersPayload(
   filters: KpiReportFilters,
   periodSupport: PeriodSupportDto | null,
-  page: number,
-  pageSize: number,
-): KpiReportRequest {
+): KpiReportFilterPayload {
   const periodTypeRaw = parseOptionalInt(filters.periodType);
   const periodType = periodTypeRaw != null ? (periodTypeRaw as PeriodType) : null;
   const from = parseSinglePeriodValue(filters.fromValue, periodType);
@@ -254,9 +261,6 @@ export function buildKpiReportPayload(
   const keyword = filters.keyword.trim();
 
   return {
-    IsExportAll: false,
-    Page: page,
-    PageSize: pageSize,
     Keyword: keyword ? keyword : null,
     EvaluationTypeId: parseOptionalInt(filters.evaluationTypeId),
     periodType,
