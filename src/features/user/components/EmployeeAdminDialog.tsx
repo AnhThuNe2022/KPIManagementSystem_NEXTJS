@@ -1050,34 +1050,32 @@ export function EmployeeAdminDialog({ employee, companies, jobs, roles, onClose,
                 className="emp-admin-passwordPanel"
                 hidden={tab !== "password"}
               >
-                {tab === "password" && (
-                  <PasswordChange
-                    key={passwordResetCount}
-                    isAdmin
-                    onPasswordSubmit={async (model) => {
-                      setError("");
-                      setBusy(true);
-                      try {
-                        await userApi.adminResetPassword(
-                          employeeId,
-                          model.newPassword ?? "",
-                          model.confirmPassword ?? "",
-                        );
-                        if (hasAnyChanges) {
-                          setPasswordResetCount((value) => value + 1);
-                          notify("success", "Đã đổi mật khẩu nhân viên. Bạn vẫn còn thay đổi chưa lưu ở tab khác.");
-                        } else {
-                          notify("success", "Đã đổi mật khẩu nhân viên.");
-                          close(true);
-                        }
-                      } catch (cause) {
-                        setError(employeeErrorMessage(cause, "Chưa đổi được mật khẩu. Vui lòng thử lại."));
-                      } finally {
-                        setBusy(false);
+                <PasswordChange
+                  key={passwordResetCount}
+                  isAdmin
+                  onPasswordSubmit={async (model) => {
+                    setError("");
+                    setBusy(true);
+                    try {
+                      await userApi.adminResetPassword(
+                        employeeId,
+                        model.newPassword ?? "",
+                        model.confirmPassword ?? "",
+                      );
+                      if (hasAnyChanges) {
+                        setPasswordResetCount((value) => value + 1);
+                        notify("success", "Đã đổi mật khẩu nhân viên. Bạn vẫn còn thay đổi chưa lưu ở tab khác.");
+                      } else {
+                        notify("success", "Đã đổi mật khẩu nhân viên.");
+                        close(true);
                       }
-                    }}
-                  />
-                )}
+                    } catch (cause) {
+                      setError(employeeErrorMessage(cause, "Chưa đổi được mật khẩu. Vui lòng thử lại."));
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                />
               </section>
             )}
 
