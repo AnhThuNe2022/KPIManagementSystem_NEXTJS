@@ -250,7 +250,7 @@ export function ConditionAssignmentEditor({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || closing || saving.current) return;
+    if (busy || closing || saving.current || (editing && !dirty)) return;
 
     if (!draft.statusCondition) {
       setError("Vui lòng chọn điều kiện xử lý.");

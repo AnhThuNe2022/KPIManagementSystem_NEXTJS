@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import { authenticate } from "@/features/auth/services/authenticate";
+import { authenticate, AuthUpstreamError } from "@/features/auth/services/authenticate";
 import type { LoginCredentials } from "@/features/auth/types";
 
 export async function POST(request: Request) {
   try {
+    const body = (await request.json().catch(() => null)) as Partial<LoginCredentials> | null;
 
-
-    const body = (await request.json()) as Partial<LoginCredentials>;
-
-    if (!body.username?.trim() || !body.password) {
+    if (!body?.username?.trim() || !body.password) {
       return NextResponse.json(
         {
           message: "Vui lòng nhập tên đăng nhập và mật khẩu.",
@@ -22,9 +20,15 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ ok: true });
-
   } catch (error) {
-       console.log("LOGIN ERROR:",error);
+    if (error instanceof AuthUpstreamError) {
+      return NextResponse.json(
+        {
+          message: "Hệ thống đăng nhập đang tạm thời gián đoạn. Vui lòng thử lại sau.",
+        },
+        { status: error.status }
+      );
+    }
 
     return NextResponse.json(
       {

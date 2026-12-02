@@ -110,7 +110,7 @@ export function MenuManagement() {
   }, [confirmation]);
 
   async function mutate(action: "save" | "delete") {
-    if (!draft || mutationLock.current || (action === "delete" && !draft.id)) return;
+    if (!draft || mutationLock.current || loading || (action === "save" && !!draft.id && !dirty) || (action === "delete" && !draft.id)) return;
     mutationLock.current = true; setBusy(true); setError("");
     try {
       const deleting = action === "delete";

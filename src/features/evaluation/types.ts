@@ -29,8 +29,8 @@ export enum EvaluationStatus {
   Imported = "Imported",
   DeputyDirector = "DeputyDirector",
   DepartmentDirector = "DepartmentDirector",
+  HRContractReviewing = "HRContractReviewing",
   Over = "Over",
-  HRDepartmentReviewing = "HRDepartmentReviewing",
 }
 
 export interface PendingEvaluationDto {
@@ -157,9 +157,22 @@ export interface EvaluationApprover {
 }
 
 
-export type EvaluationPeriodDto = { id: number | string; name: string };
+export type TemplatePeriodDto = {
+  id?: number;
+  templateId: number;
+  isActive?: boolean | null;
+  name?: string | null;
+};
 
-export type EvaluationTypeDto = EvaluationPeriodDto & { listKPIEvaluationPeriodDto: EvaluationPeriodDto[] };
+export type EvaluationPeriodDto = {
+  id: number | string;
+  name: string;
+  templatePeriodDtos?: TemplatePeriodDto[] | null;
+};
+
+export type EvaluationTypeDto = EvaluationPeriodDto & {
+  listKPIEvaluationPeriodDto: EvaluationPeriodDto[];
+};
 
 export const generalHrStatusOptions = [
   { value: EvaluationStatus.Unknown, label: "Không xác định" },

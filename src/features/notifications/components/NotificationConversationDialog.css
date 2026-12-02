@@ -1,0 +1,695 @@
+.notification-conv__dialog {
+  --chat-header: color-mix(in srgb, var(--primary) 65%, #111a36);
+  --chat-thread: color-mix(in srgb, var(--panel-paper) 25%, rgb(var(--color-page)));
+  --chat-context: color-mix(in srgb, var(--panel-well) 98%, var(--primary));
+  --chat-bubble-out: var(--primary);
+  --chat-gutter: 24px;
+  width: min(890px, calc(100vw - 32px));
+  max-width: none;
+  height: min(620px, calc(100dvh - 48px));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: var(--panel-paper);
+  color: rgb(var(--color-text));
+  box-shadow: 0 24px 70px rgb(7 15 40 / 0.26);
+  font-family: var(--font-ui);
+}
+
+html.dark .notification-conv__dialog {
+  --chat-header: color-mix(in srgb, var(--primary) 55%, var(--panel-paper));
+  --chat-thread: var(--panel-well);
+  --chat-context: color-mix(in srgb, var(--panel-paper) 92%, rgb(var(--color-brand)));
+  --chat-bubble-out: color-mix(in srgb, var(--primary) 72%, rgb(var(--color-brand)));
+}
+
+.notification-conv__dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  animation: notification-conv-enter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notification-conv__dialog::backdrop {
+  background: rgb(10 17 36 / 0.55);
+}
+
+.notification-conv__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px var(--chat-gutter);
+  background: var(--chat-header);
+  color: #fff;
+}
+
+.notification-conv__heading,
+.notification-conv__actions,
+.notification-conv__contextHeading {
+  display: flex;
+  align-items: center;
+}
+
+.notification-conv__heading {
+  gap: 13px;
+  min-width: 0;
+}
+
+.notification-conv__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.13);
+}
+
+.notification-conv__icon svg,
+.notification-conv__iconBtn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.notification-conv__titles {
+  min-width: 0;
+}
+
+.notification-conv__header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.notification-conv__subtitle {
+  overflow: hidden;
+  margin: 4px 0 0;
+  color: #ced8f5;
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notification-conv__actions {
+  flex: none;
+  gap: 6px;
+}
+
+.notification-conv__iconBtn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #e5ecff;
+  cursor: pointer;
+}
+
+.notification-conv__iconBtn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.15);
+  color: #fff;
+}
+
+.notification-conv__iconBtn:focus-visible {
+  outline: 2px solid #e5ecff;
+  outline-offset: -2px;
+}
+
+.notification-conv__iconBtn:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+
+.notification-conv__iconBtn[data-spinning="true"] svg {
+  animation: notification-conv-spin 800ms linear infinite;
+}
+
+.notification-conv__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.notification-conv__workspace[data-has-notice="true"] {
+  grid-template-columns: clamp(220px, 29%, 258px) minmax(0, 1fr);
+}
+
+.notification-conv__context,
+.notification-conv__body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-muted) / 0.32) transparent;
+}
+
+.notification-conv__context {
+  padding: 22px var(--chat-gutter);
+  background: var(--chat-context);
+}
+
+.notification-conv__contextHeading {
+  gap: 8px;
+}
+
+.notification-conv__contextHeading > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: rgb(var(--color-accent));
+}
+
+.notification-conv__contextHeading h3 {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.notification-conv__contextDate {
+  display: block;
+  margin: 4px 0 18px 26px;
+  color: var(--panel-muted);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.notification-conv__contextHeading + .notification-conv__contextDetails {
+  margin-top: 14px;
+}
+
+.notification-conv__contextToggle {
+  display: none;
+}
+
+.notification-conv__adminNotice {
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.notification-conv__adminHeadline,
+.notification-conv__adminLine {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: 1.55;
+}
+
+.notification-conv__adminHeadline {
+  font-weight: 650;
+}
+
+.notification-conv__adminIcon {
+  display: none;
+}
+
+.notification-conv__adminDetails {
+  display: grid;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.notification-conv__adminLabel {
+  color: var(--panel-muted);
+}
+
+.notification-conv__adminToggle,
+.notification-conv__retryBtn {
+  border: 0;
+  border-radius: 8px;
+  background: rgb(var(--color-brand) / 0.09);
+  color: rgb(var(--color-brand));
+  font: inherit;
+  font-size: var(--text-meta);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.notification-conv__adminToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 9px;
+  text-align: start;
+}
+
+.notification-conv__adminToggle:hover,
+.notification-conv__retryBtn:hover {
+  background: rgb(var(--color-brand) / 0.15);
+}
+
+.notification-conv__adminChevron {
+  flex: none;
+  transition: transform 160ms ease-out;
+}
+
+.notification-conv__adminChevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.notification-conv__recipientList {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding-inline-start: 17px;
+  color: var(--panel-muted);
+  font-size: var(--text-meta);
+}
+
+.notification-conv__thread {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.notification-conv__body {
+  padding: 20px var(--chat-gutter);
+  background: var(--chat-thread);
+}
+
+.notification-conv__context:focus-visible,
+.notification-conv__body:focus-visible {
+  outline: 2px solid rgb(var(--color-brand));
+  outline-offset: -3px;
+}
+
+.notification-conv__empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 9px;
+  min-height: 100%;
+  text-align: center;
+  color: var(--panel-muted);
+}
+
+.notification-conv__empty p {
+  margin: 0;
+}
+
+.notification-conv__emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(var(--color-brand) / 0.09);
+  color: rgb(var(--color-brand));
+}
+
+.notification-conv__errorBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(var(--color-accent) / 0.08);
+  color: rgb(var(--color-accent));
+}
+
+.notification-conv__retryBtn {
+  padding: 7px 10px;
+}
+
+.notification-conv__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-conv__dayDivider {
+  justify-self: center;
+  margin: 12px 0 8px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--chat-context);
+  color: var(--panel-muted);
+  font-size: var(--text-meta);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.notification-conv__dayDivider:first-child {
+  margin-top: 0;
+}
+
+.notification-conv__msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+.notification-conv__msg:first-child,
+.notification-conv__dayDivider + .notification-conv__msg {
+  margin-top: 0;
+}
+
+.notification-conv__msg[data-grouped="true"] {
+  margin-top: 3px;
+}
+
+.notification-conv__msg[data-mine="true"] {
+  justify-content: flex-end;
+}
+
+.notification-conv__msg[data-admin-info="true"] .notification-conv__adminNotice {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--chat-context);
+}
+
+.notification-conv__msg[data-admin-info="true"] .notification-conv__adminIcon {
+  display: inline-block;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+  color: rgb(var(--color-brand));
+}
+
+.notification-conv__avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  margin-top: 18px;
+  border-radius: 50%;
+  background: rgb(var(--color-brand) / 0.12);
+  color: rgb(var(--color-brand));
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.notification-conv__avatar[data-hidden="true"] {
+  visibility: hidden;
+  margin-top: 0;
+}
+
+.notification-conv__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: min(84%, 470px);
+}
+
+.notification-conv__msg[data-mine="true"] .notification-conv__content {
+  align-items: flex-end;
+}
+
+.notification-conv__senderRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 0 0 3px 2px;
+  color: var(--panel-muted);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+
+.notification-conv__senderName {
+  color: rgb(var(--color-text));
+  font-weight: 700;
+}
+
+.notification-conv__bubble {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 11px;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--panel-paper);
+}
+
+.notification-conv__msg[data-mine="true"] .notification-conv__bubble {
+  border-radius: 12px 12px 4px 12px;
+  background: var(--chat-bubble-out);
+  color: #fff;
+}
+
+.notification-conv__msg[data-grouped="true"] .notification-conv__bubble {
+  border-start-start-radius: 4px;
+}
+
+.notification-conv__msg[data-has-next="true"] .notification-conv__bubble {
+  border-end-start-radius: 4px;
+}
+
+.notification-conv__msg[data-mine="true"][data-grouped="true"] .notification-conv__bubble {
+  border-start-start-radius: 12px;
+  border-start-end-radius: 4px;
+}
+
+.notification-conv__msg[data-mine="true"][data-has-next="true"] .notification-conv__bubble {
+  border-end-end-radius: 4px;
+}
+
+.notification-conv__text {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notification-conv__time {
+  flex: none;
+  padding-bottom: 2px;
+  color: var(--panel-muted);
+  font-size: 11px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.notification-conv__msg[data-mine="true"] .notification-conv__time {
+  color: #e0e7ff;
+}
+
+.notification-conv__footer {
+  min-width: 0;
+  padding: 12px var(--chat-gutter);
+  background: var(--panel-paper);
+}
+
+.notification-conv__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid rgb(var(--color-border));
+  border-radius: 12px;
+  background: var(--chat-thread);
+}
+
+.notification-conv__composer:focus-within {
+  border-color: rgb(var(--color-brand));
+}
+
+.notification-conv__textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  max-height: 120px;
+  padding: 9px;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: rgb(var(--color-text));
+  caret-color: rgb(var(--color-brand));
+  font: inherit;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.notification-conv__textarea::placeholder {
+  color: var(--panel-muted);
+}
+
+.notification-conv__submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel-solid);
+  color: var(--panel-on-solid);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.notification-conv__submitBtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.notification-conv__submitBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--panel-solid) 88%, rgb(var(--color-brand-strong)));
+}
+
+.notification-conv__submitBtn:disabled {
+  background: rgb(var(--color-brand) / 0.08);
+  color: var(--panel-muted);
+  cursor: default;
+}
+
+.notification-conv__submitBtn:focus-visible,
+.notification-conv__contextToggle:focus-visible,
+.notification-conv__adminToggle:focus-visible,
+.notification-conv__retryBtn:focus-visible {
+  outline: 2px solid rgb(var(--color-brand));
+  outline-offset: 2px;
+}
+
+.notification-conv__hint,
+.notification-conv__replyError {
+  margin: 5px 0 0;
+  color: var(--panel-muted);
+  font-size: var(--text-meta);
+}
+
+.notification-conv__replyError {
+  margin: 0 0 7px;
+  color: rgb(var(--color-accent));
+}
+
+@keyframes notification-conv-enter {
+  from { opacity: 0.65; transform: translateY(5px); }
+}
+
+@keyframes notification-conv-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 660px) {
+  .notification-conv__dialog {
+    --chat-gutter: 12px;
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 16px);
+    border-radius: 14px;
+  }
+
+  .notification-conv__header,
+  .notification-conv__context,
+  .notification-conv__body {
+    padding: 12px var(--chat-gutter);
+  }
+
+  .notification-conv__heading {
+    gap: 8px;
+  }
+
+  .notification-conv__icon {
+    flex-basis: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  .notification-conv__header h2 {
+    font-size: 16px;
+  }
+
+  .notification-conv__actions {
+    gap: 0;
+  }
+
+  .notification-conv__iconBtn,
+  .notification-conv__submitBtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .notification-conv__workspace[data-has-notice="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .notification-conv__context {
+    max-height: min(40dvh, 265px);
+    padding-block: 4px 8px;
+  }
+
+  .notification-conv__contextDate {
+    margin: -3px 0 5px 26px;
+  }
+
+  .notification-conv__contextDetails {
+    padding-top: 6px;
+  }
+
+  .notification-conv__context[data-expanded="false"] .notification-conv__contextDetails {
+    display: none;
+  }
+
+  .notification-conv__contextToggle {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    height: 44px;
+    margin-inline-start: auto;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: rgb(var(--color-brand));
+    cursor: pointer;
+  }
+
+  .notification-conv__contextToggle:hover {
+    background: rgb(var(--color-brand) / 0.1);
+  }
+
+  .notification-conv__contextToggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .notification-conv__adminToggle {
+    min-height: 44px;
+  }
+
+  .notification-conv__footer {
+    padding: 8px var(--chat-gutter) max(8px, env(safe-area-inset-bottom));
+  }
+
+  .notification-conv__textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .notification-conv__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-conv__dialog[open],
+  .notification-conv__iconBtn[data-spinning="true"] svg {
+    animation: none;
+  }
+
+  .notification-conv__adminChevron {
+    transition: none;
+  }
+}

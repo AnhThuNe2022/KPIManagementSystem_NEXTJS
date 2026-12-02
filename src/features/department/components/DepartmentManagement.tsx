@@ -333,7 +333,7 @@ function DepartmentEditor({ item, companyOptions, initialCompanyId, onClose, onS
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (busy || closing) return;
+    if (busy || closing || (!!item && !dirty)) return;
     if (!draft.companyId) { setError("Vui lòng chọn công ty trực thuộc."); return; }
     if (!draft.name.trim()) { setError("Vui lòng nhập tên phòng ban."); return; }
     setBusy(true);

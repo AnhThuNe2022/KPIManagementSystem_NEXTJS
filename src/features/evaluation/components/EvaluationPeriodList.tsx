@@ -15,13 +15,11 @@ import {
   CaretSortIcon,
   CheckCircledIcon,
   ClockIcon,
-  Cross2Icon,
   DashboardIcon,
   ExclamationTriangleIcon,
   FileTextIcon,
   IdCardIcon,
   LayersIcon,
-  MagnifyingGlassIcon,
   MixerHorizontalIcon,
   Pencil2Icon,
   PlusIcon,
@@ -80,18 +78,54 @@ function templateInfoOf(period: EvaluationPeriod): { count: number | null; toolt
   return { count: null };
 }
 
+const DATE_ONLY_OR_MIDNIGHT_RE = /^(\d{4})-(\d{2})-(\d{2})(?:$|T00:00(?::00(?:\.0+)?)?$)/;
+
+function parsePeriodBoundaryMs(value: string | null, boundary: "start" | "end"): number {
+  if (!value) return NaN;
+  const trimmed = value.trim();
+  if (!trimmed) return NaN;
+
+  const dateOnly = DATE_ONLY_OR_MIDNIGHT_RE.exec(trimmed);
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]);
+    const day = Number(dateOnly[3]);
+    if (year < 1900) return NaN;
+    return boundary === "end"
+      ? new Date(year, month - 1, day, 23, 59, 59, 999).getTime()
+      : new Date(year, month - 1, day, 0, 0, 0, 0).getTime();
+  }
+
+  const parsed = new Date(trimmed);
+  if (!Number.isFinite(parsed.getTime()) || parsed.getFullYear() < 1900) {
+    return NaN;
+  }
+  return parsed.getTime();
+}
+
+function isSameLocalDay(aMs: number, bMs: number): boolean {
+  const a = new Date(aMs);
+  const b = new Date(bMs);
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
 function getScheduleHint(
   period: EvaluationPeriod,
   nowMs: number | null,
 ): { tone: "ongoing" | "upcoming" | "ended"; label: string } | null {
   if (!period.isActive || nowMs == null) return null;
-  const startMs = period.startDate ? new Date(period.startDate).getTime() : NaN;
-  const endMs = period.endDate ? new Date(period.endDate).getTime() : NaN;
-  if (Number.isFinite(startMs) && new Date(startMs).getFullYear() >= 1900 && nowMs < startMs) {
+  const startMs = parsePeriodBoundaryMs(period.startDate, "start");
+  const endMs = parsePeriodBoundaryMs(period.endDate, "end");
+  if (Number.isFinite(startMs) && nowMs < startMs) {
     return { tone: "upcoming", label: "Sắp bắt đầu" };
   }
-  if (Number.isFinite(endMs) && new Date(endMs).getFullYear() >= 1900) {
+  if (Number.isFinite(endMs)) {
     if (nowMs > endMs) return { tone: "ended", label: "Đã qua hạn kết thúc" };
+    if (isSameLocalDay(nowMs, endMs)) return { tone: "ongoing", label: "Hết hạn hôm nay" };
     return { tone: "ongoing", label: "Đang trong thời gian đánh giá" };
   }
   return null;
@@ -107,14 +141,12 @@ export function EvaluationPeriodList() {
   const [introPhase, setIntroPhase] = useState<"pending" | "playing" | "done">("pending");
   const [status, setStatus] = useState<Status>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
-  const [search, setSearch] = useState("");
   const [descending, setDescending] = useState(false);
   const [editor, setEditor] = useState<EvaluationPeriod | "new" | null>(null);
   const [deleting, setDeleting] = useState<EvaluationPeriod | null>(null);
   const [view, setView] = useState<"table" | "grid">("table");
   const [nowMs, setNowMs] = useState<number | null>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number } | null>(null);
 
   const current = result?.query === query ? result : undefined;
@@ -138,9 +170,6 @@ export function EvaluationPeriodList() {
       if (event.key.toLowerCase() === "n") {
         event.preventDefault();
         setEditor("new");
-      } else if (event.key === "/") {
-        event.preventDefault();
-        searchInputRef.current?.focus();
       }
     }
     window.addEventListener("keydown", onKey);
@@ -223,32 +252,15 @@ export function EvaluationPeriodList() {
   }
 
   const visible = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
     const filtered = items.filter((item) => {
       if (status !== "all" && item.isActive !== (status === "active")) return false;
       const normalizedType = normalizePeriodType(item.periodType);
       if (typeFilter !== "all" && normalizedType !== typeFilter) return false;
-      if (keyword) {
-        const name = (item.name ?? "").toLowerCase();
-        const idText = item.id != null ? String(item.id) : "";
-        const codeText = item.id != null ? `#${item.id}` : "";
-        const yearText = item.year != null ? String(item.year) : "";
-        const typeLabel = (getPeriodTypeMeta(item.periodType)?.label ?? "").toLowerCase();
-        if (
-          !name.includes(keyword) &&
-          !idText.includes(keyword) &&
-          !codeText.includes(keyword) &&
-          !yearText.includes(keyword) &&
-          !typeLabel.includes(keyword)
-        ) {
-          return false;
-        }
-      }
       return true;
     });
     if (!descending) return filtered;
     return [...filtered].sort((a, b) => (b.name ?? "").localeCompare(a.name ?? "", "vi"));
-  }, [items, status, typeFilter, search, descending]);
+  }, [items, status, typeFilter, descending]);
 
   const activeCount = items.filter((item) => item.isActive === true).length;
   const inactiveCount = items.filter((item) => item.isActive === false).length;
@@ -270,12 +282,11 @@ export function EvaluationPeriodList() {
     [items],
   );
 
-  const hasFilters = status !== "all" || typeFilter !== "all" || search.trim() !== "";
+  const hasFilters = status !== "all" || typeFilter !== "all";
 
   function clearFilters() {
     setStatus("all");
     setTypeFilter("all");
-    setSearch("");
   }
 
   return (
@@ -404,39 +415,6 @@ export function EvaluationPeriodList() {
           </div>
 
           <div className="department-toolbar period-toolbar">
-            <label className="period-search-box">
-              <MagnifyingGlassIcon className="period-search-icon" aria-hidden="true" />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    if (search) setSearch("");
-                    else searchInputRef.current?.blur();
-                  }
-                }}
-                placeholder="Tìm tên kỳ, mã #..."
-                aria-label="Tìm kiếm nhanh kỳ đánh giá"
-              />
-              {search ? (
-                <button
-                  type="button"
-                  className="period-search-clear"
-                  onClick={() => {
-                    setSearch("");
-                    searchInputRef.current?.focus();
-                  }}
-                  aria-label="Xóa từ khóa tìm kiếm"
-                >
-                  <Cross2Icon aria-hidden="true" />
-                </button>
-              ) : (
-                <kbd aria-hidden="true">/</kbd>
-              )}
-            </label>
-
             <div className="department-view-toggle" role="group" aria-label="Kiểu hiển thị">
               <button
                 type="button"
@@ -837,7 +815,7 @@ export function EvaluationPeriodList() {
                 {error
                   ? "Thử tải lại để xem thông tin kỳ đánh giá."
                   : hasFilters
-                    ? "Thử điều chỉnh từ khóa tìm kiếm hoặc đặt lại bộ lọc trạng thái và loại kỳ."
+                    ? "Thử đặt lại bộ lọc trạng thái hoặc loại kỳ."
                     : "Bắt đầu bằng việc thêm kỳ đánh giá đầu tiên."}
               </p>
               <button
