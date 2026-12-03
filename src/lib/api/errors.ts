@@ -26,7 +26,9 @@ export function requestMessage(cause: unknown, fallback: string) {
   if (cause instanceof Error && cause.message === "FORBIDDEN") {
     return "Bạn chưa có quyền thực hiện thao tác này.";
   }
-
+  if (cause instanceof Error && cause.message ) {
+    return cause.message;
+  }
   if (cause instanceof Error && isTechnicalError(cause.message)) {
     return isTechnicalError(fallback)
       ? "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại."

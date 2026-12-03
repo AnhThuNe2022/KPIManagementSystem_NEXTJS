@@ -3,8 +3,6 @@
 import {
   useEffect,
   useLayoutEffect,
-  useOptimistic,
-  startTransition,
   useRef,
   useState,
   type CSSProperties,
@@ -13,7 +11,7 @@ import {
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { HamburgerMenuIcon, ChevronDownIcon } from "@radix-ui/react-icons";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { MenuDto } from "@/features/menus/types";
 import { menuHref, useMyMenus } from "@/features/menus/components/MenuAccessGuard";
 import "./Sidebar.css";
@@ -37,11 +35,10 @@ function DcgSparkIcon() {
 }
 
 export function Sidebar() {
-  const { navigation, activeWorkspaceName, loading, error, reload } = useMyMenus();
+  const { navigation, activeWorkspaceName, beginNavigation, loading, error, reload } = useMyMenus();
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const pathname = usePathname();
-  const router = useRouter();
-  const [selectedPathname, setSelectedPathname] = useOptimistic(pathname);
+  const [selectedPathname, setSelectedPathname] = useState(pathname);
   const selectedGroupIndex = navigation.findIndex(item => item.id === selectedGroupId && containsPath(item, selectedPathname));
   const activeIndex = selectedGroupIndex >= 0 ? selectedGroupIndex : navigation.findIndex(item => containsPath(item, selectedPathname));
   const [collapsed, setCollapsed] = useState(false);
@@ -68,6 +65,10 @@ export function Sidebar() {
   const visiblyFullscreen = fullscreen && collapsed && !mobileOpen;
   const flyoutIndex = visiblyCollapsed && !visiblyFullscreen ? (hoveredIndex ?? focusedIndex) : null;
   const flyoutItem = visiblyCollapsed && !visiblyFullscreen ? navigation[flyoutIndex ?? lastFlyoutIndex] : null;
+
+  useEffect(() => {
+    setSelectedPathname(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     setHoveredIndex(null);
@@ -217,19 +218,17 @@ export function Sidebar() {
     }, 180);
   }
 
-  function navigate(event: { preventDefault: () => void }, href: string, index: number) {
+  function navigate(href: string, index: number) {
     if (href === "#") return;
-    event.preventDefault();
     cancelReturn();
     setMobileOpen(false);
     setDockOpenIndex(null);
     setHoveredIndex(null);
     setFocusedIndex(null);
     setSelectedGroupId(navigation[index].id);
-    startTransition(() => {
-      setSelectedPathname(new URL(href, window.location.origin).pathname);
-      router.push(href);
-    });
+    const nextPathname = new URL(href, window.location.origin).pathname;
+    beginNavigation(nextPathname === pathname ? null : nextPathname);
+    setSelectedPathname(nextPathname);
   }
 
   function renderSubitems(item: MenuDto, index: number) {
@@ -249,7 +248,7 @@ export function Sidebar() {
       return <div key={child.id}>
         {hasChildren ? <button {...interaction} type="button" aria-expanded={open} aria-controls={submenuId} onClick={() => setOpenGroups(value => ({ ...value, [child.id]: !open }))}>{content}</button>
           : href === "#" ? <button {...interaction} type="button" disabled title="Menu chưa có đường dẫn">{content}</button>
-          : <Link {...interaction} href={href} aria-current={containsPath(child, selectedPathname) ? "page" : undefined} onNavigate={event => navigate(event, href, index)}>{content}</Link>}
+          : <Link {...interaction} href={href} aria-current={containsPath(child, selectedPathname) ? "page" : undefined} onNavigate={() => navigate(href, index)}>{content}</Link>}
         {hasChildren && <div id={submenuId} className="sidebar__nestedMenu" hidden={!open}>{renderSubitems(child, index)}</div>}
       </div>;
     });
@@ -438,7 +437,7 @@ export function Sidebar() {
                     <Link
                       {...interaction}
                       href={href}
-                      onNavigate={(event) => navigate(event, href, index)}
+                      onNavigate={() => navigate(href, index)}
                       aria-current={activeIndex === index ? "page" : undefined}
                     >
                       {content}
@@ -585,7 +584,7 @@ export function Sidebar() {
                       aria-current={isActive ? "page" : undefined}
                       onNavigate={(event) => {
                         setDockOpenIndex(null);
-                        navigate(event, href, index);
+                        navigate(href, index);
                       }}
                     >
                       <NavigationIcon name={item.icon} className="sidebar__icon" fallback />

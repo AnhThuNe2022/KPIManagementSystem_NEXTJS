@@ -40,15 +40,21 @@ const legacyRoutes: Record<string, string> = {
   "/menus": "/admin/menu",
 };
 
-const OPEN_ROUTES = new Set([
+const OPEN_ROUTES: (string | RegExp)[] = [
   "/dashboard",
   "/user-infor",
   "/my-evaluation",
   "/notifications",
-]);
+  /^\/evaluationdetail\/[1-9]\d*$/,
+  /^\/manager\/review\/[1-9]\d*\/[1-9]\d*$/,
+  /^\/hr\/review\/[1-9]\d*\/[1-9]\d*$/
+
+
+];
 
 // Sub-routes not listed directly in the sidebar inherit access from their parent menu route.
 const ROUTE_PARENT_PREFIXES: Array<readonly [prefix: string, parentMenuPath: string]> = [
+  ["/kpievaluation", "/kpievaluation"],
   ["/summary/summary-list-detail/hrsummary", "/summary/summary-list/hrsummary"],
   ["/summary/summary-list-detail/summarydirector", "/summary/summary-list/summarydirector"],
 ];
@@ -84,12 +90,12 @@ function collectAllowedPaths(menus: MenuDto[], result = new Set<string>()): Set<
 }
 
 function isOpenRoute(normalizedPath: string): boolean {
-  for (const base of OPEN_ROUTES) {
-    if (normalizedPath === base || normalizedPath.startsWith(base + "/")) return true;
-  }
-  return false;
+  return OPEN_ROUTES.some((route) =>
+    typeof route === "string"
+      ? normalizedPath === route || normalizedPath.startsWith(route + "/")
+      : route.test(normalizedPath)
+  );
 }
-
 function isPathAllowed(pathname: string, allowedPaths: Set<string>): boolean {
   const target = normalizePath(pathname);
   if (isOpenRoute(target) || allowedPaths.has(target)) return true;
@@ -110,6 +116,8 @@ type MenuAccessContextValue = {
   switchWorkspace: (workspaceId: number) => void;
   loading: boolean;
   error: string;
+  pendingNavigation: string | null;
+  beginNavigation: (pathname: string | null) => void;
   reload: () => void;
 };
 
@@ -119,15 +127,25 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   const { user, isLoading: authLoading } = useAuth();
   const [allMenus, setAllMenus] = useState<MenuDto[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<number | null>(null);
+  const pathname = usePathname();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const forceRefreshRef = useRef(false);
+
+  const beginNavigation = useCallback((nextPathname: string | null) => {
+    setPendingNavigation(nextPathname);
+  }, []);
 
   const reload = useCallback(() => {
     forceRefreshRef.current = true;
     setRevision((value) => value + 1);
   }, []);
+
+  useEffect(() => {
+    setPendingNavigation(null);
+  }, [pathname]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -222,6 +240,8 @@ export function MenuProvider({ children }: { children: ReactNode }) {
       switchWorkspace,
       loading,
       error,
+      pendingNavigation,
+      beginNavigation,
       reload,
     }),
     [
@@ -232,6 +252,8 @@ export function MenuProvider({ children }: { children: ReactNode }) {
       switchWorkspace,
       loading,
       error,
+      pendingNavigation,
+      beginNavigation,
       reload,
     ],
   );
@@ -433,7 +455,7 @@ export function MenuRouteGuard({ children }: { children: ReactNode }) {
   const params = useParams<Record<string, string | string[]>>();
   const router = useRouter();
   const { logout } = useAuth();
-  const { allMenus, loading, error, reload } = useMyMenus();
+  const { allMenus, loading, error, pendingNavigation, reload } = useMyMenus();
   const [logoutBusy, setLogoutBusy] = useState(false);
   const allowedPaths = useMemo(() => collectAllowedPaths(allMenus), [allMenus]);
 
@@ -448,6 +470,23 @@ export function MenuRouteGuard({ children }: { children: ReactNode }) {
       setLogoutBusy(false);
     }
   }, [logout, router]);
+
+  if (pendingNavigation && normalizePath(pendingNavigation) !== normalizePath(pathname)) {
+    return (
+      <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center px-2 py-8">
+        <div
+          className="w-full max-w-lg rounded-2xl border border-[rgb(var(--color-border)/0.7)] bg-[rgb(var(--color-surface))] p-6 shadow-[var(--shadow-card)]"
+          role="status"
+          aria-busy="true"
+        >
+          <div className="flex items-center gap-3">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[rgb(var(--color-brand))] border-t-transparent" />
+            <p className="text-sm text-[rgb(var(--color-muted))]">Đang mở trang…</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isOpenRoute(normalizePath(pathname))) {
     return <>{children}</>;
