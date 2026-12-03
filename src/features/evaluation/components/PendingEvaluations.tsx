@@ -582,6 +582,13 @@ export function PendingEvaluations({
                           <EyeOpenIcon aria-hidden="true" />
                           Xem
                         </button>
+                        <Link
+                          className="evaluation-common__button"
+                          aria-label={`Đánh giá bản đánh giá của ${item.userName || item.sysTemCode || "nhân viên"}`}
+                          href={`/${hr ? "hr" : "manager"}/review/${item.id}/${item.stepId}`}
+                        >
+                          {hr ? "Nhận xét" : "Đánh giá"}
+                        </Link>
                         <button
                           className={`evaluation-common__button pending-evaluations__rejectButton`}
                           type="button"
