@@ -54,7 +54,7 @@ export function SidebarSubtree({
         const inner = (
           <>
             <IconComp className="h-4 w-4 shrink-0" />
-            <span className="truncate flex-1">{child.title}</span>
+            <span className="min-w-0 flex-1 truncate">{child.title}</span>
             {hasChildren ? (
               <ChevronDown
                 className={`h-3.5 w-3.5 shrink-0 transition-transform ${
@@ -66,11 +66,12 @@ export function SidebarSubtree({
         );
 
         return (
-          <div key={child.id}>
+          <div key={child.id} className="min-w-0">
             {hasChildren ? (
               <button
                 type="button"
                 className="dcg-sidebar-subitem"
+                title={child.title}
                 aria-expanded={isOpen}
                 onPointerEnter={onInteract}
                 onClick={() => onToggleGroup(child.id, isOpen)}
@@ -90,6 +91,7 @@ export function SidebarSubtree({
               <Link
                 href={href}
                 className="dcg-sidebar-subitem"
+                title={child.title}
                 aria-current={isCurrent ? "page" : undefined}
                 onPointerEnter={onInteract}
                 onClick={onNavigate}
@@ -100,7 +102,7 @@ export function SidebarSubtree({
 
             {hasChildren && isOpen ? (
               <div
-                className="ml-3 border-l border-border pl-2"
+                className="dcg-sidebar-nestedList ml-3 border-l pl-2"
                 style={{ marginTop: depth === 0 ? 2 : 1 }}
               >
                 <SidebarSubtree

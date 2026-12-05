@@ -271,7 +271,7 @@ export function ExecutiveSidebar({
       {/* Quick sidebar search */}
       <div className="dcg-sidebar-searchWrap">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-secondary" />
+          <Search className="dcg-sidebar-searchIcon pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
@@ -285,7 +285,7 @@ export function ExecutiveSidebar({
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa tìm menu"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-secondary hover:text-primary"
+              className="dcg-sidebar-searchClear absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5"
             >
               <X className="h-3 w-3" />
             </button>
@@ -302,7 +302,7 @@ export function ExecutiveSidebar({
         style={{ "--highlight-offset": `${highlightOffset}px` } as CSSProperties}
       >
         {filteredNav.length === 0 ? (
-          <div className="px-5 py-4 text-xs text-secondary" role={error ? "alert" : "status"}>
+          <div className="dcg-sidebar-status px-5 py-4 text-xs" role={error ? "alert" : "status"}>
             <p>
               {error ||
                 (loading
@@ -315,7 +315,7 @@ export function ExecutiveSidebar({
               <button
                 type="button"
                 onClick={onReload}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-overlay-hover"
+                className="dcg-sidebar-retryBtn mt-2 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Thử lại
@@ -349,7 +349,9 @@ export function ExecutiveSidebar({
               const sharedInteraction = {
                 className: "dcg-sidebar-item",
                 "data-highlighted": highlightedIndex === index,
+                "data-active": isCurrent || undefined,
                 "aria-label": item.title,
+                title: item.title,
                 ref: (el: HTMLElement | null) => {
                   itemRefs.current[index] = el;
                 },
@@ -421,7 +423,7 @@ export function ExecutiveSidebar({
                       className="dcg-sidebar-submenu"
                       data-open={isGroupOpen && !visiblyCollapsed}
                     >
-                      <div className="min-h-0 overflow-hidden">
+                      <div className="min-h-0 min-w-0 overflow-hidden">
                         <div className="dcg-sidebar-submenuContent">
                           <SidebarSubtree
                             items={children}
@@ -479,7 +481,7 @@ export function ExecutiveSidebar({
   );
 
   if (isMobileVariant) {
-    return <div className="flex h-full flex-col bg-surface">{sidebarBody}</div>;
+    return <div className="dcg-sidebar-mobile flex h-full flex-col">{sidebarBody}</div>;
   }
 
   return (

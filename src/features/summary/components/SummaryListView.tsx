@@ -354,7 +354,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(92),
+        width: pixel(108),
         align: "end",
         renderCell: (row) => (
           <AppButton

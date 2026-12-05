@@ -44,11 +44,11 @@ export function resolveScopeType(value: number | string | null | undefined): Sim
 
 /** SINGLE SOURCE OF TRUTH for KPI Evaluation Period Type (backend spells HalfYear as HaftYear). */
 export const PERIOD_TYPE_REGISTRY: Record<PeriodTypeKey, SimpleBadgeSpec & { numericCode: number }> = {
-  None: { label: "Không chọn", badgeVariant: "neutral", numericCode: 0 },
-  Month: { label: "Theo tháng", badgeVariant: "blue", numericCode: 1 },
-  Year: { label: "Theo năm", badgeVariant: "red", numericCode: 2 },
-  Quarter: { label: "Theo quý", badgeVariant: "purple", numericCode: 3 },
-  HaftYear: { label: "6 tháng", badgeVariant: "teal", numericCode: 4 },
+  None: { label: "Không định kỳ", badgeVariant: "neutral", numericCode: 0 },
+  Month: { label: "Tháng", badgeVariant: "blue", numericCode: 1 },
+  Year: { label: "Năm", badgeVariant: "red", numericCode: 2 },
+  Quarter: { label: "Quý", badgeVariant: "purple", numericCode: 3 },
+  HaftYear: { label: "Nửa năm", badgeVariant: "teal", numericCode: 4 },
   Unknown: { label: "Không xác định", badgeVariant: "neutral", numericCode: 5 },
 };
 
@@ -81,6 +81,11 @@ export function normalizePeriodType(raw: string | number | null | undefined): Pe
   return "Unknown";
 }
 
+export function getPeriodTypeCodeString(raw: string | number | null | undefined): string {
+  const key = normalizePeriodType(raw);
+  return String(PERIOD_TYPE_REGISTRY[key].numericCode);
+}
+
 export function resolvePeriodType(raw: string | number | null | undefined) {
   return PERIOD_TYPE_REGISTRY[normalizePeriodType(raw)];
 }
@@ -96,10 +101,18 @@ export const PERIOD_STATUS_REGISTRY: Record<number, SimpleBadgeSpec> = {
 export function resolvePeriodStatus(raw: number | string | null | undefined): SimpleBadgeSpec {
   if (typeof raw === "string") {
     const lower = raw.trim().toLowerCase();
-    if (lower === "active" || lower === "open" || lower === "1") return PERIOD_STATUS_REGISTRY[1];
-    if (lower === "locked" || lower === "2") return PERIOD_STATUS_REGISTRY[2];
-    if (lower === "closed" || lower === "3") return PERIOD_STATUS_REGISTRY[3];
-    if (lower === "none" || lower === "0") return PERIOD_STATUS_REGISTRY[0];
+    if (lower === "active" || lower === "open" || lower === "mở" || lower === "1") {
+      return PERIOD_STATUS_REGISTRY[1];
+    }
+    if (lower === "locked" || lower === "khóa" || lower === "2") {
+      return PERIOD_STATUS_REGISTRY[2];
+    }
+    if (lower === "closed" || lower === "đóng" || lower === "3") {
+      return PERIOD_STATUS_REGISTRY[3];
+    }
+    if (lower === "none" || lower === "không xác định" || lower === "0") {
+      return PERIOD_STATUS_REGISTRY[0];
+    }
   }
   const n = Number(raw);
   return PERIOD_STATUS_REGISTRY[n] ?? PERIOD_STATUS_REGISTRY[0];

@@ -492,7 +492,7 @@ export function BackgroundJobMonitor() {
         header: "Xem",
         headerIcon: false,
         align: "end",
-        width: pixel(66),
+        width: pixel(78),
         renderCell: (row) => (
           <AppIconButton
             label={`Xem chi tiết Job #${row.id}`}

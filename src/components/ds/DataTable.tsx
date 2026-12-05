@@ -8,8 +8,10 @@ import {
   proportional,
   useTableSelection,
   useTableSelectionState,
+  useTableStickyColumns,
   type TableColumn as AstryxTableColumn,
   type TableDensity,
+  type TablePlugin,
 } from "@astryxdesign/core/Table";
 import { X } from "lucide-react";
 import { resolveTableHeaderIcon } from "@/design-system/registries";
@@ -93,9 +95,16 @@ export function DataTable<T extends object>({
     () =>
       columns.map((col) => {
         const { headerIcon, header, renderCell, ...rest } = col;
+        const isActionsCol = col.key === "actions";
         const safeRenderCell = renderCell
           ? (item: Record<string, unknown>, index: number) => (
-              <div className="ds-table-cell-inner min-w-0 max-w-full">
+              <div
+                className={
+                  isActionsCol
+                    ? "ds-table-cell-inner ds-table-actions-cell flex items-center justify-end whitespace-nowrap"
+                    : "ds-table-cell-inner min-w-0 max-w-full"
+                }
+              >
                 {renderCell(item as T, index)}
               </div>
             )
@@ -165,7 +174,18 @@ export function DataTable<T extends object>({
   });
 
   const selectionPlugin = useTableSelection<Record<string, unknown>>(selectionConfig);
-  const plugins = selectionEnabled ? { selection: selectionPlugin } : undefined;
+  const hasTrailingActions =
+    columns.length > 0 && columns[columns.length - 1]?.key === "actions";
+  const stickyColumnsPlugin = useTableStickyColumns<Record<string, unknown>>({
+    endKeys: hasTrailingActions ? ["actions"] : undefined,
+  });
+
+  const plugins = React.useMemo<Record<string, TablePlugin<Record<string, unknown>>> | undefined>(() => {
+    const map: Record<string, TablePlugin<Record<string, unknown>>> = {};
+    if (selectionEnabled) map.selection = selectionPlugin;
+    if (hasTrailingActions) map.stickyColumns = stickyColumnsPlugin;
+    return Object.keys(map).length > 0 ? map : undefined;
+  }, [hasTrailingActions, selectionEnabled, selectionPlugin, stickyColumnsPlugin]);
 
   const rowIndexStart = pagination
     ? (pagination.page - 1) * pagination.pageSize + 1
@@ -200,7 +220,7 @@ export function DataTable<T extends object>({
             ))}
           </div>
         ) : (
-          <div className="ds-table-shell-scroll w-full overflow-x-auto ds-fade-in">
+          <div className="ds-table-shell-scroll w-full ds-fade-in">
             <Table
               data={tableData}
               columns={tableColumns}

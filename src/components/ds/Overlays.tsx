@@ -506,6 +506,7 @@ export function NavigationDrawer({
       onOpenChange={onOpenChange}
       side="start"
       width={width}
+      padding={0}
       label={label}
       purpose="info"
     >

@@ -302,7 +302,7 @@ export function UserInformationView() {
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(96),
+        width: pixel(104),
         align: "end",
         renderCell: (row) => (
           <div className="inline-flex shrink-0 items-center gap-1">
@@ -447,7 +447,10 @@ export function UserInformationView() {
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-medium text-secondary">Mã hệ thống</div>
                   <div className="mt-1">
-                    <span className="ds-profile-code-pill max-w-full truncate font-mono">
+                    <span
+                      className="ds-profile-code-pill max-w-full truncate font-mono"
+                      title={employee?.systemCode || undefined}
+                    >
                       {employee?.systemCode || "—"}
                     </span>
                   </div>

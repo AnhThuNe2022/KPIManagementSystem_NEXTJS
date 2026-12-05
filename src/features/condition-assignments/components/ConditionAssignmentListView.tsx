@@ -488,7 +488,7 @@ export function ConditionAssignmentListView() {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(92),
+        width: pixel(104),
         align: "end",
         renderCell: (row) => (
           <div className="inline-flex shrink-0 items-center gap-1">

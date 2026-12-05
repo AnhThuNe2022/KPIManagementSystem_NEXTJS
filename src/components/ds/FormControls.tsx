@@ -330,6 +330,7 @@ export function AppNumberInput({
   isRequired,
   isDisabled,
   isReadOnly,
+  isLabelHidden,
   size = "md",
   width = "100%",
 }: {
@@ -346,6 +347,7 @@ export function AppNumberInput({
   isRequired?: boolean;
   isDisabled?: boolean;
   isReadOnly?: boolean;
+  isLabelHidden?: boolean;
   size?: "sm" | "md" | "lg";
   width?: number | string;
 }) {
@@ -362,6 +364,7 @@ export function AppNumberInput({
       isRequired={isRequired}
       isDisabled={isDisabled}
       isReadOnly={isReadOnly}
+      isLabelHidden={isLabelHidden}
       size={size}
       width={width}
       status={error ? { type: "error", message: error } : undefined}

@@ -706,7 +706,7 @@ export function SummaryListDetailView({
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(84),
+        width: pixel(92),
         align: "end",
         renderCell: (row) => (
           <RowActionMenu

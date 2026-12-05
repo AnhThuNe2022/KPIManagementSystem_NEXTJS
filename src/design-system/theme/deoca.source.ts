@@ -103,6 +103,22 @@ const deocaLocalTokens: Record<string, TokenValue> = {
   "--shell-spark-red": [DEOCA_PALETTE.red.base, DEOCA_PALETTE.red.tint60],
   "--shell-spark-blue": [DEOCA_PALETTE.blue.base, DEOCA_PALETTE.blue.skyLight],
 
+  // Bề mặt Sidebar màu xanh thương hiệu Đèo Cả (#262262 -> #2E3192 -> #243380; sâu dịu hơn ở Chế độ Tối)
+  "--sidebar-brand-start": [DEOCA_PALETTE.blue.navy, "#171B4D"],
+  "--sidebar-brand-mid": [DEOCA_PALETTE.blue.base, "#1F246E"],
+  "--sidebar-brand-end": ["#243380", "#141945"],
+  "--sidebar-brand-glow": ["rgba(61, 113, 184, 0.34)", "rgba(61, 113, 184, 0.24)"],
+  "--sidebar-on-brand": ["#FFFFFF", "#F8FAFF"],
+  "--sidebar-on-brand-soft": ["rgba(255, 255, 255, 0.88)", "rgba(230, 238, 255, 0.86)"],
+  "--sidebar-on-brand-muted": ["rgba(218, 229, 255, 0.78)", "rgba(174, 197, 231, 0.74)"],
+  "--sidebar-on-brand-line": ["rgba(255, 255, 255, 0.18)", "rgba(174, 197, 231, 0.18)"],
+  "--sidebar-on-brand-edge": ["rgba(255, 255, 255, 0.24)", "rgba(174, 197, 231, 0.20)"],
+  "--sidebar-on-brand-hover": ["rgba(255, 255, 255, 0.13)", "rgba(174, 197, 231, 0.14)"],
+  "--sidebar-on-brand-active": ["rgba(255, 255, 255, 0.20)", "rgba(174, 197, 231, 0.22)"],
+  "--sidebar-on-brand-input": ["rgba(18, 19, 64, 0.30)", "rgba(10, 13, 36, 0.44)"],
+  "--sidebar-on-brand-input-focus": ["rgba(18, 19, 64, 0.48)", "rgba(10, 13, 36, 0.64)"],
+  "--sidebar-cutout-edge": ["rgba(255, 255, 255, 0.22)", "rgba(174, 197, 231, 0.18)"],
+
   // Màu bảng dữ liệu, dòng đã tick chọn, thẻ kỳ đánh giá, đồng hồ, ô nhân sự, điểm số & pill công ty
   "--vibrant-table-head-start": ["#F7F9FE", "#1A2036"],
   "--vibrant-table-head-end": ["#EEF2FB", "#151A2C"],
@@ -240,6 +256,27 @@ const deocaLocalTokens: Record<string, TokenValue> = {
   "--auth-headline-start": [DEOCA_PALETTE.blue.base, "#93B4FF"],
   "--auth-headline-mid": ["#3B63D9", "#60A5FA"],
   "--auth-headline-end": [DEOCA_PALETTE.blue.navy, "#E2ECFF"],
+
+  // Bảng 8 màu chuỗi dữ liệu biểu đồ Thống kê KPI (/hr/statistical) & huy hiệu xếp hạng Top 3
+  "--chart-series-0": ["#2563EB", "#60A5FA"],
+  "--chart-series-1": ["#06B6D4", "#22D3EE"],
+  "--chart-series-2": ["#10B981", "#34D399"],
+  "--chart-series-3": ["#EC4899", "#F472B6"],
+  "--chart-series-4": ["#F59E0B", "#FBBF24"],
+  "--chart-series-5": ["#8B5CF6", "#A78BFA"],
+  "--chart-series-6": ["#14B8A6", "#2DD4BF"],
+  "--chart-series-7": ["#F97316", "#FB923C"],
+  "--chart-series-others": ["#94A3B8", "#64748B"],
+
+  "--podium-gold-bg": ["#FEF3C7", "rgba(245, 158, 11, 0.22)"],
+  "--podium-gold-border": ["#FCD34D", "rgba(251, 191, 36, 0.48)"],
+  "--podium-gold-ink": ["#B45309", "#FDE68A"],
+  "--podium-silver-bg": ["#F1F5F9", "rgba(148, 163, 184, 0.22)"],
+  "--podium-silver-border": ["#CBD5E1", "rgba(203, 213, 225, 0.42)"],
+  "--podium-silver-ink": ["#475569", "#E2E8F0"],
+  "--podium-bronze-bg": ["#FFEDD5", "rgba(234, 88, 12, 0.22)"],
+  "--podium-bronze-border": ["#FDBA74", "rgba(251, 146, 60, 0.46)"],
+  "--podium-bronze-ink": ["#C2410C", "#FDBA74"],
 };
 
 export const deocaTheme = defineTheme({
@@ -249,7 +286,7 @@ export const deocaTheme = defineTheme({
 
   // Cấu hình font chữ toàn hệ thống (nạp font Manrope cục bộ từ public/fonts/manrope.ttf)
   typography: {
-    scale: { base: 15, ratio: 1.2 },
+    scale: { base: 16, ratio: 1.2 },
     body: {
       family: "Manrope",
       fallbacks: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -276,14 +313,14 @@ export const deocaTheme = defineTheme({
   },
 
   tokens: {
-    // Thang cỡ chữ chuẩn toàn ứng dụng — muốn tăng/giảm cỡ chữ toàn web, chỉ cần chỉnh các dòng này
+    // Thang cỡ chữ chuẩn toàn ứng dụng (đồng bộ độ rõ với nhánh VTPhat: thân chữ 14px / 16px, giữ khung gọn)
     // (Trang Đăng nhập .ds-auth-canvas được khóa riêng cỡ chữ trong globals.css để giữ nguyên tỷ lệ)
-    "--font-size-xs": "0.75rem",      // 12px   (nhãn phụ, badge nhỏ, metadata)
-    "--font-size-sm": "0.84375rem",   // 13.5px (chữ bảng, mô tả, tab lọc, sidebar)
-    "--font-size-base": "0.9375rem",  // 15px   (nội dung chính, ô nhập liệu, nút bấm)
-    "--font-size-lg": "1.125rem",     // 18px   (tiêu đề H3, mục nhỏ)
-    "--font-size-xl": "1.375rem",     // 22px   (tiêu đề H2 đầu trang / modal)
-    "--font-size-2xl": "1.625rem",    // 26px   (tiêu đề H1, số KPI nổi bật)
+    "--font-size-xs": "0.75rem",      // 12px (sàn tối thiểu: nhãn phụ, badge nhỏ, metadata)
+    "--font-size-sm": "0.875rem",     // 14px (chữ bảng, mô tả, tab lọc, sidebar, nút — khớp --text-body VTPhat)
+    "--font-size-base": "1rem",       // 16px (nội dung chính, ô nhập liệu, tiêu đề nhỏ)
+    "--font-size-lg": "1.125rem",     // 18px (tiêu đề H3, mục nhỏ)
+    "--font-size-xl": "1.375rem",     // 22px (tiêu đề H2 đầu trang / modal)
+    "--font-size-2xl": "1.625rem",    // 26px (tiêu đề H1, số KPI nổi bật)
 
     // Màu nền trang & các bề mặt thẻ (Sáng / Tối)
     "--color-background-body": ["#F2F4F9", "#0E111D"],

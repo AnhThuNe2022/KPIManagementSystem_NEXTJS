@@ -462,7 +462,7 @@ export function EmployeeManagementView() {
         key: "employeeCode",
         header: "Mã HT",
         headerIcon: <IdCard className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: pixel(108),
+        width: pixel(142),
         renderCell: (row) => {
           const code = row.systemCode?.trim() ?? "";
           return code ? (
@@ -502,7 +502,7 @@ export function EmployeeManagementView() {
       {
         key: "actions",
         header: "Thao tác",
-        width: pixel(92),
+        width: pixel(104),
         align: "end",
         renderCell: (row) => {
           const rowId = row.userId || row.id;

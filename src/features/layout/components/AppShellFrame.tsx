@@ -31,6 +31,10 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/hr/pending": [{ label: "Nhân sự" }, { label: "HR chờ duyệt" }],
   "/hr/reviewed": [{ label: "Nhân sự" }, { label: "HR đã duyệt" }],
   "/hr/reports": [{ label: "Nhân sự" }, { label: "Báo cáo KPI nhân sự" }],
+  "/hr/statistical": [{ label: "Báo cáo - Thống kê" }, { label: "Thống kê & Xếp hạng KPI" }],
+  "/kpievaluation": [{ label: "Tự đánh giá KPI" }],
+  "/summary/summary-list/hrsummary": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp HR" }],
+  "/summary/summary-list/summarydirector": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp Giám đốc" }],
 };
 
 export function AppShellFrame({
@@ -105,6 +109,30 @@ export function AppShellFrame({
       return [
         { label: "Tổng hợp cấp cao", href: "/summary/summary-list/SummaryDirector" },
         { label: "Chi tiết tổng hợp" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/kpievaluation/")) {
+      return [
+        { label: "Đánh giá của tôi", href: "/my-evaluation" },
+        { label: "Thực hiện đánh giá KPI" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/evaluationdetail/")) {
+      return [
+        { label: "Đánh giá KPI", href: "/my-evaluation" },
+        { label: "Chi tiết đánh giá KPI" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/manager/review/")) {
+      return [
+        { label: "Chờ quản lý duyệt", href: "/manager/pending" },
+        { label: "Phê duyệt đánh giá KPI" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/hr/review/")) {
+      return [
+        { label: "HR chờ duyệt", href: "/hr/pending" },
+        { label: "HR phê duyệt đánh giá KPI" },
       ];
     }
     return FALLBACK_BREADCRUMBS[normalizedPathname] ?? [];
