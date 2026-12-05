@@ -14,7 +14,7 @@ export const departmentApi = {
       query.set("Filters[companyid]", String(companyId).trim());
     }
     if (options?.byScope) {
-      query.set("byscope", "true");
+      query.set("Filters[byscope]", "true");
     }
     const raw = await request<DepartmentDto[] | ApiResponse<DepartmentDto[]>>(
       `/department/get-all-department?${query.toString()}`,

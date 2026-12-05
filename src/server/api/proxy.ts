@@ -3,6 +3,39 @@ import { NextResponse } from "next/server";
 import { apiClient, type ApiClientOptions } from "./client";
 import { ApiError, getApiErrorStatus } from "./errors";
 
+const UNSAFE_SERVER_ERROR_RE =
+  /SqlTransaction|SqlException|SqlClient|Npgsql|PostgreSQL|MySql|OracleException|DbUpdateException|EntityFramework|no longer usable|InternalServerError|Internal\s+Server\s+Error|Object reference not set|NullReferenceException|InvalidOperationException|ArgumentException|FormatException|KeyNotFoundException|UnauthorizedAccessException|Timeout expired|Sequence contains no elements|ECONNREFUSED|StackTrace|\bat\s+[A-Z][\w.]+\.|\.cs:line\s+\d+|<!doctype|<html|<body|<title>|System\.[A-Z]|Microsoft\.[A-Z]/i;
+
+function extractSafeBusinessError(rawBody: string, contentType: string): string | null {
+  const trimmed = rawBody.trim();
+  if (!trimmed || trimmed.startsWith("<")) return null;
+
+  let candidate: string | null = null;
+  if (contentType.includes("json") || trimmed.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        for (const key of ["message", "Message", "detail", "error", "Error", "title"]) {
+          const val = parsed[key];
+          if (typeof val === "string" && val.trim()) {
+            candidate = val.trim();
+            break;
+          }
+        }
+      }
+    } catch {
+      // ignore malformed JSON
+    }
+  } else if (trimmed.length <= 260 && !trimmed.includes("\n")) {
+    candidate = trimmed;
+  }
+
+  if (!candidate || candidate.length > 300 || UNSAFE_SERVER_ERROR_RE.test(candidate)) {
+    return null;
+  }
+  return candidate;
+}
+
 export function isSameOriginMutation(request: Request, effectiveMethod?: string): boolean {
   const method = (effectiveMethod ?? request.method).toUpperCase();
   if (method === "GET" || method === "HEAD") return true;
@@ -26,8 +59,15 @@ export async function proxyApiRequest(
   }
 
   try {
+    const requestHeaders = new Headers(options.headers);
+    const accept = request.headers.get("accept");
+    if (!requestHeaders.has("accept") && accept) {
+      requestHeaders.set("Accept", accept);
+    }
+
     const result = await apiClient<unknown>(upstreamEndpoint, {
       ...options,
+      headers: requestHeaders,
       method: effectiveMethod,
       signal: options.signal ?? request.signal,
     });
@@ -35,13 +75,10 @@ export async function proxyApiRequest(
     if (options.responseType === "response") {
       const upstream = result as Response;
       const headers = new Headers();
-      const ct = upstream.headers.get("content-type");
       const cd = upstream.headers.get("content-disposition");
-      const cl = upstream.headers.get("content-length");
-      if (ct) headers.set("Content-Type", ct);
       if (cd) headers.set("Content-Disposition", cd);
-      if (cl) headers.set("Content-Length", cl);
       headers.set("Cache-Control", "no-store");
+      headers.set("X-Content-Type-Options", "nosniff");
 
       if (upstream.status === 204 || upstream.status === 205 || upstream.status === 304) {
         return new NextResponse(null, {
@@ -49,6 +86,11 @@ export async function proxyApiRequest(
           headers,
         });
       }
+
+      const ct = upstream.headers.get("content-type");
+      const cl = upstream.headers.get("content-length");
+      if (ct) headers.set("Content-Type", ct);
+      if (cl) headers.set("Content-Length", cl);
 
       return new NextResponse(upstream.body, {
         status: upstream.status,
@@ -64,8 +106,18 @@ export async function proxyApiRequest(
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status >= 500) {
+        console.error("[proxyApiRequest] Upstream 5xx:", {
+          endpoint: upstreamEndpoint,
+          method: effectiveMethod,
+          status: error.status,
+          body: error.body.slice(0, 500),
+        });
+        const safeMessage = extractSafeBusinessError(error.body, error.contentType);
         return NextResponse.json(
-          { message: "Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau." },
+          {
+            message:
+              safeMessage ?? "Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau.",
+          },
           { status: error.status },
         );
       }

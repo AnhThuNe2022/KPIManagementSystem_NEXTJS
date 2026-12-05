@@ -97,7 +97,7 @@ export const notificationApi = {
     payload: NotificationDto,
     options?: { silentEvent?: boolean },
   ): Promise<NotificationDto> {
-    const res = await request<NotificationDto>("/notifications/sendMessage", {
+    const res = await request<NotificationDto>("/notifications/sendmessage", {
       method: "POST",
       body: JSON.stringify(payload),
     });

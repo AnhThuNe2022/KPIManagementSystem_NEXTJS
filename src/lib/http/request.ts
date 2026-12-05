@@ -18,33 +18,47 @@ export function isAbortError(error: unknown): boolean {
     : error instanceof Error && error.name === "AbortError";
 }
 
+const TECHNICAL_ERROR_PATTERN =
+  /SqlTransaction|SqlException|SqlClient|Npgsql|PostgreSQL|MySql|OracleException|DbUpdateException|EntityFramework|no longer usable|InternalServerError|Internal\s+Server\s+Error|Object reference not set|NullReferenceException|InvalidOperationException|ArgumentException|FormatException|KeyNotFoundException|UnauthorizedAccessException|Timeout expired|Sequence contains no elements|ECONNREFUSED|StackTrace|API_ERROR_\d+|API_OPERATION_FAILED|EVALUATION_UPDATE_REJECTED|Backend API request failed|Failed to fetch|NetworkError|Load failed/i;
+
+export function isTechnicalError(message: string): boolean {
+  return TECHNICAL_ERROR_PATTERN.test(message);
+}
+
 export function getErrorMessage(error: unknown, fallback = "Đã xảy ra lỗi. Vui lòng thử lại."): string {
+  const safeFallback = isTechnicalError(fallback)
+    ? "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại."
+    : fallback;
+
   if (error instanceof ApiRequestError) {
     if (error.status === 401 || error.code === "UNAUTHORIZED") {
       return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
     }
     if (error.status === 403 || error.code === "FORBIDDEN") {
-      return error.message && error.message !== "FORBIDDEN"
-        ? error.message
+      const msg = error.message.trim();
+      return msg && msg !== "FORBIDDEN" && !isTechnicalError(msg)
+        ? msg
         : "Bạn không có quyền thực hiện thao tác này.";
     }
-    if (error.message && !error.message.startsWith("API_ERROR_")) {
-      return error.message;
+    const msg = error.message.trim();
+    if (msg && !isTechnicalError(msg)) {
+      return msg;
     }
-    return fallback;
+    return safeFallback;
   }
   if (error instanceof Error) {
-    if (error.message === "UNAUTHORIZED") {
+    const msg = error.message.trim();
+    if (msg === "UNAUTHORIZED") {
       return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
     }
-    if (error.message === "FORBIDDEN") {
+    if (msg === "FORBIDDEN") {
       return "Bạn không có quyền thực hiện thao tác này.";
     }
-    if (error.message && !error.message.startsWith("API_ERROR_") && !error.message.startsWith("INVALID_")) {
-      return error.message;
+    if (msg && !isTechnicalError(msg) && !msg.startsWith("INVALID_")) {
+      return msg;
     }
   }
-  return fallback;
+  return safeFallback;
 }
 
 function extractMessage(payload: unknown): string | null {
@@ -83,7 +97,7 @@ export async function request<T = unknown>(
 ): Promise<T> {
   const url = endpoint.startsWith("/api") ? endpoint : `/api${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
   const headers = new Headers(options.headers);
-  if (!headers.has("Content-Type") && !(options.body instanceof FormData)) {
+  if (!headers.has("Content-Type") && options.body !== undefined && !(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -178,7 +192,7 @@ export async function requestBlob(
 ): Promise<{ blob: Blob; filename: string | null }> {
   const url = endpoint.startsWith("/api") ? endpoint : `/api${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
   const headers = new Headers(options.headers);
-  if (!headers.has("Content-Type") && !(options.body instanceof FormData)) {
+  if (!headers.has("Content-Type") && options.body !== undefined && !(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -193,7 +207,13 @@ export async function requestBlob(
     let payload: unknown = null;
     try {
       const text = await response.text();
-      payload = text ? JSON.parse(text) : null;
+      if (text.trim()) {
+        try {
+          payload = JSON.parse(text);
+        } catch {
+          payload = text;
+        }
+      }
     } catch {
       payload = null;
     }
@@ -205,7 +225,35 @@ export async function requestBlob(
     );
   }
 
+  if (response.status === 204) {
+    throw new Error("Không có dữ liệu phù hợp để xuất file.");
+  }
+
+  const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
+  if (contentType.includes("json")) {
+    const text = await response.text();
+    let parsed: unknown = text;
+    if (text.trim()) {
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = text;
+      }
+    }
+    throw new Error(extractMessage(parsed) ?? "Không thể xuất file. Vui lòng thử lại.");
+  }
+  if (
+    contentType.includes("text/html") ||
+    contentType.includes("text/plain") ||
+    contentType.includes("application/problem+xml")
+  ) {
+    throw new Error("Không thể xuất file. Vui lòng thử lại.");
+  }
+
   const blob = await response.blob();
+  if (blob.size === 0) {
+    throw new Error("File xuất ra trống. Vui lòng thử lại.");
+  }
   const disposition = response.headers.get("content-disposition");
   return {
     blob,

@@ -127,7 +127,7 @@ export const emailAlertApi = {
 
   async send(items: EmailAlertItem[]): Promise<SendEmailAlertResult> {
     const response = await request<EmailAlertEnvelope<SendEmailAlertResult> | SendEmailAlertResult>(
-      "/kpievaluation/SendEmailAlert",
+      "/kpievaluation/sendemailalert",
       {
         method: "POST",
         body: JSON.stringify(items),
