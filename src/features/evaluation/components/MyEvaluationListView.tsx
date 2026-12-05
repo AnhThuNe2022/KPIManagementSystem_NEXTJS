@@ -210,6 +210,15 @@ export function MyEvaluationListView() {
 
   const hasActiveFilter = statusGroup !== "all" || search.trim().length > 0;
   const isInitialLoading = loading && snapshot === null;
+  const hasEditableRow = useMemo(
+    () =>
+      filteredItems.some(
+        (row) =>
+          isEditableEvaluationStatus(row.status) &&
+          Boolean(row.evalPeriodTemplateId && row.evalPeriodTemplateId > 0),
+      ),
+    [filteredItems],
+  );
 
   return (
     <PageFrame maxWidth="full">
@@ -338,14 +347,22 @@ export function MyEvaluationListView() {
               </div>
             ) : (
               <div className="ds-eval-list-shell flex flex-col overflow-hidden ds-fade-in">
-                {/* Subtle unified list header bar */}
-                <div className="ds-eval-list-head flex items-center justify-between gap-3 px-4 py-2 text-xs font-semibold text-secondary">
-                  <span className="inline-flex items-center gap-2">
-                    <ClipboardCheck className="h-4 w-4 text-accent" aria-hidden="true" />
-                    <span className="text-primary">Bản đánh giá cá nhân</span>
+                {/* Subtle unified 3-column list header bar matching desktop row grid */}
+                <div
+                  className={`ds-eval-list-head flex items-center justify-between gap-3 px-4 py-2.5 text-xs font-semibold text-secondary @[720px]/list:grid @[720px]/list:gap-4 ${
+                    hasEditableRow
+                      ? "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_214px]"
+                      : "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_96px]"
+                  }`}
+                >
+                  <span className="inline-flex min-w-0 items-center gap-2">
+                    <ClipboardCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <span className="truncate text-primary">Bản đánh giá cá nhân</span>
                     <TagBadge label={String(filteredItems.length)} tone="neutral" />
                   </span>
-                  <span className="hidden @[640px]/list:inline">Trạng thái & Thao tác</span>
+                  <span className="hidden @[720px]/list:block">Trạng thái</span>
+                  <span className="hidden text-right @[720px]/list:block">Thao tác</span>
+                  <span className="@[720px]/list:hidden">Trạng thái & Thao tác</span>
                 </div>
 
                 {/* Cohesive divided rows with Deoca status-tinted icon tiles */}
@@ -368,9 +385,13 @@ export function MyEvaluationListView() {
                         key={row.id}
                         onMouseEnter={() => setMascotMood(rowHoverMood)}
                         onMouseLeave={() => setMascotMood("idle")}
-                        className="ds-eval-list-row flex flex-col gap-2.5 px-4 py-2.5 @[640px]/list:flex-row @[640px]/list:items-center @[640px]/list:justify-between"
+                        className={`ds-eval-list-row flex flex-col gap-3 px-4 py-3.5 @[720px]/list:grid @[720px]/list:items-center @[720px]/list:gap-4 ${
+                          hasEditableRow
+                            ? "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_214px]"
+                            : "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_96px]"
+                        }`}
                       >
-                        <div className="flex min-w-0 flex-1 items-start gap-3 @[640px]/list:items-center">
+                        <div className="flex min-w-0 items-start gap-3.5 @[720px]/list:items-center">
                           <span
                             className="ds-eval-row-icon"
                             data-tone={visual.tone}
@@ -380,7 +401,7 @@ export function MyEvaluationListView() {
                           </span>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
                               <Link
                                 href={`/evaluationDetail/${row.id}`}
                                 onMouseEnter={() => setMascotMood("surprised")}
@@ -391,17 +412,17 @@ export function MyEvaluationListView() {
                                 {title}
                               </Link>
                               {row.period?.trim() ? (
-                                <span className="ds-eval-period-chip">
-                                  <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                  <span>{row.period.trim()}</span>
+                                <span className="ds-eval-period-chip" title={row.period.trim()}>
+                                  <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="truncate">{row.period.trim()}</span>
                                 </span>
                               ) : null}
                             </div>
 
-                            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-secondary">
+                            <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-secondary">
                               {row.departmentName ? (
                                 <span
-                                  className="inline-flex max-w-[240px] min-w-0 items-center gap-1 @[840px]/list:max-w-[300px]"
+                                  className="inline-flex max-w-[240px] min-w-0 items-center gap-1.5 @[840px]/list:max-w-[300px]"
                                   title={row.departmentName}
                                 >
                                   <Building2
@@ -414,7 +435,7 @@ export function MyEvaluationListView() {
 
                               {row.strDirectManager ? (
                                 <span
-                                  className="inline-flex max-w-[180px] min-w-0 items-center gap-1"
+                                  className="inline-flex max-w-[180px] min-w-0 items-center gap-1.5"
                                   title={`Quản lý trực tiếp: ${row.strDirectManager}`}
                                 >
                                   <UserCheck
@@ -425,7 +446,7 @@ export function MyEvaluationListView() {
                                 </span>
                               ) : null}
 
-                              <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
+                              <span className="inline-flex shrink-0 items-center gap-1.5 tabular-nums">
                                 <Clock className="ds-clock-icon h-3.5 w-3.5" aria-hidden="true" />
                                 <span>
                                   {submittedText === "—" ? "Chưa nộp" : `Nộp ${submittedText}`}
@@ -435,13 +456,29 @@ export function MyEvaluationListView() {
                           </div>
                         </div>
 
-                        <div className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2 pl-[52px] @[640px]/list:shrink-0 @[640px]/list:flex-nowrap @[640px]/list:justify-end @[640px]/list:pl-0">
-                          <div className="min-w-0 max-w-[200px] @[840px]/list:max-w-[260px]">
+                        <div className="flex min-w-0 items-center justify-between gap-2 pl-[54px] @[720px]/list:contents">
+                          <div className="min-w-0 max-w-full">
                             <EvaluationStatusBadge status={row.status} />
                           </div>
 
-                          <div className="flex shrink-0 flex-nowrap items-center gap-1.5">
-                            {/* Preserve exact legacy routes */}
+                          <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5">
+                            {/* Preserve exact legacy routes; always anchor "Xem" at the far right */}
+                            {editable && row.evalPeriodTemplateId && row.evalPeriodTemplateId > 0 ? (
+                              <div
+                                onMouseEnter={() => setMascotMood("determined")}
+                                onMouseLeave={() => setMascotMood(rowHoverMood)}
+                              >
+                                <AppButton
+                                  label="Cập nhật"
+                                  variant="primary"
+                                  size="sm"
+                                  icon={<Pencil className="h-3.5 w-3.5" />}
+                                  onClick={() =>
+                                    router.push(`/kpievaluation/${row.evalPeriodTemplateId}`)
+                                  }
+                                />
+                              </div>
+                            ) : null}
                             <div
                               onMouseEnter={() => setMascotMood("surprised")}
                               onMouseLeave={() => setMascotMood(rowHoverMood)}
@@ -454,24 +491,6 @@ export function MyEvaluationListView() {
                                 onClick={() => router.push(`/evaluationDetail/${row.id}`)}
                               />
                             </div>
-                            {editable ? (
-                              <div
-                                onMouseEnter={() => setMascotMood("determined")}
-                                onMouseLeave={() => setMascotMood(rowHoverMood)}
-                              >
-                                <AppButton
-                                  label="Cập nhật"
-                                  variant="primary"
-                                  size="sm"
-                                  icon={<Pencil className="h-3.5 w-3.5" />}
-                                  onClick={() =>
-                                    router.push(
-                                      `/kpievaluation/${row.evalPeriodTemplateId ?? row.id}`,
-                                    )
-                                  }
-                                />
-                              </div>
-                            ) : null}
                           </div>
                         </div>
                       </li>

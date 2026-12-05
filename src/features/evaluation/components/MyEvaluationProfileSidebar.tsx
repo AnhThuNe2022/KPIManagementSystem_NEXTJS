@@ -265,7 +265,7 @@ export function MyEvaluationProfileSidebar({
   return (
     <aside
       aria-label="Hồ sơ cá nhân"
-      className="ds-cv-card flex flex-col overflow-hidden @[900px]/page:sticky @[900px]/page:top-[calc(var(--shell-header-height,64px)+16px)] @[900px]/page:max-h-[min(calc(100dvh-var(--shell-header-height,64px)-32px),720px)]"
+      className="ds-cv-card flex flex-col overflow-hidden @[900px]/page:sticky @[900px]/page:top-[calc(var(--shell-header-height,76px)+16px)] @[900px]/page:max-h-[min(calc(100dvh-var(--shell-header-height,76px)-28px),780px)]"
     >
       {/* Narrow (<900px): Compact horizontal Deoca CV banner above the list */}
       <div className="@[900px]/page:hidden">
@@ -334,7 +334,7 @@ export function MyEvaluationProfileSidebar({
         {/* Scrollable upper CV content (scrolls gracefully ONLY on short laptops like 1366x768) */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {/* Deoca navy-royal cover header */}
-          <div className="ds-cv-cover flex h-[60px] w-full shrink-0 items-start justify-between px-4 pt-2.5">
+          <div className="ds-cv-cover flex h-[78px] w-full shrink-0 items-start justify-between px-3.5 pt-2">
             <span className="ds-cv-cover-pill">Hồ sơ KPI</span>
           </div>
 
@@ -344,7 +344,7 @@ export function MyEvaluationProfileSidebar({
             <div className="flex flex-col items-center text-center">
               {showProfileSkeleton ? (
                 <>
-                  <div className="-mt-10 rounded-full ring-4 ring-surface">
+                  <div className="-mt-9 rounded-full ring-4 ring-surface">
                     <Skeleton width={80} height={80} radius="rounded" index={0} />
                   </div>
                   <div className="mt-2 flex w-full flex-col items-center gap-1.5">
@@ -358,7 +358,7 @@ export function MyEvaluationProfileSidebar({
                   <MyEvaluationMascotAvatar
                     mood={mascotMood}
                     size={80}
-                    className="-mt-10 ring-4 ring-surface"
+                    className="-mt-9 ring-4 ring-surface"
                   />
 
                   <h3

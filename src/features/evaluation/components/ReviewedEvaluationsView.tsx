@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Text } from "@astryxdesign/core/Text";
-import { ExternalLink, FileCheck2, RefreshCw } from "lucide-react";
+import { Eye, FileCheck2, RefreshCw } from "lucide-react";
 import {
   AppButton,
   AppDateInput,
@@ -11,7 +10,6 @@ import {
   AppTextInput,
   BandBadge,
   DataTable,
-  DetailDialog,
   EvaluationStatusBadge,
   FilterBar,
   PageFrame,
@@ -97,7 +95,6 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
   const [types, setTypes] = useState<EvaluationTypeOption[]>([]);
   const [fallbackPeriods, setFallbackPeriods] = useState<LookupOption[]>([]);
 
-  const [selectedRow, setSelectedRow] = useState<ReviewedEvaluationDto | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
   const fetchCtrlRef = useRef<AbortController | null>(null);
 
@@ -383,14 +380,15 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(92),
+        width: pixel(108),
         align: "end",
         renderCell: (row) => (
           <AppButton
             label="Xem"
             variant="secondary"
             size="sm"
-            onClick={() => setSelectedRow(row)}
+            icon={<Eye className="h-3.5 w-3.5" />}
+            href={`/evaluationDetail/${row.evalid ?? row.id}`}
           />
         ),
       },
@@ -551,93 +549,6 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
           itemLabel: "hồ sơ",
         }}
       />
-
-      <DetailDialog
-        isOpen={Boolean(selectedRow)}
-        onOpenChange={(open) => {
-          if (!open) setSelectedRow(null);
-        }}
-        title={selectedRow?.employeeName || "Chi tiết hồ sơ đã xử lý"}
-        subtitle={
-          selectedRow
-            ? `${selectedRow.employeeCode ?? "—"} · ${selectedRow.periodLabel ?? "—"}`
-            : undefined
-        }
-        headerEndContent={
-          selectedRow ? <EvaluationStatusBadge status={selectedRow.status} /> : undefined
-        }
-        footer={
-          selectedRow ? (
-            <>
-              <AppButton
-                label="Mở bản đánh giá"
-                variant="secondary"
-                icon={<ExternalLink className="h-4 w-4" />}
-                href={`/evaluationDetail/${selectedRow.evalid ?? selectedRow.id}`}
-              />
-              <AppButton
-                label="Đóng"
-                variant="primary"
-                onClick={() => setSelectedRow(null)}
-              />
-            </>
-          ) : undefined
-        }
-      >
-        {selectedRow ? (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/40 p-4 sm:grid-cols-2">
-              <div>
-                <Text type="supporting">Phòng ban</Text>
-                <div className="mt-0.5 text-sm font-medium text-primary">
-                  {selectedRow.departmentName || "—"}
-                </div>
-              </div>
-              <div>
-                <Text type="supporting">Người xử lý</Text>
-                <div className="mt-0.5 text-sm font-medium text-primary">
-                  {selectedRow.approverName || "—"}
-                </div>
-              </div>
-              <div>
-                <Text type="supporting">Điểm tự đánh giá</Text>
-                <div className="mt-0.5 text-sm font-semibold text-primary">
-                  {formatScore(selectedRow.totalScore)}
-                </div>
-              </div>
-              <div>
-                <Text type="supporting">Điểm quản lý</Text>
-                <div className="mt-0.5 text-sm font-semibold text-primary">
-                  {formatScore(selectedRow.managerSocre)}
-                </div>
-              </div>
-              <div>
-                <Text type="supporting">Xếp loại (Band)</Text>
-                <div className="mt-1">
-                  <BandBadge band={selectedRow.band} />
-                </div>
-              </div>
-              <div>
-                <Text type="supporting">Thời gian xử lý</Text>
-                <div className="mt-0.5 text-sm font-medium text-primary">
-                  {formatDateTime(selectedRow.approvedDate)}
-                </div>
-              </div>
-            </div>
-
-            {selectedRow.rejectedReason ? (
-              <div className="rounded-lg border border-border bg-red-subtle/40 p-3.5">
-                <div className="text-xs font-semibold uppercase tracking-wide text-error">
-                  Lý do trả lại
-                </div>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-primary">
-                  {selectedRow.rejectedReason}
-                </p>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </DetailDialog>
     </PageFrame>
   );
 }

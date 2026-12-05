@@ -1,6 +1,23 @@
 import { downloadFile } from "@/lib/http/request";
+import type { FormDefinitionDto, KPIEvaluationDto } from "../types";
 
 export const exportEvaluationsApi = {
+  async downloadEvaluationFile(
+    evaluation: KPIEvaluationDto,
+    formDefinitions: FormDefinitionDto[],
+    signal?: AbortSignal,
+  ): Promise<string> {
+    const safeId = Number.isSafeInteger(evaluation.id) && evaluation.id > 0 ? evaluation.id : "kpi";
+    return downloadFile("/export-file/evaluation", `danh-gia-kpi-${safeId}.xlsx`, {
+      method: "POST",
+      body: JSON.stringify({
+        Evaluation: evaluation,
+        FormDefinitions: formDefinitions,
+      }),
+      signal,
+    });
+  },
+
   async downloadDetailedZip(ids: number[], signal?: AbortSignal): Promise<string> {
     const uniqueIds = Array.from(new Set(ids.filter((id) => Number.isSafeInteger(id) && id > 0)));
     if (uniqueIds.length === 0) {

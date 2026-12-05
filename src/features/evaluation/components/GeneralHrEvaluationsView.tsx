@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import {
@@ -60,7 +61,7 @@ import { departmentApi } from "@/features/department/services/departmentApi";
 import { formatDateTime } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { evaluationLookupApi } from "../services/evaluationLookupApi";
-import { exportEvaluationsApi } from "../services/exportEvaluations";
+import { exportEvaluationsApi } from "../services/exportEvaluationsApi";
 import { generalHrEvaluationApi, type ReviewerOption } from "../services/generalHrEvaluationApi";
 import type {
   ApprovalHistoryEntry,
@@ -112,6 +113,7 @@ function filtersEqual(a: GeneralHrFilters, b: GeneralHrFilters): boolean {
 }
 
 export function GeneralHrEvaluationsView() {
+  const router = useRouter();
   const showToast = useAppToast();
 
   const [draft, setDraft] = useState<GeneralHrFilters>(INITIAL_FILTERS);
@@ -606,7 +608,7 @@ export function GeneralHrEvaluationsView() {
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(136),
+        width: pixel(156),
         align: "end",
         renderCell: (row) => {
           const isCurrentTracked = isTrackingOpen && trackedEval?.id === row.id;
@@ -649,7 +651,7 @@ export function GeneralHrEvaluationsView() {
                     id: "view-eval",
                     label: "Xem bản đánh giá",
                     icon: <Eye className="h-4 w-4" />,
-                    isDisabled: true,
+                    onClick: () => router.push(`/evaluationDetail/${row.id}`),
                   },
                   {
                     id: "delete",
@@ -665,7 +667,7 @@ export function GeneralHrEvaluationsView() {
         },
       },
     ],
-    [handleOpenTracking, isTrackingOpen, trackedEval?.id],
+    [handleOpenTracking, isTrackingOpen, router, trackedEval?.id],
   );
 
   const orderedTrackingHistory = useMemo(

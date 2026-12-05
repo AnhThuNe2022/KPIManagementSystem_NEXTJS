@@ -1,4 +1,4 @@
-import { normalizePeriodType } from "@/design-system/registries";
+import { getPeriodTypeCodeString, normalizePeriodType } from "@/design-system/registries";
 import { request } from "@/lib/http/request";
 import { unwrapApiData, type ApiResponse, type PagedResult } from "@/server/api/types";
 import type { EvaluationPeriodDto, EvaluationTemplateDto } from "../types";
@@ -16,16 +16,27 @@ export interface EvaluationPeriodDraft {
   statusPeriod: number;
   isActive: boolean;
   templateIds: number[];
+  createdById?: number | null;
+  createdAt?: string | null;
+}
+
+function toPeriodDateTimePayload(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return trimmed.includes("T") ? trimmed : `${trimmed}T00:00:00`;
 }
 
 function isExplicitTrue(val: unknown): boolean {
   const unwrapped = unwrapApiData(val as ApiResponse<unknown> | unknown);
-  return unwrapped === true || unwrapped === "true";
+  if (typeof unwrapped === "string") return unwrapped.trim().toLowerCase() === "true";
+  return unwrapped === true;
 }
 
 function isExplicitFalse(val: unknown): boolean {
   const unwrapped = unwrapApiData(val as ApiResponse<unknown> | unknown);
-  return unwrapped === false || unwrapped === "false";
+  if (typeof unwrapped === "string") return unwrapped.trim().toLowerCase() === "false";
+  return unwrapped === false;
 }
 
 export const evaluationPeriodApi = {
@@ -52,12 +63,16 @@ export const evaluationPeriodApi = {
     };
   },
 
-  async getById(id: number, signal?: AbortSignal): Promise<EvaluationPeriodDto | null> {
+  async getById(id: number, signal?: AbortSignal): Promise<EvaluationPeriodDto> {
     const raw = await request<EvaluationPeriodDto | ApiResponse<EvaluationPeriodDto> | null>(
       `/kpi-evaluation-periods/get-by-id/${encodeURIComponent(String(id))}`,
       { signal },
     );
-    return unwrapApiData(raw);
+    const data = unwrapApiData(raw);
+    if (!data || typeof data !== "object" || data.id == null) {
+      throw new Error("Không tải được chi tiết kỳ đánh giá.");
+    }
+    return data;
   },
 
   async getTemplates(signal?: AbortSignal): Promise<EvaluationTemplateDto[]> {
@@ -73,15 +88,17 @@ export const evaluationPeriodApi = {
     const periodPayload = {
       ...(draft.id ? { id: draft.id } : {}),
       name: draft.name.trim(),
-      periodType: normalizedType,
+      periodType: getPeriodTypeCodeString(normalizedType),
       evaluationTypeId: draft.evaluationTypeId,
       year: draft.year,
       month: normalizedType === "Month" ? draft.month : null,
       quarter: normalizedType === "Quarter" ? draft.quarter : null,
-      startDate: draft.startDate || null,
-      endDate: draft.endDate || null,
+      startDate: toPeriodDateTimePayload(draft.startDate),
+      endDate: toPeriodDateTimePayload(draft.endDate),
       statusPeriod: draft.statusPeriod,
       isActive: draft.isActive,
+      ...(draft.createdById !== undefined ? { createdById: draft.createdById } : {}),
+      ...(draft.createdAt !== undefined ? { createdAt: draft.createdAt } : {}),
     };
 
     if (draft.id && draft.id > 0) {
