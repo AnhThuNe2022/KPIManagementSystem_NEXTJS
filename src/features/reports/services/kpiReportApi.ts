@@ -5,7 +5,9 @@ import { employeeListApi } from "@/features/user/services/employeeListApi";
 import { downloadFile, request } from "@/lib/http/request";
 import { unwrapApiData, type ApiResponse } from "@/server/api/types";
 import type {
+  KpiReportDetail,
   KpiReportExportPayload,
+  KpiReportFilterPayload,
   KpiReportRequest,
   KpiReportResponse,
   PeriodSupportDto,
@@ -64,6 +66,27 @@ export const kpiReportApi = {
       pageSize: Number(data?.pageSize ?? body.PageSize),
       items: Array.isArray(data?.items) ? data.items : [],
     };
+  },
+
+  async getDetail(
+    userId: string,
+    filters: KpiReportFilterPayload,
+    signal?: AbortSignal,
+  ): Promise<KpiReportDetail> {
+    const query = new URLSearchParams({ userId });
+    const raw = await request<KpiReportDetail | ApiResponse<KpiReportDetail>>(
+      `/kpi/kpi-report-detail?${query.toString()}`,
+      {
+        method: "POST",
+        body: JSON.stringify(filters),
+        signal,
+      },
+    );
+    const detail = unwrapApiData(raw);
+    if (!detail || !Array.isArray(detail.periods) || !Array.isArray(detail.scores)) {
+      throw new Error("Không tải được dữ liệu chi tiết các kỳ đánh giá.");
+    }
+    return detail;
   },
 
   async exportExcel(filter: KpiReportRequest, signal?: AbortSignal): Promise<number> {
