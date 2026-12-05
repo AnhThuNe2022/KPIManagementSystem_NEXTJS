@@ -24,6 +24,7 @@ import {
   PERIOD_STATUS_REGISTRY,
   PERIOD_TYPE_REGISTRY,
   normalizePeriodType,
+  resolvePeriodStatus,
 } from "@/design-system/registries";
 import { toDateInputValue } from "@/lib/format/formatters";
 import { getErrorMessage, isAbortError } from "@/lib/http/request";
@@ -35,11 +36,11 @@ import {
 import type { EvaluationPeriodDto, EvaluationTemplateDto, EvaluationTypeOption } from "../types";
 
 const PERIOD_TYPE_OPTIONS: SelectOption[] = [
+  { value: "None", label: PERIOD_TYPE_REGISTRY.None.label },
   { value: "Month", label: PERIOD_TYPE_REGISTRY.Month.label },
   { value: "Quarter", label: PERIOD_TYPE_REGISTRY.Quarter.label },
   { value: "HaftYear", label: PERIOD_TYPE_REGISTRY.HaftYear.label },
   { value: "Year", label: PERIOD_TYPE_REGISTRY.Year.label },
-  { value: "None", label: PERIOD_TYPE_REGISTRY.None.label },
 ];
 
 const STATUS_PERIOD_OPTIONS: SelectOption[] = Object.entries(PERIOD_STATUS_REGISTRY).map(
@@ -50,12 +51,9 @@ const STATUS_PERIOD_OPTIONS: SelectOption[] = Object.entries(PERIOD_STATUS_REGIS
 );
 
 function parseStatusPeriodCode(raw: number | string | null | undefined): number {
-  if (typeof raw === "number" && raw in PERIOD_STATUS_REGISTRY) return raw;
-  const lower = String(raw ?? "").trim().toLowerCase();
-  if (lower === "open" || lower === "active" || lower === "1") return 1;
-  if (lower === "locked" || lower === "2") return 2;
-  if (lower === "closed" || lower === "3") return 3;
-  return 0;
+  const spec = resolvePeriodStatus(raw);
+  const matched = Object.entries(PERIOD_STATUS_REGISTRY).find(([, entry]) => entry === spec);
+  return matched ? Number(matched[0]) : 0;
 }
 
 function createInitialDraft(period?: EvaluationPeriodDto | null): EvaluationPeriodDraft {
@@ -94,7 +92,7 @@ function createInitialDraft(period?: EvaluationPeriodDto | null): EvaluationPeri
     name: period.name ?? "",
     periodType: normalizePeriodType(period.periodType),
     evaluationTypeId: period.evaluationTypeId ?? null,
-    year: period.year ?? nowYear,
+    year: period.year ?? null,
     month: period.month ?? null,
     quarter: period.quarter ?? null,
     startDate: toDateInputValue(period.startDate) || null,
@@ -102,6 +100,8 @@ function createInitialDraft(period?: EvaluationPeriodDto | null): EvaluationPeri
     statusPeriod: parseStatusPeriodCode(period.statusPeriod),
     isActive: period.isActive ?? true,
     templateIds: Array.from(new Set(templateIds.map(Number).filter((n) => n > 0))),
+    createdById: period.createdById,
+    createdAt: period.createdAt,
   };
 }
 
@@ -362,6 +362,7 @@ export function EvaluationPeriodEditorDialog({
                       clearErrors("periodType", "month", "quarter");
                     }}
                     hasClear={false}
+                    hasSearch={false}
                     isRequired
                     error={errors.periodType}
                   />
@@ -432,13 +433,12 @@ export function EvaluationPeriodEditorDialog({
                       error={errors.quarter}
                     />
                   ) : (
-                    <AppSelect
-                      label="Trạng thái kỳ đánh giá"
-                      options={STATUS_PERIOD_OPTIONS}
-                      value={String(draft.statusPeriod)}
-                      onChange={(v) => setDraft((p) => ({ ...p, statusPeriod: Number(v || 0) }))}
-                      hasClear={false}
-                    />
+                    <div className="flex flex-col justify-end">
+                      <div className="flex min-h-10 items-center rounded-lg border border-dashed border-border bg-muted px-3 text-xs text-secondary">
+                        {PERIOD_TYPE_REGISTRY[normalizePeriodType(draft.periodType)].label} không
+                        cần nhập Tháng / Quý
+                      </div>
+                    </div>
                   )}
                 </div>
 
@@ -464,15 +464,14 @@ export function EvaluationPeriodEditorDialog({
                   />
                 </div>
 
-                {draft.periodType === "Month" || draft.periodType === "Quarter" ? (
-                  <AppSelect
-                    label="Trạng thái kỳ đánh giá"
-                    options={STATUS_PERIOD_OPTIONS}
-                    value={String(draft.statusPeriod)}
-                    onChange={(v) => setDraft((p) => ({ ...p, statusPeriod: Number(v || 0) }))}
-                    hasClear={false}
-                  />
-                ) : null}
+                <AppSelect
+                  label="Trạng thái kỳ đánh giá"
+                  options={STATUS_PERIOD_OPTIONS}
+                  value={String(draft.statusPeriod)}
+                  onChange={(v) => setDraft((p) => ({ ...p, statusPeriod: Number(v || 0) }))}
+                  hasClear={false}
+                  hasSearch={false}
+                />
               </section>
             </div>
 

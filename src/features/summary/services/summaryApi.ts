@@ -1,4 +1,4 @@
-import { exportEvaluationsApi } from "@/features/evaluation/services/exportEvaluations";
+import { exportEvaluationsApi } from "@/features/evaluation/services/exportEvaluationsApi";
 import { request } from "@/lib/http/request";
 import type { PagedResult } from "@/server/api/types";
 import type {

@@ -1,0 +1,98 @@
+"use client";
+
+import React from "react";
+import type { FormFieldDto, FormSectionDto, KPIEvaluationDto } from "../../types";
+import { formFieldValue, isFieldRequired } from "../../utils/kpiFormParsers";
+import { evalNumberFmt } from "../../utils/kpiFormScoring";
+import { KpiDynamicField } from "./KpiDynamicField";
+
+export function KpiCompletionSection({
+  section,
+  fields,
+  evaluation,
+  editable,
+  invalidSet,
+  onUpdateField,
+}: {
+  section: FormSectionDto;
+  fields: FormFieldDto[];
+  evaluation: KPIEvaluationDto;
+  editable: boolean;
+  invalidSet: Set<string>;
+  onUpdateField: (field: FormFieldDto, nextVal: unknown, replaceTable?: boolean) => void;
+}) {
+  if (fields.length === 0) {
+    return <p className="text-sm text-secondary">Chưa có tiêu chí tỷ lệ hoàn thành.</p>;
+  }
+
+  const completionTotal = fields.reduce((sum, field) => {
+    const ft = (field.type ?? "").trim().toLowerCase();
+    if (ft !== "number" && ft !== "numeric") return sum;
+    const n = Number(formFieldValue(field, evaluation));
+    return Number.isFinite(n) ? sum + n : sum;
+  }, 0);
+
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+      <div role="table" aria-label={section.title} className="min-w-[560px] text-sm">
+        <div role="rowgroup">
+          <div
+            role="row"
+            className="ds-eval-matrix-head grid items-center border-b border-border text-xs font-semibold uppercase tracking-wide"
+            style={{ gridTemplateColumns: "minmax(0, 1fr) 176px" }}
+          >
+            <div role="columnheader" className="px-3 py-3 text-left">
+              Tiêu chí
+            </div>
+            <div role="columnheader" className="px-3 py-3 text-right">
+              Điểm (tối đa 100)
+            </div>
+          </div>
+        </div>
+
+        <div role="rowgroup" className="divide-y divide-border">
+          {fields.map((field) => {
+            const ft = (field.type ?? "").trim().toLowerCase();
+            const isNumeric = ft === "number" || ft === "numeric";
+            return (
+              <div
+                key={`${field.id}-${field.key ?? ""}`}
+                role="row"
+                className="grid items-center"
+                style={{ gridTemplateColumns: "minmax(0, 1fr) 176px" }}
+              >
+                <div role="cell" className="px-3 py-3 font-medium text-primary">
+                  {field.label?.trim() || field.key || "Tiêu chí"}
+                  {isFieldRequired(field) ? <span className="ml-1 text-error">*</span> : null}
+                </div>
+                <div role="cell" className="px-3 py-2 text-right">
+                  <KpiDynamicField
+                    field={field}
+                    value={formFieldValue(field, evaluation)}
+                    editable={editable && field.isVisible !== false}
+                    maxValue={isNumeric ? 100 : undefined}
+                    invalidSet={invalidSet}
+                    hideLabel
+                    onChange={(next, replace) => onUpdateField(field, next, replace)}
+                  />
+                </div>
+              </div>
+            );
+          })}
+          <div
+            role="row"
+            className="ds-eval-total-row grid items-center"
+            style={{ gridTemplateColumns: "minmax(0, 1fr) 176px" }}
+          >
+            <div role="cell" className="px-3 py-3 text-primary">
+              Tổng điểm
+            </div>
+            <div role="cell" className="px-3 py-3 text-right tabular-nums text-primary">
+              {evalNumberFmt.format(completionTotal)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
