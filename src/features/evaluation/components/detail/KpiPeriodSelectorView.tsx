@@ -153,7 +153,7 @@ export function KpiPeriodSelectorView() {
 
   return (
     <PageFrame>
-      <section className="ds-eval-card mx-auto w-full max-w-4xl p-6 sm:p-8">
+      <section className="ds-eval-card w-full p-6 sm:p-8">
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
             <Calendar className="h-4 w-4" aria-hidden="true" />

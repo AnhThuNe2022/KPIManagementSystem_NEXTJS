@@ -12,7 +12,7 @@ export default function B2SalaryEvaluationPage() {
   const workspaceLabel = `Workspace 2 · ${activeWorkspaceName || "Đánh giá P2"}`;
 
   return (
-    <PageFrame maxWidth="wide">
+    <PageFrame maxWidth="full">
       <PageHeader
         artwork="evaluation"
         icon={<Layers className="h-5 w-5" />}

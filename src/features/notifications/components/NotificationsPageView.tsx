@@ -231,7 +231,7 @@ export function NotificationsPageView() {
   };
 
   return (
-    <PageFrame maxWidth="wide">
+    <PageFrame maxWidth="full">
       <PageHeader
         artwork="personal"
         icon={<Bell className="h-5 w-5" />}

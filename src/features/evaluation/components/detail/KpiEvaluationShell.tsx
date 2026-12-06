@@ -67,13 +67,13 @@ export function KpiEvaluationShell({
   return (
     <PageFrame>
       {loading ? (
-        <div className="mx-auto w-full max-w-5xl space-y-5" role="status" aria-busy="true">
+        <div className="w-full space-y-5" role="status" aria-busy="true">
           <Skeleton width="100%" height={128} index={0} />
           <Skeleton width="100%" height={288} index={1} />
         </div>
       ) : error || !evaluation ? (
         <section
-          className="ds-eval-card mx-auto w-full max-w-3xl space-y-4 p-6 sm:p-8"
+          className="ds-eval-card w-full space-y-4 p-6 sm:p-8"
           role="alert"
         >
           <InlineErrorBanner

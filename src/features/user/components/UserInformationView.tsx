@@ -325,14 +325,14 @@ export function UserInformationView() {
 
   if (authLoading || (isLoading && !employee)) {
     return (
-      <PageFrame maxWidth="wide">
+      <PageFrame maxWidth="full">
         <LoadingOverlay label="Đang tải hồ sơ cá nhân..." />
       </PageFrame>
     );
   }
 
   return (
-    <PageFrame maxWidth="wide">
+    <PageFrame maxWidth="full">
       <PageHeader
         artwork="personal"
         icon={<UserCircle2 className="h-5 w-5" />}
