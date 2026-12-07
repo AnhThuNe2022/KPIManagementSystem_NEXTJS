@@ -761,6 +761,7 @@ export function SummaryListDetailView({
       {/* Compact PageHeader with inline Back action + Refresh + Approve All */}
       <PageHeader
         artwork="summary"
+        contextDomain={isHrSummary ? "CHI TIẾT TỔNG HỢP · HR" : "CHI TIẾT TỔNG HỢP · CẤP CAO"}
         icon={<FileSpreadsheet className="h-5 w-5" />}
         title={contextRow?.periodName || `Tổng hợp kỳ đánh giá #${periodId}`}
         description={

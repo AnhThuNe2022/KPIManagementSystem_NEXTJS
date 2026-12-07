@@ -849,6 +849,7 @@ export function GeneralHrEvaluationsView() {
     <PageFrame>
       <PageHeader
         artwork="evaluation"
+        contextDomain="QUẢN TRỊ ĐÁNH GIÁ"
         icon={<ClipboardCheck className="h-5 w-5" />}
         title="Danh sách đánh giá toàn hệ thống"
         description="Theo dõi tiến độ phê duyệt KPI, lọc đa điều kiện, đổi trạng thái và xuất Excel."

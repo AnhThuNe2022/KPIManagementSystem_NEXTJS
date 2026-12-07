@@ -359,6 +359,7 @@ export function MenuManagementView() {
     <PageFrame>
       <PageHeader
         artwork="admin"
+        contextDomain="QUẢN TRỊ HỆ THỐNG · ĐIỀU HƯỚNG"
         icon={<FolderTree className="h-5 w-5" />}
         title="Quản lý cây menu điều hướng"
         description="Cấu hình cấu trúc thanh điều hướng, đường dẫn, biểu tượng và thứ tự hiển thị."

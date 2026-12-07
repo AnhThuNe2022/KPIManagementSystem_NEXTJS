@@ -599,9 +599,10 @@ export function PermissionsView() {
     <PageFrame>
       <PageHeader
         artwork="admin"
+        contextDomain="QUẢN TRỊ HỆ THỐNG · PHÂN QUYỀN RBAC"
         icon={<Shield className="h-5 w-5" />}
         title="Quản lý phân quyền (RBAC)"
-        description="Quản lý danh mục quyền theo phân hệ và gán quyền trực tiếp cho Màn hình, Vai trò và Người dùng."
+        description="Quản lý danh mục quyền theo phân hệ và gán trực tiếp cho Màn hình, Vai trò, Người dùng."
         actions={
           <>
             <AppButton

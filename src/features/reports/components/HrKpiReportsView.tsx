@@ -39,6 +39,7 @@ export function HrKpiReportsView() {
     <PageFrame>
       <PageHeader
         artwork="summary"
+        contextDomain="BÁO CÁO KPI"
         title="Báo cáo KPI nhân sự"
         description={vm.scopeSummary}
         icon={<BarChart3 className="h-5 w-5" />}

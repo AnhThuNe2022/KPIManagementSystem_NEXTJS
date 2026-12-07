@@ -37,9 +37,10 @@ export default function DashboardPage() {
     <PageFrame>
       <PageHeader
         artwork="dashboard"
+        contextDomain="TỔNG QUAN ĐIỀU HÀNH KPI"
         icon={<LayoutDashboard className="h-5 w-5" />}
         title={`Xin chào, ${displayName}`}
-        description="Tổng quan tiến độ đánh giá hiệu suất KPI và lối tắt nhanh đến các khu vực làm việc."
+        description="Tổng quan tiến độ đánh giá hiệu suất KPI và lối tắt nhanh đến khu vực làm việc."
         actions={
           <>
             <AppButton

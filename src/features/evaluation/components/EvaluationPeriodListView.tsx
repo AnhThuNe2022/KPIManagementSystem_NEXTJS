@@ -346,9 +346,10 @@ export function EvaluationPeriodListView() {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="organization"
+        contextDomain="CẤU HÌNH KỲ KPI"
         icon={<Calendar className="h-5 w-5" />}
         title="Kỳ đánh giá KPI"
-        description="Thiết lập chu kỳ đánh giá (Tháng, Quý, 6 tháng, Năm), thời hạn và danh sách biểu mẫu áp dụng."
+        description="Thiết lập chu kỳ đánh giá (Tháng, Quý, 6 tháng, Năm), thời hạn và biểu mẫu áp dụng."
         actions={
           <>
             <AppButton

@@ -436,9 +436,10 @@ export function DepartmentManagementView() {
     <PageFrame>
       <PageHeader
         artwork="organization"
+        contextDomain="CƠ CẤU TỔ CHỨC · ĐƠN VỊ THÀNH VIÊN"
         icon={<Building2 className="h-5 w-5" />}
         title="Quản lý phòng ban"
-        description="Thiết lập danh mục phòng ban trực thuộc các đơn vị thành viên Tập đoàn Đèo Cả."
+        description="Danh mục phòng ban trực thuộc các đơn vị thành viên Tập đoàn Đèo Cả."
         actions={
           <>
             <AppButton

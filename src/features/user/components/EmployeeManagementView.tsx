@@ -535,9 +535,10 @@ export function EmployeeManagementView() {
     <PageFrame>
       <PageHeader
         artwork="organization"
+        contextDomain="CƠ CẤU TỔ CHỨC · DANH BẠ NHÂN SỰ"
         icon={<Users className="h-5 w-5" />}
         title="Quản lý nhân viên"
-        description="Tra cứu hồ sơ nhân sự, phân nhóm biểu mẫu, vai trò, HR phụ trách và tình trạng đồng bộ thông tin."
+        description="Tra cứu hồ sơ nhân sự, phân nhóm chức vụ, vai trò và tình trạng đồng bộ."
         actions={
           <>
             <AppButton

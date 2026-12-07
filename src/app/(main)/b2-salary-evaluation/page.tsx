@@ -15,6 +15,7 @@ export default function B2SalaryEvaluationPage() {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="evaluation"
+        contextDomain="ĐÁNH GIÁ LƯƠNG P2 · WORKSPACE 2"
         icon={<Layers className="h-5 w-5" />}
         title="Đánh giá P2"
         description="Màn hình nghiệp vụ Đánh giá P2 đang sẵn sàng tích hợp tại đường dẫn này."

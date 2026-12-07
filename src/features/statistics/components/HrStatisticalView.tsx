@@ -17,6 +17,7 @@ export function HrStatisticalView() {
     <PageFrame>
       <PageHeader
         artwork="summary"
+        contextDomain="THỐNG KÊ & XẾP HẠNG"
         title="Thống kê & Xếp hạng KPI"
         description={vm.subtitle}
         icon={<BarChart3 className="h-5 w-5" />}

@@ -528,6 +528,7 @@ export function SendEmailAlertView() {
     <PageFrame>
       <PageHeader
         artwork="evaluation"
+        contextDomain="THÔNG BÁO ĐÁNH GIÁ"
         icon={<Mail className="h-5 w-5" />}
         title="Gửi email thông báo"
         description="Chọn kỳ duyệt và trạng thái hồ sơ để gửi email nhắc nhở tới đúng người nhận."

@@ -516,9 +516,10 @@ export function ConditionAssignmentListView() {
     <PageFrame>
       <PageHeader
         artwork="organization"
+        contextDomain="CƠ CẤU TỔ CHỨC · PHÂN QUYỀN NGHIỆP VỤ"
         icon={<SlidersHorizontal className="h-5 w-5" />}
         title="Phân quyền theo điều kiện"
-        description="Thiết lập phạm vi phụ trách phê duyệt, chấm điểm và tổng hợp KPI theo công ty hoặc phòng ban."
+        description="Thiết lập phạm vi phê duyệt, chấm điểm và tổng hợp KPI theo công ty hoặc phòng ban."
         actions={
           <>
             <AppButton

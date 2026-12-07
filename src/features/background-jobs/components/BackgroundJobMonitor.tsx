@@ -20,12 +20,14 @@ import {
   AppTextInput,
   DataTable,
   FilterBar,
+  HeaderStatusPill,
   PageFrame,
   PageHeader,
   TagBadge,
   pixel,
   proportional,
   type ActiveFilterChip,
+  type HeaderStatusTone,
   type SelectOption,
   type TableColumn,
 } from "@/components/ds";
@@ -507,13 +509,54 @@ export function BackgroundJobMonitor() {
     [lastViewedJobId, openJobFromList],
   );
 
+  const queueStatus = useMemo<{
+    label: string;
+    tone: HeaderStatusTone;
+    pulsing?: boolean;
+  } | null>(() => {
+    if (!stats) return null;
+    if (stats.processing > 0) {
+      return {
+        label: `Đang chạy ${stats.processing.toLocaleString("vi-VN")} tác vụ`,
+        tone: "blue",
+        pulsing: true,
+      };
+    }
+    if (stats.failed > 0) {
+      return {
+        label: `${stats.failed.toLocaleString("vi-VN")} tác vụ lỗi cần kiểm tra`,
+        tone: "red",
+      };
+    }
+    if (stats.retryWaiting > 0) {
+      return {
+        label: `${stats.retryWaiting.toLocaleString("vi-VN")} tác vụ chờ thử lại`,
+        tone: "orange",
+      };
+    }
+    return {
+      label: "Hàng đợi ổn định",
+      tone: "green",
+    };
+  }, [stats]);
+
   return (
     <PageFrame>
       <PageHeader
         artwork="admin"
+        contextDomain="QUẢN TRỊ HỆ THỐNG · GIÁM SÁT HÀNG ĐỢI"
         icon={<Cpu className="h-5 w-5" />}
         title="Background Job Monitor"
-        description="Giám sát sức khỏe hàng đợi, tra cứu nguyên nhân lỗi và soi nội dung email hệ thống."
+        description="Giám sát sức khỏe hàng đợi, tra cứu nguyên nhân lỗi và kiểm tra email hệ thống."
+        extra={
+          queueStatus ? (
+            <HeaderStatusPill
+              label={queueStatus.label}
+              tone={queueStatus.tone}
+              pulsing={queueStatus.pulsing}
+            />
+          ) : undefined
+        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {lastUpdatedAt ? (

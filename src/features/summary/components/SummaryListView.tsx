@@ -14,6 +14,7 @@ import {
   DataTable,
   ExportProgressBar,
   FilterBar,
+  HeaderRouteSwitch,
   InlineErrorBanner,
   PageFrame,
   PageHeader,
@@ -373,6 +374,26 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
     <PageFrame>
       <PageHeader
         artwork="summary"
+        contextDomain={isHrSummary ? "TỔNG HỢP KPI · HR" : "TỔNG HỢP KPI · CẤP CAO"}
+        extra={
+          <HeaderRouteSwitch
+            ariaLabel="Chuyển chế độ tổng hợp KPI"
+            items={[
+              {
+                id: "HrSummary",
+                label: "Tổng hợp HR",
+                href: "/summary/summary-list/HrSummary",
+                active: isHrSummary,
+              },
+              {
+                id: "SummaryDirector",
+                label: "Giám đốc duyệt",
+                href: "/summary/summary-list/SummaryDirector",
+                active: !isHrSummary,
+              },
+            ]}
+          />
+        }
         icon={<FileSpreadsheet className="h-5 w-5" />}
         title={isHrSummary ? "Tổng hợp đánh giá (HR)" : "Tổng hợp đánh giá (Cấp cao)"}
         description="Tổng hợp bản đánh giá KPI theo kỳ, biểu mẫu, nhóm chức danh và công ty thành viên."

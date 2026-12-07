@@ -91,10 +91,10 @@ const deocaLocalTokens: Record<string, TokenValue> = {
   "--shell-sidebar-muted": [DEOCA_PALETTE.neutral.plumMuted, "#8B9AB8"],
   "--shell-sidebar-line": ["#E4EAF5", "#272F4B"],
   "--shell-sidebar-edge": ["rgba(46, 49, 146, 0.14)", "rgba(174, 197, 231, 0.14)"],
-  "--shell-shadow-strong": ["rgba(38, 34, 98, 0.22)", "rgba(0, 0, 0, 0.58)"],
-  "--shell-shadow-soft": ["rgba(38, 34, 98, 0.08)", "rgba(0, 0, 0, 0.30)"],
+  "--shell-shadow-strong": ["rgba(38, 34, 98, 0.08)", "rgba(0, 0, 0, 0.34)"],
+  "--shell-shadow-soft": ["rgba(38, 34, 98, 0.04)", "rgba(0, 0, 0, 0.18)"],
   "--shell-bevel-light": ["rgba(255, 255, 255, 0.85)", "rgba(174, 197, 231, 0.08)"],
-  "--shell-bevel-shadow": ["rgba(38, 34, 98, 0.16)", "rgba(0, 0, 0, 0.45)"],
+  "--shell-bevel-shadow": ["rgba(38, 34, 98, 0.07)", "rgba(0, 0, 0, 0.26)"],
   "--shell-hover-wash": ["rgba(46, 49, 146, 0.08)", "rgba(174, 197, 231, 0.10)"],
   "--shell-active-wash": ["rgba(46, 49, 146, 0.13)", "rgba(174, 197, 231, 0.16)"],
   "--shell-dock-border": ["rgba(255, 255, 255, 0.80)", "rgba(174, 197, 231, 0.18)"],
@@ -175,36 +175,42 @@ const deocaLocalTokens: Record<string, TokenValue> = {
   "--ribbon-neutral-ink": ["#475569", "#CBD5E1"],
   "--ribbon-neutral-dot": ["#64748B", "#94A3B8"],
 
-  // 6 tông màu Banner 3D đầu trang <PageHeader> (Tổng quan, Đánh giá, Tổng hợp, Tổ chức, Quản trị, Cá nhân)
+  // 6 tông màu Banner đầu trang <PageHeader> (Tổng quan, Đánh giá, Tổng hợp, Tổ chức, Quản trị, Cá nhân)
   "--art-dashboard-start": ["#262262", "#3B44B8"],
   "--art-dashboard-end": ["#3D71B8", "#2563EB"],
   "--art-dashboard-accent": ["#ED1C24", "#F4777C"],
   "--art-dashboard-glow": ["rgba(46, 49, 146, 0.26)", "rgba(96, 165, 250, 0.34)"],
+  "--art-dashboard-ink": [DEOCA_PALETTE.blue.navy, DEOCA_PALETTE.blue.skyLight],
 
   "--art-evaluation-start": ["#2E3192", "#4F46E5"],
   "--art-evaluation-end": ["#3B82F6", "#60A5FA"],
   "--art-evaluation-accent": ["#6366F1", "#A5B4FC"],
   "--art-evaluation-glow": ["rgba(59, 130, 246, 0.28)", "rgba(99, 102, 241, 0.36)"],
+  "--art-evaluation-ink": ["#1D4ED8", "#93C5FD"],
 
   "--art-summary-start": ["#047857", "#059669"],
   "--art-summary-end": ["#0EA5E9", "#14B8A6"],
   "--art-summary-accent": ["#10B981", "#34D399"],
   "--art-summary-glow": ["rgba(16, 185, 129, 0.26)", "rgba(20, 184, 166, 0.36)"],
+  "--art-summary-ink": ["#065F46", "#6EE7B7"],
 
   "--art-organization-start": ["#EA580C", "#F58233"],
   "--art-organization-end": ["#F59E0B", "#FBBF24"],
   "--art-organization-accent": ["#F58233", "#FDBA4D"],
   "--art-organization-glow": ["rgba(245, 130, 51, 0.28)", "rgba(251, 191, 36, 0.34)"],
+  "--art-organization-ink": ["#9A3412", "#FDBA74"],
 
   "--art-admin-start": ["#5B21B6", "#7C3AED"],
   "--art-admin-end": ["#4F46E5", "#6366F1"],
   "--art-admin-accent": ["#7C3AED", "#A78BFA"],
   "--art-admin-glow": ["rgba(124, 58, 237, 0.28)", "rgba(139, 92, 246, 0.36)"],
+  "--art-admin-ink": ["#5B21B6", "#C4B5FD"],
 
   "--art-personal-start": ["#0284C7", "#0EA5E9"],
   "--art-personal-end": ["#38BDF8", "#6366F1"],
   "--art-personal-accent": ["#0EA5E9", "#7DD3FC"],
   "--art-personal-glow": ["rgba(14, 165, 233, 0.26)", "rgba(56, 189, 248, 0.34)"],
+  "--art-personal-ink": ["#0369A1", "#7DD3FC"],
 
   // 5 tông màu Gradient cho Thẻ chỉ số KPI (<MetricStrip> / .ds-metric-card)
   "--metric-blue-start": ["#2E3192", "#4338CA"],

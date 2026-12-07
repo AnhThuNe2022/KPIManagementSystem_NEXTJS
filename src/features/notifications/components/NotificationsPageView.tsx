@@ -18,6 +18,7 @@ import {
   AppPagination,
   AppTextInput,
   ConfirmDialog,
+  HeaderProgressPill,
   InlineErrorBanner,
   LoadingOverlay,
   PageFrame,
@@ -234,18 +235,16 @@ export function NotificationsPageView() {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="personal"
+        contextDomain="HỒ SƠ CÁ NHÂN · TRUNG TÂM THÔNG BÁO"
         icon={<Bell className="h-5 w-5" />}
         title="Thông báo của bạn"
-        description="Theo dõi các cập nhật phê duyệt KPI, phản hồi từ nhân sự và thông báo hệ thống."
-        badge={
+        description="Theo dõi cập nhật phê duyệt KPI, phản hồi nhân sự và thông báo hệ thống."
+        extra={
           total > 0 ? (
-            <TagBadge
-              label={
-                unreadCount > 0
-                  ? `${unreadCount} chưa đọc · Đã đọc ${readPercent}%`
-                  : "Đã đọc 100%"
-              }
-              tone={unreadCount > 0 ? "orange" : "green"}
+            <HeaderProgressPill
+              label="Tiến độ đọc"
+              percent={readPercent}
+              detail={unreadCount > 0 ? `Còn ${unreadCount} chưa đọc` : "Đã đọc hết"}
             />
           ) : undefined
         }

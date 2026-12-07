@@ -15,6 +15,7 @@ import {
   EvaluationStatusBadge,
   FilterBar,
   FormDialog,
+  HeaderRouteSwitch,
   PageFrame,
   PageHeader,
   PeriodBadgeCell,
@@ -487,12 +488,33 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="evaluation"
+        contextDomain="PHÊ DUYỆT KPI"
+        extra={
+          <HeaderRouteSwitch
+            ariaLabel="Chuyển danh sách phê duyệt"
+            items={[
+              {
+                id: "pending",
+                label: "Chờ duyệt",
+                href: loginNextPath,
+                active: true,
+                count: totalItems > 0 ? totalItems : undefined,
+              },
+              {
+                id: "reviewed",
+                label: "Đã duyệt",
+                href: hr ? "/hr/reviewed" : "/manager/reviewed",
+                active: false,
+              },
+            ]}
+          />
+        }
         icon={<ClipboardList className="h-5 w-5" />}
         title={hr ? "Danh sách chờ nhận xét" : "Danh sách NS chờ đánh giá"}
         description={
           hr
-            ? "Rà soát hồ sơ KPI nhân sự đang chờ phòng Nhân sự kiểm tra hoặc yêu cầu bổ sung."
-            : "Theo dõi và xử lý các hồ sơ KPI đang chờ quản lý đánh giá hoặc trả lại chỉnh sửa."
+            ? "Rà soát hồ sơ KPI nhân sự chờ phòng Nhân sự kiểm tra hoặc yêu cầu bổ sung."
+            : "Theo dõi và xử lý hồ sơ KPI chờ quản lý đánh giá hoặc trả lại chỉnh sửa."
         }
         actions={
           <AppButton

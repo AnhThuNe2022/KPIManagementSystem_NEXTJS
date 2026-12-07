@@ -29,6 +29,7 @@ import {
   CompanyChip,
   ConfirmDialog,
   DataTable,
+  HeaderStatusPill,
   InlineErrorBanner,
   LoadingOverlay,
   PageFrame,
@@ -37,6 +38,7 @@ import {
   pixel,
   proportional,
   useAppToast,
+  type HeaderStatusTone,
   type TableColumn,
 } from "@/components/ds";
 import { AssignmentType } from "@/design-system/registries";
@@ -323,6 +325,22 @@ export function UserInformationView() {
     [],
   );
 
+  const readinessStatus = useMemo<{ label: string; tone: HeaderStatusTone }>(() => {
+    if (hasPendingChanges) {
+      return { label: "Có thay đổi chưa lưu", tone: "orange" };
+    }
+    const activePrimary = visibleAssignments.find(
+      (a) => a.assignmentType === AssignmentType.Primary,
+    );
+    if (!activePrimary) {
+      return { label: "Chưa có đơn vị công tác chính", tone: "red" };
+    }
+    if (!activePrimary.managerName) {
+      return { label: "Chưa gán quản lý trực tiếp", tone: "orange" };
+    }
+    return { label: "Sẵn sàng đánh giá KPI", tone: "green" };
+  }, [hasPendingChanges, visibleAssignments]);
+
   if (authLoading || (isLoading && !employee)) {
     return (
       <PageFrame maxWidth="full">
@@ -335,9 +353,11 @@ export function UserInformationView() {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="personal"
+        contextDomain="HỒ SƠ CÁ NHÂN · TÀI KHOẢN & ĐƠN VỊ"
         icon={<UserCircle2 className="h-5 w-5" />}
         title="Thông tin tài khoản & Đơn vị công tác"
-        description="Quản lý đơn vị công tác chính / kiêm nhiệm, quản lý trực tiếp và mật khẩu đăng nhập."
+        description="Quản lý đơn vị công tác chính, kiêm nhiệm, quản lý trực tiếp và mật khẩu."
+        extra={<HeaderStatusPill label={readinessStatus.label} tone={readinessStatus.tone} />}
         actions={
           <>
             <AppButton
@@ -506,7 +526,7 @@ export function UserInformationView() {
             idKey={(row) => getAssignmentKey(row)}
             isLoading={isLoading}
             headerSlot={
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <Building2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                   <Heading level={4}>Danh sách đơn vị công tác</Heading>

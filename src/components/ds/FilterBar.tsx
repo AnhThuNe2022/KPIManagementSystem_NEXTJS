@@ -81,7 +81,7 @@ export function FilterBar({
         if (isApplyDisabled) return;
         onApply?.();
       }}
-      className="ds-filter-bar flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3 shadow-sm"
+      className="ds-filter-bar flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3"
     >
       <div className="ds-filter-bar-row flex flex-wrap items-end gap-2.5">
         <div className="ds-filter-bar-controls flex min-w-0 flex-1 flex-wrap items-end gap-2.5">

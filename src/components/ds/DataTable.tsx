@@ -197,7 +197,7 @@ export function DataTable<T extends object>({
     <div className="flex min-w-0 flex-col gap-2.5">
       {headerSlot}
 
-      <div className="ds-table-shell min-w-0 overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+      <div className="ds-table-shell min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
         {error ? (
           <div className="p-4">
             <InlineErrorBanner

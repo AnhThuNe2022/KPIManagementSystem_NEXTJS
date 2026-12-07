@@ -224,208 +224,478 @@
   }
 
   /* =========================================================================
-   * 1B. BANNER ĐẦU TRANG 3D (<PageHeader> — 6 chủ đề artwork theo nhóm màn hình)
+   * 1B. BANNER ĐẦU TRANG ĐÈO CẢ (<PageHeader> — Zero-SVG, 2 màu Xanh & Đỏ chuẩn logo)
    * ========================================================================= */
   .ds-page-header {
-    --art-start: var(--art-dashboard-start);
-    --art-end: var(--art-dashboard-end);
-    --art-accent: var(--art-dashboard-accent);
-    --art-glow: var(--art-dashboard-glow);
     position: relative;
     isolation: isolate;
-    box-shadow: 0 1px 2px var(--shell-shadow-soft);
+    width: 100%;
+    container-type: inline-size;
+    container-name: page-header;
+    background-image: radial-gradient(
+      280px 120px at 8% 50%,
+      color-mix(in srgb, var(--deoca-blue) 5%, transparent) 0%,
+      transparent 72%
+    );
+    box-shadow: 0 1px 3px 0 var(--shell-shadow-soft);
     transition: border-color 180ms ease, box-shadow 200ms ease;
   }
 
-  .ds-page-header[data-artwork="evaluation"] {
-    --art-start: var(--art-evaluation-start);
-    --art-end: var(--art-evaluation-end);
-    --art-accent: var(--art-evaluation-accent);
-    --art-glow: var(--art-evaluation-glow);
+  .ds-page-header:hover {
+    border-color: color-mix(in srgb, var(--deoca-blue) 28%, var(--color-border));
   }
 
-  .ds-page-header[data-artwork="summary"] {
-    --art-start: var(--art-summary-start);
-    --art-end: var(--art-summary-end);
-    --art-accent: var(--art-summary-accent);
-    --art-glow: var(--art-summary-glow);
+  html.dark .ds-page-header:hover {
+    border-color: color-mix(in srgb, var(--deoca-sky-light) 30%, var(--color-border));
   }
 
-  .ds-page-header[data-artwork="organization"] {
-    --art-start: var(--art-organization-start);
-    --art-end: var(--art-organization-end);
-    --art-accent: var(--art-organization-accent);
-    --art-glow: var(--art-organization-glow);
-  }
-
-  .ds-page-header[data-artwork="admin"] {
-    --art-start: var(--art-admin-start);
-    --art-end: var(--art-admin-end);
-    --art-accent: var(--art-admin-accent);
-    --art-glow: var(--art-admin-glow);
-  }
-
-  .ds-page-header[data-artwork="personal"] {
-    --art-start: var(--art-personal-start);
-    --art-end: var(--art-personal-end);
-    --art-accent: var(--art-personal-accent);
-    --art-glow: var(--art-personal-glow);
-  }
-
-  /* Đường nhấn cấu trúc riêng từng nhóm trang (vạch đứng trái cho Đánh giá/Tổng hợp, lưới chấm cho Quản trị, vạch đỉnh cho Tổng quan) */
-  .ds-page-header-accent {
+  .ds-page-header::before {
+    content: "";
     position: absolute;
-    z-index: 1;
-    pointer-events: none;
-  }
-
-  .ds-page-header[data-artwork="evaluation"] .ds-page-header-accent,
-  .ds-page-header[data-artwork="summary"] .ds-page-header-accent {
-    inset: 10px auto 10px 0;
-    width: 3.5px;
-    border-radius: 0 999px 999px 0;
-    background: linear-gradient(180deg, var(--art-start) 0%, var(--art-end) 100%);
-  }
-
-  .ds-page-header[data-artwork="admin"] .ds-page-header-accent {
-    inset: 0 0 0 auto;
-    width: min(55%, 520px);
-    background-image: radial-gradient(color-mix(in srgb, var(--art-start) 16%, transparent) 1px, transparent 1px);
-    background-size: 16px 16px;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.7) 55%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.7) 55%, #000 100%);
-  }
-
-  .ds-page-header[data-artwork="organization"] .ds-page-header-art {
-    width: min(64%, 660px);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 22%, #000 62%);
-    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 22%, #000 62%);
-  }
-
-  .ds-page-header[data-artwork="organization"] .ds-page-header-art img {
-    opacity: 0.96;
-  }
-
-  html.dark .ds-page-header[data-artwork="organization"] .ds-page-header-art img {
-    opacity: 0.34;
-    filter: invert(1) contrast(1.1);
-    mix-blend-mode: screen;
-  }
-
-  .ds-page-header[data-artwork="dashboard"] .ds-page-header-accent {
     inset: 0 0 auto 0;
+    z-index: 2;
     height: 3px;
-    background: linear-gradient(90deg, var(--art-start) 0%, var(--art-end) 68%, var(--art-accent) 100%);
+    background: linear-gradient(
+      90deg,
+      var(--deoca-navy) 0%,
+      var(--deoca-blue) 68%,
+      var(--deoca-red) 100%
+    );
+    pointer-events: none;
   }
 
-  .ds-page-header-ambient {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(
-      520px 190px at 96% 50%,
-      color-mix(in srgb, var(--art-end) 9%, transparent) 0%,
-      transparent 72%
+  html.dark .ds-page-header::before {
+    background: linear-gradient(
+      90deg,
+      var(--deoca-blue) 0%,
+      var(--deoca-blue-80) 64%,
+      var(--shell-stripe-red) 100%
     );
   }
 
-  .ds-page-header-art {
-    position: absolute;
-    z-index: 0;
-    inset: 0 0 0 auto;
-    width: min(52%, 520px);
+  .ds-ph-tel-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 13px 18px 12px;
+  }
+
+  .ds-ph-tel-lead {
+    order: 1;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  .ds-ph-tel-icon {
+    position: relative;
     overflow: hidden;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 26%, rgba(0, 0, 0, 0.9) 70%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 26%, rgba(0, 0, 0, 0.9) 70%, #000 100%);
-  }
-
-  .ds-page-header-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: right center;
-    opacity: 0.86;
-    mix-blend-mode: multiply;
-    transform: scale(1.04);
-    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
-  }
-
-  .ds-page-header:hover .ds-page-header-art img {
-    transform: scale(1.08);
-  }
-
-  html.dark .ds-page-header-art img {
-    opacity: 0.46;
-    filter: invert(1) hue-rotate(180deg) saturate(1.35) brightness(1.06);
-    mix-blend-mode: screen;
-  }
-
-  .ds-page-header-icon {
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    color: var(--art-start);
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    color: var(--art-dashboard-ink);
     background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--art-start) 12%, var(--color-background-surface)) 0%,
-      color-mix(in srgb, var(--art-end) 10%, var(--color-background-surface)) 100%
+      145deg,
+      color-mix(in srgb, var(--deoca-blue) 11%, var(--color-background-surface)) 0%,
+      color-mix(in srgb, var(--deoca-navy) 5%, var(--color-background-surface)) 100%
     );
-    border: 1px solid color-mix(in srgb, var(--art-start) 22%, var(--color-border));
+    border: 1.5px solid color-mix(in srgb, var(--deoca-blue) 28%, var(--color-border));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--deoca-blue) 9%, transparent),
+      0 4px 10px -4px var(--art-dashboard-glow);
     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
   }
 
-  html.dark .ds-page-header-icon {
-    color: var(--art-end);
-    border-color: color-mix(in srgb, var(--art-end) 30%, var(--color-border));
+  .ds-ph-tel-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 8px;
+    height: 8px;
+    background-color: var(--shell-stripe-red);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    pointer-events: none;
   }
 
-  .ds-page-header:hover .ds-page-header-icon {
+  html.dark .ds-ph-tel-icon {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--deoca-blue) 26%, var(--color-background-surface)) 0%,
+      color-mix(in srgb, var(--deoca-navy) 18%, var(--color-background-surface)) 100%
+    );
+    border-color: color-mix(in srgb, var(--deoca-sky-light) 32%, var(--color-border));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--deoca-sky-light) 12%, transparent),
+      0 4px 12px -4px var(--art-dashboard-glow);
+  }
+
+  .ds-page-header:hover .ds-ph-tel-icon {
     transform: translateY(-1px);
-    border-color: color-mix(in srgb, var(--art-start) 38%, var(--color-border));
+    border-color: color-mix(in srgb, var(--deoca-blue) 46%, var(--color-border));
   }
 
-  .ds-page-header-eyebrow {
+  html.dark .ds-page-header:hover .ds-ph-tel-icon {
+    border-color: color-mix(in srgb, var(--deoca-sky-light) 48%, var(--color-border));
+  }
+
+  .ds-ph-tel-identity {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ds-ph-tel-metaRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    min-width: 0;
+  }
+
+  .ds-ph-tel-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.75rem;
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.08em;
+    line-height: 1.25;
+    letter-spacing: 0.045em;
     text-transform: uppercase;
-    color: var(--art-start);
+    color: var(--art-dashboard-ink);
   }
 
-  html.dark .ds-page-header-eyebrow {
-    color: var(--art-end);
-  }
-
-  .ds-page-header-eyebrow::before {
+  .ds-ph-tel-eyebrow::before {
     content: "";
     width: 5px;
     height: 5px;
+    flex-shrink: 0;
     border-radius: 999px;
-    background-color: var(--art-accent);
+    background-color: var(--shell-stripe-red);
+  }
+
+  .ds-ph-tel-metaPill {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--shell-well);
+    color: var(--color-text-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-ph-titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-width: 0;
   }
 
   .ds-page-header h2 {
-    font-size: 1.375rem;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
     line-height: 1.25;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
   }
 
-  .ds-page-header-desc,
-  .ds-page-header-desc p {
+  .ds-ph-tel-desc {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .ds-ph-tel-desc p {
+    display: block;
+    margin: 0;
     font-size: 0.875rem;
-    line-height: 1.4;
+    line-height: 1.38;
+    color: var(--color-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @container page-header (max-width: 580px) {
+    .ds-ph-tel-desc p {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+  }
+
+  /* Vùng tiện ích chuyên biệt bên phải-giữa của PageHeader (HeaderRouteSwitch / HeaderProgressPill / HeaderStatusPill) */
+  .ds-ph-extraWrap {
+    order: 3;
+    flex: 1 0 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  /* 1. HeaderRouteSwitch — Bộ chuyển route dạng segmented lõm (--shell-well), tab active xanh Đèo Cả + vạch nhấn đỏ */
+  .ds-ph-routeSwitch {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+    padding: 3px;
+    border-radius: 11px;
+    border: 1px solid var(--color-border);
+    background-color: var(--shell-well);
+    box-shadow:
+      inset 1.5px 1.5px 4px var(--shell-bevel-shadow),
+      inset -1.5px -1.5px 4px var(--shell-bevel-light);
+  }
+
+  .ds-ph-routeSwitch-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 11px;
+    border-radius: 8px;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ds-ph-routeSwitch-item:hover:not([data-active="true"]) {
+    background-color: var(--shell-hover-wash);
+    color: var(--color-text-primary);
+  }
+
+  .ds-ph-routeSwitch-item:focus-visible {
+    outline: 2px solid var(--shell-stripe-red);
+    outline-offset: 2px;
+  }
+
+  .ds-ph-routeSwitch-item[data-active="true"] {
+    background: linear-gradient(135deg, var(--shell-wedge-start) 0%, var(--shell-wedge-mid) 100%);
+    color: var(--shell-on-wedge);
+    font-weight: 700;
+    box-shadow:
+      0 3px 8px -3px var(--shell-shadow-strong),
+      inset 0 -2px 0 var(--shell-stripe-red);
+  }
+
+  .ds-ph-routeSwitch-label {
+    min-width: 0;
+  }
+
+  .ds-ph-routeSwitch-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-surface);
+    color: var(--color-text-primary);
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-ph-routeSwitch-item[data-active="true"] .ds-ph-routeSwitch-count {
+    border-color: color-mix(in srgb, var(--shell-on-wedge) 24%, transparent);
+    background-color: color-mix(in srgb, var(--shell-on-wedge) 18%, transparent);
+    color: var(--shell-on-wedge);
+  }
+
+  /* 2. HeaderProgressPill — Viên tiến độ gọn kèm thanh tiến trình 2 màu Xanh → Đỏ Đèo Cả */
+  .ds-ph-progressPill {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 196px;
+    max-width: 284px;
+    padding: 5px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--color-border);
+    background-color: var(--shell-well);
+    box-shadow:
+      inset 1.5px 1.5px 4px var(--shell-bevel-shadow),
+      inset -1.5px -1.5px 4px var(--shell-bevel-light);
+  }
+
+  .ds-ph-progressPill-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .ds-ph-progressPill-labelGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .ds-ph-progressPill-label {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-text-primary);
+  }
+
+  .ds-ph-progressPill-detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--color-text-secondary);
+  }
+
+  .ds-ph-progressPill-pct {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    color: var(--art-dashboard-ink);
+  }
+
+  .ds-ph-progressPill-track {
+    position: relative;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background-color: var(--color-background-surface);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .ds-ph-progressPill-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--deoca-navy) 0%,
+      var(--deoca-blue) 62%,
+      var(--deoca-red) 100%
+    );
+    transition: width 260ms var(--ease-move, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  html.dark .ds-ph-progressPill-fill {
+    background: linear-gradient(
+      90deg,
+      var(--deoca-blue) 0%,
+      var(--deoca-blue-80) 60%,
+      var(--shell-stripe-red) 100%
+    );
+  }
+
+  /* 3. HeaderStatusPill — Huy hiệu trạng thái trực tiếp / độ sẵn sàng kèm chấm nhấp nháy tùy chọn */
+  .ds-ph-statusPill {
+    --ph-status-bg: var(--ribbon-neutral-bg);
+    --ph-status-border: var(--ribbon-neutral-border);
+    --ph-status-ink: var(--ribbon-neutral-ink);
+    --ph-status-dot: var(--ribbon-neutral-dot);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--ph-status-border);
+    background-color: var(--ph-status-bg);
+    color: var(--ph-status-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .ds-ph-statusPill[data-tone="blue"] {
+    --ph-status-bg: var(--ribbon-blue-bg);
+    --ph-status-border: var(--ribbon-blue-border);
+    --ph-status-ink: var(--ribbon-blue-ink);
+    --ph-status-dot: var(--ribbon-blue-dot);
+  }
+
+  .ds-ph-statusPill[data-tone="red"] {
+    --ph-status-bg: var(--ribbon-red-bg);
+    --ph-status-border: var(--ribbon-red-border);
+    --ph-status-ink: var(--ribbon-red-ink);
+    --ph-status-dot: var(--ribbon-red-dot);
+  }
+
+  .ds-ph-statusPill[data-tone="green"] {
+    --ph-status-bg: var(--ribbon-green-bg);
+    --ph-status-border: var(--ribbon-green-border);
+    --ph-status-ink: var(--art-summary-ink);
+    --ph-status-dot: var(--ribbon-green-dot);
+  }
+
+  .ds-ph-statusPill[data-tone="orange"] {
+    --ph-status-bg: var(--ribbon-orange-bg);
+    --ph-status-border: var(--ribbon-orange-border);
+    --ph-status-ink: var(--art-organization-ink);
+    --ph-status-dot: var(--ribbon-orange-dot);
+  }
+
+  .ds-ph-statusPill-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: var(--ph-status-dot);
+  }
+
+  .ds-ph-statusPill[data-pulsing="true"] .ds-ph-statusPill-dot {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ph-status-dot) 45%, transparent);
+    animation: dsHeaderStatusPulse 2s ease-in-out infinite;
+  }
+
+  .ds-ph-statusPill-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .ds-page-header-actions {
+    order: 2;
     position: relative;
     z-index: 1;
     display: flex;
@@ -433,6 +703,8 @@
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .ds-page-header-actions .astryx-button[data-variant="secondary"] {
@@ -440,10 +712,40 @@
     box-shadow: 0 1px 2px var(--shell-shadow-soft);
   }
 
-  @media (max-width: 767px) {
-    .ds-page-header-art {
-      width: 68%;
-      opacity: 0.55;
+  @container page-header (max-width: 560px) {
+    .ds-ph-routeSwitch {
+      width: 100%;
+    }
+
+    .ds-ph-routeSwitch-item {
+      flex: 1 1 0;
+      padding: 0 8px;
+    }
+
+    .ds-ph-progressPill {
+      width: 100%;
+      max-width: none;
+    }
+  }
+
+  @container page-header (min-width: 960px) {
+    .ds-ph-tel-body {
+      flex-wrap: nowrap;
+      gap: 10px 12px;
+      padding: 8px 14px 7px;
+    }
+
+    .ds-ph-tel-metaRow {
+      flex-wrap: nowrap;
+    }
+
+    .ds-ph-extraWrap {
+      order: 2;
+      flex: 0 1 auto;
+    }
+
+    .ds-page-header-actions {
+      order: 3;
     }
   }
 
@@ -460,7 +762,7 @@
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
     padding: 10px 12px;
-    box-shadow: 0 6px 18px -12px var(--shell-shadow-soft);
+    box-shadow: 0 1px 3px 0 var(--shell-shadow-soft);
     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
   }
 
@@ -475,7 +777,7 @@
   .ds-metric-card:hover {
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--metric-start) 38%, var(--color-border));
-    box-shadow: 0 14px 28px -16px var(--metric-glow), 0 4px 10px -4px var(--shell-shadow-soft);
+    box-shadow: 0 8px 18px -12px var(--metric-glow), 0 2px 6px -2px var(--shell-shadow-soft);
   }
 
   .ds-metric-card[data-tone="green"] {
@@ -1145,7 +1447,7 @@
     color: var(--color-text-accent);
     font-weight: 700;
     box-shadow:
-      0 2px 8px -3px var(--shell-shadow-strong),
+      0 1px 3px 0 var(--shell-shadow-soft),
       inset 0 1px 0 var(--shell-bevel-light);
   }
 
@@ -1228,9 +1530,10 @@
     padding-inline: 11px;
   }
 
-  /* Khung bảng dữ liệu DataTable: nền header gradient, cuộn ngang mượt, chống tràn chồng cột */
+  /* Khung bộ lọc (FilterBar) & khung bảng dữ liệu (DataTable): đổ bóng mảnh đồng bộ sau 5ac56ff */
+  .ds-filter-bar,
   .ds-table-shell {
-    box-shadow: 0 10px 30px -20px var(--shell-shadow-strong), 0 2px 8px -4px var(--shell-shadow-soft);
+    box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--shell-shadow-soft) 65%, transparent);
   }
 
   .ds-table-shell-scroll {
@@ -1964,9 +2267,7 @@
         transparent 58%
       ),
       var(--color-background-surface);
-    box-shadow:
-      0 14px 36px -26px var(--shell-shadow-strong),
-      0 2px 8px -4px var(--shell-shadow-soft);
+    box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--shell-shadow-soft) 65%, transparent);
   }
 
   .ds-profile-card::before {
@@ -2872,8 +3173,8 @@
     background-color: var(--shell-paper);
     color: var(--color-text-primary);
     box-shadow:
-      0 14px 36px -14px var(--shell-shadow-strong),
-      0 4px 12px -4px var(--shell-shadow-soft),
+      0 4px 16px -6px var(--shell-shadow-strong),
+      0 1px 4px 0 var(--shell-shadow-soft),
       inset 0 0 0 1px var(--shell-sidebar-edge),
       inset 0 1px 0 var(--shell-bevel-light);
     transition: background-color 220ms ease, box-shadow 220ms ease;
@@ -6046,9 +6347,7 @@
     border-radius: 18px;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
-    box-shadow:
-      0 14px 36px -26px var(--shell-shadow-strong),
-      0 2px 8px -4px var(--shell-shadow-soft);
+    box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--shell-shadow-soft) 65%, transparent);
   }
 
   .ds-cv-card {
@@ -6880,7 +7179,7 @@
     border-radius: 16px;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
-    box-shadow: 0 8px 24px -20px var(--shell-shadow-strong), 0 1px 4px -2px var(--shell-shadow-soft);
+    box-shadow: 0 1px 3px 0 var(--shell-shadow-soft);
     transition: border-color 180ms ease, box-shadow 180ms ease;
   }
 
@@ -7858,12 +8157,25 @@
   }
 }
 
+@keyframes dsHeaderStatusPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ph-status-dot) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ph-status-dot) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ph-status-dot) 0%, transparent);
+  }
+}
+
 /* Tự động tắt toàn bộ hoạt ảnh và chuyển động khi người dùng bật Reduce Motion trên hệ điều hành */
 @media (prefers-reduced-motion: reduce) {
   .ds-fade-in,
   .ds-selection-pill,
   .ds-eval-dock-bar,
   .ds-status-ribbon-dot,
+  .ds-ph-statusPill[data-pulsing="true"] .ds-ph-statusPill-dot,
   .ds-ops-dot[data-pulsing="true"],
   .ds-stats-bar,
   .ds-eval-tl-icon[data-state="current"],
@@ -7881,6 +8193,9 @@
   .ds-panel-transition,
   .ds-interactive,
   .ds-collapsible,
+  .ds-ph-tel-icon,
+  .ds-ph-routeSwitch-item,
+  .ds-ph-progressPill-fill,
   .dcg-sidebar,
   .dcg-sidebar *,
   .dcg-sidebar *::before,

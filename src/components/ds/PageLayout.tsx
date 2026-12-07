@@ -1,6 +1,7 @@
 "use client";
 
 import React, { type ReactNode } from "react";
+import Link from "next/link";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Check, Clock, XCircle } from "lucide-react";
@@ -32,13 +33,123 @@ export type PageHeaderArtwork =
   | "admin"
   | "personal";
 
-const ARTWORK_SRC: Record<PageHeaderArtwork, string> = {
-  dashboard: "/images/headers/wave-dashboard.webp",
-  evaluation: "/images/headers/wave-evaluation.webp",
-  summary: "/images/headers/wave-summary.webp",
-  organization: "/images/headers/art-organization.webp",
-  admin: "/images/headers/art-admin.webp",
-  personal: "/images/headers/wave-personal.webp",
+export interface HeaderRouteSwitchItem {
+  id: string;
+  label: string;
+  href: string;
+  active: boolean;
+  count?: number;
+}
+
+export interface HeaderRouteSwitchProps {
+  items: HeaderRouteSwitchItem[];
+  ariaLabel?: string;
+}
+
+export function HeaderRouteSwitch({
+  items,
+  ariaLabel = "Chuyển chế độ xem",
+}: HeaderRouteSwitchProps) {
+  if (items.length === 0) return null;
+
+  return (
+    <nav aria-label={ariaLabel} className="ds-ph-routeSwitch">
+      {items.map((item) => (
+        <Link
+          key={item.id}
+          href={item.href}
+          className="ds-ph-routeSwitch-item"
+          data-active={item.active ? "true" : "false"}
+          aria-current={item.active ? "page" : undefined}
+        >
+          <span className="ds-ph-routeSwitch-label">{item.label}</span>
+          {typeof item.count === "number" ? (
+            <span className="ds-ph-routeSwitch-count">{item.count}</span>
+          ) : null}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export interface HeaderProgressPillProps {
+  label: string;
+  percent: number;
+  detail?: string;
+}
+
+export function HeaderProgressPill({ label, percent, detail }: HeaderProgressPillProps) {
+  const clamped = Number.isFinite(percent) ? Math.min(100, Math.max(0, Math.round(percent))) : 0;
+
+  return (
+    <div className="ds-ph-progressPill" title={detail ? `${label}: ${clamped}% (${detail})` : `${label}: ${clamped}%`}>
+      <div className="ds-ph-progressPill-head">
+        <span className="ds-ph-progressPill-labelGroup">
+          <span className="ds-ph-progressPill-label">{label}</span>
+          {detail ? <span className="ds-ph-progressPill-detail">· {detail}</span> : null}
+        </span>
+        <span className="ds-ph-progressPill-pct">{clamped}%</span>
+      </div>
+      <div
+        className="ds-ph-progressPill-track"
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={clamped}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <span className="ds-ph-progressPill-fill" style={{ width: `${clamped}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export type HeaderStatusTone = "blue" | "red" | "green" | "orange" | "neutral";
+
+export interface HeaderStatusPillProps {
+  label: string;
+  tone?: HeaderStatusTone;
+  pulsing?: boolean;
+}
+
+export function HeaderStatusPill({
+  label,
+  tone = "neutral",
+  pulsing = false,
+}: HeaderStatusPillProps) {
+  return (
+    <span
+      className="ds-ph-statusPill"
+      data-tone={tone}
+      data-pulsing={pulsing ? "true" : "false"}
+      title={label}
+    >
+      <span className="ds-ph-statusPill-dot" aria-hidden="true" />
+      <span className="ds-ph-statusPill-label">{label}</span>
+    </span>
+  );
+}
+
+export interface PageHeaderProps {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  badge?: ReactNode;
+  actions?: ReactNode;
+  artwork?: PageHeaderArtwork;
+  icon?: ReactNode;
+  contextDomain?: string;
+  contextMeta?: string;
+  extra?: ReactNode;
+}
+
+const DEFAULT_DOMAIN_LABEL: Record<PageHeaderArtwork, string> = {
+  dashboard: "TỔNG QUAN ĐIỀU HÀNH KPI",
+  evaluation: "QUY TRÌNH ĐÁNH GIÁ KPI",
+  summary: "TỔNG HỢP & BÁO CÁO KPI",
+  organization: "CƠ CẤU TỔ CHỨC · ĐƠN VỊ THÀNH VIÊN",
+  admin: "QUẢN TRỊ HỆ THỐNG KPI",
+  personal: "HỒ SƠ & ĐÁNH GIÁ CÁ NHÂN",
 };
 
 export function PageHeader({
@@ -49,47 +160,51 @@ export function PageHeader({
   actions,
   artwork = "dashboard",
   icon,
-}: {
-  eyebrow?: string;
-  title: string;
-  description?: string;
-  badge?: ReactNode;
-  actions?: ReactNode;
-  artwork?: PageHeaderArtwork;
-  icon?: ReactNode;
-}) {
+  contextDomain,
+  contextMeta,
+  extra,
+}: PageHeaderProps) {
+  const resolvedDomain = contextDomain ?? eyebrow ?? DEFAULT_DOMAIN_LABEL[artwork];
+
   return (
     <header
       data-artwork={artwork}
       className="ds-page-header relative overflow-hidden rounded-xl border border-border bg-surface"
     >
-      <div className="ds-page-header-accent" aria-hidden="true" />
-      <div className="ds-page-header-ambient" aria-hidden="true" />
-      <div className="ds-page-header-art" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={ARTWORK_SRC[artwork]} alt="" decoding="async" />
-      </div>
-
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 md:px-5 md:py-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="ds-ph-tel-body">
+        <div className="ds-ph-tel-lead">
           {icon ? (
-            <span className="ds-page-header-icon" aria-hidden="true">
+            <span className="ds-ph-tel-icon" aria-hidden="true">
               {icon}
             </span>
           ) : null}
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            {eyebrow ? <span className="ds-page-header-eyebrow">{eyebrow}</span> : null}
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="ds-ph-tel-identity">
+            <div className="ds-ph-tel-metaRow">
+              <span className="ds-ph-tel-eyebrow" title={resolvedDomain}>
+                {resolvedDomain}
+              </span>
+              {contextMeta ? (
+                <span className="ds-ph-tel-metaPill" title={contextMeta}>
+                  {contextMeta}
+                </span>
+              ) : null}
+            </div>
+            <div className="ds-ph-titleRow">
               <Heading level={2}>{title}</Heading>
               {badge}
             </div>
             {description ? (
-              <div className="ds-page-header-desc max-w-2xl">
-                <Text type="supporting">{description}</Text>
+              <div className="ds-ph-tel-desc" title={description}>
+                <Text type="supporting" as="p" display="block" wordBreak="break-word">
+                  {description}
+                </Text>
               </div>
             ) : null}
           </div>
         </div>
+
+        {extra ? <div className="ds-ph-extraWrap">{extra}</div> : null}
+
         {actions ? <div className="ds-page-header-actions">{actions}</div> : null}
       </div>
     </header>
