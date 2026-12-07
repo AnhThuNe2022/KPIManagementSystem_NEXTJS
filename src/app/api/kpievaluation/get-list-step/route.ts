@@ -1,15 +1,15 @@
-import { NextResponse } from "next/server";
-import { BACKEND_PATHS, POSITIVE_INT_ID_RE } from "@/server/adapters/backendContracts";
-import { proxyApiRequest } from "@/server/api/proxy";
+import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
+import { parsePositiveIntId, proxyApiRequest } from "@/server/api/proxy";
 
-export async function GET(request: Request) {
-  const id = new URL(request.url).searchParams.get("id")?.trim() ?? "";
-  if (!POSITIVE_INT_ID_RE.test(id)) {
-    return NextResponse.json({ message: "Invalid evaluation ID" }, { status: 400 });
-  }
+export function GET(request: Request) {
+  const parsed = parsePositiveIntId(
+    new URL(request.url).searchParams.get("id"),
+    "Invalid evaluation ID",
+  );
+  if (!parsed.ok) return parsed.response;
   return proxyApiRequest(
     request,
-    `${BACKEND_PATHS.evaluationGetListStep}?id=${encodeURIComponent(id)}`,
+    `${BACKEND_PATHS.evaluationGetListStep}?id=${encodeURIComponent(parsed.id)}`,
     { method: "GET" },
   );
 }

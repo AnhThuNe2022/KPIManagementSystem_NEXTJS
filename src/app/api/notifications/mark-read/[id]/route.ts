@@ -1,11 +1,10 @@
-import { NextResponse } from "next/server";
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
-import { proxyApiRequest } from "@/server/api/proxy";
+import { parsePositiveIntId, proxyApiRequest } from "@/server/api/proxy";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
-  const { id } = await context.params;
-  if (!id?.trim()) return NextResponse.json({ message: "Invalid notification id" }, { status: 400 });
-  return proxyApiRequest(request, BACKEND_PATHS.notificationsMarkRead(id), {
+  const parsed = parsePositiveIntId((await context.params).id, "Invalid notification id");
+  if (!parsed.ok) return parsed.response;
+  return proxyApiRequest(request, BACKEND_PATHS.notificationsMarkRead(parsed.id), {
     method: "POST",
   });
 }

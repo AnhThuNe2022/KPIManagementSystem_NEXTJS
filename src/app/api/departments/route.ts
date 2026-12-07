@@ -1,6 +1,5 @@
-import { NextResponse } from "next/server";
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
-import { proxyApiRequest, proxyJsonRequest } from "@/server/api/proxy";
+import { parsePositiveIntId, proxyApiRequest, proxyJsonRequest } from "@/server/api/proxy";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -28,12 +27,13 @@ export function PUT(request: Request) {
   return proxyJsonRequest(request, BACKEND_PATHS.departmentUpdate, { method: "PUT" });
 }
 
-export async function DELETE(request: Request) {
-  const id = new URL(request.url).searchParams.get("id")?.trim() ?? "";
-  if (!id) {
-    return NextResponse.json({ message: "Department id is required" }, { status: 400 });
-  }
-  return proxyApiRequest(request, BACKEND_PATHS.departmentDelete(id), {
+export function DELETE(request: Request) {
+  const parsed = parsePositiveIntId(
+    new URL(request.url).searchParams.get("id"),
+    "Invalid department id",
+  );
+  if (!parsed.ok) return parsed.response;
+  return proxyApiRequest(request, BACKEND_PATHS.departmentDelete(parsed.id), {
     method: "DELETE",
   });
 }

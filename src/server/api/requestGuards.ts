@@ -1,6 +1,29 @@
 import "server-only";
+import { NextResponse } from "next/server";
+import { POSITIVE_INT_ID_RE } from "@/server/adapters/backendContracts";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+export type ParsedIdResult =
+  | { ok: true; id: string }
+  | { ok: false; response: NextResponse };
+
+export function isPositiveIntId(raw: string | null | undefined): boolean {
+  const trimmed = raw?.trim() ?? "";
+  return POSITIVE_INT_ID_RE.test(trimmed);
+}
+
+/** Kiểm tra ID là số nguyên dương (1, 2, 3...) để chặn giá trị rác hoặc bẻ path `..`. */
+export function parsePositiveIntId(
+  raw: string | null | undefined,
+  message = "Invalid id",
+): ParsedIdResult {
+  const id = raw?.trim() ?? "";
+  if (!POSITIVE_INT_ID_RE.test(id)) {
+    return { ok: false, response: NextResponse.json({ message }, { status: 400 }) };
+  }
+  return { ok: true, id };
+}
 
 function toOrigin(value: string): string | null {
   try {

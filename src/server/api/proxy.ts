@@ -4,9 +4,14 @@ import { NextResponse } from "next/server";
 import { appConfig } from "@/config/app";
 import { apiClient, type ApiClientOptions } from "./client";
 import { ApiError, getApiErrorStatus } from "./errors";
-import { buildAllowedQuery, isSameOriginMutation } from "./requestGuards";
+import {
+  buildAllowedQuery,
+  isPositiveIntId,
+  isSameOriginMutation,
+  parsePositiveIntId,
+} from "./requestGuards";
 
-export { buildAllowedQuery, isSameOriginMutation };
+export { buildAllowedQuery, isPositiveIntId, isSameOriginMutation, parsePositiveIntId };
 
 export const DEFAULT_MAX_JSON_BYTES = 2 * 1024 * 1024; // 2 MiB
 export const EXPORT_MAX_JSON_BYTES = 5 * 1024 * 1024; // 5 MiB

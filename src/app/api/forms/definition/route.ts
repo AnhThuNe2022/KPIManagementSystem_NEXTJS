@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { BACKEND_PATHS, POSITIVE_INT_ID_RE } from "@/server/adapters/backendContracts";
-import { proxyApiRequest } from "@/server/api/proxy";
+import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
+import { isPositiveIntId, proxyApiRequest } from "@/server/api/proxy";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -9,9 +9,9 @@ export async function GET(request: Request) {
   const stepId = searchParams.get("stepId")?.trim() ?? "";
 
   if (
-    !POSITIVE_INT_ID_RE.test(evalId) ||
+    !isPositiveIntId(evalId) ||
     (isMyEval !== "true" && isMyEval !== "false") ||
-    (stepId !== "" && !POSITIVE_INT_ID_RE.test(stepId))
+    (stepId !== "" && !isPositiveIntId(stepId))
   ) {
     return NextResponse.json({ message: "Invalid form definition query" }, { status: 400 });
   }
