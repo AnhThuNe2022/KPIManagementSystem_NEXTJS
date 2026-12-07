@@ -1,6 +1,6 @@
 import type { ReviewRole } from "@/features/auth/types";
 import { request } from "@/lib/http/request";
-import type { PagedResult } from "@/server/api/types";
+import { unwrapPagedResult, type PagedResult } from "@/server/api/types";
 import type { ReviewedEvaluationDto, ReviewedEvaluationFilters } from "../types";
 
 export const reviewedEvaluationApi = {
@@ -38,9 +38,6 @@ export const reviewedEvaluationApi = {
       { signal: params.signal },
     );
 
-    return {
-      items: Array.isArray(data?.items) ? data.items : [],
-      total: Number(data?.total ?? 0),
-    };
+    return unwrapPagedResult(data);
   },
 };

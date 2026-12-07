@@ -1,6 +1,11 @@
 import { getPeriodTypeCodeString, normalizePeriodType } from "@/design-system/registries";
 import { request } from "@/lib/http/request";
-import { unwrapApiData, type ApiResponse, type PagedResult } from "@/server/api/types";
+import {
+  unwrapApiData,
+  unwrapPagedResult,
+  type ApiResponse,
+  type PagedResult,
+} from "@/server/api/types";
 import type { EvaluationPeriodDto, EvaluationTemplateDto } from "../types";
 
 export interface EvaluationPeriodDraft {
@@ -56,11 +61,7 @@ export const evaluationPeriodApi = {
       }),
       signal: params.signal,
     });
-    const unwrapped = unwrapApiData(raw);
-    return {
-      items: Array.isArray(unwrapped?.items) ? unwrapped.items : [],
-      total: Number(unwrapped?.total ?? 0),
-    };
+    return unwrapPagedResult(raw);
   },
 
   async getById(id: number, signal?: AbortSignal): Promise<EvaluationPeriodDto> {
@@ -79,8 +80,7 @@ export const evaluationPeriodApi = {
     const raw = await request<
       PagedResult<EvaluationTemplateDto> | ApiResponse<PagedResult<EvaluationTemplateDto>>
     >("/kpi-templates?isActive=true&sortBy=CreatedAt+desc&page=1&pageSize=100", { signal });
-    const unwrapped = unwrapApiData(raw);
-    return Array.isArray(unwrapped?.items) ? unwrapped.items : [];
+    return unwrapPagedResult(raw).items;
   },
 
   async save(draft: EvaluationPeriodDraft): Promise<void> {

@@ -1,6 +1,6 @@
 import type { ReviewRole } from "@/features/auth/types";
 import { request } from "@/lib/http/request";
-import type { PagedResult } from "@/server/api/types";
+import { unwrapPagedResult, type PagedResult } from "@/server/api/types";
 import type { PendingEvaluationDto, PendingEvaluationFilters } from "../types";
 
 export const pendingEvaluationApi = {
@@ -29,10 +29,7 @@ export const pendingEvaluationApi = {
       { signal: params.signal },
     );
 
-    return {
-      items: Array.isArray(data?.items) ? data.items : [],
-      total: Number(data?.total ?? 0),
-    };
+    return unwrapPagedResult(data);
   },
 
   async rejectOne(params: {

@@ -1,6 +1,11 @@
 import { ConditionStatus } from "@/design-system/registries";
 import { request } from "@/lib/http/request";
-import { unwrapApiData, type ApiResponse, type PagedResult } from "@/server/api/types";
+import {
+  unwrapApiData,
+  unwrapPagedResult,
+  type ApiResponse,
+  type PagedResult,
+} from "@/server/api/types";
 import type {
   ConditionAssignmentDraft,
   ConditionAssignmentDto,
@@ -70,11 +75,7 @@ export const conditionAssignmentApi = {
       body: JSON.stringify(payload),
       signal,
     });
-    const unwrapped = unwrapApiData(raw);
-    return {
-      items: Array.isArray(unwrapped?.items) ? unwrapped.items : [],
-      total: Number(unwrapped?.total ?? 0),
-    };
+    return unwrapPagedResult(raw);
   },
 
   async getUsers(screenFilter = false, signal?: AbortSignal): Promise<ConditionAssignmentUserOption[]> {

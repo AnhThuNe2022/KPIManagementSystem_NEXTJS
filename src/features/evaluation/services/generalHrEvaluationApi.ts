@@ -1,6 +1,11 @@
 import { GENERAL_HR_FILTER_STATUS_KEYS } from "@/design-system/registries";
 import { request } from "@/lib/http/request";
-import { unwrapApiData, type ApiResponse, type PagedResult } from "@/server/api/types";
+import {
+  unwrapApiData,
+  unwrapPagedResult,
+  type ApiResponse,
+  type PagedResult,
+} from "@/server/api/types";
 import type {
   ApprovalHistoryEntry,
   EvaluationApprover,
@@ -51,11 +56,7 @@ export const generalHrEvaluationApi = {
       body: JSON.stringify(payload),
       signal: params.signal,
     });
-    const unwrapped = unwrapApiData(raw);
-    return {
-      items: Array.isArray(unwrapped?.items) ? unwrapped.items : [],
-      total: Number(unwrapped?.total ?? 0),
-    };
+    return unwrapPagedResult(raw);
   },
 
   async getReviewers(signal?: AbortSignal): Promise<ReviewerOption[]> {

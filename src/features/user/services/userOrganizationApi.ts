@@ -1,5 +1,5 @@
 import { request } from "@/lib/http/request";
-import type { PagedResult } from "@/server/api/types";
+import { unwrapPagedResult, type PagedResult } from "@/server/api/types";
 import type { AvailableManager, UserOrganizationDto } from "../types";
 
 export type UserOrganizationUpsertItem = Omit<
@@ -32,10 +32,7 @@ export const userOrganizationApi = {
       }),
       signal,
     });
-    return {
-      items: Array.isArray(data?.items) ? data.items : [],
-      total: Number(data?.total ?? 0),
-    };
+    return unwrapPagedResult(data);
   },
 
   async getAvailableManagers(signal?: AbortSignal): Promise<AvailableManager[]> {
@@ -48,7 +45,7 @@ export const userOrganizationApi = {
       }),
       signal,
     });
-    return Array.isArray(data?.items) ? data.items : [];
+    return unwrapPagedResult(data).items;
   },
 
   async searchManagers(
@@ -65,7 +62,7 @@ export const userOrganizationApi = {
       }),
       signal,
     });
-    const items = Array.isArray(data?.items) ? data.items : [];
+    const { items } = unwrapPagedResult(data);
     const seen = new Set<string>();
     const deduped: UserOrganizationDto[] = [];
     for (const item of items) {

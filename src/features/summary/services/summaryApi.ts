@@ -1,6 +1,6 @@
 import { exportEvaluationsApi } from "@/features/evaluation/services/exportEvaluationsApi";
 import { request } from "@/lib/http/request";
-import type { PagedResult } from "@/server/api/types";
+import { unwrapPagedResult, type PagedResult } from "@/server/api/types";
 import type {
   ReviewCustomUser,
   SummaryDetail,
@@ -34,10 +34,7 @@ export const summaryApi = {
       }),
       signal,
     });
-    return {
-      items: Array.isArray(res?.items) ? res.items : [],
-      total: Number(res?.total ?? 0),
-    };
+    return unwrapPagedResult(res);
   },
 
   async getDetails(
@@ -66,10 +63,7 @@ export const summaryApi = {
       }),
       signal,
     });
-    return {
-      items: Array.isArray(res?.items) ? res.items : [],
-      total: Number(res?.total ?? 0),
-    };
+    return unwrapPagedResult(res);
   },
 
   async collectAllDetailsForExport(
@@ -102,13 +96,14 @@ export const summaryApi = {
         signal,
       });
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      if (page === 1) total = Number(result?.total ?? 0);
+      const pageData = unwrapPagedResult(result);
+      if (page === 1) total = pageData.total;
       const before = items.size;
-      for (const row of result?.items ?? []) {
+      for (const row of pageData.items) {
         items.set(row.evalId, row);
       }
       if (
-        Number(result?.total ?? 0) !== total ||
+        pageData.total !== total ||
         items.size > total ||
         (items.size < total && items.size === before)
       ) {

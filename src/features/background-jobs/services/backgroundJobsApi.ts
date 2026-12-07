@@ -1,5 +1,10 @@
 import { request } from "@/lib/http/request";
-import { unwrapApiData, type ApiResponse, type PagedResult } from "@/server/api/types";
+import {
+  unwrapApiData,
+  unwrapPagedResult,
+  type ApiResponse,
+  type PagedResult,
+} from "@/server/api/types";
 import type {
   BackgroundJobAttempt,
   BackgroundJobDetail,
@@ -33,11 +38,7 @@ export const backgroundJobsApi = {
     const raw = await request<
       PagedResult<BackgroundJobItem> | ApiResponse<PagedResult<BackgroundJobItem>>
     >(`/backgroundjobs?${params.toString()}`, { signal });
-    const data = unwrapApiData(raw);
-    return {
-      items: Array.isArray(data?.items) ? data.items : [],
-      total: data?.total ?? 0,
-    };
+    return unwrapPagedResult(raw);
   },
 
   async getDetail(id: number, signal?: AbortSignal): Promise<BackgroundJobDetail> {

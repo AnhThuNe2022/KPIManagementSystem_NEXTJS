@@ -1,5 +1,5 @@
 import { request } from "@/lib/http/request";
-import { unwrapApiData, type ApiResponse, type PagedResult } from "@/server/api/types";
+import { unwrapPagedResult, type ApiResponse, type PagedResult } from "@/server/api/types";
 import type { EvaluationDto } from "../types";
 
 export const evaluationApi = {
@@ -21,10 +21,6 @@ export const evaluationApi = {
         signal: params.signal,
       },
     );
-    const unwrapped = unwrapApiData(raw);
-    return {
-      items: Array.isArray(unwrapped?.items) ? unwrapped.items : [],
-      total: Number(unwrapped?.total ?? 0),
-    };
+    return unwrapPagedResult(raw);
   },
 };

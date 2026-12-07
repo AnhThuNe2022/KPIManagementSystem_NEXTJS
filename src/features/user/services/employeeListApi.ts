@@ -1,7 +1,12 @@
 import { companyApi } from "@/features/company/services/companyApi";
 import { departmentApi } from "@/features/department/services/departmentApi";
 import { downloadFile, request } from "@/lib/http/request";
-import { unwrapApiData, type ApiResponse, type PagedResult } from "@/server/api/types";
+import {
+  unwrapApiData,
+  unwrapPagedResult,
+  type ApiResponse,
+  type PagedResult,
+} from "@/server/api/types";
 import type {
   EmployeeListFilters,
   EmployeeListItemDto,
@@ -62,11 +67,7 @@ export const employeeListApi = {
       }),
       signal,
     });
-    const unwrapped = unwrapApiData(raw);
-    return {
-      items: Array.isArray(unwrapped?.items) ? unwrapped.items : [],
-      total: Number(unwrapped?.total ?? 0),
-    };
+    return unwrapPagedResult(raw);
   },
 
   exportEmployees(filters: EmployeeListFilters, signal?: AbortSignal): Promise<string> {

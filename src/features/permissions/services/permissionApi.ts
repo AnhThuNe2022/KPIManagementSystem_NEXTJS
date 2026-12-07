@@ -1,5 +1,6 @@
 import { emitAppEvent, MENUS_CHANGED_EVENT } from "@/lib/events/appEvents";
 import { request } from "@/lib/http/request";
+import { unwrapPagedResult } from "@/server/api/types";
 import type {
   PermissionAssignmentItem,
   PermissionAssignmentTab,
@@ -25,10 +26,7 @@ export const permissionApi = {
     const res = await request<PermissionPage<PermissionDto>>(`/permission?${query.toString()}`, {
       signal,
     });
-    return {
-      items: Array.isArray(res?.items) ? res.items : [],
-      total: Number(res?.total ?? 0),
-    };
+    return unwrapPagedResult(res);
   },
 
   async detail(permissionId: string, signal?: AbortSignal): Promise<PermissionDto> {
@@ -85,10 +83,10 @@ export const permissionApi = {
       { signal },
     );
 
-    const items = Array.isArray(res?.items) ? res.items : [];
+    const pageData = unwrapPagedResult(res, { fallbackTotalToLength: true });
     return {
-      total: Number(res?.total ?? items.length),
-      items: items.map((item) => ({
+      total: pageData.total,
+      items: pageData.items.map((item) => ({
         id: (item.id as number | string) ?? "",
         name: typeof item.name === "string" ? item.name : undefined,
         userName: typeof item.userName === "string" ? item.userName : undefined,
