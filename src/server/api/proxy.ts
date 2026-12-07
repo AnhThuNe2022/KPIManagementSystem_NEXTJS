@@ -1,14 +1,48 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { appConfig } from "@/config/app";
 import { apiClient, type ApiClientOptions } from "./client";
 import { ApiError, getApiErrorStatus } from "./errors";
 import { buildAllowedQuery, isSameOriginMutation } from "./requestGuards";
 
 export { buildAllowedQuery, isSameOriginMutation };
 
+export const DEFAULT_MAX_JSON_BYTES = 2 * 1024 * 1024; // 2 MiB
+export const EXPORT_MAX_JSON_BYTES = 5 * 1024 * 1024; // 5 MiB
+
+export class PayloadTooLargeError extends Error {
+  /** Tạo lỗi riêng để phân biệt request có JSON vượt quá giới hạn kích thước. */
+  constructor() {
+    super("PAYLOAD_TOO_LARGE");
+    this.name = "PayloadTooLargeError";
+  }
+}
+
+/** Kiểm tra origin của request và, nếu cần, xác nhận người dùng có auth cookie. */
+export async function assertProtectedMutation(
+  request: Request,
+  options: { skipAuth?: boolean; methodOverride?: string } = {},
+): Promise<NextResponse | null> {
+  if (!isSameOriginMutation(request, options.methodOverride)) {
+    return NextResponse.json({ message: "Invalid origin" }, { status: 403 });
+  }
+
+  if (!options.skipAuth) {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(appConfig.authCookieName)?.value?.trim();
+    if (!token) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+  }
+
+  return null;
+}
+
 const UNSAFE_SERVER_ERROR_RE =
   /SqlTransaction|SqlException|SqlClient|Npgsql|PostgreSQL|MySql|OracleException|DbUpdateException|EntityFramework|no longer usable|InternalServerError|Internal\s+Server\s+Error|Object reference not set|NullReferenceException|InvalidOperationException|ArgumentException|FormatException|KeyNotFoundException|UnauthorizedAccessException|Timeout expired|Sequence contains no elements|ECONNREFUSED|StackTrace|\bat\s+[A-Z][\w.]+\.|\.cs:line\s+\d+|<!doctype|<html|<body|<title>|System\.[A-Z]|Microsoft\.[A-Z]/i;
 
+/** Lọc thông báo lỗi từ backend, chỉ trả lại nội dung ngắn và an toàn cho người dùng. */
 function extractSafeBusinessError(rawBody: string, contentType: string): string | null {
   const trimmed = rawBody.trim();
   if (!trimmed || trimmed.startsWith("<")) return null;
@@ -39,6 +73,7 @@ function extractSafeBusinessError(rawBody: string, contentType: string): string 
   return candidate;
 }
 
+/** Gọi API backend rồi chuyển kết quả hoặc lỗi thành NextResponse cho route hiện tại. */
 export async function proxyApiRequest(
   request: Request,
   upstreamEndpoint: string,
@@ -140,8 +175,87 @@ export async function proxyApiRequest(
   }
 }
 
-export async function readJsonBody(request: Request): Promise<unknown> {
+/** Đọc body dạng text, giới hạn kích thước trước khi parse thành JSON. */
+export async function readJsonBody(
+  request: Request,
+  maxBytes = DEFAULT_MAX_JSON_BYTES,
+): Promise<unknown> {
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    throw new PayloadTooLargeError();
+  }
   const raw = await request.text();
+  if (Buffer.byteLength(raw, "utf8") > maxBytes) {
+    throw new PayloadTooLargeError();
+  }
   if (!raw.trim()) return undefined;
   return JSON.parse(raw);
+}
+
+export interface ProxyJsonOptions extends ApiClientOptions {
+  defaultBody?: unknown;
+  maxBytes?: number;
+  omitEmptyBody?: boolean;
+}
+
+export type ParsedJsonResult =
+  | { ok: true; body: unknown }
+  | { ok: false; response: NextResponse };
+
+/** Kiểm tra quyền ghi và parse JSON; trả body nếu hợp lệ hoặc response lỗi nếu không. */
+export async function parseProtectedJsonBody(
+  request: Request,
+  options: { skipAuth?: boolean; maxBytes?: number; methodOverride?: string } = {},
+): Promise<ParsedJsonResult> {
+  const denied = await assertProtectedMutation(request, {
+    skipAuth: options.skipAuth,
+    methodOverride: options.methodOverride,
+  });
+  if (denied) return { ok: false, response: denied };
+
+  try {
+    const body = await readJsonBody(request, options.maxBytes ?? DEFAULT_MAX_JSON_BYTES);
+    return { ok: true, body };
+  } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return {
+        ok: false,
+        response: NextResponse.json({ message: "Request payload too large" }, { status: 413 }),
+      };
+    }
+    return {
+      ok: false,
+      response: NextResponse.json({ message: "Invalid JSON body" }, { status: 400 }),
+    };
+  }
+}
+
+/** Parse JSON của request rồi gửi body đó qua proxy tới endpoint backend. */
+export async function proxyJsonRequest(
+  request: Request,
+  upstreamEndpoint: string,
+  options: ProxyJsonOptions = {},
+): Promise<NextResponse> {
+  const {
+    defaultBody = {},
+    maxBytes = DEFAULT_MAX_JSON_BYTES,
+    omitEmptyBody = false,
+    ...clientOptions
+  } = options;
+
+  const parsed = await parseProtectedJsonBody(request, {
+    skipAuth: clientOptions.skipAuth,
+    maxBytes,
+  });
+  if (!parsed.ok) return parsed.response;
+
+  const serializedBody =
+    omitEmptyBody && parsed.body === undefined
+      ? undefined
+      : JSON.stringify(parsed.body ?? defaultBody);
+
+  return proxyApiRequest(request, upstreamEndpoint, {
+    ...clientOptions,
+    body: serializedBody,
+  });
 }

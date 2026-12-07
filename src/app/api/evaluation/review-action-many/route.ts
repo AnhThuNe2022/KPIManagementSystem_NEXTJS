@@ -1,16 +1,6 @@
-import { NextResponse } from "next/server";
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
-import { proxyApiRequest, readJsonBody } from "@/server/api/proxy";
+import { proxyJsonRequest } from "@/server/api/proxy";
 
-export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await readJsonBody(request);
-  } catch {
-    return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
-  }
-  return proxyApiRequest(request, BACKEND_PATHS.evaluationReviewActionMany, {
-    method: "POST",
-    body: JSON.stringify(body ?? {}),
-  });
+export function POST(request: Request) {
+  return proxyJsonRequest(request, BACKEND_PATHS.evaluationReviewActionMany, { method: "POST" });
 }

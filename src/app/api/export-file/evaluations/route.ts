@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
 import { apiClient } from "@/server/api/client";
 import { ApiError, getApiErrorStatus } from "@/server/api/errors";
-import { isSameOriginMutation, proxyApiRequest, readJsonBody } from "@/server/api/proxy";
+import { parseProtectedJsonBody, proxyApiRequest } from "@/server/api/proxy";
 
 interface EvaluationWithDefRecord {
   evaluationDTO?: { id?: number };
@@ -10,16 +10,9 @@ interface EvaluationWithDefRecord {
 }
 
 export async function POST(request: Request) {
-  if (!isSameOriginMutation(request, "POST")) {
-    return NextResponse.json({ message: "Invalid origin" }, { status: 403 });
-  }
-
-  let body: unknown;
-  try {
-    body = await readJsonBody(request);
-  } catch {
-    return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await parseProtectedJsonBody(request, { methodOverride: "POST" });
+  if (!parsed.ok) return parsed.response;
+  const { body } = parsed;
 
   if (!Array.isArray(body) || body.length === 0) {
     return NextResponse.json({ message: "Danh sách ID đánh giá không hợp lệ." }, { status: 400 });

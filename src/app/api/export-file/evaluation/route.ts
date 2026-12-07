@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
-import { proxyApiRequest, readJsonBody } from "@/server/api/proxy";
+import { EXPORT_MAX_JSON_BYTES, parseProtectedJsonBody, proxyApiRequest } from "@/server/api/proxy";
+
+const MAX_FORM_DEFINITIONS = 500;
 
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await readJsonBody(request);
-  } catch {
-    return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await parseProtectedJsonBody(request, { maxBytes: EXPORT_MAX_JSON_BYTES });
+  if (!parsed.ok) return parsed.response;
+  const { body } = parsed;
 
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ message: "Dữ liệu xuất đánh giá không hợp lệ." }, { status: 400 });
@@ -21,7 +20,7 @@ export async function POST(request: Request) {
   if (!evaluation || typeof evaluation !== "object" || Array.isArray(evaluation)) {
     return NextResponse.json({ message: "Thiếu thông tin chi tiết bản đánh giá." }, { status: 400 });
   }
-  if (!Array.isArray(formDefinitions)) {
+  if (!Array.isArray(formDefinitions) || formDefinitions.length > MAX_FORM_DEFINITIONS) {
     return NextResponse.json({ message: "Thiếu danh sách định nghĩa biểu mẫu." }, { status: 400 });
   }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { BACKEND_PATHS, PERMISSION_SEGMENT_RE } from "@/server/adapters/backendContracts";
-import { buildAllowedQuery, proxyApiRequest, readJsonBody } from "@/server/api/proxy";
+import { buildAllowedQuery, proxyApiRequest, proxyJsonRequest } from "@/server/api/proxy";
 
 const ALLOWED_QUERY_KEYS = [
   "page",
@@ -47,16 +47,7 @@ async function handlePermission(
   const upstreamPath = `${BACKEND_PATHS.permissionPath(segments)}${query}`;
 
   if (method === "POST" || method === "PUT") {
-    let body: unknown;
-    try {
-      body = await readJsonBody(request);
-    } catch {
-      return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
-    }
-    return proxyApiRequest(request, upstreamPath, {
-      method,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+    return proxyJsonRequest(request, upstreamPath, { method, omitEmptyBody: true });
   }
 
   return proxyApiRequest(request, upstreamPath, { method });

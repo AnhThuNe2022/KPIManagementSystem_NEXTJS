@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
-import { proxyApiRequest, readJsonBody } from "@/server/api/proxy";
+import { parseProtectedJsonBody, proxyApiRequest } from "@/server/api/proxy";
 
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await readJsonBody(request);
-  } catch {
-    return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsed = await parseProtectedJsonBody(request);
+  if (!parsed.ok) return parsed.response;
+  const { body } = parsed;
 
   if (body !== undefined && (typeof body !== "object" || body === null || Array.isArray(body))) {
     return NextResponse.json({ message: "Body must be a JSON object" }, { status: 400 });
