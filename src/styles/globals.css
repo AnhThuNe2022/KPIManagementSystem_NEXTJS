@@ -3716,7 +3716,7 @@
   .dcg-sidebar-cutout {
     --curve: 16px;
     position: absolute;
-    right: 0;
+    right: -2px;
     left: 12px;
     top: 0;
     bottom: 0;
@@ -3724,8 +3724,8 @@
     background: linear-gradient(
       90deg,
       color-mix(in srgb, var(--color-background-body) 92%, var(--shell-hover-wash)) 0%,
-      color-mix(in srgb, var(--color-background-body) 98%, var(--shell-hover-wash)) 58%,
-      var(--color-background-body) 100%
+      color-mix(in srgb, var(--color-background-body) 98%, var(--shell-hover-wash)) 52%,
+      var(--color-background-body) calc(100% - var(--curve) - 4px)
     );
   }
 
@@ -3750,33 +3750,31 @@
     opacity: 0.95;
   }
 
+  /* Bo lõm hai đầu bằng border-radius vector + box-shadow chồng sâu vào thân cutout và mép phải để không hở vạch subpixel */
   .dcg-sidebar-cutout::before,
   .dcg-sidebar-cutout::after {
     content: "";
     position: absolute;
-    right: 0;
+    right: 2px;
     width: var(--curve);
-    height: var(--curve);
+    height: calc(var(--curve) * 2);
+    background: transparent;
   }
 
   .dcg-sidebar-cutout::before {
     bottom: 100%;
-    background: radial-gradient(
-      circle at 0 0,
-      transparent calc(var(--curve) - 1px),
-      var(--sidebar-cutout-edge) calc(var(--curve) - 0.5px),
-      var(--color-background-body) var(--curve)
-    );
+    border-bottom-right-radius: var(--curve);
+    box-shadow:
+      0 var(--curve) 0 0 var(--color-background-body),
+      2px var(--curve) 0 0 var(--color-background-body);
   }
 
   .dcg-sidebar-cutout::after {
     top: 100%;
-    background: radial-gradient(
-      circle at 0 100%,
-      transparent calc(var(--curve) - 1px),
-      var(--sidebar-cutout-edge) calc(var(--curve) - 0.5px),
-      var(--color-background-body) var(--curve)
-    );
+    border-top-right-radius: var(--curve);
+    box-shadow:
+      0 calc(-1 * var(--curve)) 0 0 var(--color-background-body),
+      2px calc(-1 * var(--curve)) 0 0 var(--color-background-body);
   }
 
   .dcg-sidebar-recess {
