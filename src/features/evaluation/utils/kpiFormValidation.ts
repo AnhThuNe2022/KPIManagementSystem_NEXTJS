@@ -89,7 +89,7 @@ export function validateKpiEvaluation(
     for (const item of evaluation.items ?? []) {
       if (
         item.isRoleEdit === true &&
-        (item.managerActualValue == null || item.managerActualValue === 0)
+        (item.managerActualValue == null || item.managerActualValue < 1)
       ) {
         invalid.add(`manager-item:${item.id}`);
       }
@@ -104,7 +104,7 @@ export function validateKpiEvaluation(
     }
     for (const group of byIndicator.values()) {
       const allEmpty = group.every(
-        (item) => item.actualValue == null || item.actualValue === 0,
+        (item) => item.actualValue == null || item.actualValue < 1,
       );
       if (allEmpty) {
         for (const item of group) {

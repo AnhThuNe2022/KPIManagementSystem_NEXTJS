@@ -16,6 +16,28 @@ import {
   evalNumberFmt,
 } from "../../utils/kpiFormScoring";
 
+function applyActualInputChange(
+  raw: string,
+  onUpdate: (value: number | null) => void,
+) {
+  if (raw === "") {
+    onUpdate(null);
+    return;
+  }
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return;
+  onUpdate(Math.max(0, Math.min(100, num)));
+}
+
+function clampActualInputBlur(
+  value: number | null | undefined,
+  onUpdate: (value: number | null) => void,
+) {
+  if (value == null || !Number.isFinite(value)) return;
+  const clamped = Math.max(1, Math.min(100, value));
+  if (clamped !== value) onUpdate(clamped);
+}
+
 export function KpiWorkSection({
   evaluation,
   reloadKey = 0,
@@ -239,22 +261,21 @@ export function KpiWorkSection({
                         {canEditEmployee && employeeItem ? (
                           <input
                             type="number"
-                            min={0}
+                            min={1}
                             max={100}
                             step="any"
                             value={employeeItem.actualValue ?? ""}
                             aria-invalid={employeeInvalid || undefined}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              if (raw === "") {
-                                onUpdateItem(employeeItem.id, null);
-                                return;
-                              }
-                              const num = Number(raw);
-                              if (Number.isFinite(num)) {
-                                onUpdateItem(employeeItem.id, Math.max(0, Math.min(100, num)));
-                              }
-                            }}
+                            onChange={(e) =>
+                              applyActualInputChange(e.target.value, (value) =>
+                                onUpdateItem(employeeItem.id, value),
+                              )
+                            }
+                            onBlur={() =>
+                              clampActualInputBlur(employeeItem.actualValue, (value) =>
+                                onUpdateItem(employeeItem.id, value),
+                              )
+                            }
                             aria-label={`Thực tế nhân viên: ${employeeItem.kpiIndicatorName ?? row.title}`}
                             className={`ds-eval-input text-right tabular-nums ${
                               employeeInvalid ? "ds-eval-invalid" : ""
@@ -267,6 +288,11 @@ export function KpiWorkSection({
                               : ""}
                           </span>
                         )}
+                        {employeeInvalid ? (
+                          <span className="mt-1 block text-xs text-error">
+                            Vui lòng nhập giá trị thực tế.
+                          </span>
+                        ) : null}
                       </div>
 
                       {/* Manager score cells */}
@@ -295,25 +321,21 @@ export function KpiWorkSection({
                             {canEditMgr && managerItem ? (
                               <input
                                 type="number"
-                                min={0}
+                                min={1}
                                 max={100}
                                 step="any"
                                 value={managerItem.managerActualValue ?? ""}
                                 aria-invalid={mgrInvalid || undefined}
-                                onChange={(e) => {
-                                  const raw = e.target.value;
-                                  if (raw === "") {
-                                    onUpdateManagerItem(managerItem.id, null);
-                                    return;
-                                  }
-                                  const num = Number(raw);
-                                  if (Number.isFinite(num)) {
-                                    onUpdateManagerItem(
-                                      managerItem.id,
-                                      Math.max(0, Math.min(100, num)),
-                                    );
-                                  }
-                                }}
+                                onChange={(e) =>
+                                  applyActualInputChange(e.target.value, (value) =>
+                                    onUpdateManagerItem(managerItem.id, value),
+                                  )
+                                }
+                                onBlur={() =>
+                                  clampActualInputBlur(managerItem.managerActualValue, (value) =>
+                                    onUpdateManagerItem(managerItem.id, value),
+                                  )
+                                }
                                 aria-label={`Giá trị ${mgr.name || "quản lý"}: ${row.title}`}
                                 className={`ds-eval-input text-right tabular-nums ${
                                   mgrInvalid ? "ds-eval-invalid" : ""
