@@ -1,9 +1,11 @@
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
-import { proxyApiRequest } from "@/server/api/proxy";
+import { buildAllowedQuery, proxyApiRequest } from "@/server/api/proxy";
+
+const ALLOWED_QUERY_KEYS = ["alertGroupId", "userId"] as const;
 
 export async function GET(request: Request) {
-  const { search } = new URL(request.url);
-  return proxyApiRequest(request, `${BACKEND_PATHS.notificationsConversation}${search}`, {
+  const query = buildAllowedQuery(request, ALLOWED_QUERY_KEYS);
+  return proxyApiRequest(request, `${BACKEND_PATHS.notificationsConversation}${query}`, {
     method: "GET",
   });
 }

@@ -2,8 +2,7 @@ import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
 import { proxyApiRequest } from "@/server/api/proxy";
 
 export async function POST(request: Request) {
-  const { search } = new URL(request.url);
-  return proxyApiRequest(request, `${BACKEND_PATHS.notificationsMarkAllRead}${search}`, {
+  return proxyApiRequest(request, BACKEND_PATHS.notificationsMarkAllRead, {
     method: "POST",
   });
 }

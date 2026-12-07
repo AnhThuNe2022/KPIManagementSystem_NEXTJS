@@ -1,6 +1,18 @@
 import { NextResponse } from "next/server";
 import { BACKEND_PATHS, PERMISSION_SEGMENT_RE } from "@/server/adapters/backendContracts";
-import { proxyApiRequest, readJsonBody } from "@/server/api/proxy";
+import { buildAllowedQuery, proxyApiRequest, readJsonBody } from "@/server/api/proxy";
+
+const ALLOWED_QUERY_KEYS = [
+  "page",
+  "pageSize",
+  "Page",
+  "PageSize",
+  "Filters[keyword]",
+  "Filters[sortBy]",
+  "Filters[sortOrder]",
+  "Filters[permissionId]",
+  "search",
+] as const;
 
 const ALLOWED_TABS = new Set(["menus", "roles", "users"]);
 const ALLOWED_LENGTHS: Record<string, Set<number>> = {
@@ -31,8 +43,8 @@ async function handlePermission(
     return NextResponse.json({ message: "Method not allowed for this permission path" }, { status: 405 });
   }
 
-  const { search } = new URL(request.url);
-  const upstreamPath = `${BACKEND_PATHS.permissionPath(segments)}${search}`;
+  const query = method === "GET" ? buildAllowedQuery(request, ALLOWED_QUERY_KEYS) : "";
+  const upstreamPath = `${BACKEND_PATHS.permissionPath(segments)}${query}`;
 
   if (method === "POST" || method === "PUT") {
     let body: unknown;

@@ -2,6 +2,9 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { apiClient, type ApiClientOptions } from "./client";
 import { ApiError, getApiErrorStatus } from "./errors";
+import { buildAllowedQuery, isSameOriginMutation } from "./requestGuards";
+
+export { buildAllowedQuery, isSameOriginMutation };
 
 const UNSAFE_SERVER_ERROR_RE =
   /SqlTransaction|SqlException|SqlClient|Npgsql|PostgreSQL|MySql|OracleException|DbUpdateException|EntityFramework|no longer usable|InternalServerError|Internal\s+Server\s+Error|Object reference not set|NullReferenceException|InvalidOperationException|ArgumentException|FormatException|KeyNotFoundException|UnauthorizedAccessException|Timeout expired|Sequence contains no elements|ECONNREFUSED|StackTrace|\bat\s+[A-Z][\w.]+\.|\.cs:line\s+\d+|<!doctype|<html|<body|<title>|System\.[A-Z]|Microsoft\.[A-Z]/i;
@@ -36,25 +39,13 @@ function extractSafeBusinessError(rawBody: string, contentType: string): string 
   return candidate;
 }
 
-export function isSameOriginMutation(request: Request, effectiveMethod?: string): boolean {
-  const method = (effectiveMethod ?? request.method).toUpperCase();
-  if (method === "GET" || method === "HEAD") return true;
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  try {
-    return origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
-}
-
 export async function proxyApiRequest(
   request: Request,
   upstreamEndpoint: string,
   options: ApiClientOptions = {},
 ): Promise<NextResponse> {
   const effectiveMethod = (options.method ?? request.method).toUpperCase();
-  if (!isSameOriginMutation(request, effectiveMethod)) {
+  if (!isSameOriginMutation(request)) {
     return NextResponse.json({ message: "Invalid origin" }, { status: 403 });
   }
 
