@@ -2,12 +2,23 @@ import type { TemplatePeriodOption, TemplatePeriodType } from "../types";
 
 export const TEMPLATE_PERIOD_TYPE_LABEL: Record<string, string> = {
   None: "Không định kỳ",
-  Month: "Tháng",
-  Quarter: "Quý",
-  HaftYear: "Nửa năm (6 tháng)",
-  Year: "Năm",
+  Month: "Theo tháng",
+  Quarter: "Theo quý",
+  HaftYear: "Theo 6 tháng",
+  Year: "Theo năm",
   Unknown: "Khác",
 };
+
+const RAW_PERIOD_ENUM_NAMES = new Set([
+  "none",
+  "month",
+  "quarter",
+  "haftyear",
+  "halfyear",
+  "year",
+  "unknown",
+  "unknow",
+]);
 
 export function normalizeTemplatePeriodType(raw: unknown): TemplatePeriodType {
   const s = String(raw ?? "").trim();
@@ -23,9 +34,9 @@ export function normalizeTemplatePeriodType(raw: unknown): TemplatePeriodType {
 
 export function halfYearLabel(val: string): string {
   const lower = val.trim().toLowerCase();
-  if (lower === "1" || lower === "first") return "Nửa đầu năm (H1)";
-  if (lower === "2" || lower === "second") return "Nửa cuối năm (H2)";
-  return `Kỳ 6 tháng (${val})`;
+  if (lower === "1" || lower === "first" || lower === "h1") return "6 tháng đầu năm";
+  if (lower === "2" || lower === "second" || lower === "h2") return "6 tháng cuối năm";
+  return val ? `Kỳ 6 tháng (${val})` : "";
 }
 
 export function flattenTemplatePeriods(raw: unknown): TemplatePeriodOption[] {
@@ -53,8 +64,11 @@ export function flattenTemplatePeriods(raw: unknown): TemplatePeriodOption[] {
       if (!ptGroup || typeof ptGroup !== "object") continue;
       const gRec = ptGroup as Record<string, unknown>;
       const periodType = normalizeTemplatePeriodType(gRec.periodType ?? gRec.PeriodType);
+      const rawPeriodTypeName = String(gRec.periodTypeName ?? gRec.PeriodTypeName ?? "").trim();
       const periodTypeName =
-        String(gRec.periodTypeName ?? gRec.PeriodTypeName ?? "").trim() ||
+        (rawPeriodTypeName && !RAW_PERIOD_ENUM_NAMES.has(rawPeriodTypeName.toLowerCase())
+          ? rawPeriodTypeName
+          : "") ||
         TEMPLATE_PERIOD_TYPE_LABEL[periodType] ||
         periodType;
       const periods = gRec.periods ?? gRec.Periods;
@@ -72,12 +86,14 @@ export function flattenTemplatePeriods(raw: unknown): TemplatePeriodOption[] {
         const dateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr);
         const year = dateMatch ? dateMatch[1] : "";
         const month = dateMatch ? String(Number(dateMatch[2])) : "";
+
         const rawQuarter = pRec.quarter ?? pRec.Quarter;
         const quarter =
-          rawQuarter != null && String(rawQuarter).trim() !== "" ? String(rawQuarter) : "";
+          rawQuarter != null && String(rawQuarter).trim() !== "" ? String(rawQuarter).trim() : "";
+
         const rawHalf = pRec.typePeriodHaftYear ?? pRec.TypePeriodHaftYear;
         const halfYear =
-          rawHalf != null && String(rawHalf).trim() !== "" ? String(rawHalf) : "";
+          rawHalf != null && String(rawHalf).trim() !== "" ? String(rawHalf).trim() : "";
 
         options.push({
           templatePeriodId,
@@ -97,4 +113,19 @@ export function flattenTemplatePeriods(raw: unknown): TemplatePeriodOption[] {
   }
 
   return options;
+}
+
+export function formatPeriodSubLabel(row: TemplatePeriodOption): string {
+  switch (row.periodType) {
+    case "Year":
+      return row.year ? `Năm ${row.year}` : "Theo năm";
+    case "Month":
+      return row.month ? `Tháng ${row.month}` : "";
+    case "Quarter":
+      return row.quarter ? `Quý ${row.quarter}` : "";
+    case "HaftYear":
+      return row.halfYear ? halfYearLabel(row.halfYear) : "";
+    default:
+      return "Không định kỳ";
+  }
 }

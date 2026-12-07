@@ -7689,6 +7689,181 @@
   /* ---------------------------------------------------------------------------
    * 5F. BIỂU MẪU ĐÁNH GIÁ KPI, XEM CHI TIẾT & DUYỆT QUẢN LÝ / HR
    * --------------------------------------------------------------------------- */
+  .ds-eval-workspace {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .ds-eval-filter-card {
+    position: relative;
+    border-radius: 1rem;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-card);
+    box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--shell-shadow-soft) 65%, transparent);
+    transition:
+      border-color 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .ds-eval-filter-card[data-expanded="true"] {
+    border-color: color-mix(in srgb, var(--deoca-blue) 28%, var(--color-border));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ds-eval-filter-card[data-collapsed="true"]:hover {
+      border-color: color-mix(in srgb, var(--deoca-blue) 36%, var(--color-border));
+    }
+  }
+
+  .ds-eval-filter-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.875rem 1.25rem;
+  }
+
+  .ds-eval-filter-card[data-expanded="true"] .ds-eval-filter-header {
+    padding: 1.125rem 1.5rem 0.875rem;
+  }
+
+  .ds-eval-filter-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    border-radius: 0.625rem;
+    background-color: color-mix(in srgb, var(--deoca-blue) 12%, transparent);
+    color: var(--deoca-blue);
+    transition:
+      transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .ds-eval-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .ds-eval-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+
+  .ds-eval-filter-chip[data-emphasis="true"] {
+    border-color: color-mix(in srgb, var(--deoca-blue) 28%, transparent);
+    background-color: color-mix(in srgb, var(--deoca-blue) 10%, transparent);
+    color: var(--deoca-blue);
+  }
+
+  .ds-eval-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .ds-eval-filter-toggle:active {
+    transform: scale(0.97);
+  }
+
+  .ds-eval-filter-chevron {
+    transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .ds-eval-filter-chevron[data-open="true"] {
+    transform: rotate(180deg);
+  }
+
+  .ds-eval-filter-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      grid-template-rows 240ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 240ms step-end;
+  }
+
+  .ds-eval-filter-collapse[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      grid-template-rows 240ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 0ms step-start;
+  }
+
+  .ds-eval-filter-collapse-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ds-eval-filter-collapse[data-settled="true"] .ds-eval-filter-collapse-inner {
+    overflow: visible;
+  }
+
+  .ds-eval-filter-body {
+    border-top: 1px solid var(--color-border);
+    padding: 1.125rem 1.5rem 1.25rem;
+    transform: translateY(-6px);
+    transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .ds-eval-filter-collapse[data-open="true"] .ds-eval-filter-body {
+    transform: translateY(0);
+  }
+
+  .ds-eval-form-stage {
+    animation: dsEvalStageIn 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .ds-eval-empty-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    border-radius: 1rem;
+    border: 1px dashed var(--color-border-emphasized);
+    background-color: color-mix(in srgb, var(--color-background-card) 60%, transparent);
+    animation: dsEvalStageIn 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .ds-eval-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+    background-color: color-mix(in srgb, var(--deoca-blue) 10%, transparent);
+    color: var(--deoca-blue);
+  }
+
   .ds-eval-shell {
     width: 100%;
     max-width: none;
@@ -8155,6 +8330,26 @@
   }
 }
 
+@keyframes dsEvalStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dsEvalStageFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes dsHeaderStatusPulse {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--ph-status-dot) 45%, transparent);
@@ -8188,9 +8383,18 @@
   .ds-yeti-frame[data-petted="true"] {
     animation: none;
   }
+  .ds-eval-form-stage,
+  .ds-eval-empty-stage {
+    animation: dsEvalStageFade 160ms ease both;
+  }
   .ds-panel-transition,
   .ds-interactive,
   .ds-collapsible,
+  .ds-eval-filter-card,
+  .ds-eval-filter-collapse,
+  .ds-eval-filter-body,
+  .ds-eval-filter-chevron,
+  .ds-eval-filter-toggle,
   .ds-ph-tel-icon,
   .ds-ph-routeSwitch-item,
   .ds-ph-progressPill-fill,

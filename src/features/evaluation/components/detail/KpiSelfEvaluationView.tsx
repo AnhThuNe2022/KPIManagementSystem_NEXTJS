@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save, Send, Trash2 } from "lucide-react";
 import { AppButton, useAppToast } from "@/components/ds";
@@ -20,7 +20,23 @@ import {
 } from "./KpiEvaluationActionDialog";
 import { KpiEvaluationShell } from "./KpiEvaluationShell";
 
-export function KpiSelfEvaluationView({ periodTemplateId }: { periodTemplateId: string }) {
+export interface KpiSelfEvaluationViewProps {
+  periodTemplateId: string;
+  embedded?: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
+  onEvaluationLoaded?: (evaluation: KPIEvaluationDto | null) => void;
+  onDeleted?: () => void;
+  onRequestChangePeriod?: () => void;
+}
+
+export function KpiSelfEvaluationView({
+  periodTemplateId,
+  embedded = false,
+  onDirtyChange,
+  onEvaluationLoaded,
+  onDeleted,
+  onRequestChangePeriod,
+}: KpiSelfEvaluationViewProps) {
   const router = useRouter();
   const showToast = useAppToast();
 
@@ -51,6 +67,15 @@ export function KpiSelfEvaluationView({ periodTemplateId }: { periodTemplateId: 
   const [actionBusy, setActionBusy] = useState(false);
   const [dialogAction, setDialogAction] = useState<EvaluationDialogAction>(null);
 
+  useEffect(() => {
+    onDirtyChange?.(false);
+    setValidationErrors([]);
+  }, [onDirtyChange, periodTemplateId, reloadKey]);
+
+  useEffect(() => {
+    onEvaluationLoaded?.(evaluation);
+  }, [evaluation, onEvaluationLoaded]);
+
   const canEdit = ["drafted", "rejected"].includes(evaluation?.status?.trim().toLowerCase() ?? "");
 
   const buildSelfPayload = useCallback(
@@ -74,6 +99,7 @@ export function KpiSelfEvaluationView({ periodTemplateId }: { periodTemplateId: 
     setSavingDraft(true);
     try {
       await evaluationFormApi.reviewAction(evaluation.id, buildSelfPayload(evaluation, true));
+      onDirtyChange?.(false);
       showToast("success", "Đã lưu bản nháp đánh giá KPI.", "kpi-eval-draft-ok");
     } catch (cause: unknown) {
       showToast(
@@ -121,14 +147,20 @@ export function KpiSelfEvaluationView({ periodTemplateId }: { periodTemplateId: 
     try {
       if (dialogAction === "delete") {
         await evaluationFormApi.delete(evaluation.id);
+        onDirtyChange?.(false);
         showToast("success", "Đã xóa bản đánh giá KPI.", "kpi-eval-del-ok");
         setDialogAction(null);
-        router.replace("/kpievaluation");
+        if (onDeleted) {
+          onDeleted();
+        } else {
+          router.replace("/kpievaluation");
+        }
         return;
       }
 
       if (dialogAction === "submit") {
         await evaluationFormApi.reviewAction(evaluation.id, buildSelfPayload(evaluation, false));
+        onDirtyChange?.(false);
         showToast("success", "Đã gửi duyệt bản đánh giá KPI thành công.", "kpi-eval-submit-ok");
         setDialogAction(null);
         reload();
@@ -161,7 +193,9 @@ export function KpiSelfEvaluationView({ periodTemplateId }: { periodTemplateId: 
       backLabel="Đánh giá của tôi"
       backHref="/my-evaluation"
       errorBackLabel="Chọn lại kỳ đánh giá"
-      errorBackHref="/kpievaluation"
+      errorBackHref={onRequestChangePeriod ? undefined : "/kpievaluation"}
+      onErrorBack={onRequestChangePeriod}
+      embedded={embedded}
       eyebrow="Đánh giá KPI"
       title={evaluation?.kpiTemplateName || "Bản đánh giá KPI"}
       subtitle={evaluation?.periodName || evaluation?.period || "Kỳ đánh giá"}
@@ -218,6 +252,7 @@ export function KpiSelfEvaluationView({ periodTemplateId }: { periodTemplateId: 
           validationErrors={validationErrors}
           onEvaluationChange={(next) => {
             setEvaluation(next);
+            onDirtyChange?.(true);
             if (validationErrors.length > 0) setValidationErrors([]);
           }}
         />
