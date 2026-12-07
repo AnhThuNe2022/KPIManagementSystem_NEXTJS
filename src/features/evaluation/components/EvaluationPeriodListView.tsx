@@ -240,18 +240,24 @@ export function EvaluationPeriodListView() {
     () => [
       {
         key: "id",
-        header: "Mã kỳ",
-        width: pixel(74),
+        header: "ID",
+        width: pixel(68),
         renderCell: (row) => (
           <span className="font-mono text-xs font-semibold tabular-nums text-secondary">
-            #{row.id}
+            {row.id}
           </span>
         ),
       },
       {
+        key: "periodType",
+        header: "Loại kỳ",
+        width: pixel(116),
+        renderCell: (row) => <PeriodTypeBadge periodType={row.periodType} />,
+      },
+      {
         key: "name",
         header: "Tên kỳ đánh giá",
-        width: proportional(2.2, { minWidth: 185 }),
+        width: proportional(2.3, { minWidth: 220 }),
         renderCell: (row) => (
           <button
             type="button"
@@ -264,55 +270,69 @@ export function EvaluationPeriodListView() {
         ),
       },
       {
-        key: "periodType",
-        header: "Loại kỳ",
-        width: pixel(104),
-        renderCell: (row) => <PeriodTypeBadge periodType={row.periodType} />,
-      },
-      {
-        key: "timeSlot",
-        header: "Thời gian",
-        width: pixel(98),
+        key: "year",
+        header: "Năm",
+        align: "center",
+        width: pixel(76),
         renderCell: (row) => (
-          <span className="text-sm tabular-nums text-primary">{formatTimeSlot(row)}</span>
+          <span className="text-sm tabular-nums text-primary">{row.year ?? ""}</span>
         ),
       },
       {
-        key: "templates",
-        header: "Biểu mẫu",
-        width: pixel(96),
+        key: "month",
+        header: "Tháng",
+        align: "center",
+        width: pixel(72),
         renderCell: (row) => (
-          <span
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-secondary"
-            title={getTemplateTooltip(row)}
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{countTemplates(row)} mẫu</span>
-          </span>
+          <span className="text-sm tabular-nums text-primary">{row.month ?? ""}</span>
         ),
       },
       {
-        key: "schedule",
-        header: "Thời hạn áp dụng",
-        width: proportional(1.4, { minWidth: 186 }),
+        key: "quarter",
+        header: "Quý",
+        align: "center",
+        width: pixel(68),
         renderCell: (row) => (
-          <span
-            className="whitespace-nowrap text-xs tabular-nums text-secondary"
-            title={getScheduleTooltip(row)}
-          >
-            {formatDate(row.startDate)} → {formatDate(row.endDate)}
-          </span>
+          <span className="text-sm tabular-nums text-primary">{row.quarter ?? ""}</span>
         ),
       },
       {
         key: "isActive",
         header: "Trạng thái",
-        width: pixel(182),
+        width: pixel(176),
         renderCell: (row) => (
           <div className="flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
             <ActiveStatus isActive={row.isActive} compact />
-            {row.statusPeriod != null ? <PeriodStatusBadge status={row.statusPeriod} /> : null}
+            {Number(row.statusPeriod) > 0 ? (
+              <PeriodStatusBadge status={row.statusPeriod!} />
+            ) : null}
           </div>
+        ),
+      },
+      {
+        key: "startDate",
+        header: "Ngày bắt đầu",
+        width: pixel(116),
+        renderCell: (row) => (
+          <span
+            className="whitespace-nowrap text-xs tabular-nums text-secondary"
+            title={getScheduleTooltip(row)}
+          >
+            {formatDate(row.startDate)}
+          </span>
+        ),
+      },
+      {
+        key: "endDate",
+        header: "Ngày kết thúc",
+        width: pixel(116),
+        renderCell: (row) => (
+          <span
+            className="whitespace-nowrap text-xs tabular-nums text-secondary"
+            title={getScheduleTooltip(row)}
+          >
+            {formatDate(row.endDate)}
+          </span>
         ),
       },
       {

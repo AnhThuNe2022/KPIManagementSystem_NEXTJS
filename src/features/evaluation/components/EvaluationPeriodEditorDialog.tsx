@@ -27,7 +27,7 @@ import {
   resolvePeriodStatus,
 } from "@/design-system/registries";
 import { toDateInputValue } from "@/lib/format/formatters";
-import { getErrorMessage, isAbortError } from "@/lib/http/request";
+import { getErrorMessage } from "@/lib/http/request";
 import { evaluationLookupApi } from "../services/evaluationLookupApi";
 import {
   evaluationPeriodApi,
@@ -64,7 +64,7 @@ function createInitialDraft(period?: EvaluationPeriodDto | null): EvaluationPeri
       periodType: "Month",
       evaluationTypeId: null,
       year: nowYear,
-      month: new Date().getMonth() + 1,
+      month: null,
       quarter: null,
       startDate: null,
       endDate: null,
@@ -138,25 +138,29 @@ export function EvaluationPeriodEditorDialog({
     setLoadError(null);
     setErrors({});
 
-    Promise.all([
+    Promise.allSettled([
       evaluationLookupApi.getTypes(ctrl.signal),
       evaluationPeriodApi.getTemplates(ctrl.signal),
       editingId ? evaluationPeriodApi.getById(editingId, ctrl.signal) : Promise.resolve(null),
     ])
-      .then(([typeList, templateList, detail]) => {
+      .then(([typesRes, templatesRes, detailRes]) => {
         if (ctrl.signal.aborted) return;
+        const typeList = typesRes.status === "fulfilled" ? typesRes.value : [];
+        const templateList = templatesRes.status === "fulfilled" ? templatesRes.value : [];
+        const detail = detailRes.status === "fulfilled" ? detailRes.value : null;
+
         setTypes(typeList);
         setTemplates(templateList);
         const source = detail ?? fallbackPeriod;
+        if (!source && editingId) {
+          const reason = detailRes.status === "rejected" ? detailRes.reason : null;
+          setLoadError(getErrorMessage(reason, "Không tải được dữ liệu kỳ đánh giá."));
+          return;
+        }
         setAttachedTemplates(source?.templatePeriodDtos ?? []);
         const nextDraft = createInitialDraft(source);
         setDraft(nextDraft);
         setInitialSerialized(JSON.stringify(nextDraft));
-      })
-      .catch((cause) => {
-        if (!isAbortError(cause)) {
-          setLoadError(getErrorMessage(cause, "Không tải được dữ liệu kỳ đánh giá."));
-        }
       })
       .finally(() => {
         if (!ctrl.signal.aborted) setLoading(false);
@@ -224,10 +228,10 @@ export function EvaluationPeriodEditorDialog({
     if (draft.year !== null && (draft.year < 1 || draft.year > 9999)) {
       next.year = "Năm phải từ 1 đến 9999.";
     }
-    if (draft.periodType === "Month" && draft.month !== null && (draft.month < 1 || draft.month > 12)) {
+    if (draft.month !== null && (draft.month < 1 || draft.month > 12)) {
       next.month = "Tháng phải từ 1 đến 12.";
     }
-    if (draft.periodType === "Quarter" && draft.quarter !== null && (draft.quarter < 1 || draft.quarter > 4)) {
+    if (draft.quarter !== null && (draft.quarter < 1 || draft.quarter > 4)) {
       next.quarter = "Quý phải từ 1 đến 4.";
     }
     if (draft.startDate && draft.endDate && draft.endDate < draft.startDate) {
@@ -356,8 +360,6 @@ export function EvaluationPeriodEditorDialog({
                       setDraft((p) => ({
                         ...p,
                         periodType: v || "Month",
-                        month: v === "Month" ? (p.month ?? new Date().getMonth() + 1) : null,
-                        quarter: v === "Quarter" ? (p.quarter ?? 1) : null,
                       }));
                       clearErrors("periodType", "month", "quarter");
                     }}
@@ -395,7 +397,7 @@ export function EvaluationPeriodEditorDialog({
                   ) : null}
                 </div>
 
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                   <AppNumberInput
                     label="Năm"
                     value={draft.year}
@@ -408,38 +410,31 @@ export function EvaluationPeriodEditorDialog({
                     error={errors.year}
                   />
 
-                  {draft.periodType === "Month" ? (
-                    <AppNumberInput
-                      label="Tháng"
-                      value={draft.month}
-                      onChange={(v) => {
-                        setDraft((p) => ({ ...p, month: v }));
-                        clearErrors("month");
-                      }}
-                      min={1}
-                      max={12}
-                      error={errors.month}
-                    />
-                  ) : draft.periodType === "Quarter" ? (
-                    <AppNumberInput
-                      label="Quý"
-                      value={draft.quarter}
-                      onChange={(v) => {
-                        setDraft((p) => ({ ...p, quarter: v }));
-                        clearErrors("quarter");
-                      }}
-                      min={1}
-                      max={4}
-                      error={errors.quarter}
-                    />
-                  ) : (
-                    <div className="flex flex-col justify-end">
-                      <div className="flex min-h-10 items-center rounded-lg border border-dashed border-border bg-muted px-3 text-xs text-secondary">
-                        {PERIOD_TYPE_REGISTRY[normalizePeriodType(draft.periodType)].label} không
-                        cần nhập Tháng / Quý
-                      </div>
-                    </div>
-                  )}
+                  <AppNumberInput
+                    label="Tháng"
+                    value={draft.month}
+                    onChange={(v) => {
+                      setDraft((p) => ({ ...p, month: v }));
+                      clearErrors("month");
+                    }}
+                    min={1}
+                    max={12}
+                    placeholder="Để trống nếu không dùng"
+                    error={errors.month}
+                  />
+
+                  <AppNumberInput
+                    label="Quý"
+                    value={draft.quarter}
+                    onChange={(v) => {
+                      setDraft((p) => ({ ...p, quarter: v }));
+                      clearErrors("quarter");
+                    }}
+                    min={1}
+                    max={4}
+                    placeholder="Để trống nếu không dùng"
+                    error={errors.quarter}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
