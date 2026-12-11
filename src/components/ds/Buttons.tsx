@@ -31,9 +31,15 @@ export interface RowActionItem {
 export function RowActionMenu({
   items,
   label = "Thao tác",
+  triggerLabel,
+  triggerVariant = "secondary",
+  triggerWidth,
 }: {
   items: RowActionItem[];
   label?: string;
+  triggerLabel?: string;
+  triggerVariant?: AppButtonProps["variant"];
+  triggerWidth?: AppButtonProps["width"];
 }) {
   const menuItems: DropdownMenuOption[] = items.map((item) => ({
     id: item.id,
@@ -51,20 +57,36 @@ export function RowActionMenu({
       alignment="end"
       placement="below"
       hasChevron={false}
-      renderTrigger={(triggerProps) => (
-        <IconButton
-          ref={triggerProps.ref as React.Ref<HTMLButtonElement>}
-          id={triggerProps.id}
-          label={label}
-          variant="ghost"
-          size="sm"
-          icon={<MoreHorizontal className="h-4 w-4" />}
-          onClick={triggerProps.onClick as unknown as (e: React.MouseEvent) => void}
-          aria-expanded={triggerProps["aria-expanded"]}
-          aria-haspopup={triggerProps["aria-haspopup"]}
-          aria-controls={triggerProps["aria-controls"]}
-        />
-      )}
+      renderTrigger={(triggerProps) =>
+        triggerLabel ? (
+          <Button
+            ref={triggerProps.ref as React.Ref<HTMLButtonElement>}
+            id={triggerProps.id}
+            label={triggerLabel}
+            variant={triggerVariant}
+            size="sm"
+            width={triggerWidth}
+            icon={<MoreHorizontal className="h-3.5 w-3.5" />}
+            onClick={triggerProps.onClick as unknown as (e: React.MouseEvent) => void}
+            aria-expanded={triggerProps["aria-expanded"]}
+            aria-haspopup={triggerProps["aria-haspopup"]}
+            aria-controls={triggerProps["aria-controls"]}
+          />
+        ) : (
+          <IconButton
+            ref={triggerProps.ref as React.Ref<HTMLButtonElement>}
+            id={triggerProps.id}
+            label={label}
+            variant="ghost"
+            size="sm"
+            icon={<MoreHorizontal className="h-4 w-4" />}
+            onClick={triggerProps.onClick as unknown as (e: React.MouseEvent) => void}
+            aria-expanded={triggerProps["aria-expanded"]}
+            aria-haspopup={triggerProps["aria-haspopup"]}
+            aria-controls={triggerProps["aria-controls"]}
+          />
+        )
+      }
     />
   );
 }

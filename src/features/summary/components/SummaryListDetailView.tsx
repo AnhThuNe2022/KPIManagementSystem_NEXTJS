@@ -736,7 +736,7 @@ export function SummaryListDetailView({
               },
               {
                 id: "history",
-                label: "Lịch sử phê duyệt",
+                label: "Quá trình phê duyệt",
                 icon: <History className="h-4 w-4" />,
                 onClick: () => setHistoryRow(row),
               },

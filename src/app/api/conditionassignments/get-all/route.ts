@@ -3,11 +3,15 @@ import { buildAllowedQuery, proxyApiRequest } from "@/server/api/proxy";
 
 const ALLOWED_QUERY_KEYS = [
   "Filters[statuscondition]",
+  "Filters[statusconditions]",
   "Filters[isactive]",
   "Filters[scope]",
+  "Filters[scopevalue]",
   "Filters[companyid]",
   "Filters[departmentid]",
+  "Filters[idvalue]",
   "Filters[userid]",
+  "Filters[usercurrent]",
 ] as const;
 
 export async function GET(request: Request) {
