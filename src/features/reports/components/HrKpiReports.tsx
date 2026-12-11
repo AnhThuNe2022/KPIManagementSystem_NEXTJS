@@ -28,7 +28,7 @@ import type { EvaluationTypeOption } from "@/features/evaluation/types";
 import type { DepartmentDto } from "@/features/department/types";
 import type { JobPosition } from "@/features/user/types";
 import {
-  buildKpiReportPayload,
+  buildKpiReportFiltersPayload,
   buildPeriodRangeOptions,
   buildSupportedPeriodTypeOptions,
   employeeInitials,
@@ -92,10 +92,17 @@ export function HrKpiReports() {
   const [selectedRow, setSelectedRow] = useState<KpiReportItemDto | null>(null);
 
   const [exportState, setExportState] = useState<"idle" | "loading" | "complete">("idle");
+  const [supportError, setSupportError] = useState("");
+  const [supportRetryKey, setSupportRetryKey] = useState(0);
   const exportController = useRef<AbortController | null>(null);
-  const resetController = useRef<AbortController | null>(null);
   const supportCacheRef = useRef<Map<string, PeriodSupportDto>>(new Map());
   const defaultTypeIdRef = useRef("");
+  const defaultInitializedRef = useRef(false);
+  const pendingResetApplyRef = useRef<KpiReportFilters | null>(null);
+  const appliedTypeIdRef = useRef("");
+  const appliedSupportRef = useRef<PeriodSupportDto | null>(null);
+  appliedTypeIdRef.current = appliedFilters.evaluationTypeId;
+  appliedSupportRef.current = appliedSupport;
 
   // 1. Initial lookup load (Types, Companies, JobPositions + initial PeriodsSupport)
   useEffect(() => {
@@ -131,7 +138,9 @@ export function HrKpiReports() {
       const defaultTypeId = parsedTypes[0]?.id ?? "";
       defaultTypeIdRef.current = defaultTypeId;
 
-      if (defaultTypeId && !initialized) {
+      if (defaultTypeId && !defaultInitializedRef.current) {
+        defaultInitializedRef.current = true;
+        setSupportError("");
         let initialSupport = supportCacheRef.current.get(defaultTypeId) ?? null;
         if (!initialSupport) {
           try {
@@ -139,7 +148,12 @@ export function HrKpiReports() {
             if (!controller.signal.aborted && initialSupport) {
               supportCacheRef.current.set(defaultTypeId, initialSupport);
             }
-          } catch {
+          } catch (cause: unknown) {
+            if (!controller.signal.aborted) {
+              setSupportError(
+                requestMessage(cause, "Không tải được loại kỳ hỗ trợ cho biểu mẫu này."),
+              );
+            }
             initialSupport = null;
           }
         }
@@ -149,6 +163,8 @@ export function HrKpiReports() {
           ...EMPTY_REPORT_FILTERS,
           evaluationTypeId: defaultTypeId,
         };
+        appliedTypeIdRef.current = defaultTypeId;
+        appliedSupportRef.current = initialSupport;
         setDraftSupport(initialSupport);
         setAppliedSupport(initialSupport);
         setDraftFilters(initialFilters);
@@ -160,7 +176,6 @@ export function HrKpiReports() {
     });
 
     return () => controller.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lookupRevision]);
 
   // 2. Load periods support when user changes Evaluation Type (reuses cache to avoid duplicate call on mount)
@@ -168,12 +183,15 @@ export function HrKpiReports() {
     if (!initialized) return;
     const typeId = draftFilters.evaluationTypeId;
     if (!typeId) {
+      pendingResetApplyRef.current = null;
       setDraftSupport(null);
+      setSupportError("");
       setSupportBusy(false);
       return;
     }
 
-    const reconcilePeriodType = (support: PeriodSupportDto) => {
+    const applyResolvedSupport = (support: PeriodSupportDto) => {
+      setSupportError("");
       setDraftSupport(support);
       setDraftFilters((prev) => {
         if (!prev.periodType) return prev;
@@ -185,36 +203,59 @@ export function HrKpiReports() {
           (mode === PeriodType.Year && support.hasYear);
         return supported ? prev : { ...prev, periodType: "", fromValue: "", toValue: "" };
       });
+
+      const pendingReset = pendingResetApplyRef.current;
+      if (pendingReset && pendingReset.evaluationTypeId === typeId) {
+        pendingResetApplyRef.current = null;
+        appliedTypeIdRef.current = pendingReset.evaluationTypeId;
+        appliedSupportRef.current = support;
+        setAppliedSupport(support);
+        setAppliedFilters(pendingReset);
+        setPage(1);
+        setRevision((v) => v + 1);
+      } else if (appliedTypeIdRef.current === typeId && !appliedSupportRef.current) {
+        appliedSupportRef.current = support;
+        setAppliedSupport(support);
+      }
     };
 
     const cached = supportCacheRef.current.get(typeId);
     if (cached) {
-      reconcilePeriodType(cached);
+      applyResolvedSupport(cached);
       setSupportBusy(false);
       return;
     }
 
     const controller = new AbortController();
     setSupportBusy(true);
+    setSupportError("");
 
     kpiReportApi
       .getPeriodsSupport(typeId, controller.signal)
       .then((support) => {
         if (controller.signal.aborted) return;
         supportCacheRef.current.set(typeId, support);
-        reconcilePeriodType(support);
+        applyResolvedSupport(support);
       })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
+        const message = requestMessage(cause, "Không tải được loại kỳ hỗ trợ cho biểu mẫu này.");
+        pendingResetApplyRef.current = null;
         setDraftSupport(null);
-        notify("error", requestMessage(cause, "Không tải được loại kỳ hỗ trợ cho biểu mẫu này."));
+        setDraftFilters((prev) =>
+          prev.periodType || prev.fromValue || prev.toValue
+            ? { ...prev, periodType: "", fromValue: "", toValue: "" }
+            : prev,
+        );
+        setSupportError(message);
+        notify("error", message);
       })
       .finally(() => {
         if (!controller.signal.aborted) setSupportBusy(false);
       });
 
     return () => controller.abort();
-  }, [initialized, draftFilters.evaluationTypeId]);
+  }, [initialized, draftFilters.evaluationTypeId, supportRetryKey]);
 
   // 3. Load departments whenever selected company changes
   useEffect(() => {
@@ -246,10 +287,17 @@ export function HrKpiReports() {
   }, [draftFilters.companyId]);
 
   // 4. Fetch paginated KPI report whenever applied filters, page, pageSize, or revision change
-  const appliedPayload = useMemo(
-    () => buildKpiReportPayload(appliedFilters, appliedSupport, page, pageSize),
-    [appliedFilters, appliedSupport, page, pageSize],
+  const appliedFilterPayload = useMemo(
+    () => buildKpiReportFiltersPayload(appliedFilters, appliedSupport),
+    [appliedFilters, appliedSupport],
   );
+  const appliedPayload = useMemo(
+    () => ({ ...appliedFilterPayload, IsExportAll: false, Page: page, PageSize: pageSize }),
+    [appliedFilterPayload, page, pageSize],
+  );
+
+  const blockedSupportError = !appliedSupport ? supportError : "";
+  const awaitingSupport = Boolean(appliedFilters.evaluationTypeId && !appliedSupport && !blockedSupportError);
 
   useEffect(() => {
     if (!initialized) return;
@@ -257,6 +305,20 @@ export function HrKpiReports() {
       setReport({ total: 0, page: 1, pageSize, items: [] });
       setLoading(false);
       setError("");
+      return;
+    }
+
+    if (blockedSupportError) {
+      setReport(null);
+      setError(blockedSupportError);
+      setLoading(false);
+      return;
+    }
+
+    if (awaitingSupport) {
+      setReport(null);
+      setError("");
+      setLoading(true);
       return;
     }
 
@@ -277,6 +339,7 @@ export function HrKpiReports() {
       })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
+        setReport(null);
         setError(requestMessage(cause, "Chưa tải được dữ liệu báo cáo KPI. Vui lòng thử lại."));
       })
       .finally(() => {
@@ -284,12 +347,20 @@ export function HrKpiReports() {
       });
 
     return () => controller.abort();
-  }, [initialized, appliedFilters.evaluationTypeId, appliedPayload, page, pageSize, revision]);
+  }, [
+    initialized,
+    appliedFilters.evaluationTypeId,
+    blockedSupportError,
+    awaitingSupport,
+    appliedPayload,
+    page,
+    pageSize,
+    revision,
+  ]);
 
   useEffect(
     () => () => {
       exportController.current?.abort();
-      resetController.current?.abort();
     },
     [],
   );
@@ -420,7 +491,7 @@ export function HrKpiReports() {
   // Handlers
   function handleApplyFilters(event: FormEvent) {
     event.preventDefault();
-    resetController.current?.abort();
+    pendingResetApplyRef.current = null;
     if (!draftFilters.evaluationTypeId) {
       notify("warning", "Vui lòng chọn loại đánh giá trước khi lọc báo cáo.");
       return;
@@ -429,7 +500,12 @@ export function HrKpiReports() {
       notify("warning", "Khoảng thời gian chưa hợp lệ: mốc 'Từ' phải nhỏ hơn hoặc bằng mốc 'Đến'.");
       return;
     }
-    if (supportBusy) return;
+    if (supportBusy || !draftSupport) {
+      if (!supportBusy && supportError) {
+        notify("warning", supportError);
+      }
+      return;
+    }
     const normalized: KpiReportFilters = { ...draftFilters, keyword: draftFilters.keyword.trim() };
     setDraftFilters(normalized);
     setAppliedFilters(normalized);
@@ -439,16 +515,16 @@ export function HrKpiReports() {
   }
 
   function handleResetFilters() {
-    resetController.current?.abort();
     const baseTypeId = defaultTypeIdRef.current || types[0]?.id || "";
     const nextFilters: KpiReportFilters = {
       ...EMPTY_REPORT_FILTERS,
       evaluationTypeId: baseTypeId,
     };
-    setDraftFilters(nextFilters);
-    setDepartments([]);
 
     if (!baseTypeId) {
+      pendingResetApplyRef.current = null;
+      setDraftFilters(nextFilters);
+      setDepartments([]);
       setDraftSupport(null);
       setAppliedSupport(null);
       setAppliedFilters(nextFilters);
@@ -457,8 +533,13 @@ export function HrKpiReports() {
     }
 
     const cached = supportCacheRef.current.get(baseTypeId);
-    if (cached || baseTypeId === draftFilters.evaluationTypeId) {
+    const sameTypeReady =
+      baseTypeId === draftFilters.evaluationTypeId && draftSupport !== null && !supportBusy;
+    if (cached || sameTypeReady) {
+      pendingResetApplyRef.current = null;
       const nextSupport = cached ?? draftSupport;
+      setDraftFilters(nextFilters);
+      setDepartments([]);
       setDraftSupport(nextSupport);
       setAppliedSupport(nextSupport);
       setAppliedFilters(nextFilters);
@@ -467,35 +548,27 @@ export function HrKpiReports() {
       return;
     }
 
-    const controller = new AbortController();
-    resetController.current = controller;
-    kpiReportApi
-      .getPeriodsSupport(baseTypeId, controller.signal)
-      .then((support) => {
-        if (controller.signal.aborted) return;
-        supportCacheRef.current.set(baseTypeId, support);
-        setDraftSupport(support);
-        setAppliedSupport(support);
-        setAppliedFilters(nextFilters);
-        setPage(1);
-        setRevision((v) => v + 1);
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setAppliedFilters(nextFilters);
-        setPage(1);
-      });
+    pendingResetApplyRef.current = nextFilters;
+    const sameType = baseTypeId === draftFilters.evaluationTypeId;
+    setDraftFilters(nextFilters);
+    setDepartments([]);
+    if (sameType) {
+      setSupportRetryKey((v) => v + 1);
+    }
   }
 
   function handleRefresh() {
     if (lookupError || types.length === 0) {
       setLookupRevision((v) => v + 1);
     }
+    if (draftFilters.evaluationTypeId && (!draftSupport || !appliedSupport || supportError)) {
+      setSupportRetryKey((v) => v + 1);
+    }
     setRevision((v) => v + 1);
   }
 
   async function handleExportExcel() {
-    if (!total || exportController.current) return;
+    if (error || !total || exportController.current) return;
     const controller = new AbortController();
     exportController.current = controller;
     setExportState("loading");
@@ -540,10 +613,10 @@ export function HrKpiReports() {
           <button
             type="button"
             className="hr-reports__btn hr-reports__export"
-            data-ready={Boolean(total && total > 0)}
+            data-ready={Boolean(!error && total && total > 0)}
             data-state={exportState}
             aria-busy={exporting}
-            disabled={loading || !total || exporting}
+            disabled={loading || Boolean(error) || !total || exporting}
             onClick={handleExportExcel}
           >
             <span className="hr-reports__exportGlyph" aria-hidden="true">
@@ -764,7 +837,12 @@ export function HrKpiReports() {
               <button
                 type="button"
                 className="hr-reports__btn hr-reports__btn--sm"
-                disabled={!hasSecondaryFilters && draftFilters.evaluationTypeId === defaultTypeIdRef.current}
+                disabled={
+                  !hasSecondaryFilters &&
+                  !hasAppliedSecondaryFilters &&
+                  draftFilters.evaluationTypeId === defaultTypeIdRef.current &&
+                  appliedFilters.evaluationTypeId === defaultTypeIdRef.current
+                }
                 onClick={handleResetFilters}
               >
                 <ResetIcon aria-hidden="true" />
@@ -773,7 +851,12 @@ export function HrKpiReports() {
               <button
                 type="submit"
                 className="hr-reports__btn hr-reports__btn--sm hr-reports__btn--primary"
-                disabled={invalidRange || supportBusy || !draftFilters.evaluationTypeId}
+                disabled={
+                  invalidRange ||
+                  supportBusy ||
+                  !draftFilters.evaluationTypeId ||
+                  !draftSupport
+                }
               >
                 <MagnifyingGlassIcon aria-hidden="true" />
                 <span>Lọc</span>
@@ -998,12 +1081,15 @@ export function HrKpiReports() {
         />
       </section>
 
-      <KpiReportDetailDialog
-        row={selectedRow}
-        companyFullName={selectedCompanyFullName}
-        scopeSummary={scopeSummary}
-        onClose={() => setSelectedRow(null)}
-      />
+      {selectedRow && (
+        <KpiReportDetailDialog
+          row={selectedRow}
+          filters={appliedFilterPayload}
+          companyFullName={selectedCompanyFullName}
+          scopeSummary={scopeSummary}
+          onClose={() => setSelectedRow(null)}
+        />
+      )}
     </div>
   );
 }

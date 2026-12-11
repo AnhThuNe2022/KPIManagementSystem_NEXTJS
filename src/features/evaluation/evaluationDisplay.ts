@@ -16,25 +16,29 @@ export function formatEvaluationDate(value: string | null, fallback = "—") {
   return dateFormatter.format(date);
 }
 
-const TECHNICAL_ERROR_PATTERN = /SqlTransaction|no longer usable|InternalServerError|Object reference not set|API_ERROR_\d+/i;
+const TECHNICAL_ERROR_PATTERN =
+  /SqlTransaction|no longer usable|InternalServerError|Object reference not set|API_ERROR_\d+|API_OPERATION_FAILED|Backend API request failed|Failed to fetch|NetworkError|Load failed/i;
 
 export function isTechnicalError(message: string) {
   return TECHNICAL_ERROR_PATTERN.test(message);
 }
 
 export function requestMessage(cause: unknown, fallback: string) {
-  if (cause instanceof Error && cause.message === "UNAUTHORIZED") {
-    return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+  if (cause instanceof Error) {
+    const message = cause.message.trim();
+    if (message === "UNAUTHORIZED") {
+      return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+    }
+    if (message === "FORBIDDEN") {
+      return "Bạn chưa có quyền thực hiện thao tác này.";
+    }
+    if (message && !isTechnicalError(message)) {
+      return message;
+    }
   }
-  if (cause instanceof Error && cause.message === "FORBIDDEN") {
-    return "Bạn chưa có quyền thực hiện thao tác này.";
-  }
-  if (cause instanceof Error && isTechnicalError(cause.message)) {
-    return isTechnicalError(fallback)
-      ? "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại."
-      : fallback;
-  }
-  return fallback;
+  return isTechnicalError(fallback)
+    ? "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại."
+    : fallback;
 }
 
 export function companyOptions(rows: CompanyDto[]): EvaluationFilterOption[] {

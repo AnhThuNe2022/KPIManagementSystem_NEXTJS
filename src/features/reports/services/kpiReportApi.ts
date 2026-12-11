@@ -4,7 +4,9 @@ import { departmentApi } from "@/features/department/services/departmentApi";
 import { evaluationLookupApi } from "@/features/evaluation/services/evaluationLookupApi";
 import type { JobPosition } from "@/features/user/types";
 import type {
+  KpiReportDetail,
   KpiReportExportPayload,
+  KpiReportFilterPayload,
   KpiReportRequest,
   KpiReportResponse,
   PeriodSupportDto,
@@ -52,6 +54,19 @@ export const kpiReportApi = {
       pageSize: Number(data?.pageSize ?? body.PageSize),
       items: Array.isArray(data?.items) ? data.items : [],
     };
+  },
+
+  async getDetail(userId: string, filters: KpiReportFilterPayload, signal?: AbortSignal) {
+    const query = new URLSearchParams({ userId });
+    const detail = await request<KpiReportDetail>("/kpi/kpi-report-detail?" + query, {
+      method: "POST",
+      body: JSON.stringify(filters),
+      signal,
+    });
+    if (!Array.isArray(detail?.periods) || !Array.isArray(detail.scores)) {
+      throw new Error("Invalid KPI report details");
+    }
+    return detail;
   },
 
   async exportExcel(filter: KpiReportRequest, signal?: AbortSignal): Promise<number> {
