@@ -91,6 +91,46 @@ export function ConfirmDialog({
   );
 }
 
+function ResponsiveDialogHeader({
+  title,
+  subtitle,
+  headerEndContent,
+  onOpenChange,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  headerEndContent?: ReactNode;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const responsiveSubtitle =
+    subtitle || headerEndContent ? (
+      <>
+        {subtitle ? <span>{subtitle}</span> : null}
+        {headerEndContent ? (
+          <span className="mt-2 flex flex-wrap items-center gap-2 sm:hidden">
+            {headerEndContent}
+          </span>
+        ) : null}
+      </>
+    ) : undefined;
+
+  return (
+    <div className="shrink-0">
+      <DialogHeader
+        title={title}
+        subtitle={responsiveSubtitle}
+        endContent={
+          headerEndContent ? (
+            <span className="hidden sm:inline-flex">{headerEndContent}</span>
+          ) : undefined
+        }
+        onOpenChange={onOpenChange}
+        hasDivider
+      />
+    </div>
+  );
+}
+
 export function DetailDialog({
   isOpen,
   onOpenChange,
@@ -99,6 +139,7 @@ export function DetailDialog({
   headerEndContent,
   footer,
   width = 640,
+  bodyScrollable = true,
   children,
 }: {
   isOpen: boolean;
@@ -108,25 +149,29 @@ export function DetailDialog({
   headerEndContent?: ReactNode;
   footer?: ReactNode;
   width?: number | string;
+  bodyScrollable?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose="info" width={width} maxHeight="85dvh">
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
-        <div className="shrink-0">
-          <DialogHeader
-            title={title}
-            subtitle={subtitle}
-            endContent={headerEndContent}
-            onOpenChange={onOpenChange}
-            hasDivider
-          />
-        </div>
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain -mr-1 pr-1">
+    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose="info" width={width} maxHeight="88dvh">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 sm:gap-4 overflow-hidden">
+        <ResponsiveDialogHeader
+          title={title}
+          subtitle={subtitle}
+          headerEndContent={headerEndContent}
+          onOpenChange={onOpenChange}
+        />
+        <div
+          className={
+            bodyScrollable
+              ? "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain -mr-1 pr-1"
+              : "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+          }
+        >
           {children}
         </div>
         {footer ? (
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border pt-3 sm:pt-4">
             {footer}
           </div>
         ) : null}
@@ -205,21 +250,18 @@ export function FormDialog({
           }}
           className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
         >
-          <div className="shrink-0">
-            <DialogHeader
-              title={title}
-              subtitle={subtitle}
-              endContent={headerEndContent}
-              onOpenChange={handleRequestClose}
-              hasDivider
-            />
-          </div>
+          <ResponsiveDialogHeader
+            title={title}
+            subtitle={subtitle}
+            headerEndContent={headerEndContent}
+            onOpenChange={handleRequestClose}
+          />
           <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain -mr-1 pr-1">
             {children}
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-            <div>{extraFooter}</div>
-            <div className="flex items-center gap-2">
+            <div className="min-w-0">{extraFooter}</div>
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               <AppButton
                 label={cancelLabel}
                 variant="secondary"

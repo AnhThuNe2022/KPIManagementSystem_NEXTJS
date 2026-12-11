@@ -19,7 +19,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <span className="ds-auth-halo absolute -right-20 bottom-[9%] h-[180px] w-[180px] rounded-full sm:h-[218px] sm:w-[218px]" />
       </div>
 
-      {/* Executive Top Header */}
+      {/* Nội dung Auth giữ nguyên tỷ lệ gốc, tự thu phóng gọn theo chiều cao màn hình laptop */}
+      <div className="ds-auth-shell flex flex-1 flex-col">
+        {/* Executive Top Header */}
       <header className="mx-auto flex min-h-[84px] w-full max-w-[1360px] items-center gap-4 sm:min-h-[100px] sm:gap-5">
         <a
           href="https://deoca.vn/"
@@ -187,6 +189,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </span>
         </span>
       </footer>
+      </div>
     </main>
   );
 }

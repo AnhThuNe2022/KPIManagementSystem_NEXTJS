@@ -17,6 +17,7 @@ export type FilterTabTone = "blue" | "orange" | "green" | "neutral";
 export interface StatusFilterTabItem {
   value: string;
   label: string;
+  title?: string;
   count?: number;
   icon?: ReactNode;
   tone?: FilterTabTone;
@@ -36,21 +37,23 @@ export function AppTabs({
   hasDivider?: boolean;
 }) {
   return (
-    <TabList value={value} onChange={onChange} size={size} hasDivider={hasDivider}>
-      {items.map((item) => (
-        <Tab
-          key={item.value}
-          value={item.value}
-          label={item.label}
-          icon={item.icon}
-          endContent={
-            typeof item.count === "number" ? (
-              <Badge variant={value === item.value ? "blue" : "neutral"} label={item.count} />
-            ) : undefined
-          }
-        />
-      ))}
-    </TabList>
+    <div className="min-w-0 max-w-full overflow-x-auto">
+      <TabList value={value} onChange={onChange} size={size} hasDivider={hasDivider}>
+        {items.map((item) => (
+          <Tab
+            key={item.value}
+            value={item.value}
+            label={item.label}
+            icon={item.icon}
+            endContent={
+              typeof item.count === "number" ? (
+                <Badge variant={value === item.value ? "blue" : "neutral"} label={item.count} />
+              ) : undefined
+            }
+          />
+        ))}
+      </TabList>
+    </div>
   );
 }
 
@@ -102,6 +105,7 @@ export function StatusFilterTabs({
             type="button"
             role="tab"
             aria-selected={isSelected}
+            title={item.title}
             tabIndex={isSelected ? 0 : -1}
             data-tone={item.tone ?? "blue"}
             className="ds-filter-tab"

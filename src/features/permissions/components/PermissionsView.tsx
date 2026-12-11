@@ -525,13 +525,6 @@ export function PermissionsView() {
           ? { ...prev, [countField]: Math.max(0, (prev[countField] ?? 0) + delta) }
           : prev,
       );
-      setCatalogItems((prev) =>
-        prev.map((perm) =>
-          String(perm.id) === permParam
-            ? { ...perm, [countField]: Math.max(0, (perm[countField] ?? 0) + delta) }
-            : perm,
-        ),
-      );
       const targetName = item.userName || item.name || String(item.id);
       showToast(
         "success",
@@ -710,13 +703,6 @@ export function PermissionsView() {
                                 {perm.name}
                               </div>
                               <div className="ds-perm-itemCode truncate">{perm.code}</div>
-                              <div className="ds-perm-itemMeta">
-                                <span>Màn hình: {perm.menuCount ?? 0}</span>
-                                <span>·</span>
-                                <span>Vai trò: {perm.roleCount ?? 0}</span>
-                                <span>·</span>
-                                <span>User: {perm.userCount ?? 0}</span>
-                              </div>
                             </div>
                             <span
                               className="ds-perm-itemDot"
@@ -838,7 +824,7 @@ export function PermissionsView() {
           ) : (
             <>
               {/* Phần đầu ngữ cảnh quyền đang mở */}
-              <div className="ds-perm-context px-5 py-3.5">
+              <div className="ds-perm-context px-3.5 py-3 sm:px-5 sm:py-3.5">
                 <div className="ds-perm-backBtn">
                   <AppButton
                     label="Thư viện quyền"
@@ -879,7 +865,7 @@ export function PermissionsView() {
                   ) : null}
                 </div>
 
-                <h2 className="mt-2 truncate pr-10 text-lg font-extrabold leading-tight tracking-[-0.02em] text-primary sm:text-xl">
+                <h2 className="mt-2 break-words text-lg font-extrabold leading-tight tracking-[-0.02em] text-primary sm:truncate sm:pr-10 sm:text-xl">
                   {isCreating
                     ? "Thiết lập quyền mới"
                     : selectedDetail?.name || `Quyền #${selectedParam}`}
@@ -893,7 +879,7 @@ export function PermissionsView() {
               </div>
 
               {/* Thanh 4 Tab chia đều kiểu Segmented trượt + vạch đỏ thương hiệu Đèo Cả */}
-              <div className="ds-perm-tabSticky px-5 pb-2.5">
+              <div className="ds-perm-tabSticky px-3.5 pb-2.5 sm:px-5">
                 <div
                   className="ds-perm-tabs"
                   role="tablist"
@@ -947,7 +933,7 @@ export function PermissionsView() {
               </div>
 
               {/* Nội dung theo từng Tab */}
-              <div className="ds-perm-panelBody gap-3 px-5 pb-4">
+              <div className="ds-perm-panelBody gap-3 px-3.5 pb-4 sm:px-5">
                 {activeTab === "detail" || isCreating ? (
                   detailLoading ? (
                     <LoadingOverlay label="Đang tải chi tiết quyền..." />
@@ -1048,8 +1034,8 @@ export function PermissionsView() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-                        <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border pt-4">
+                        <div className="flex flex-wrap items-center gap-2.5">
                           {selectedDetail ? (
                             <AppButton
                               label="Xóa quyền"
@@ -1101,8 +1087,8 @@ export function PermissionsView() {
                 ) : (
                   <div className="ds-fade-in flex flex-col gap-3.5">
                     {/* Thanh tiêu đề + hướng dẫn lưu tức thì */}
-                    <div className="flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="min-w-0 flex-1">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                      <div className="min-w-0 sm:flex-1 sm:basis-[260px]">
                         <h3 className="text-[15px] font-bold text-primary">
                           {activeTab === "menus"
                             ? "Màn hình được phép truy cập"
@@ -1179,7 +1165,7 @@ export function PermissionsView() {
                       />
                     ) : (
                       <>
-                        <div className="flex items-center justify-between border-b border-border pb-2 text-xs text-secondary">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2 text-xs text-secondary">
                           <span>
                             {activeTab === "users" ? (
                               <>

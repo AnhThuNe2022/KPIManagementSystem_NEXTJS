@@ -105,15 +105,17 @@ export function KpiEvaluationShell({
 
       {showEmployeeHeader ? <KpiEmployeeHeader evaluation={evaluation} /> : null}
 
-      <section className="ds-eval-card p-5 sm:p-7">
+      <section className="ds-eval-card p-4 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 basis-[240px]">
             <span className="text-sm font-semibold text-accent">{eyebrow}</span>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-primary">{title}</h1>
-            {subtitle ? <p className="mt-2 text-sm text-secondary">{subtitle}</p> : null}
+            <h1 className="mt-2 break-words text-xl font-bold tracking-tight text-primary sm:text-2xl">
+              {title}
+            </h1>
+            {subtitle ? <p className="mt-2 break-words text-sm text-secondary">{subtitle}</p> : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             {evaluation.status ? <EvaluationStatusBadge status={evaluation.status} /> : null}
             <AppButton
               label={showTimeline ? "Ẩn tiến trình" : "Hiện tiến trình"}

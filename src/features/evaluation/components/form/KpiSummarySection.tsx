@@ -40,24 +40,24 @@ export function KpiSummarySection({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
       <div
         role="table"
         aria-label="Bảng quy đổi hệ số hoàn thành"
-        className="min-w-[620px] text-sm"
+        className="text-xs sm:text-sm"
       >
         <div role="rowgroup">
           <div
             role="row"
             className="ds-eval-matrix-head grid grid-cols-3 border-b border-border text-center font-semibold text-primary"
           >
-            <div role="columnheader" className="px-3 py-3">
+            <div role="columnheader" className="px-2 py-2.5 sm:px-3 sm:py-3">
               Điểm đánh giá
             </div>
-            <div role="columnheader" className="px-3 py-3">
+            <div role="columnheader" className="px-2 py-2.5 sm:px-3 sm:py-3">
               Hệ số hoàn thành
             </div>
-            <div role="columnheader" className="px-3 py-3">
+            <div role="columnheader" className="px-2 py-2.5 sm:px-3 sm:py-3">
               KQ đánh giá
             </div>
           </div>
@@ -71,14 +71,18 @@ export function KpiSummarySection({
                   key={`${rule.priority}-${idx}`}
                   className="grid grid-cols-2 items-center"
                 >
-                  <div className="px-3 py-2 text-primary">{rule.scoreRangeText}</div>
-                  <div className="px-3 py-2 text-center text-primary">{rule.resultText}</div>
+                  <div className="min-w-0 break-words px-2 py-2 text-primary sm:px-3">
+                    {rule.scoreRangeText}
+                  </div>
+                  <div className="min-w-0 break-words px-2 py-2 text-center text-primary sm:px-3">
+                    {rule.resultText}
+                  </div>
                 </div>
               ))}
             </div>
             <div
               role="cell"
-              className="flex items-center justify-center border-l border-border px-3 py-2 text-center font-bold text-primary"
+              className="flex items-center justify-center break-words border-l border-border px-2 py-2 text-center font-bold text-primary sm:px-3"
             >
               {matchedRule?.resultText || "—"}
             </div>
@@ -86,7 +90,7 @@ export function KpiSummarySection({
         </div>
       </div>
 
-      <p className="ds-eval-matrix-head border-t border-border px-3 py-3 text-right text-sm font-semibold text-primary">
+      <p className="ds-eval-matrix-head border-t border-border px-3 py-2.5 text-right text-xs font-semibold text-primary sm:py-3 sm:text-sm">
         Tổng điểm đánh giá:{" "}
         <span className="tabular-nums">{evalNumberFmt.format(score)}</span>
       </p>

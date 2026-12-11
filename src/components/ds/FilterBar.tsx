@@ -84,12 +84,12 @@ export function FilterBar({
       className="ds-filter-bar flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3"
     >
       <div className="ds-filter-bar-row flex flex-wrap items-end gap-2.5">
-        <div className="ds-filter-bar-controls flex min-w-0 flex-1 flex-wrap items-end gap-2.5">
+        <div className="ds-filter-bar-controls flex w-full min-w-0 flex-col gap-2.5 sm:w-auto sm:flex-[1_1_300px] sm:flex-row sm:flex-wrap sm:items-end">
           {primaryControls}
         </div>
 
         {hasActions ? (
-          <div className="ds-filter-bar-actions ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+          <div className="ds-filter-bar-actions ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-1.5 sm:w-auto">
             {advancedControls ? (
               <AppButton
                 label="Lọc thêm"

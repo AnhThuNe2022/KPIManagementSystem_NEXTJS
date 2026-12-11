@@ -38,6 +38,33 @@ function clampActualInputBlur(
   if (clamped !== value) onUpdate(clamped);
 }
 
+function KpiActualNumberInput({
+  value,
+  invalid,
+  ariaLabel,
+  onUpdate,
+}: {
+  value: number | null | undefined;
+  invalid: boolean;
+  ariaLabel: string;
+  onUpdate: (value: number | null) => void;
+}) {
+  return (
+    <input
+      type="number"
+      min={1}
+      max={100}
+      step="any"
+      value={value ?? ""}
+      aria-invalid={invalid || undefined}
+      onChange={(e) => applyActualInputChange(e.target.value, onUpdate)}
+      onBlur={() => clampActualInputBlur(value, onUpdate)}
+      aria-label={ariaLabel}
+      className={`ds-eval-input text-right tabular-nums ${invalid ? "ds-eval-invalid" : ""}`}
+    />
+  );
+}
+
 export function KpiWorkSection({
   evaluation,
   reloadKey = 0,
@@ -130,9 +157,193 @@ export function KpiWorkSection({
       ? `minmax(260px, 1fr) 112px 112px repeat(${managerColumnCount}, minmax(120px, 136px))`
       : `minmax(260px, 1fr) 112px 112px`;
 
+  const minTableWidth = 484 + managerColumnCount * 124;
+
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-      <div role="table" aria-label="Bảng đánh giá tiêu chí KPI" className="min-w-[560px] text-sm">
+    <>
+      {/* Mobile stacked layout — không cần kéo ngang */}
+      <div className="overflow-hidden rounded-xl border border-border bg-surface md:hidden">
+        {blocks.map((block, blockIndex) => {
+          const managers = block.managers ?? [];
+
+          return (
+            <div
+              key={`m-${block.groupKey || `${block.kpiGroupName}-${blockIndex}`}`}
+              className={blockIndex > 0 ? "border-t border-border" : undefined}
+            >
+              <div className="ds-eval-group-row flex items-center justify-between gap-2 px-3 py-2.5 text-sm">
+                <span className="min-w-0 flex-1 break-words font-bold text-primary">
+                  {block.kpiGroupName}
+                </span>
+                <span className="shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-xs font-bold tabular-nums text-primary">
+                  {evalNumberFmt.format(Number(block.groupWeight ?? 0))}%
+                </span>
+              </div>
+
+              {(block.rows ?? []).map((row, rIdx) => {
+                const rowItems = (row.items ?? [])
+                  .map(resolveItem)
+                  .filter((i): i is KPIEvaluationItemDto => Boolean(i));
+                const first = rowItems[0];
+                if (!first) return null;
+                const employeeItem = resolveItem(row.myself);
+                const canEditEmployee =
+                  Boolean(employeeItem) &&
+                  editable &&
+                  mode === "self" &&
+                  employeeItem?.isRoleEditMyself === true;
+                const employeeInvalid = employeeItem
+                  ? invalidSet.has(`item:${employeeItem.id}`)
+                  : false;
+
+                return (
+                  <div
+                    key={`m-${block.groupKey}-${rIdx}-${first.id}`}
+                    className="space-y-2.5 border-t border-border px-3 py-3 text-sm"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-medium leading-snug text-primary">
+                          {row.title}
+                        </p>
+                        {first.evaluationGuide?.trim() ? (
+                          <p className="mt-1 whitespace-pre-wrap break-words text-xs text-secondary">
+                            {first.evaluationGuide.trim()}
+                          </p>
+                        ) : null}
+                      </div>
+                      <span className="shrink-0 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-secondary">
+                        {first.weight == null
+                          ? "—"
+                          : `${evalNumberFmt.format(Number(first.weight))}%`}
+                      </span>
+                    </div>
+
+                    <div
+                      className={
+                        managers.length > 0
+                          ? "grid grid-cols-2 gap-2"
+                          : "flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-2.5 py-2"
+                      }
+                    >
+                      {/* NLĐ score */}
+                      <div
+                        tabIndex={employeeInvalid ? -1 : undefined}
+                        className={
+                          managers.length > 0
+                            ? `flex min-w-0 flex-col gap-1 rounded-lg border border-border p-2 ${
+                                employeeInvalid ? "ds-eval-cell-invalid" : ""
+                              }`
+                            : `flex w-full items-center justify-between gap-3 ${
+                                employeeInvalid ? "ds-eval-cell-invalid rounded-md p-1" : ""
+                              }`
+                        }
+                      >
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-secondary">
+                          NLĐ
+                        </span>
+                        <div className={managers.length > 0 ? "w-full" : "w-28 shrink-0"}>
+                          {canEditEmployee && employeeItem ? (
+                            <KpiActualNumberInput
+                              value={employeeItem.actualValue}
+                              invalid={employeeInvalid}
+                              ariaLabel={`Thực tế nhân viên: ${employeeItem.kpiIndicatorName ?? row.title}`}
+                              onUpdate={(value) => onUpdateItem(employeeItem.id, value)}
+                            />
+                          ) : (
+                            <div className="text-right font-semibold tabular-nums text-primary">
+                              {employeeItem?.actualValue != null
+                                ? evalNumberFmt.format(employeeItem.actualValue)
+                                : "—"}
+                            </div>
+                          )}
+                        </div>
+                        {employeeInvalid ? (
+                          <span className="text-xs text-error">Vui lòng nhập điểm.</span>
+                        ) : null}
+                      </div>
+
+                      {/* Manager scores */}
+                      {managers.map((mgr, mIdx) => {
+                        const managerItem = rowItems.find(
+                          (item) => item.userOrganizationId === mgr.userOrganizationId,
+                        );
+                        const canEditMgr =
+                          Boolean(managerItem) &&
+                          editable &&
+                          mode === "manager" &&
+                          managerItem?.isRoleEdit === true;
+                        const mgrInvalid = managerItem
+                          ? invalidSet.has(`manager-item:${managerItem.id}`)
+                          : false;
+
+                        return (
+                          <div
+                            key={`m-mgr-${mgr.userOrganizationId ?? mIdx}-${mIdx}`}
+                            tabIndex={mgrInvalid ? -1 : undefined}
+                            className={`flex min-w-0 flex-col gap-1 rounded-lg border border-border p-2 ${
+                              mgrInvalid ? "ds-eval-cell-invalid" : ""
+                            }`}
+                          >
+                            <span
+                              className="truncate text-[11px] font-semibold text-accent"
+                              title={mgr.name || undefined}
+                            >
+                              {mgr.name || "Quản lý"}
+                            </span>
+                            {canEditMgr && managerItem ? (
+                              <KpiActualNumberInput
+                                value={managerItem.managerActualValue}
+                                invalid={mgrInvalid}
+                                ariaLabel={`Giá trị ${mgr.name || "quản lý"}: ${row.title}`}
+                                onUpdate={(value) => onUpdateManagerItem(managerItem.id, value)}
+                              />
+                            ) : (
+                              <div className="text-right font-semibold tabular-nums text-primary">
+                                {managerItem?.managerActualValue != null
+                                  ? evalNumberFmt.format(managerItem.managerActualValue)
+                                  : "—"}
+                              </div>
+                            )}
+                            {mgrInvalid ? (
+                              <span className="text-xs text-error">Vui lòng nhập điểm.</span>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+
+        <div className="ds-eval-total-row flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm">
+          <span className="text-primary">Tổng điểm</span>
+          <div className="flex flex-wrap items-center gap-3 tabular-nums">
+            <span className="text-primary">
+              <span className="text-xs font-medium text-secondary">NLĐ: </span>
+              {evalNumberFmt.format(employeeTotalScore)}
+            </span>
+            {managerColumnCount > 0 ? (
+              <span className="text-accent">
+                <span className="text-xs font-medium text-secondary">QL: </span>
+                {evalNumberFmt.format(managerTotalScore)}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop matrix table */}
+      <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
+        <div
+          role="table"
+          aria-label="Bảng đánh giá tiêu chí KPI"
+          className="text-sm"
+          style={{ minWidth: `${Math.max(560, minTableWidth)}px` }}
+        >
         {/* Header */}
         <div role="rowgroup">
           <div
@@ -259,27 +470,11 @@ export function KpiWorkSection({
                         }`}
                       >
                         {canEditEmployee && employeeItem ? (
-                          <input
-                            type="number"
-                            min={1}
-                            max={100}
-                            step="any"
-                            value={employeeItem.actualValue ?? ""}
-                            aria-invalid={employeeInvalid || undefined}
-                            onChange={(e) =>
-                              applyActualInputChange(e.target.value, (value) =>
-                                onUpdateItem(employeeItem.id, value),
-                              )
-                            }
-                            onBlur={() =>
-                              clampActualInputBlur(employeeItem.actualValue, (value) =>
-                                onUpdateItem(employeeItem.id, value),
-                              )
-                            }
-                            aria-label={`Thực tế nhân viên: ${employeeItem.kpiIndicatorName ?? row.title}`}
-                            className={`ds-eval-input text-right tabular-nums ${
-                              employeeInvalid ? "ds-eval-invalid" : ""
-                            }`}
+                          <KpiActualNumberInput
+                            value={employeeItem.actualValue}
+                            invalid={employeeInvalid}
+                            ariaLabel={`Thực tế nhân viên: ${employeeItem.kpiIndicatorName ?? row.title}`}
+                            onUpdate={(value) => onUpdateItem(employeeItem.id, value)}
                           />
                         ) : (
                           <span className="text-primary">
@@ -319,27 +514,11 @@ export function KpiWorkSection({
                             }`}
                           >
                             {canEditMgr && managerItem ? (
-                              <input
-                                type="number"
-                                min={1}
-                                max={100}
-                                step="any"
-                                value={managerItem.managerActualValue ?? ""}
-                                aria-invalid={mgrInvalid || undefined}
-                                onChange={(e) =>
-                                  applyActualInputChange(e.target.value, (value) =>
-                                    onUpdateManagerItem(managerItem.id, value),
-                                  )
-                                }
-                                onBlur={() =>
-                                  clampActualInputBlur(managerItem.managerActualValue, (value) =>
-                                    onUpdateManagerItem(managerItem.id, value),
-                                  )
-                                }
-                                aria-label={`Giá trị ${mgr.name || "quản lý"}: ${row.title}`}
-                                className={`ds-eval-input text-right tabular-nums ${
-                                  mgrInvalid ? "ds-eval-invalid" : ""
-                                }`}
+                              <KpiActualNumberInput
+                                value={managerItem.managerActualValue}
+                                invalid={mgrInvalid}
+                                ariaLabel={`Giá trị ${mgr.name || "quản lý"}: ${row.title}`}
+                                onUpdate={(value) => onUpdateManagerItem(managerItem.id, value)}
                               />
                             ) : (
                               <span className="text-primary">
@@ -399,5 +578,6 @@ export function KpiWorkSection({
         </div>
       </div>
     </div>
+    </>
   );
 }

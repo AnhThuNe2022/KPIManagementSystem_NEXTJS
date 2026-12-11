@@ -337,7 +337,7 @@ export function KpiPeriodSelectorView({
         >
           {/* Compact header when expanded; single-line summary bar when collapsed */}
           <div className="ds-eval-filter-header">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="flex w-full min-w-0 items-start gap-3 sm:w-auto sm:flex-1 sm:basis-[260px] sm:items-center">
               <span className="ds-eval-filter-icon" aria-hidden="true">
                 {hasActiveEvaluation && !isFilterExpanded ? (
                   <SlidersHorizontal className="h-4 w-4" />
@@ -361,7 +361,7 @@ export function KpiPeriodSelectorView({
                   </div>
                 </div>
               ) : (
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h1 className="text-base font-bold tracking-tight text-primary sm:text-lg">
                     Chọn kỳ đánh giá
                   </h1>
@@ -372,16 +372,16 @@ export function KpiPeriodSelectorView({
               )}
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {hasActiveEvaluation ? (
-                <>
-                  <AppButton
-                    label="Đánh giá của tôi"
-                    variant="ghost"
-                    size="sm"
-                    icon={<ArrowLeft className="h-4 w-4" />}
-                    href="/my-evaluation"
-                  />
+            {hasActiveEvaluation ? (
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 sm:w-auto sm:shrink-0 sm:justify-end sm:border-t-0 sm:pt-0">
+                <AppButton
+                  label="Đánh giá của tôi"
+                  variant="ghost"
+                  size="sm"
+                  icon={<ArrowLeft className="h-4 w-4" />}
+                  href="/my-evaluation"
+                />
+                <div className="flex items-center gap-2">
                   <AppIconButton
                     label="Sao chép đường dẫn kỳ đánh giá"
                     tooltip="Sao chép liên kết"
@@ -404,9 +404,9 @@ export function KpiPeriodSelectorView({
                     }
                     onClick={handleToggleFilter}
                   />
-                </>
-              ) : null}
-            </div>
+                </div>
+              </div>
+            ) : null}
           </div>
 
           {/* Collapsible 2-above / 2-below step layout */}

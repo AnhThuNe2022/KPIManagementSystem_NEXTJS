@@ -87,7 +87,7 @@ export function ExecutiveHeader({
               className="h-7 w-7 object-contain"
             />
           </span>
-          <span className="dcg-header-brandText flex flex-col min-w-0">
+          <span className="dcg-header-brandText">
             <span className="dcg-header-title truncate">Hệ thống KPI</span>
             <span className="dcg-header-company truncate">ĐÈO CẢ GROUP</span>
           </span>
@@ -143,7 +143,7 @@ export function ExecutiveHeader({
       )}
 
       {/* Right: Workspace Switcher + Recessed Tools Well + Account Pill */}
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <WorkspaceSwitcherButton />
         <div className="dcg-header-tools">
           <NotificationBell triggerClassName="dcg-header-toolBtn" />

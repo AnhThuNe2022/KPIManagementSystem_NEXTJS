@@ -292,12 +292,14 @@ export function EvaluationPeriodEditorDialog({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="ds-section-icon" data-tone="blue" aria-hidden="true">
+        <div className="flex items-start gap-2.5">
+          <span className="ds-section-icon mt-0.5 shrink-0" data-tone="blue" aria-hidden="true">
             <Calendar className="h-4 w-4" />
           </span>
-          <span>{editingId ? "Chỉnh sửa kỳ đánh giá KPI" : "Thêm kỳ đánh giá mới"}</span>
-          <PeriodTypeBadge periodType={draft.periodType} />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span>{editingId ? "Chỉnh sửa kỳ đánh giá KPI" : "Thêm kỳ đánh giá mới"}</span>
+            <PeriodTypeBadge periodType={draft.periodType} />
+          </div>
         </div>
       }
       subtitle={
@@ -473,8 +475,8 @@ export function EvaluationPeriodEditorDialog({
             {/* RIGHT COLUMN: Templates + Active Status */}
             <div className="flex flex-col gap-4">
               <section className="ds-form-section ds-form-section--tinted flex flex-1 flex-col gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2.5 min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 basis-[200px] items-start gap-2.5">
                     <span className="ds-section-icon mt-0.5" data-tone="purple" aria-hidden="true">
                       <FileText className="h-4 w-4" />
                     </span>

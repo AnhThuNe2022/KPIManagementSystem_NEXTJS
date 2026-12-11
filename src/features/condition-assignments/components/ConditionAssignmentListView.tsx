@@ -662,7 +662,7 @@ export function ConditionAssignmentListView() {
                 <Card key={cluster.key} padding={4} elevation="low">
                   <div className="flex flex-col gap-2.5">
                     <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-2.5">
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 basis-[180px]">
                         <UserIdentityCell
                           name={cluster.fullName}
                           subtitle={cluster.systemCodeUser ?? undefined}

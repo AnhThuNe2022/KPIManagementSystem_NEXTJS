@@ -457,7 +457,7 @@ export function MyEvaluationListView() {
                           </div>
                         </div>
 
-                        <div className="flex min-w-0 items-center justify-between gap-2 pl-[54px] @[720px]/list:contents">
+                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pl-[54px] @[720px]/list:contents">
                           <div className="min-w-0 max-w-full">
                             <EvaluationStatusBadge status={row.status} />
                           </div>

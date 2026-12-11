@@ -1133,11 +1133,11 @@ export function EmployeeAdminDialog({
           {tab === "assignments" ? (
             <div className="ds-fade-in ds-form-section flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="ds-section-icon" data-tone="cyan">
+                <div className="flex min-w-0 flex-1 basis-[220px] items-center gap-2.5">
+                  <span className="ds-section-icon shrink-0" data-tone="cyan">
                     <Building2 className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <h4 className="text-sm font-bold text-primary">Danh sách đơn vị công tác</h4>
                     <p className="text-xs text-secondary">
                       Quản trị viên có thể chỉnh sửa đầy đủ Công ty, Phòng ban, Chức danh và Quản

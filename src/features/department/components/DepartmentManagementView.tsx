@@ -546,8 +546,8 @@ export function DepartmentManagementView() {
           return (
             <Card padding={4} elevation="low">
               <div className="flex h-full flex-col justify-between gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 basis-[180px] items-center gap-2.5">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-subtle text-blue-vivid">
                       <DeptIcon className="h-4 w-4" />
                     </span>

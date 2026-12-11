@@ -33,19 +33,19 @@ export function KpiCompletionSection({
   }, 0);
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-      <div role="table" aria-label={section.title} className="min-w-[560px] text-sm">
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div role="table" aria-label={section.title} className="text-sm">
         <div role="rowgroup">
           <div
             role="row"
-            className="ds-eval-matrix-head grid items-center border-b border-border text-xs font-semibold uppercase tracking-wide"
-            style={{ gridTemplateColumns: "minmax(0, 1fr) 176px" }}
+            className="ds-eval-matrix-head ds-eval-completion-grid grid items-center border-b border-border text-xs font-semibold uppercase tracking-wide"
           >
-            <div role="columnheader" className="px-3 py-3 text-left">
+            <div role="columnheader" className="px-3 py-2.5 text-left sm:py-3">
               Tiêu chí
             </div>
-            <div role="columnheader" className="px-3 py-3 text-right">
-              Điểm (tối đa 100)
+            <div role="columnheader" className="px-2.5 py-2.5 text-right sm:px-3 sm:py-3">
+              <span className="sm:hidden">Điểm</span>
+              <span className="hidden sm:inline">Điểm (tối đa 100)</span>
             </div>
           </div>
         </div>
@@ -58,14 +58,16 @@ export function KpiCompletionSection({
               <div
                 key={`${field.id}-${field.key ?? ""}`}
                 role="row"
-                className="grid items-center"
-                style={{ gridTemplateColumns: "minmax(0, 1fr) 176px" }}
+                className="ds-eval-completion-grid grid items-center"
               >
-                <div role="cell" className="px-3 py-3 font-medium text-primary">
+                <div
+                  role="cell"
+                  className="min-w-0 break-words px-3 py-2.5 font-medium text-primary sm:py-3"
+                >
                   {field.label?.trim() || field.key || "Tiêu chí"}
                   {isFieldRequired(field) ? <span className="ml-1 text-error">*</span> : null}
                 </div>
-                <div role="cell" className="px-3 py-2 text-right">
+                <div role="cell" className="min-w-0 px-2 py-2 text-right sm:px-3">
                   <KpiDynamicField
                     field={field}
                     value={formFieldValue(field, evaluation)}
@@ -81,13 +83,12 @@ export function KpiCompletionSection({
           })}
           <div
             role="row"
-            className="ds-eval-total-row grid items-center"
-            style={{ gridTemplateColumns: "minmax(0, 1fr) 176px" }}
+            className="ds-eval-total-row ds-eval-completion-grid grid items-center"
           >
-            <div role="cell" className="px-3 py-3 text-primary">
+            <div role="cell" className="px-3 py-2.5 text-primary sm:py-3">
               Tổng điểm
             </div>
-            <div role="cell" className="px-3 py-3 text-right tabular-nums text-primary">
+            <div role="cell" className="px-2.5 py-2.5 text-right tabular-nums text-primary sm:px-3 sm:py-3">
               {evalNumberFmt.format(completionTotal)}
             </div>
           </div>

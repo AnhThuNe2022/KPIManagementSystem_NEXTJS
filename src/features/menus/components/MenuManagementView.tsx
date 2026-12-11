@@ -506,7 +506,7 @@ export function MenuManagementView() {
           <Card padding={4} elevation="low">
             <form onSubmit={handleSave} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-2.5">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-[220px]">
                   <Heading level={4}>
                     {selectedNode ? `Chỉnh sửa: ${selectedNode.title}` : "Tạo menu mới"}
                   </Heading>
