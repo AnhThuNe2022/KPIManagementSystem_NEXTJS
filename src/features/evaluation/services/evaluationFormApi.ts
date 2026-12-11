@@ -6,6 +6,7 @@ import type {
   EvaluationUiBlockDto,
   FormDefinitionDto,
   GeneralReviewRequest,
+  InitEvaluationStepItem,
   KPIEvaluationDto,
 } from "../types";
 
@@ -26,7 +27,26 @@ function normalizeEvaluation(raw: KPIEvaluationDto | null | undefined): KPIEvalu
 const inFlightGetMy = new Map<number, Promise<KPIEvaluationDto>>();
 
 export const evaluationFormApi = {
-  getMy(templatePeriodId: number, signal?: AbortSignal): Promise<KPIEvaluationDto> {
+  getMy(
+    templatePeriodId: number,
+    signal?: AbortSignal,
+    listSteps?: InitEvaluationStepItem[],
+  ): Promise<KPIEvaluationDto> {
+    if (listSteps && listSteps.length > 0) {
+      return request<ApiResponse<KPIEvaluationDto> | KPIEvaluationDto>("/kpievaluation/my", {
+        method: "POST",
+        body: JSON.stringify({
+          KpiTemplatePeriod: templatePeriodId,
+          StepItem: listSteps.map((step) => ({
+            TemplateLevelId: step.templateLevelId,
+            UserId: step.userId,
+            UserOrganizationId: step.userOrganizationId,
+          })),
+        }),
+        signal,
+      }).then((raw) => normalizeEvaluation(unwrapApiData(raw)));
+    }
+
     let pending = inFlightGetMy.get(templatePeriodId);
     if (!pending) {
       pending = request<ApiResponse<KPIEvaluationDto> | KPIEvaluationDto>("/kpievaluation/my", {

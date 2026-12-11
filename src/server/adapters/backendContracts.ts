@@ -38,6 +38,7 @@ export const BACKEND_PATHS = {
 
   // User Organizations
   userOrgGetPage: "/userorganizations/get-page",
+  userOrgGetPageSearch: "/userorganizations/get-page-search",
   userOrgUpsert: (userId: string) => `/userorganizations/upsert?userId=${encodeURIComponent(userId)}`,
 
   // Evaluations (backend typos "evaualtion" & "Evalaution" isolated strictly here)
@@ -52,6 +53,7 @@ export const BACKEND_PATHS = {
   evaluationByIdAndStep: (id: string, stepId: string) =>
     `/KPIEvaluation/${encodeURIComponent(id)}/${encodeURIComponent(stepId)}`,
   evaluationMy: "/KPIEvaluation/my",
+  evaluationGenerateSteps: "/KPIEvaluation/generate-evaluation-steps",
   evaluationBuildRowEval: "/KPIEvaluation/build-row-eval",
   evaluationGetListStep: "/KPIEvaluation/get-list-step",
   evaluationApprovalFilter: "/KPIEvaluationApproval/filter",
@@ -66,6 +68,9 @@ export const BACKEND_PATHS = {
   kpiReviewByStatus: "/kpi/review-by-status",
   kpiReviewByScoreRank: "/kpi/review-by-score-rank",
   kpiTopEmployeeScore: "/kpi/top-employee-score",
+  kpiStepsByEvaluation: (evaluationId: string) =>
+    `/kpi/by-evaluation/${encodeURIComponent(evaluationId)}`,
+  kpiManageSteps: "/kpi/manage-steps",
   evaluationSendEmailAlert: "/kpievaluation/SendEmailAlert",
 
   // Export File

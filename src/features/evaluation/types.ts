@@ -138,9 +138,73 @@ export interface EvaluationApprover {
 export interface TemplateStatusOption {
   status: number;
   stepStatus?: string | null;
-  id?: string | null;
+  id?: string | number | null;
   name?: string | null;
+  role?: string | number | null;
+  roleName?: string | null;
+  conditionStatus?: string | null;
+  conditionName?: string | null;
+  level?: number | null;
+  isRequired?: boolean | null;
+  isAllUserApproveRequired?: boolean | null;
 }
+
+export interface EvaluationStepAssignmentDto {
+  stepId: number;
+  evaluationId: number;
+  templateLevelId: number;
+  userId: string;
+  userOrganizationId: number | null;
+  fullName: string | null;
+  userName: string | null;
+  systemCode: string | null;
+  status: string | number | null;
+  statusName: string | null;
+  role: string | number | null;
+  roleName: string | null;
+  conditionStatus: string | null;
+  isApprove: boolean;
+  isRequired: boolean;
+}
+
+export interface StepSearchUserOption {
+  userId: string;
+  userOrganizationId: number;
+  fullName: string;
+  userName: string | null;
+  systemCode: string | null;
+  employeeCode: string | null;
+  jobTitle: string | null;
+  companyName: string | null;
+  companyCode: string | null;
+  departmentName: string | null;
+}
+
+export interface ManageStepsAddItem {
+  templateLevelId: number;
+  userId: string;
+  userOrganizationId: number;
+}
+
+export interface ManageStepsUpdateItem {
+  stepId: number;
+  templateLevelId: number;
+  userId: string;
+  userOrganizationId: number;
+}
+
+export interface ManageStepsDeleteItem {
+  stepId: number;
+}
+
+export interface ManageStepsRequest {
+  evaluationId: number;
+  add?: ManageStepsAddItem[];
+  update?: ManageStepsUpdateItem[];
+  delete?: ManageStepsDeleteItem[];
+}
+
+export type InitEvaluationStepItem = ManageStepsAddItem;
 
 export interface EvaluationTemplateDto {
   id: number;

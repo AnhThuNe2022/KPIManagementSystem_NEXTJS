@@ -1,3 +1,7 @@
+export const BACKEND_ERROR_CODES = {
+  KPI_EVALUATION_STEP_REQUIRED: "KPI_EVALUATION_STEP_REQUIRED",
+} as const;
+
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly code: string;
@@ -91,6 +95,24 @@ function extractMessage(payload: unknown): string | null {
   return null;
 }
 
+function extractErrorCode(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const record = payload as Record<string, unknown>;
+  for (const key of ["errorCode", "ErrorCode", "errorcode", "code", "Code"]) {
+    const val = record[key];
+    if (typeof val === "string" && val.trim()) return val.trim();
+  }
+  const nestedError = record.error;
+  if (nestedError && typeof nestedError === "object" && !Array.isArray(nestedError)) {
+    const nested = nestedError as Record<string, unknown>;
+    for (const key of ["errorCode", "ErrorCode", "errorcode", "code", "Code"]) {
+      const val = nested[key];
+      if (typeof val === "string" && val.trim()) return val.trim();
+    }
+  }
+  return null;
+}
+
 export async function request<T = unknown>(
   endpoint: string,
   options: RequestInit = {},
@@ -149,7 +171,7 @@ export async function request<T = unknown>(
     throw new ApiRequestError(
       extractMessage(data) ?? `API_ERROR_${response.status}`,
       response.status,
-      `API_ERROR_${response.status}`,
+      extractErrorCode(data) ?? `API_ERROR_${response.status}`,
       data,
     );
   }
@@ -163,7 +185,7 @@ export async function request<T = unknown>(
     throw new ApiRequestError(
       extractMessage(data) ?? "API_OPERATION_FAILED",
       response.status,
-      "API_OPERATION_FAILED",
+      extractErrorCode(data) ?? "API_OPERATION_FAILED",
       data,
     );
   }

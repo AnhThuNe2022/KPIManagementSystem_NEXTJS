@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Send, Trash2 } from "lucide-react";
-import { AppButton, useAppToast } from "@/components/ds";
-import { getErrorMessage } from "@/lib/http/request";
+import { ArrowLeft, Save, Send, Trash2, UserCog } from "lucide-react";
+import { AppButton, PageFrame, useAppToast } from "@/components/ds";
+import { BACKEND_ERROR_CODES, getErrorMessage } from "@/lib/http/request";
 import { useKpiEvaluationLoader } from "../../hooks/useKpiEvaluationLoader";
 import { evaluationFormApi } from "../../services/evaluationFormApi";
 import {
@@ -14,6 +14,7 @@ import {
 } from "../../types";
 import { validateKpiEvaluation } from "../../utils/kpiFormValidation";
 import { KpiEvaluationForm } from "../form/KpiEvaluationForm";
+import { InitEvaluationStepsDialog } from "./InitEvaluationStepsDialog";
 import {
   KpiEvaluationActionDialog,
   type EvaluationDialogAction,
@@ -46,11 +47,13 @@ export function KpiSelfEvaluationView({
   const {
     evaluation,
     setEvaluation,
+    hydrateEvaluation,
     definitions,
     timeline,
     timelineError,
     loading,
     error,
+    errorCode,
     reloadKey,
     reload,
   } = useKpiEvaluationLoader({
@@ -66,6 +69,18 @@ export function KpiSelfEvaluationView({
   const [savingDraft, setSavingDraft] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const [dialogAction, setDialogAction] = useState<EvaluationDialogAction>(null);
+  const [stepDialogOpen, setStepDialogOpen] = useState(false);
+
+  const isStepRequired =
+    validId && !loading && !evaluation && errorCode === BACKEND_ERROR_CODES.KPI_EVALUATION_STEP_REQUIRED;
+
+  useEffect(() => {
+    if (isStepRequired) {
+      setStepDialogOpen(true);
+    } else {
+      setStepDialogOpen(false);
+    }
+  }, [isStepRequired, periodTemplateId]);
 
   useEffect(() => {
     onDirtyChange?.(false);
@@ -180,6 +195,57 @@ export function KpiSelfEvaluationView({
       setActionBusy(false);
     }
   };
+
+  if (isStepRequired) {
+    const stage = (
+      <>
+        <section
+          className="ds-eval-empty-stage"
+          aria-label="Chọn người đánh giá cho phiếu KPI mới"
+        >
+          <span className="ds-eval-empty-icon" aria-hidden="true">
+            <UserCog className="h-6 w-6" />
+          </span>
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-primary">
+              Cần chọn người đánh giá trước khi khởi tạo phiếu
+            </h2>
+            <p className="max-w-md text-sm text-secondary">
+              {error ||
+                "Kỳ đánh giá này yêu cầu chọn người thực hiện cho từng bước phê duyệt trước khi mở biểu mẫu đánh giá KPI."}
+            </p>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+            <AppButton
+              label="Chọn người đánh giá"
+              variant="primary"
+              icon={<UserCog className="h-4 w-4" />}
+              onClick={() => setStepDialogOpen(true)}
+            />
+            <AppButton
+              label="Chọn lại kỳ đánh giá"
+              variant="secondary"
+              icon={<ArrowLeft className="h-4 w-4" />}
+              href={onRequestChangePeriod ? undefined : "/kpievaluation"}
+              onClick={onRequestChangePeriod}
+            />
+          </div>
+        </section>
+
+        <InitEvaluationStepsDialog
+          isOpen={stepDialogOpen}
+          templatePeriodId={parsedId}
+          onClose={() => setStepDialogOpen(false)}
+          onCreated={(created) => {
+            setStepDialogOpen(false);
+            hydrateEvaluation(created);
+          }}
+        />
+      </>
+    );
+
+    return embedded ? stage : <PageFrame>{stage}</PageFrame>;
+  }
 
   return (
     <KpiEvaluationShell

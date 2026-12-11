@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getErrorMessage, isAbortError } from "@/lib/http/request";
+import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { evaluationFormApi } from "../services/evaluationFormApi";
 import type {
   EvaluationTimelineSummaryDto,
@@ -34,9 +34,11 @@ export function useKpiEvaluationLoader({
   const [timelineError, setTimelineError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const fetchRef = useRef(fetchEvaluation);
+  const hydrateCtrlRef = useRef<AbortController | null>(null);
   useEffect(() => {
     fetchRef.current = fetchEvaluation;
   }, [fetchEvaluation]);
@@ -45,12 +47,60 @@ export function useKpiEvaluationLoader({
     setReloadKey((v) => v + 1);
   }, []);
 
+  const loadAuxData = useCallback(
+    async (evalData: KPIEvaluationDto, signal: AbortSignal) => {
+      const [defResult, timelineResult] = await Promise.allSettled([
+        evaluationFormApi.getDefinition(evalData.id, signal, definitionStepId, isMyEval),
+        evaluationFormApi.getTimeline(evalData.id, signal),
+      ]);
+      if (signal.aborted) return;
+
+      if (defResult.status === "fulfilled") {
+        setDefinitions(defResult.value);
+      } else if (!isAbortError(defResult.reason)) {
+        setError(getErrorMessage(defResult.reason, "Không tải được cấu hình biểu mẫu KPI."));
+      }
+
+      if (timelineResult.status === "fulfilled") {
+        setTimeline(timelineResult.value);
+      } else if (!isAbortError(timelineResult.reason)) {
+        setTimelineError(
+          getErrorMessage(timelineResult.reason, "Không tải được tiến trình phê duyệt."),
+        );
+      }
+    },
+    [definitionStepId, isMyEval],
+  );
+
+  const hydrateEvaluation = useCallback(
+    (evalData: KPIEvaluationDto) => {
+      hydrateCtrlRef.current?.abort();
+      const ctrl = new AbortController();
+      hydrateCtrlRef.current = ctrl;
+
+      setEvaluation(evalData);
+      setDefinitions([]);
+      setTimeline(null);
+      setTimelineError(null);
+      setError("");
+      setErrorCode(null);
+      setLoading(true);
+
+      void loadAuxData(evalData, ctrl.signal).finally(() => {
+        if (!ctrl.signal.aborted) setLoading(false);
+      });
+    },
+    [loadAuxData],
+  );
+
   useEffect(() => {
+    hydrateCtrlRef.current?.abort();
     // Always clear previous evaluation state on route/parameter transitions
     setEvaluation(null);
     setDefinitions([]);
     setTimeline(null);
     setTimelineError(null);
+    setErrorCode(null);
 
     if (!valid) {
       setError(invalidMessage);
@@ -67,34 +117,11 @@ export function useKpiEvaluationLoader({
       .then(async (evalData) => {
         if (controller.signal.aborted) return;
         setEvaluation(evalData);
-
-        const [defResult, timelineResult] = await Promise.allSettled([
-          evaluationFormApi.getDefinition(
-            evalData.id,
-            controller.signal,
-            definitionStepId,
-            isMyEval,
-          ),
-          evaluationFormApi.getTimeline(evalData.id, controller.signal),
-        ]);
-        if (controller.signal.aborted) return;
-
-        if (defResult.status === "fulfilled") {
-          setDefinitions(defResult.value);
-        } else if (!isAbortError(defResult.reason)) {
-          setError(getErrorMessage(defResult.reason, "Không tải được cấu hình biểu mẫu KPI."));
-        }
-
-        if (timelineResult.status === "fulfilled") {
-          setTimeline(timelineResult.value);
-        } else if (!isAbortError(timelineResult.reason)) {
-          setTimelineError(
-            getErrorMessage(timelineResult.reason, "Không tải được tiến trình phê duyệt."),
-          );
-        }
+        await loadAuxData(evalData, controller.signal);
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted && !isAbortError(cause)) {
+          setErrorCode(cause instanceof ApiRequestError ? cause.code : null);
           setError(getErrorMessage(cause, loadErrorMessage));
         }
       })
@@ -102,17 +129,22 @@ export function useKpiEvaluationLoader({
         if (!controller.signal.aborted) setLoading(false);
       });
 
-    return () => controller.abort();
-  }, [definitionStepId, invalidMessage, isMyEval, loadErrorMessage, loadKey, reloadKey, valid]);
+    return () => {
+      controller.abort();
+      hydrateCtrlRef.current?.abort();
+    };
+  }, [invalidMessage, loadAuxData, loadErrorMessage, loadKey, reloadKey, valid]);
 
   return {
     evaluation,
     setEvaluation,
+    hydrateEvaluation,
     definitions,
     timeline,
     timelineError,
     loading,
     error,
+    errorCode,
     reloadKey,
     reload,
   };

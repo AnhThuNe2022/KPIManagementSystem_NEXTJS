@@ -78,6 +78,37 @@ function extractSafeBusinessError(rawBody: string, contentType: string): string 
   return candidate;
 }
 
+const SAFE_ERROR_CODE_RE = /^[A-Z][A-Z0-9_]{1,63}$/;
+
+/** Trích xuất mã lỗi nghiệp vụ an toàn (dạng UPPER_SNAKE_CASE) từ phản hồi JSON của backend. */
+function extractSafeErrorCode(rawBody: string, contentType: string): string | null {
+  const trimmed = rawBody.trim();
+  if (!trimmed || !(contentType.includes("json") || trimmed.startsWith("{"))) return null;
+
+  try {
+    const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+
+    const candidates: Array<Record<string, unknown>> = [parsed];
+    if (parsed.error && typeof parsed.error === "object" && !Array.isArray(parsed.error)) {
+      candidates.push(parsed.error as Record<string, unknown>);
+    }
+
+    for (const obj of candidates) {
+      for (const key of ["errorCode", "ErrorCode", "errorcode", "code", "Code"]) {
+        const val = obj[key];
+        if (typeof val === "string") {
+          const clean = val.trim();
+          if (SAFE_ERROR_CODE_RE.test(clean)) return clean;
+        }
+      }
+    }
+  } catch {
+    // ignore malformed JSON
+  }
+  return null;
+}
+
 /** Gọi API backend rồi chuyển kết quả hoặc lỗi thành NextResponse cho route hiện tại. */
 export async function proxyApiRequest(
   request: Request,
@@ -144,10 +175,12 @@ export async function proxyApiRequest(
           body: error.body.slice(0, 500),
         });
         const safeMessage = extractSafeBusinessError(error.body, error.contentType);
+        const safeErrorCode = extractSafeErrorCode(error.body, error.contentType);
         return NextResponse.json(
           {
             message:
               safeMessage ?? "Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau.",
+            ...(safeErrorCode ? { errorCode: safeErrorCode } : {}),
           },
           { status: error.status },
         );

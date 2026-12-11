@@ -1,0 +1,341 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Check, RefreshCw, UserPlus, Users } from "lucide-react";
+import {
+  AppButton,
+  AppPagination,
+  AppTextInput,
+  FormDialog,
+  InlineErrorBanner,
+  LoadingOverlay,
+  UserIdentityCell,
+} from "@/components/ds";
+import { resolveEvaluationStatus } from "@/design-system/registries";
+import { getErrorMessage, isAbortError } from "@/lib/http/request";
+import { generalHrEvaluationApi } from "../services/generalHrEvaluationApi";
+import type { StepSearchUserOption, TemplateStatusOption } from "../types";
+import {
+  resolveConditionDisplayLabel,
+  resolveConditionTone,
+  resolveLevelStatusKey,
+  resolveRoleDisplayLabel,
+  resolveRoleEnumString,
+  type StepStatusTone,
+} from "../utils/evaluationStepLabels";
+
+export function StepStatusPill({
+  label,
+  tone,
+}: {
+  label: string;
+  tone: StepStatusTone;
+}) {
+  return (
+    <span className="ds-step-badge" data-tone={tone} title={label}>
+      <span className="ds-step-badge-dot" aria-hidden="true" />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+export function StepUserSearchDialog({
+  isOpen,
+  level,
+  existingUserIds,
+  selectionMode = "multiple",
+  onClose,
+  onConfirmAdd,
+}: {
+  isOpen: boolean;
+  level: TemplateStatusOption | null;
+  existingUserIds: Set<string>;
+  selectionMode?: "multiple" | "single";
+  onClose: () => void;
+  onConfirmAdd: (users: StepSearchUserOption[]) => void;
+}) {
+  const [keyword, setKeyword] = useState("");
+  const [debouncedKeyword, setDebouncedKeyword] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize] = useState(15);
+
+  const [results, setResults] = useState<StepSearchUserOption[]>([]);
+  const [total, setTotal] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedMap, setSelectedMap] = useState<Map<string, StepSearchUserOption>>(new Map());
+  const [duplicateNotice, setDuplicateNotice] = useState<string | null>(null);
+
+  const fetchCtrlRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setKeyword("");
+    setDebouncedKeyword("");
+    setPage(1);
+    setResults([]);
+    setTotal(0);
+    setError(null);
+    setSelectedMap(new Map());
+    setDuplicateNotice(null);
+  }, [isOpen, level?.id, level?.status]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = window.setTimeout(() => {
+      setPage(1);
+      setDebouncedKeyword(keyword.trim());
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, keyword]);
+
+  const fetchUsers = useCallback(async () => {
+    if (!isOpen || !level) return;
+    fetchCtrlRef.current?.abort();
+    const ctrl = new AbortController();
+    fetchCtrlRef.current = ctrl;
+
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await generalHrEvaluationApi.searchStepUsers(
+        {
+          page,
+          pageSize,
+          keyword: debouncedKeyword,
+          conditionStatus: level.conditionStatus ?? "",
+          statusCondition: resolveLevelStatusKey(level),
+          roleCondition: resolveRoleEnumString(level.role),
+        },
+        ctrl.signal,
+      );
+      if (ctrl.signal.aborted) return;
+      setResults(res.items);
+      setTotal(res.total);
+    } catch (err) {
+      if (!isAbortError(err) && !ctrl.signal.aborted) {
+        setError(getErrorMessage(err, "Không thể tìm kiếm danh sách nhân sự."));
+        setResults([]);
+        setTotal(0);
+      }
+    } finally {
+      if (!ctrl.signal.aborted) setIsLoading(false);
+    }
+  }, [debouncedKeyword, isOpen, level, page, pageSize]);
+
+  useEffect(() => {
+    void fetchUsers();
+    return () => fetchCtrlRef.current?.abort();
+  }, [fetchUsers]);
+
+  const handleToggleUser = (candidate: StepSearchUserOption) => {
+    const uid = candidate.userId.trim();
+    if (!uid) return;
+
+    if (existingUserIds.has(uid)) {
+      setDuplicateNotice(
+        `Người dùng ${candidate.fullName}${candidate.systemCode ? ` (${candidate.systemCode})` : ""} đã tồn tại trong bước này.`,
+      );
+      return;
+    }
+
+    setDuplicateNotice(null);
+    setSelectedMap((prev) => {
+      if (selectionMode === "single") {
+        if (prev.has(uid)) return new Map();
+        return new Map([[uid, candidate]]);
+      }
+      const next = new Map(prev);
+      if (next.has(uid)) {
+        next.delete(uid);
+      } else {
+        next.set(uid, candidate);
+      }
+      return next;
+    });
+  };
+
+  const selectedCount = selectedMap.size;
+  const conditionTone = resolveConditionTone(level?.conditionStatus);
+  const roleLabel = level ? resolveRoleDisplayLabel(level.role, level.roleName) : "";
+  const stepLabel = level
+    ? level.name?.trim() || resolveEvaluationStatus(level.stepStatus || level.status).label
+    : "";
+
+  return (
+    <FormDialog
+      isOpen={isOpen && Boolean(level)}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      width={680}
+      title={
+        <div className="flex items-center gap-2.5">
+          <span className="ds-section-icon" data-tone="blue" aria-hidden="true">
+            {selectionMode === "single" ? (
+              <RefreshCw className="h-4 w-4" />
+            ) : (
+              <UserPlus className="h-4 w-4" />
+            )}
+          </span>
+          <span>
+            {selectionMode === "single" ? "Đổi người thực hiện" : "Thêm người thực hiện"}
+          </span>
+        </div>
+      }
+      subtitle={
+        level
+          ? selectionMode === "single"
+            ? `Chọn nhân sự thay thế cho bước "${stepLabel}"`
+            : `Tìm và chọn nhân sự cho bước "${stepLabel}"`
+          : undefined
+      }
+      cancelLabel="Đóng"
+      submitLabel={
+        selectionMode === "single"
+          ? "Chọn thay thế"
+          : selectedCount > 0
+            ? `Thêm ${selectedCount} người`
+            : "Thêm vào bước"
+      }
+      submitDisabled={selectedCount === 0}
+      isDirty={selectedCount > 0}
+      onSubmit={() => {
+        if (!selectedCount) return;
+        onConfirmAdd(Array.from(selectedMap.values()));
+      }}
+    >
+      {level ? (
+        <div className="flex flex-col gap-3.5">
+          {/* Step Context Pills */}
+          {roleLabel || level.conditionStatus ? (
+            <div className="ds-form-section flex flex-wrap items-center justify-between gap-2 p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {roleLabel ? <span className="ds-step-rolePill">{roleLabel}</span> : null}
+                {level.conditionStatus ? (
+                  <StepStatusPill
+                    label={resolveConditionDisplayLabel(level)}
+                    tone={conditionTone}
+                  />
+                ) : null}
+              </div>
+              <span className="text-xs font-medium text-secondary">
+                Đã có <strong className="text-primary">{existingUserIds.size}</strong> người trong
+                bước
+              </span>
+            </div>
+          ) : null}
+
+          {/* Search Input */}
+          <AppTextInput
+            label="Tìm kiếm nhân sự"
+            type="search"
+            hasClear
+            startIcon="search"
+            value={keyword}
+            onChange={(val) => {
+              setKeyword(val);
+              setDuplicateNotice(null);
+            }}
+            placeholder="Nhập họ tên, mã nhân viên hoặc phòng ban..."
+          />
+
+          {duplicateNotice ? <InlineErrorBanner message={duplicateNotice} /> : null}
+          {error ? <InlineErrorBanner message={error} /> : null}
+
+          {/* Search Result List */}
+          {isLoading ? (
+            <LoadingOverlay label="Đang tìm kiếm nhân sự..." />
+          ) : results.length === 0 ? (
+            <div className="ds-empty-dropzone min-h-[160px]">
+              <Users className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
+              <div className="text-sm font-semibold text-primary">Không tìm thấy nhân sự phù hợp</div>
+              <p className="max-w-xs text-xs text-secondary">
+                Thử từ khóa khác theo tên hoặc mã hệ thống (VD: DC0...).
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between text-xs text-secondary">
+                <span>
+                  Tìm thấy <strong className="text-primary">{total}</strong> kết quả
+                </span>
+                {selectedCount > 0 ? (
+                  <AppButton
+                    label={`Bỏ chọn (${selectedCount})`}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedMap(new Map())}
+                  />
+                ) : null}
+              </div>
+
+              <ul className="flex max-h-[300px] flex-col gap-1.5 overflow-y-auto pr-1">
+                {results.map((item) => {
+                  const uid = item.userId.trim();
+                  const alreadyInStep = existingUserIds.has(uid);
+                  const isChecked = selectedMap.has(uid);
+                  const rowKey = `${uid}-${item.userOrganizationId}`;
+
+                  return (
+                    <li key={rowKey}>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleUser(item)}
+                        className="ds-step-pickRow"
+                        data-selected={isChecked ? "true" : "false"}
+                        data-duplicate={alreadyInStep ? "true" : "false"}
+                      >
+                        <span
+                          className="ds-step-checkbox"
+                          data-checked={isChecked || alreadyInStep ? "true" : "false"}
+                          aria-hidden="true"
+                        >
+                          {isChecked || alreadyInStep ? (
+                            <Check className="h-3 w-3" />
+                          ) : null}
+                        </span>
+
+                        <div className="min-w-0 flex-1 text-left">
+                          <UserIdentityCell
+                            name={item.fullName}
+                            code={item.systemCode || item.employeeCode || undefined}
+                            companyCode={item.companyCode || undefined}
+                            department={
+                              [item.jobTitle, item.departmentName, item.companyName]
+                                .filter(Boolean)
+                                .join(" · ") || undefined
+                            }
+                            size="sm"
+                          />
+                        </div>
+
+                        {alreadyInStep ? (
+                          <span className="ds-step-dupTag shrink-0">Đã có</span>
+                        ) : isChecked ? (
+                          <span className="ds-step-addTag shrink-0">Sẽ thêm</span>
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {total > pageSize ? (
+                <div className="pt-1">
+                  <AppPagination
+                    page={page}
+                    pageSize={pageSize}
+                    totalItems={total}
+                    itemLabel="nhân sự"
+                    onPageChange={setPage}
+                  />
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+      ) : null}
+    </FormDialog>
+  );
+}
