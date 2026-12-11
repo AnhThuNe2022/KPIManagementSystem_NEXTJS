@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Banner } from "@astryxdesign/core/Banner";
-import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Mail } from "lucide-react";
 import {
   AppButton,
   AppForm,
@@ -12,6 +12,7 @@ import {
   useAppToast,
 } from "@/components/ds";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { useLoginTransition } from "@/features/auth/LoginTransitionProvider";
 import { clearWorkspaceCache } from "@/features/workspace/workspaces";
 import { safeInternalRedirect } from "@/lib/security/redirect";
 
@@ -19,7 +20,13 @@ export function LoginView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { refresh } = useAuth();
+  const { startLoginTransition, cancelLoginTransition } = useLoginTransition();
   const toast = useAppToast();
+
+  const targetPath = useMemo(
+    () => safeInternalRedirect(searchParams.get("next"), "/dashboard"),
+    [searchParams],
+  );
 
   const [mode, setMode] = useState<"login" | "forgot">(
     searchParams.get("forgot") === "1" ? "forgot" : "login",
@@ -35,6 +42,7 @@ export function LoginView() {
       : null,
   );
   const [submitting, setSubmitting] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,12 +73,19 @@ export function LoginView() {
       }
 
       clearWorkspaceCache();
-      await refresh();
-      const target = safeInternalRedirect(searchParams.get("next"), "/dashboard");
-      toast("success", "Đăng nhập thành công.");
-      router.replace(target);
+      const nextUser = await refresh();
+      setAuthenticated(true);
+      startLoginTransition({
+        userName: nextUser?.username || username.trim(),
+        isReturnToPage: targetPath !== "/dashboard",
+        targetPath,
+      });
+      await new Promise((resolve) => window.setTimeout(resolve, 160));
+      router.replace(targetPath);
       router.refresh();
     } catch {
+      cancelLoginTransition();
+      setAuthenticated(false);
       setError("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
     } finally {
       setSubmitting(false);
@@ -214,7 +229,7 @@ export function LoginView() {
             }}
             placeholder="Email hoặc tên đăng nhập"
             autoComplete="username"
-            isDisabled={submitting}
+            isDisabled={submitting || authenticated}
             error={fieldErrors.username}
           />
           <AppPasswordInput
@@ -227,7 +242,7 @@ export function LoginView() {
             }}
             placeholder="Nhập mật khẩu"
             autoComplete="current-password"
-            isDisabled={submitting}
+            isDisabled={submitting || authenticated}
             error={fieldErrors.password}
           />
         </AppForm>
@@ -235,7 +250,7 @@ export function LoginView() {
         <div className="-mt-2 flex items-center justify-end">
           <button
             type="button"
-            disabled={submitting}
+            disabled={submitting || authenticated}
             onClick={() => {
               setError(null);
               setInfoMessage(null);
@@ -253,13 +268,25 @@ export function LoginView() {
         <div className="ds-auth-submit">
           <AppButton
             type="submit"
-            label={submitting ? "Đang đăng nhập..." : "Đăng nhập"}
+            label={
+              authenticated
+                ? "Đăng nhập thành công"
+                : submitting
+                  ? "Đang đăng nhập..."
+                  : "Đăng nhập"
+            }
             variant="primary"
             size="lg"
             width="100%"
-            endContent={<ArrowRight className="h-[18px] w-[18px]" />}
-            isLoading={submitting}
-            isDisabled={submitting}
+            endContent={
+              authenticated ? (
+                <Check className="h-[18px] w-[18px]" />
+              ) : (
+                <ArrowRight className="h-[18px] w-[18px]" />
+              )
+            }
+            isLoading={submitting && !authenticated}
+            isDisabled={submitting || authenticated}
           />
         </div>
       </form>

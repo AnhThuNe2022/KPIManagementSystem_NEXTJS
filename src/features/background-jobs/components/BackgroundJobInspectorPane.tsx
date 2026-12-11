@@ -278,12 +278,12 @@ export function BackgroundJobInspectorPane({
       <div
         className={
           embeddedInDialog
-            ? "flex min-w-0 flex-col gap-3.5"
+            ? "flex min-w-0 flex-col gap-2.5"
             : "flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4"
         }
       >
         {/* Compact 1-row Telemetry Metadata Strip */}
-        <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-muted/30 px-3.5 py-2.5 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2 sm:grid-cols-4">
           <div className="min-w-0">
             <dt className="inline-flex items-center gap-1 text-[11px] font-medium text-secondary">
               <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -437,8 +437,8 @@ export function BackgroundJobInspectorPane({
                 </ol>
               )
             ) : effectiveTab === "email" && parsedPayload.email ? (
-              <div className="flex min-w-0 flex-col gap-2.5">
-                <div className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-muted/30 px-3.5 py-2.5 text-sm sm:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm sm:grid-cols-2">
                   <div className="min-w-0">
                     <span className="block text-[11px] font-medium text-secondary">Người nhận</span>
                     <strong className="break-all text-xs font-semibold text-primary">
@@ -456,7 +456,11 @@ export function BackgroundJobInspectorPane({
                 {emailPreviewDoc ? (
                   <div className="overflow-hidden rounded-xl border border-border bg-surface">
                     <iframe
-                      className="block h-[min(400px,46dvh)] w-full border-0"
+                      className={
+                        embeddedInDialog
+                          ? "block h-[min(440px,54dvh)] w-full border-0"
+                          : "block h-[min(460px,54dvh)] w-full border-0"
+                      }
                       title={`Xem trước email của Job #${current.id}`}
                       srcDoc={emailPreviewDoc}
                       sandbox=""

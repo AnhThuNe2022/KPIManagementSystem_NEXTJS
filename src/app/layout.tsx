@@ -2,6 +2,7 @@ import "@/styles/globals.css";
 import type { Metadata } from "next";
 import { DesignSystemProvider } from "@/components/ds";
 import { AuthProvider } from "@/features/auth/AuthProvider";
+import { LoginTransitionProvider } from "@/features/auth/LoginTransitionProvider";
 
 export const metadata: Metadata = {
   title: "Hệ thống Quản lý Đánh giá KPI | Đèo Cả Group",
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh bg-body text-primary antialiased">
         <DesignSystemProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <LoginTransitionProvider>{children}</LoginTransitionProvider>
+          </AuthProvider>
         </DesignSystemProvider>
       </body>
     </html>

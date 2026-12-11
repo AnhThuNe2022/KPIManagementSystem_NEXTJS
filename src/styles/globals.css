@@ -8805,6 +8805,176 @@
   .ds-eval-tl-status[data-state="future"] {
     color: var(--color-text-secondary);
   }
+
+  /* Màn chuyển cảnh kính mờ thương hiệu Đèo Cả khi đăng nhập vào không gian làm việc */
+  .ds-login-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--deoca-sky) 14%, var(--color-background-body)) 0%,
+      color-mix(in srgb, var(--color-background-body) 94%, transparent) 64%,
+      color-mix(in srgb, var(--deoca-navy) 10%, var(--color-background-body)) 100%
+    );
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    overflow: hidden;
+    will-change: opacity, transform;
+  }
+
+  html.dark .ds-login-curtain,
+  html[data-theme="dark"] .ds-login-curtain {
+    background: radial-gradient(
+      115% 88% at 50% 0%,
+      color-mix(in srgb, var(--deoca-blue) 28%, var(--color-background-body)) 0%,
+      color-mix(in srgb, var(--color-background-body) 95%, transparent) 66%,
+      color-mix(in srgb, var(--deoca-navy) 32%, var(--color-background-body)) 100%
+    );
+  }
+
+  .ds-login-curtain[data-phase="entering"] {
+    animation: dsLoginCurtainIn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+
+  .ds-login-curtain[data-phase="exiting"] {
+    pointer-events: none;
+    animation: dsLoginCurtainOut 360ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  .ds-login-curtain-glow {
+    position: absolute;
+    width: min(560px, 88vw);
+    height: min(560px, 88vw);
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--deoca-sky) 22%, transparent) 0%,
+      color-mix(in srgb, var(--deoca-blue) 10%, transparent) 42%,
+      transparent 72%
+    );
+    animation: dsLoginGlowIn 380ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+
+  .ds-login-curtain-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+    max-width: 360px;
+    width: 100%;
+    will-change: opacity, transform;
+  }
+
+  .ds-login-curtain[data-phase="exiting"] .ds-login-curtain-stage {
+    animation: dsLoginStageOut 300ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  .ds-login-curtain-emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background-color: var(--shell-logo-bg);
+    border: 1px solid var(--ribbon-blue-border);
+    box-shadow:
+      0 20px 44px -14px var(--shell-shadow-strong),
+      0 6px 16px -6px color-mix(in srgb, var(--deoca-blue) 28%, transparent),
+      inset 0 1px 0 var(--shell-bevel-light);
+    animation: dsLoginItemIn 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+
+  .ds-login-curtain-check {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background-color: var(--ribbon-green-dot);
+    color: var(--shell-on-wedge);
+    border: 2.5px solid var(--color-background-body);
+    box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--ribbon-green-dot) 65%, transparent);
+    animation: dsLoginCheckIn 240ms cubic-bezier(0.23, 1, 0.32, 1) 90ms backwards;
+  }
+
+  .ds-login-curtain-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    animation: dsLoginItemIn 280ms cubic-bezier(0.23, 1, 0.32, 1) 55ms backwards;
+  }
+
+  .ds-login-curtain-eyebrow {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-accent);
+  }
+
+  .ds-login-curtain-title {
+    margin: 0;
+    font-family: var(--font-family-heading, "Manrope", system-ui, sans-serif);
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--shell-sidebar-strong);
+  }
+
+  .ds-login-curtain-user {
+    margin: 2px 0 0;
+    padding: 3px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--vibrant-company-pill-border);
+    background-color: var(--vibrant-company-pill-bg);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--shell-sidebar-ink);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-login-curtain-track {
+    width: 148px;
+    height: 3.5px;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--color-border-emphasized) 55%, transparent);
+    animation: dsLoginItemIn 260ms cubic-bezier(0.23, 1, 0.32, 1) 110ms backwards;
+  }
+
+  .ds-login-curtain-bar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    transform-origin: left center;
+    background-image: linear-gradient(
+      90deg,
+      var(--deoca-navy) 0%,
+      var(--deoca-blue) 52%,
+      var(--deoca-sky) 84%,
+      var(--deoca-red) 100%
+    );
+    animation: dsLoginBarFill 480ms cubic-bezier(0.23, 1, 0.32, 1) 90ms both;
+  }
 }
 
 /* =============================================================================
@@ -8984,6 +9154,88 @@
   }
 }
 
+@keyframes dsLoginCurtainIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dsLoginCurtainOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+}
+
+@keyframes dsLoginCurtainFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dsLoginGlowIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dsLoginItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dsLoginCheckIn {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dsLoginStageOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes dsLoginBarFill {
+  from {
+    transform: scaleX(0.14);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes dsHeaderStatusPulse {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--ph-status-dot) 45%, transparent);
@@ -9020,6 +9272,21 @@
   .ds-eval-form-stage,
   .ds-eval-empty-stage {
     animation: dsEvalStageFade 160ms ease both;
+  }
+  .ds-login-curtain[data-phase="entering"],
+  .ds-login-curtain-glow,
+  .ds-login-curtain-emblem,
+  .ds-login-curtain-check,
+  .ds-login-curtain-copy,
+  .ds-login-curtain-track {
+    animation: dsEvalStageFade 180ms ease backwards;
+  }
+  .ds-login-curtain[data-phase="exiting"],
+  .ds-login-curtain[data-phase="exiting"] .ds-login-curtain-stage {
+    animation: dsLoginCurtainFadeOut 180ms ease forwards;
+  }
+  .ds-login-curtain-bar {
+    animation: none;
   }
   .ds-panel-transition,
   .ds-interactive,
