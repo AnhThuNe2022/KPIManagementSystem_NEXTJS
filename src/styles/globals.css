@@ -8975,6 +8975,589 @@
     );
     animation: dsLoginBarFill 480ms cubic-bezier(0.23, 1, 0.32, 1) 90ms both;
   }
+
+  /* ---------------------------------------------------------------------------
+   * 5I. TRANG TỔNG QUAN & BẢNG XẾP HẠNG KPI (/dashboard2 + primitives dùng chung)
+   * Layout/spacing/typography sống trong TSX bằng semantic Tailwind;
+   * đây chỉ giữ surface bevel/glass, SVG viz, metallic podium, trend chart & motion.
+   * --------------------------------------------------------------------------- */
+  /* Shared Data-Viz Primitives (Donut segments, status dots) */
+  .ds-dash-viz-track {
+    stroke: color-mix(in srgb, var(--color-border-emphasized) 52%, var(--color-background-muted));
+  }
+
+  .ds-dash-viz-seg[data-tone="green"] { stroke: var(--ribbon-green-dot); }
+  .ds-dash-viz-seg[data-tone="blue"] { stroke: var(--ribbon-blue-dot); }
+  .ds-dash-viz-seg[data-tone="orange"] { stroke: var(--ribbon-orange-dot); }
+  .ds-dash-viz-seg[data-tone="red"] { stroke: var(--ribbon-red-dot); }
+  .ds-dash-viz-seg[data-tone="neutral"] { stroke: var(--ribbon-neutral-dot); }
+
+  .ds-dash-viz-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .ds-dash-viz-dot[data-tone="green"] { background-color: var(--ribbon-green-dot); }
+  .ds-dash-viz-dot[data-tone="blue"] { background-color: var(--ribbon-blue-dot); }
+  .ds-dash-viz-dot[data-tone="orange"] { background-color: var(--ribbon-orange-dot); }
+  .ds-dash-viz-dot[data-tone="red"] { background-color: var(--ribbon-red-dot); }
+  .ds-dash-viz-dot[data-tone="neutral"] { background-color: var(--ribbon-neutral-dot); }
+
+  .ds-dash-card {
+    position: relative;
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-surface);
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background-surface) 0%,
+      color-mix(in srgb, var(--color-background-muted) 22%, var(--color-background-surface)) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 var(--shell-bevel-light),
+      0 1px 3px 0 color-mix(in srgb, var(--shell-shadow-soft) 65%, transparent);
+    transition: border-color 160ms ease, box-shadow 180ms ease;
+  }
+
+  /* Podium Cards (metallic tokens trong deoca.source.ts) */
+  .ds-dash-podium-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.75rem 0.875rem 1rem;
+    border: none;
+    border-top: 3px solid var(--color-border);
+    border-radius: 10px 10px 4px 4px;
+    text-align: center;
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease;
+  }
+  .ds-dash-podium-card[data-tier="gold"] {
+    min-height: 196px;
+    border-top-color: var(--dash-gold-top);
+    background-image: linear-gradient(180deg, var(--dash-gold-bg) 0%, var(--dash-gold-bg-end) 100%);
+  }
+  .ds-dash-podium-card[data-tier="silver"] {
+    min-height: 172px;
+    border-top-color: var(--dash-silver-top);
+    background-image: linear-gradient(180deg, var(--dash-silver-bg) 0%, var(--dash-silver-bg-end) 100%);
+  }
+  .ds-dash-podium-card[data-tier="bronze"] {
+    min-height: 162px;
+    border-top-color: var(--dash-bronze-top);
+    background-image: linear-gradient(180deg, var(--dash-bronze-bg) 0%, var(--dash-bronze-bg-end) 100%);
+  }
+  .ds-dash-podium-card[data-current-user="true"] {
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 52%, transparent);
+    outline-offset: -2px;
+  }
+
+  .ds-dash-podium-crown {
+    position: absolute;
+    top: -19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dash-gold-top);
+    filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--dash-gold-top) 45%, transparent));
+  }
+
+  .ds-dash-podium-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    background-color: var(--color-background-surface);
+    border: 2px solid var(--color-border);
+    box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--shell-shadow-soft) 95%, transparent);
+  }
+  .ds-dash-podium-avatar[data-tier="gold"] {
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
+    border-color: var(--dash-gold-top);
+    color: var(--dash-gold-ink);
+    background-color: color-mix(in srgb, var(--dash-gold-top) 12%, var(--color-background-surface));
+  }
+  .ds-dash-podium-avatar[data-tier="silver"] {
+    border-color: var(--dash-silver-top);
+    color: var(--dash-silver-ink);
+    background-color: color-mix(in srgb, var(--dash-silver-top) 12%, var(--color-background-surface));
+  }
+  .ds-dash-podium-avatar[data-tier="bronze"] {
+    border-color: var(--dash-bronze-top);
+    color: var(--dash-bronze-ink);
+    background-color: color-mix(in srgb, var(--dash-bronze-top) 12%, var(--color-background-surface));
+  }
+
+  .ds-dash-podium-rank-dot {
+    position: relative;
+    z-index: 2;
+    margin-top: -10px;
+    padding: 1.5px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    border: 1.5px solid var(--color-background-surface);
+  }
+  .ds-dash-podium-rank-dot[data-tier="gold"] { background-color: var(--dash-gold-top); color: var(--dash-gold-dot-ink); }
+  .ds-dash-podium-rank-dot[data-tier="silver"] { background-color: var(--dash-silver-dot-bg); color: var(--dash-silver-dot-ink); }
+  .ds-dash-podium-rank-dot[data-tier="bronze"] { background-color: var(--dash-bronze-dot-bg); color: var(--dash-bronze-dot-ink); }
+
+  .ds-dash-podium-score {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid transparent;
+  }
+  .ds-dash-podium-score[data-tier="gold"] { background-color: var(--dash-gold-pill); border-color: var(--dash-gold-border); color: var(--dash-gold-ink); }
+  .ds-dash-podium-score[data-tier="silver"] { background-color: var(--dash-silver-pill); border-color: var(--dash-silver-border); color: var(--dash-silver-ink); }
+  .ds-dash-podium-score[data-tier="bronze"] { background-color: var(--dash-bronze-pill); border-color: var(--dash-bronze-border); color: var(--dash-bronze-ink); }
+
+  /* Contender Cards (#4 -> #10) */
+  .ds-dash-contender-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.62rem 0.65rem;
+    border: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 62%, transparent);
+    border-radius: 6px;
+    background-color: transparent;
+    overflow: hidden;
+    transition: background-color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .ds-dash-contender-card[data-span-full="true"] { grid-column: 1 / -1; }
+  .ds-dash-contender-card[data-scored="false"] { background-color: transparent; }
+  .ds-dash-contender-card[data-current-user="true"] {
+    background-color: color-mix(in srgb, var(--color-accent-muted) 28%, transparent);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+
+  .ds-dash-contender-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 5px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background-color: var(--color-background-muted);
+    color: var(--color-text-secondary);
+  }
+  .ds-dash-contender-rank[data-scored="true"] { background-color: var(--ribbon-blue-bg); color: var(--ribbon-blue-ink); }
+  .ds-dash-contender-rank[data-current-user="true"] { background-color: var(--color-accent); color: var(--color-on-accent); }
+
+  .ds-dash-contender-ring-fill {
+    stroke: var(--color-accent);
+    stroke-linecap: round;
+  }
+  .ds-dash-contender-ring-fill[data-above-avg="true"] { stroke: var(--ribbon-green-dot); }
+
+  .ds-dash-contender-edge {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    transform-origin: left center;
+    background-image: linear-gradient(90deg, var(--color-accent), var(--ribbon-blue-dot));
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .ds-dash-contender-edge[data-above-avg="true"] {
+    background-image: linear-gradient(90deg, var(--ribbon-blue-dot), var(--ribbon-green-dot));
+  }
+
+  /* Company standings grid & gradient bar */
+  .ds-dash-co-head,
+  .ds-dash-co-row {
+    display: grid;
+    grid-template-columns: 44px minmax(180px, 1.65fr) minmax(108px, 0.9fr) minmax(110px, 1fr) 64px;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.625rem;
+  }
+  .ds-dash-co-head {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .ds-dash-co-row {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom-color: color-mix(in srgb, var(--color-border) 62%, transparent);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .ds-dash-co-row:last-child { border-bottom-color: transparent; }
+  .ds-dash-co-row:hover { background-color: color-mix(in srgb, var(--color-background-muted) 68%, transparent); }
+  .ds-dash-co-row[data-selected="true"] {
+    margin-top: 2px;
+    margin-bottom: 2px;
+    background-color: color-mix(in srgb, var(--color-accent-muted) 42%, var(--color-background-surface));
+    border-color: color-mix(in srgb, var(--color-accent) 46%, transparent);
+  }
+
+  .ds-dash-lb-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-image: linear-gradient(90deg, var(--deoca-navy), var(--color-accent));
+    transition: width 320ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .ds-dash-lb-fill[data-above-avg="true"] {
+    background-image: linear-gradient(90deg, var(--color-accent), var(--deoca-sky));
+  }
+
+  /* Personal Trend Chart Checkpoints & Sync Animation */
+  .ds-dash-trend-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+  .ds-dash-trend-val {
+    position: absolute;
+    bottom: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-accent);
+  }
+  .ds-dash-trend-node[data-end="true"] .ds-dash-trend-val,
+  .ds-dash-trend-node[data-hovered="true"] .ds-dash-trend-val {
+    font-weight: 800;
+    color: var(--ribbon-green-ink);
+  }
+  .ds-dash-trend-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: var(--ribbon-blue-dot);
+    border: 1.5px solid var(--color-background-surface);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ribbon-blue-dot) 18%, transparent);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  .ds-dash-trend-node[data-end="true"] .ds-dash-trend-dot,
+  .ds-dash-trend-node[data-hovered="true"] .ds-dash-trend-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--ribbon-green-dot);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ribbon-green-dot) 24%, transparent);
+  }
+  .ds-dash-trend-lbl {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+  }
+  .ds-dash-trend-lbl[data-end="true"] { font-weight: 700; color: var(--color-text-primary); }
+
+  .ds-dash-trend-checkpoint {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.9);
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .ds-dash-trend-checkpoint[data-reached="true"] { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .ds-dash-trend-ripple {
+    position: absolute;
+    inset: -6px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ribbon-blue-dot);
+    pointer-events: none;
+    animation: dsDashCheckpointRipple 460ms cubic-bezier(0.23, 1, 0.32, 1) 1 forwards;
+  }
+  .ds-dash-trend-checkpoint[data-end="true"] .ds-dash-trend-ripple { border-color: var(--ribbon-green-dot); }
+
+  .ds-dash-trend-lbl-sync {
+    opacity: 0;
+    transform: translateX(-50%) translateY(3px);
+    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .ds-dash-trend-lbl-sync[data-reached="true"] { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Post-load Choreography Animations */
+  .ds-dash-podium-enter { animation: dsDashPodiumRise 520ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .ds-dash-podium-enter[data-position="second"] { animation-delay: 340ms; }
+  .ds-dash-podium-enter[data-position="third"] { animation-delay: 520ms; }
+  .ds-dash-podium-enter[data-position="first"] { animation-duration: 580ms; animation-delay: 720ms; }
+  .ds-dash-podium-enter[data-position="first"] .ds-dash-podium-crown {
+    animation: dsDashCrownDrop 380ms cubic-bezier(0.23, 1, 0.32, 1) 1100ms backwards;
+  }
+  .ds-dash-podium-enter[data-tier="gold"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(
+      108deg,
+      transparent 28%,
+      color-mix(in srgb, var(--dash-gold-top) 26%, var(--color-on-dark)) 48%,
+      transparent 68%
+    );
+    opacity: 0;
+    pointer-events: none;
+    animation: dsDashGoldSheen 720ms cubic-bezier(0.23, 1, 0.32, 1) 1200ms 1 both;
+  }
+  .ds-dash-row-enter { animation: dsDashRowIn 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .ds-dash-rail-item-enter { animation: dsDashRailIn 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .ds-dash-card-body-enter { animation: dsDashRise 280ms cubic-bezier(0.23, 1, 0.32, 1) 60ms backwards; }
+
+  /* Mini Action Dock & Popover Tooltip inside Personal Card */
+  .ds-dash-dock-item {
+    --dock-bg: var(--ribbon-blue-bg);
+    --dock-border: var(--ribbon-blue-border);
+    --dock-ink: var(--ribbon-blue-ink);
+    --dock-dot: var(--ribbon-blue-dot);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 7px 0 5px;
+    border-radius: 7px;
+    border: 1px solid var(--dock-border);
+    background-color: var(--dock-bg);
+    color: var(--dock-ink);
+    text-decoration: none;
+    animation: dsDashRise 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease, border-color 150ms ease;
+  }
+  .ds-dash-dock-item[data-tone="red"] {
+    --dock-bg: var(--ribbon-red-bg); --dock-border: var(--ribbon-red-border);
+    --dock-ink: var(--ribbon-red-ink); --dock-dot: var(--ribbon-red-dot);
+  }
+  .ds-dash-dock-item[data-tone="orange"] {
+    --dock-bg: var(--ribbon-orange-bg); --dock-border: var(--ribbon-orange-border);
+    --dock-ink: var(--ribbon-orange-ink); --dock-dot: var(--ribbon-orange-dot);
+  }
+  .ds-dash-dock-item[data-tone="purple"] {
+    --dock-bg: var(--ribbon-purple-bg); --dock-border: var(--ribbon-purple-border);
+    --dock-ink: var(--ribbon-purple-ink); --dock-dot: var(--ribbon-purple-dot);
+  }
+
+  .ds-dash-dock-tooltip {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 9px);
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 196px;
+    max-width: 248px;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--color-border-emphasized);
+    background-color: var(--color-background-popover);
+    box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--shell-shadow-soft) 95%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: bottom left;
+    transform: translateY(5px) scale(0.95);
+    transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .ds-dash-dock-tooltip::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 100%;
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-background-popover);
+    border-right: 1px solid var(--color-border-emphasized);
+    border-bottom: 1px solid var(--color-border-emphasized);
+    transform: translateY(-4px) rotate(45deg);
+  }
+  .ds-dash-dock-item:focus-visible .ds-dash-dock-tooltip { opacity: 1; transform: translateY(0) scale(1); }
+
+  /* Approval Journey Per-Segment Pipeline Connectors & Opaque Nodes */
+  .ds-dash-flow-ring-fill { stroke: var(--ribbon-green-dot); stroke-linecap: round; }
+
+  .ds-dash-flow-step {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 0.45rem;
+    animation: dsDashRise 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .ds-dash-flow-connector-track {
+    position: absolute;
+    top: 16px;
+    left: calc(50% + 26px);
+    right: calc(-50% + 26px);
+    height: 2.5px;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-border-emphasized) 65%, var(--color-background-muted));
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ds-dash-flow-connector-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    background-color: var(--ribbon-green-dot);
+  }
+  .ds-dash-flow-connector-fill[data-state="active"] { background-image: linear-gradient(90deg, var(--ribbon-green-dot), var(--ribbon-orange-dot)); }
+  .ds-dash-flow-connector-fill[data-state="rejected"] { background-image: linear-gradient(90deg, var(--ribbon-green-dot), var(--ribbon-red-dot)); }
+
+  .ds-dash-flow-dot {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 2px solid var(--color-border-emphasized);
+    background-color: var(--color-background-surface);
+    color: var(--color-text-secondary);
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--shell-shadow-strong) 70%, transparent);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease;
+  }
+  .ds-dash-flow-dot[data-state="done"] {
+    background-color: color-mix(in srgb, var(--ribbon-green-dot) 15%, var(--color-background-surface));
+    border-color: var(--ribbon-green-dot);
+    color: var(--ribbon-green-ink);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--ribbon-green-dot) 11%, transparent),
+      0 2px 6px -2px color-mix(in srgb, var(--ribbon-green-dot) 30%, transparent);
+  }
+  .ds-dash-flow-dot[data-state="current"] {
+    background-color: color-mix(in srgb, var(--ribbon-orange-dot) 18%, var(--color-background-surface));
+    border-color: var(--ribbon-orange-dot);
+    color: var(--ribbon-orange-ink);
+    --ph-status-dot: var(--ribbon-orange-dot);
+    animation: dsHeaderStatusPulse 2.1s ease-out infinite;
+  }
+  .ds-dash-flow-dot[data-state="rejected"] {
+    background-color: color-mix(in srgb, var(--ribbon-red-dot) 16%, var(--color-background-surface));
+    border-color: var(--ribbon-red-dot);
+    color: var(--ribbon-red-ink);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ribbon-red-dot) 12%, transparent);
+  }
+
+  /* Shared Segmented Switch between /dashboard & /dashboard2 */
+  .ds-dash-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 36px;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-muted);
+    flex-shrink: 0;
+  }
+  .ds-dash-view-switch[data-variant="glass"] {
+    border-color: var(--d2-glass-border);
+    background-color: var(--d2-glass-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 var(--d2-glass-bevel);
+  }
+  .ds-dash-view-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 100%;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+  }
+  .ds-dash-view-switch-btn:active { transform: scale(0.97); }
+  .ds-dash-view-switch-btn[data-active="true"] {
+    background-color: var(--color-background-surface);
+    color: var(--color-text-primary);
+    box-shadow: 0 2px 8px -3px color-mix(in srgb, var(--shell-shadow-strong) 85%, transparent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ds-dash-podium-card:hover { transform: translateY(-2px); }
+    .ds-dash-contender-card:hover { background-color: color-mix(in srgb, var(--color-background-muted) 64%, transparent); }
+    .ds-dash-contender-card[data-current-user="true"]:hover { background-color: color-mix(in srgb, var(--color-accent-muted) 38%, transparent); }
+    .ds-dash-dock-item:hover {
+      z-index: 4;
+      transform: translateY(-2px) scale(1.06);
+      border-color: var(--dock-dot);
+      box-shadow: 0 6px 14px -5px color-mix(in srgb, var(--dock-dot) 45%, transparent);
+    }
+    .ds-dash-dock-item:hover .ds-dash-dock-tooltip { opacity: 1; transform: translateY(0) scale(1); }
+    .ds-dash-view-switch-btn[data-active="false"]:hover { color: var(--color-text-primary); }
+  }
+
+  @media (max-width: 900px) {
+    .ds-dash-co-head,
+    .ds-dash-co-row {
+      grid-template-columns: 40px minmax(140px, 1.5fr) minmax(88px, 0.85fr) 58px;
+    }
+    .ds-dash-co-head > :nth-child(4),
+    .ds-dash-co-row > :nth-child(4) { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .ds-dash-flow-step {
+      flex-direction: row;
+      flex-wrap: wrap;
+      width: 100%;
+      text-align: left;
+      padding: 0;
+      gap: 0.35rem 0.6rem;
+    }
+    .ds-dash-flow-dot { margin-bottom: 0; }
+    .ds-dash-flow-connector-track { display: none; }
+    .ds-dash-podium-card[data-position="first"] { order: 1; }
+    .ds-dash-podium-card[data-position="second"] { order: 2; }
+    .ds-dash-podium-card[data-position="third"] { order: 3; }
+    .ds-dash-podium-card[data-tier="gold"],
+    .ds-dash-podium-card[data-tier="silver"],
+    .ds-dash-podium-card[data-tier="bronze"] { min-height: auto; }
+  }
+
 }
 
 /* =============================================================================
@@ -9248,6 +9831,86 @@
   }
 }
 
+@keyframes dsDashRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dsDashPodiumRise {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dsDashCheckpointRipple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes dsDashCrownDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dsDashGoldSheen {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0 round 14px);
+  }
+  30% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 100% round 14px);
+  }
+}
+
+@keyframes dsDashRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dsDashRailIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 /* Tự động tắt toàn bộ hoạt ảnh và chuyển động khi người dùng bật Reduce Motion trên hệ điều hành */
 @media (prefers-reduced-motion: reduce) {
   .ds-fade-in,
@@ -9266,8 +9929,30 @@
   .ds-wp-bokeh span,
   .ds-yeti-motion,
   .ds-mascot-pop,
-  .ds-yeti-frame[data-petted="true"] {
+  .ds-yeti-frame[data-petted="true"],
+  .ds-dash-podium-enter[data-tier="gold"]::after,
+  .ds-dash-trend-ripple,
+  .ds-dash-flow-dot[data-state="current"] {
     animation: none;
+  }
+  .ds-dash-flow-step,
+  .ds-dash-podium-enter,
+  .ds-dash-podium-enter[data-position="first"] .ds-dash-podium-crown,
+  .ds-dash-row-enter,
+  .ds-dash-rail-item-enter,
+  .ds-dash-card-body-enter,
+  .ds-dash-dock-item {
+    animation: dsEvalStageFade 180ms ease both;
+    animation-delay: 0ms !important;
+  }
+  .ds-dash-trend-checkpoint,
+  .ds-dash-trend-lbl-sync {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    transition: none;
+  }
+  .ds-dash-trend-lbl-sync {
+    transform: translateX(-50%);
   }
   .ds-eval-form-stage,
   .ds-eval-empty-stage {

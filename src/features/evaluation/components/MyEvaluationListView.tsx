@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
   AlertCircle,
@@ -19,6 +19,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import {
+  ActiveFilterChips,
   AppButton,
   AppEmptyState,
   AppPagination,
@@ -116,8 +117,29 @@ function EvaluationListSkeleton({ count = 5 }: { count?: number }) {
   );
 }
 
+function parseInitialStatusParam(raw: string | null): {
+  group: string;
+  subFilter: "" | "rejected" | "draft";
+} {
+  const norm = (raw ?? "").trim().toLowerCase();
+  if (norm === "waiting" || norm === "done" || norm === "other") {
+    return { group: norm, subFilter: "" };
+  }
+  if (norm === "rejected") {
+    return { group: "other", subFilter: "rejected" };
+  }
+  if (norm === "draft") {
+    return { group: "other", subFilter: "draft" };
+  }
+  return { group: "all", subFilter: "" };
+}
+
 export function MyEvaluationListView() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const initialStatus = useMemo(() => parseInitialStatusParam(statusParam), [statusParam]);
+
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [revision, setRevision] = useState(0);
@@ -130,9 +152,18 @@ export function MyEvaluationListView() {
   } | null>(null);
   const [latestEvaluation, setLatestEvaluation] = useState<LatestEvaluationSummary | null>(null);
 
-  const [statusGroup, setStatusGroup] = useState("all");
+  const [statusGroup, setStatusGroup] = useState(initialStatus.group);
+  const [subStatusFilter, setSubStatusFilter] = useState<"" | "rejected" | "draft">(
+    initialStatus.subFilter,
+  );
   const [search, setSearch] = useState("");
   const [mascotMood, setMascotMood] = useState<MascotMood>("idle");
+
+  useEffect(() => {
+    const parsed = parseInitialStatusParam(statusParam);
+    setStatusGroup(parsed.group);
+    setSubStatusFilter(parsed.subFilter);
+  }, [statusParam]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -191,6 +222,13 @@ export function MyEvaluationListView() {
       if (statusGroup === "waiting" && group !== "waiting") return false;
       if (statusGroup === "done" && group !== "done") return false;
       if (statusGroup === "other" && (group === "waiting" || group === "done")) return false;
+      if (subStatusFilter === "rejected" && group !== "rejected") return false;
+      if (
+        subStatusFilter === "draft" &&
+        (!isEditableEvaluationStatus(item.status) || group === "rejected")
+      ) {
+        return false;
+      }
       if (needle) {
         const statusLabel = formatEvaluationStatusLabel(item.status, " và ");
         const hay = [
@@ -206,9 +244,10 @@ export function MyEvaluationListView() {
       }
       return true;
     });
-  }, [pageItems, search, statusGroup]);
+  }, [pageItems, search, statusGroup, subStatusFilter]);
 
-  const hasActiveFilter = statusGroup !== "all" || search.trim().length > 0;
+  const hasActiveFilter =
+    statusGroup !== "all" || subStatusFilter !== "" || search.trim().length > 0;
   const isInitialLoading = loading && snapshot === null;
   const hasEditableRow = useMemo(
     () =>
@@ -258,7 +297,10 @@ export function MyEvaluationListView() {
                 <StatusFilterTabs
                   label="Nhóm trạng thái"
                   value={statusGroup}
-                  onChange={setStatusGroup}
+                  onChange={(next) => {
+                    setStatusGroup(next);
+                    setSubStatusFilter("");
+                  }}
                   items={[
                     { value: "all", label: "Tất cả", count: groupCounts.all },
                     {
@@ -298,6 +340,21 @@ export function MyEvaluationListView() {
               </div>
             </div>
 
+            {subStatusFilter ? (
+              <ActiveFilterChips
+                chips={[
+                  {
+                    key: "sub-status",
+                    label:
+                      subStatusFilter === "rejected"
+                        ? "Phiếu bị trả lại"
+                        : "Phiếu đang lưu nháp",
+                    onRemove: () => setSubStatusFilter(""),
+                  },
+                ]}
+              />
+            ) : null}
+
             {error ? (
               <div className="ds-eval-list-shell p-4">
                 <InlineErrorBanner
@@ -331,6 +388,7 @@ export function MyEvaluationListView() {
                         size="sm"
                         onClick={() => {
                           setStatusGroup("all");
+                          setSubStatusFilter("");
                           setSearch("");
                         }}
                       />
@@ -530,7 +588,10 @@ export function MyEvaluationListView() {
               latestEvaluation={latestEvaluation}
               mascotMood={mascotMood}
               onMascotMoodChange={setMascotMood}
-              onSelectEditable={() => setStatusGroup("other")}
+              onSelectEditable={() => {
+                setStatusGroup("other");
+                setSubStatusFilter("");
+              }}
             />
           </div>
         </div>

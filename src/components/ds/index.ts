@@ -13,11 +13,21 @@ export {
   TagBadge,
   CompanyChip,
   UserIdentityCell,
+  hashAvatarTone,
   PeriodBadgeCell,
   ScorePairCell,
   ApproverTimeCell,
 } from "./DomainBadges";
-export { AppButton, AppIconButton, RowActionMenu, type AppButtonProps, type AppIconButtonProps, type RowActionItem } from "./Buttons";
+export {
+  AppButton,
+  AppIconButton,
+  AppToggleButton,
+  RowActionMenu,
+  type AppButtonProps,
+  type AppIconButtonProps,
+  type AppToggleButtonProps,
+  type RowActionItem,
+} from "./Buttons";
 export {
   useAppToast,
   InlineErrorBanner,

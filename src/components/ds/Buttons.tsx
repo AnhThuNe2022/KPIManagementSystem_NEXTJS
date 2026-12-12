@@ -3,6 +3,7 @@
 import React, { type ReactNode } from "react";
 import { Button, type ButtonProps } from "@astryxdesign/core/Button";
 import { IconButton, type IconButtonProps } from "@astryxdesign/core/IconButton";
+import { ToggleButton, type ToggleButtonProps } from "@astryxdesign/core/ToggleButton";
 import { DropdownMenu, type DropdownMenuOption } from "@astryxdesign/core/DropdownMenu";
 import { MoreHorizontal } from "lucide-react";
 
@@ -16,6 +17,12 @@ export type AppIconButtonProps = IconButtonProps;
 
 export function AppIconButton({ size = "sm", variant = "ghost", ...props }: AppIconButtonProps) {
   return <IconButton size={size} variant={variant} {...props} />;
+}
+
+export type AppToggleButtonProps = ToggleButtonProps;
+
+export function AppToggleButton({ size = "sm", ...props }: AppToggleButtonProps) {
+  return <ToggleButton size={size} {...props} />;
 }
 
 export interface RowActionItem {
