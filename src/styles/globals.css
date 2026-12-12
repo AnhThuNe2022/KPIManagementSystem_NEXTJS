@@ -9558,6 +9558,380 @@
     .ds-dash-podium-card[data-tier="bronze"] { min-height: auto; }
   }
 
+  /* ---------------------------------------------------------------------------
+   * 5J. TRANG DASHBOARD KHÔNG GIAN (/dashboard)
+   * Chỉ giữ stage atmospheric, cinematic parallax backdrop, frosted glass,
+   * metallic pedestal, timeline pulse và 3D vertical roller.
+   * --------------------------------------------------------------------------- */
+  .ds-d2-stage {
+    --d2-glass-bg: color-mix(in srgb, var(--color-background-surface) 78%, transparent);
+    --d2-glass-bg-hover: color-mix(in srgb, var(--color-background-surface) 92%, transparent);
+    --d2-glass-border: color-mix(in srgb, var(--color-border) 78%, transparent);
+    --d2-glass-bevel: var(--shell-bevel-light);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-height: calc(100vh - var(--shell-header-height, 76px) - 2rem);
+    padding: 1rem 1.15rem;
+    border-radius: 18px;
+    background-image: linear-gradient(172deg, var(--d2-canvas-top) 0%, var(--d2-canvas-mid) 52%, var(--d2-canvas-bot) 100%);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Interactive Cinematic Backdrop Layers (3D Parallax + Canvas + Radar) */
+  .ds-d2-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .ds-d2-cinema-photo {
+    position: absolute;
+    inset: -24px;
+    transform: scale(1.07);
+    will-change: transform;
+  }
+  .ds-d2-cinema-img {
+    position: absolute;
+    inset: 0;
+    background-position: center 46%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    transition: opacity 420ms ease;
+    animation: dsD2KenBurns 26s ease-in-out infinite alternate;
+  }
+  .ds-d2-cinema-img--dark { background-image: url("/images/dashboard/d2-horizon-dark.jpg"); opacity: 0; }
+  .ds-d2-cinema-img--light { background-image: url("/images/dashboard/d2-horizon-light.jpg"); opacity: 1; }
+  html[data-theme="dark"] .ds-d2-cinema-img--dark { opacity: 1; }
+  html[data-theme="dark"] .ds-d2-cinema-img--light { opacity: 0; }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .ds-d2-cinema-img--dark { opacity: 1; }
+    html:not([data-theme="light"]) .ds-d2-cinema-img--light { opacity: 0; }
+  }
+
+  .ds-d2-cinema-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 58% 64% at 50% 44%, var(--d2-scrim-center) 0%, var(--d2-scrim-mid) 78%, var(--d2-scrim-edge) 100%),
+      linear-gradient(180deg, var(--d2-scrim-top) 0%, transparent 24%, transparent 72%, var(--d2-scrim-bottom) 100%);
+  }
+  .ds-d2-cursor-flare {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 440px;
+    height: 320px;
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, var(--d2-ember-glow) 0%, color-mix(in srgb, var(--d2-gold) 14%, transparent) 42%, transparent 72%);
+    filter: blur(28px);
+    opacity: 0.52;
+    transition: opacity 280ms ease;
+    will-change: transform, opacity;
+  }
+  .ds-d2-particle-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .ds-d2-radar-svg {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(600px, 64vw);
+    height: min(600px, 64vw);
+    transform: translate(-50%, -50%);
+    opacity: 0.64;
+    will-change: transform;
+  }
+  .ds-d2-radar-ring { fill: none; stroke: var(--d2-radar-stroke); stroke-width: 1; }
+  .ds-d2-radar-ring--dash { stroke-dasharray: 6 9; transform-origin: 320px 300px; animation: dsD2OrbitSpin 56s linear infinite; }
+  .ds-d2-radar-ring--outer { stroke-dasharray: 120 26 24 26; opacity: 0.6; transform-origin: 320px 300px; animation: dsD2OrbitSpinReverse 78s linear infinite; }
+  .ds-d2-radar-axis { stroke: var(--d2-radar-stroke); stroke-width: 1; stroke-dasharray: 3 5; }
+
+  .ds-d2-backdrop[data-motion="off"] .ds-d2-cinema-photo { transform: scale(1.02); }
+  .ds-d2-backdrop[data-motion="off"] .ds-d2-cinema-img,
+  .ds-d2-backdrop[data-motion="off"] .ds-d2-radar-ring--dash,
+  .ds-d2-backdrop[data-motion="off"] .ds-d2-radar-ring--outer { animation: none; }
+  .ds-d2-backdrop[data-motion="off"] .ds-d2-particle-canvas { opacity: 0; }
+  .ds-d2-backdrop[data-motion="off"] .ds-d2-cursor-flare { opacity: 0.24; }
+
+  /* Frosted Spatial Glass Surface */
+  .ds-d2-glass {
+    position: relative;
+    z-index: 2;
+    border-radius: 16px;
+    border: 1px solid var(--d2-glass-border);
+    background-color: var(--d2-glass-bg);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    box-shadow:
+      inset 0 1px 0 var(--d2-glass-bevel),
+      0 10px 28px -18px color-mix(in srgb, var(--shell-shadow-strong) 90%, transparent);
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  /* Illuminated 3-Pedestal Podium */
+  .ds-d2-pedestal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+    animation: dsDashPodiumRise 560ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .ds-d2-pedestal[data-slot="second"] { animation-delay: 140ms; }
+  .ds-d2-pedestal[data-slot="first"] { animation-delay: 280ms; }
+  .ds-d2-pedestal[data-slot="third"] { animation-delay: 210ms; }
+
+  .ds-d2-crown {
+    margin-bottom: 3px;
+    color: var(--d2-gold);
+    filter: drop-shadow(0 0 10px var(--d2-ember-glow));
+    animation: dsDashCrownDrop 360ms cubic-bezier(0.23, 1, 0.32, 1) 620ms backwards;
+  }
+
+  .ds-d2-crest-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    background-color: var(--d2-glass-bg);
+    backdrop-filter: blur(16px);
+    border: 2px solid var(--d2-silver);
+    color: var(--color-text-primary);
+    box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--shell-shadow-strong) 90%, transparent);
+  }
+  .ds-d2-crest-ring[data-tier="gold"] {
+    width: 68px;
+    height: 68px;
+    font-size: 1.15rem;
+    border-color: var(--d2-gold);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--d2-gold) 18%, transparent), 0 12px 32px -6px var(--d2-ember-glow);
+  }
+  .ds-d2-crest-ring[data-tier="bronze"] { border-color: var(--d2-bronze); }
+
+  .ds-d2-crest-rank {
+    position: relative;
+    z-index: 2;
+    margin-top: -10px;
+    padding: 1.5px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background-color: var(--d2-silver);
+    color: var(--d2-silver-dot-ink);
+    box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--shell-shadow-strong) 85%, transparent);
+  }
+  .ds-d2-crest-rank[data-tier="gold"] { background-color: var(--d2-gold); color: var(--d2-gold-dot-ink); }
+  .ds-d2-crest-rank[data-tier="bronze"] { background-color: var(--d2-bronze); color: var(--d2-bronze-dot-ink); }
+
+  .ds-d2-pedestal-pillar {
+    margin-top: 6px;
+    width: 100%;
+    height: 42px;
+    border-radius: 13px 13px 7px 7px;
+    border: 1px solid var(--d2-glass-border);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--d2-silver) 22%, var(--d2-glass-bg)) 0%,
+      color-mix(in srgb, var(--d2-glass-bg) 55%, transparent) 100%
+    );
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 0 var(--d2-glass-bevel);
+  }
+  .ds-d2-pedestal-pillar span { font-size: 1.45rem; font-weight: 900; color: var(--d2-silver-ink); opacity: 0.82; }
+  .ds-d2-pedestal-pillar[data-tier="gold"] {
+    height: 62px;
+    border-color: color-mix(in srgb, var(--d2-gold) 45%, transparent);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--d2-gold) 30%, var(--d2-glass-bg)) 0%,
+      color-mix(in srgb, var(--d2-ember) 14%, transparent) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--d2-gold) 60%, var(--color-on-dark)),
+      0 14px 30px -12px var(--d2-ember-glow);
+  }
+  .ds-d2-pedestal-pillar[data-tier="gold"] span { font-size: 1.85rem; color: var(--d2-gold-ink); opacity: 0.88; }
+  .ds-d2-pedestal-pillar[data-tier="bronze"] {
+    height: 34px;
+    border-color: color-mix(in srgb, var(--d2-bronze) 36%, transparent);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--d2-bronze) 24%, var(--d2-glass-bg)) 0%,
+      color-mix(in srgb, var(--d2-glass-bg) 50%, transparent) 100%
+    );
+  }
+  .ds-d2-pedestal-pillar[data-tier="bronze"] span { color: var(--d2-bronze-ink); opacity: 0.84; }
+
+  /* Vertical Approval Timeline Highlight & Pulse */
+  .ds-d2-tl-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.36rem 0.45rem;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    transition: background-color 140ms ease;
+  }
+  .ds-d2-tl-item[data-state="current"] {
+    background-color: color-mix(in srgb, var(--d2-ember) 12%, transparent);
+    border-color: color-mix(in srgb, var(--d2-ember) 34%, transparent);
+  }
+  .ds-d2-tl-item[data-state="rejected"] {
+    background-color: color-mix(in srgb, var(--ribbon-red-dot) 12%, transparent);
+    border-color: color-mix(in srgb, var(--ribbon-red-dot) 32%, transparent);
+  }
+
+  .ds-d2-tl-dot {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-border-emphasized);
+    background-color: var(--color-background-surface);
+    font-size: 9.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
+  .ds-d2-tl-dot[data-state="done"] {
+    border-color: var(--ribbon-green-dot);
+    background-color: color-mix(in srgb, var(--ribbon-green-dot) 18%, var(--color-background-surface));
+    color: var(--ribbon-green-ink);
+  }
+  .ds-d2-tl-dot[data-state="current"] {
+    border-color: var(--d2-ember);
+    background-color: color-mix(in srgb, var(--d2-ember) 20%, var(--color-background-surface));
+    color: var(--d2-ember);
+    --ph-status-dot: var(--d2-ember);
+    animation: dsHeaderStatusPulse 2.1s ease-out infinite;
+  }
+  .ds-d2-tl-dot[data-state="rejected"] {
+    border-color: var(--ribbon-red-dot);
+    background-color: color-mix(in srgb, var(--ribbon-red-dot) 18%, var(--color-background-surface));
+    color: var(--ribbon-red-ink);
+  }
+
+  /* Frameless 3D Vertical Roller (perspective + gradient mask + glass cards) */
+  .ds-d2-roller-stage {
+    position: relative;
+    flex: 1 1 auto;
+    height: 212px;
+    perspective: 900px;
+    transform-style: preserve-3d;
+    overflow: hidden;
+    outline: none;
+    cursor: grab;
+    touch-action: pan-x;
+    user-select: none;
+    background: transparent;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, black 72%, transparent) 12%,
+      black 24%,
+      black 70%,
+      color-mix(in srgb, black 35%, transparent) 88%,
+      transparent 100%
+    );
+  }
+  .ds-d2-roller-stage:active { cursor: grabbing; }
+
+  .ds-d2-roller-card {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 38px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0 0.85rem;
+    border-radius: 13px;
+    border: 1px solid color-mix(in srgb, var(--d2-glass-border) 85%, transparent);
+    background-color: var(--d2-glass-bg);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 var(--d2-glass-bevel),
+      0 6px 18px -14px color-mix(in srgb, var(--shell-shadow-strong) 75%, transparent);
+    transform-origin: center center;
+    will-change: transform, opacity;
+    cursor: pointer;
+    transition: border-color 160ms ease, box-shadow 180ms ease, background-color 160ms ease;
+  }
+  .ds-d2-roller-card[data-front="true"] {
+    border-color: color-mix(in srgb, var(--d2-ember) 56%, var(--d2-glass-border));
+    background-color: var(--d2-glass-bg-hover);
+    box-shadow:
+      inset 0 1px 0 var(--d2-glass-bevel),
+      0 12px 26px -14px var(--d2-ember-glow),
+      0 4px 12px -6px color-mix(in srgb, var(--shell-shadow-strong) 85%, transparent);
+  }
+  .ds-d2-roller-card[data-current-user="true"] {
+    border-color: color-mix(in srgb, var(--color-accent) 65%, transparent);
+    background-color: color-mix(in srgb, var(--color-accent-muted) 38%, var(--d2-glass-bg-hover));
+  }
+
+  .ds-d2-roller-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 34px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background-color: color-mix(in srgb, var(--color-background-muted) 75%, transparent);
+    color: var(--color-text-secondary);
+  }
+  .ds-d2-roller-rank[data-tier="gold"] {
+    background-color: color-mix(in srgb, var(--d2-gold) 24%, var(--color-background-surface));
+    color: var(--d2-gold);
+  }
+
+  .ds-d2-roller-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background-color: color-mix(in srgb, var(--color-text-secondary) 36%, transparent);
+    cursor: pointer;
+    transition: height 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease;
+  }
+  .ds-d2-roller-dot[data-active="true"] { height: 16px; background-color: var(--d2-ember); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ds-d2-roller-card[data-front="false"]:hover {
+      border-color: color-mix(in srgb, var(--d2-ember) 40%, var(--d2-glass-border));
+    }
+  }
 }
 
 /* =============================================================================
@@ -9911,6 +10285,27 @@
   }
 }
 
+@keyframes dsD2KenBurns {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.045) translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes dsD2OrbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dsD2OrbitSpinReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
 /* Tự động tắt toàn bộ hoạt ảnh và chuyển động khi người dùng bật Reduce Motion trên hệ điều hành */
 @media (prefers-reduced-motion: reduce) {
   .ds-fade-in,
@@ -9932,9 +10327,15 @@
   .ds-yeti-frame[data-petted="true"],
   .ds-dash-podium-enter[data-tier="gold"]::after,
   .ds-dash-trend-ripple,
-  .ds-dash-flow-dot[data-state="current"] {
+  .ds-dash-flow-dot[data-state="current"],
+  .ds-d2-cinema-img,
+  .ds-d2-radar-ring--dash,
+  .ds-d2-radar-ring--outer,
+  .ds-d2-tl-dot[data-state="current"] {
     animation: none;
   }
+  .ds-d2-pedestal,
+  .ds-d2-crown,
   .ds-dash-flow-step,
   .ds-dash-podium-enter,
   .ds-dash-podium-enter[data-position="first"] .ds-dash-podium-crown,
