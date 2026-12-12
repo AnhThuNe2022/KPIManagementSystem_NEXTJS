@@ -30,6 +30,20 @@ function walk(dir) {
     if (entry.name.endsWith(".css")) {
       if (!ALLOWED_CSS_FILES.has(path.normalize(full))) {
         violations.push(`${rel}: Feature/component .css files are forbidden outside src/styles/globals.css and built theme CSS.`);
+      } else if (rel === "src/styles/globals.css") {
+        // Enforce Single Source of Truth on new CSS sections (from Section 5I onward):
+        // all color literals must live in src/design-system/theme/deoca.source.ts.
+        const cssLines = fs.readFileSync(full, "utf8").split(/\r?\n/);
+        let enforceTokens = false;
+        cssLines.forEach((line, idx) => {
+          if (line.includes("* 5I.")) enforceTokens = true;
+          if (!enforceTokens || line.includes("ds-allow:")) return;
+          if (COLOR_LITERAL_RE.test(line)) {
+            violations.push(
+              `${rel}:${idx + 1}: Hardcoded color literal (#hex/rgb/hsl) is forbidden in new globals.css sections. Define theme tokens in src/design-system/theme/deoca.source.ts and run npm run theme:build.`,
+            );
+          }
+        });
       }
       continue;
     }

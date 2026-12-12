@@ -21,7 +21,7 @@ import {
 } from "@/design-system/registries";
 import { getInitials } from "@/lib/format/formatters";
 
-function hashAvatarTone(seed: string): number {
+export function hashAvatarTone(seed: string): number {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) {
     hash = (hash * 31 + seed.charCodeAt(i)) | 0;

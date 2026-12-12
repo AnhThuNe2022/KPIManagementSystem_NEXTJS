@@ -101,6 +101,7 @@ export function AppTextInput({
   maxLength,
   size = "md",
   width = "100%",
+  inputRef,
 }: {
   label: string;
   value: string;
@@ -121,6 +122,7 @@ export function AppTextInput({
   maxLength?: number;
   size?: "sm" | "md" | "lg";
   width?: number | string;
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const isSearchField = type === "search" || startIcon === "search";
   const resolvedStartIcon =
@@ -132,6 +134,7 @@ export function AppTextInput({
 
   return (
     <TextInput
+      ref={inputRef}
       label={label}
       value={value}
       onChange={(next) => {
@@ -173,6 +176,7 @@ export function AppSearchInput({
   size = "sm",
   width = "100%",
   onEnter,
+  inputRef,
 }: {
   label?: string;
   value: string;
@@ -181,9 +185,11 @@ export function AppSearchInput({
   size?: "sm" | "md" | "lg";
   width?: number | string;
   onEnter?: () => void;
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   return (
     <AppTextInput
+      inputRef={inputRef}
       label={label}
       isLabelHidden
       type="search"

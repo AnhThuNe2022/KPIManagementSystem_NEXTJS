@@ -13,6 +13,7 @@ const SIDEBAR_COLLAPSED_STORAGE_KEY = "dcg-sidebar-collapsed";
 
 const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/dashboard": [{ label: "Tổng quan" }],
+  "/dashboard2": [{ label: "Tổng quan" }, { label: "Dashboard tiêu chuẩn" }],
   "/my-evaluation": [{ label: "Đánh giá" }, { label: "Đánh giá của tôi" }],
   "/user-infor": [{ label: "Thông tin chung" }, { label: "Tài khoản cá nhân" }],
   "/notifications": [{ label: "Thông báo" }],
