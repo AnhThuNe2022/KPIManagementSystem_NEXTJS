@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card } from "@astryxdesign/core/Card";
 import {
   ArrowRightLeft,
   ClipboardCheck,
@@ -96,6 +95,32 @@ function filtersEqual(a: GeneralHrFilters, b: GeneralHrFilters): boolean {
     a.sortOrder === b.sortOrder &&
     a.statuses.length === b.statuses.length &&
     a.statuses.every((s, idx) => s === b.statuses[idx])
+  );
+}
+
+function EmployeeCell({ row }: { row: GeneralHrEvaluationDto }) {
+  const email = row.email?.trim();
+  const at = email?.lastIndexOf("@") ?? -1;
+
+  return (
+    <div className="min-w-0 [overflow-wrap:anywhere] [&_.ds-avatar-grad]:self-start [&_.text-sm]:text-balance">
+      <UserIdentityCell name={row.name} code={row.systemCode} />
+      {email && (
+        <div className="mt-0.5 pl-10.5 text-xs text-secondary">
+          {at > 0 ? <>{email.slice(0, at)}<wbr />{email.slice(at)}</> : email}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SubmissionCell({ row }: { row: GeneralHrEvaluationDto }) {
+  const date = formatDate(row.submitDate, "");
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-1.5 [&_.ds-status-ribbon-label]:whitespace-normal">
+      <EvaluationStatusBadge status={row.status} />
+      <ApproverTimeCell timestamp={date ? `Nộp ${date}` : "—"} />
+    </div>
   );
 }
 
@@ -465,27 +490,81 @@ export function GeneralHrEvaluationsView() {
     return chips;
   }, [applied, companies, departments, deptNameById, fallbackPeriods, periodOptions, reviewers, types]);
 
+  const renderActions = useCallback(
+    (row: GeneralHrEvaluationDto) => (
+      <div className="grid w-full min-w-0 grid-cols-[1.12fr_1fr] gap-1.5 [&_.astryx-button]:min-h-9 [&_.astryx-button]:px-1.5 [&_.astryx-button]:text-[13px]">
+        <AppButton
+          label="Xem"
+          variant="primary"
+          size="sm"
+          width="100%"
+          icon={<Eye className="h-3.5 w-3.5" />}
+          onClick={() => router.push(`/evaluationDetail/${row.id}`)}
+        />
+        <AppButton
+          label="Quá trình"
+          variant="secondary"
+          size="sm"
+          width="100%"
+          icon={<History className="h-3.5 w-3.5" />}
+          onClick={() => setHistoryTarget(row)}
+        />
+        <AppButton
+          label="Người duyệt"
+          variant="secondary"
+          size="sm"
+          width="100%"
+          icon={<UserCheck className="h-3.5 w-3.5" />}
+          onClick={() => setApproversTarget(row)}
+        />
+        <RowActionMenu
+          label={`Thao tác hồ sơ ${row.name ?? row.id}`}
+          triggerLabel="Thao tác"
+          triggerVariant="secondary"
+          triggerWidth="100%"
+          items={[
+            {
+              id: "change-status",
+              label: "Chuyển trạng thái",
+              icon: <ArrowRightLeft className="h-4 w-4" />,
+              onClick: () => setChangeStatusTarget(row),
+            },
+            {
+              id: "manage-steps",
+              label: "Chọn người đánh giá từng trạng thái",
+              icon: <UserCog className="h-4 w-4" />,
+              onClick: () => setManageStepsTarget(row),
+            },
+            {
+              id: "delete",
+              label: "Xóa bản đánh giá",
+              icon: <Trash2 className="h-4 w-4" />,
+              variant: "destructive",
+              onClick: () => setDeleteTarget(row),
+            },
+          ]}
+        />
+      </div>
+    ),
+    [router],
+  );
+
   const columns = useMemo<TableColumn<GeneralHrEvaluationDto>[]>(
     () => [
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.4, { minWidth: 138 }),
-        renderCell: (row) => (
-          <UserIdentityCell
-            name={row.name}
-            subtitle={[row.systemCode, row.email].filter(Boolean).join(" · ") || undefined}
-          />
-        ),
+        width: proportional(1.3, { minWidth: 174 }),
+        renderCell: (row) => <EmployeeCell row={row} />,
       },
       {
         key: "companyDept",
         header: "Đơn vị",
-        width: proportional(1.05, { minWidth: 110 }),
+        width: proportional(1.05, { minWidth: 134 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} />
-            <span className="break-words text-xs leading-snug text-secondary">
+            <span className="text-pretty [overflow-wrap:anywhere] text-xs leading-snug text-secondary">
               {row.departmentName || "—"}
             </span>
           </div>
@@ -494,7 +573,7 @@ export function GeneralHrEvaluationsView() {
       {
         key: "periodTemplate",
         header: "Kỳ & Biểu mẫu",
-        width: proportional(1.25, { minWidth: 148 }),
+        width: proportional(1.25, { minWidth: 158 }),
         renderCell: (row) => (
           <PeriodBadgeCell label={row.period} sublabel={row.templateName} />
         ),
@@ -502,94 +581,32 @@ export function GeneralHrEvaluationsView() {
       {
         key: "manager",
         header: "Quản lý",
-        width: proportional(0.85, { minWidth: 96 }),
+        width: proportional(0.85, { minWidth: 112 }),
         renderCell: (row) => (
-          <span className="block break-words text-sm font-medium leading-snug text-primary">
+          <span className="block text-balance [overflow-wrap:anywhere] text-sm font-medium leading-snug text-primary">
             {row.strDirectManager || "—"}
           </span>
         ),
       },
       {
-        key: "submitDate",
-        header: "Ngày nộp",
-        width: pixel(108),
-        renderCell: (row) => <ApproverTimeCell timestamp={formatDate(row.submitDate)} />,
-      },
-      {
         key: "status",
-        header: "Trạng thái",
-        width: pixel(138),
-        renderCell: (row) => (
-          <div className="min-w-0 max-w-full">
-            <EvaluationStatusBadge status={row.status} />
-          </div>
-        ),
+        header: "Trạng thái & ngày nộp",
+        width: pixel(190),
+        renderCell: (row) => <SubmissionCell row={row} />,
       },
       {
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(140),
+        width: pixel(280),
         align: "center",
-        renderCell: (row) => (
-          <div className="ds-table-action-stack">
-            <AppButton
-              label="Xem"
-              variant="primary"
-              size="sm"
-              width="100%"
-              icon={<Eye className="h-3.5 w-3.5" />}
-              onClick={() => router.push(`/evaluationDetail/${row.id}`)}
-            />
-            <AppButton
-              label="Quá trình"
-              variant="secondary"
-              size="sm"
-              width="100%"
-              icon={<History className="h-3.5 w-3.5" />}
-              onClick={() => setHistoryTarget(row)}
-            />
-            <AppButton
-              label="Người duyệt"
-              variant="secondary"
-              size="sm"
-              width="100%"
-              icon={<UserCheck className="h-3.5 w-3.5" />}
-              onClick={() => setApproversTarget(row)}
-            />
-            <RowActionMenu
-              label={`Thao tác hồ sơ ${row.name ?? row.id}`}
-              triggerLabel="Thao tác"
-              triggerVariant="secondary"
-              triggerWidth="100%"
-              items={[
-                {
-                  id: "change-status",
-                  label: "Chuyển trạng thái",
-                  icon: <ArrowRightLeft className="h-4 w-4" />,
-                  onClick: () => setChangeStatusTarget(row),
-                },
-                {
-                  id: "manage-steps",
-                  label: "Chọn người đánh giá từng trạng thái",
-                  icon: <UserCog className="h-4 w-4" />,
-                  onClick: () => setManageStepsTarget(row),
-                },
-                {
-                  id: "delete",
-                  label: "Xóa bản đánh giá",
-                  icon: <Trash2 className="h-4 w-4" />,
-                  variant: "destructive",
-                  onClick: () => setDeleteTarget(row),
-                },
-              ]}
-            />
-          </div>
-        ),
+        renderCell: renderActions,
       },
     ],
-    [router],
+    [renderActions],
   );
+
+  const hasRows = !isLoading && !error && items.length > 0;
 
   return (
     <PageFrame>
@@ -720,143 +737,74 @@ export function GeneralHrEvaluationsView() {
         isDirty={isDirty}
       />
 
-      <div
-        className={`ds-eval-list-table ${
-          !isLoading && !error && items.length > 0 ? "hidden md:block" : "block"
-        }`}
-      >
-        <DataTable
-          data={items}
-          columns={columns}
-          idKey={(row) => String(row.id)}
-          isLoading={isLoading}
-          error={error}
-          isUnauthorized={isUnauthorized}
-          loginNextPath="/admin/evaluationList"
-          onRetry={() => setReloadTick((t) => t + 1)}
-          emptyTitle="Chưa có bản đánh giá nào"
-          emptyDescription="Không có hồ sơ nào phù hợp với tiêu chí lọc hiện tại."
-          pagination={{
-            page,
-            pageSize,
-            totalItems: total,
-            onPageChange: setPage,
-            onPageSizeChange: (nextSize) => {
-              setPageSize(nextSize);
-              setPage(1);
-            },
-            itemLabel: "hồ sơ",
-          }}
-        />
-      </div>
-
-      {!isLoading && !error && items.length > 0 ? (
-        <div className="flex flex-col gap-3 md:hidden ds-fade-in">
-          {items.map((row) => (
-            <Card key={row.id} padding={4} elevation="low">
-              <div className="flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
-                  <div className="min-w-0 flex-1">
-                    <UserIdentityCell
-                      name={row.name}
-                      subtitle={[row.systemCode, row.email].filter(Boolean).join(" · ") || undefined}
-                    />
-                  </div>
-                  <span className="ds-timeline-pill shrink-0 font-mono text-xs">#{row.id}</span>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <PeriodBadgeCell label={row.period} sublabel={row.templateName} />
-                  <ApproverTimeCell timestamp={formatDate(row.submitDate)} />
-                </div>
-
-                <div className="grid grid-cols-1 gap-2.5 border-t border-border pt-2.5 sm:grid-cols-2">
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <CompanyChip companyCode={row.companyCode} />
-                    <span className="break-words text-xs text-secondary">
-                      {row.departmentName || "—"}
-                    </span>
-                    {row.strDirectManager ? (
-                      <span className="text-xs text-secondary">
-                        QLTT: <strong className="font-medium text-primary">{row.strDirectManager}</strong>
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="flex min-w-0 flex-col items-start gap-1.5 sm:items-end">
-                    <EvaluationStatusBadge status={row.status} compact />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
-                  <div className="col-span-2">
-                    <AppButton
-                      label="Xem bản đánh giá"
-                      variant="primary"
-                      size="md"
-                      width="100%"
-                      icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
-                      onClick={() => router.push(`/evaluationDetail/${row.id}`)}
-                    />
-                  </div>
-                  <AppButton
-                    label="Quá trình"
-                    variant="secondary"
-                    size="md"
-                    width="100%"
-                    icon={<History className="h-3.5 w-3.5" aria-hidden="true" />}
-                    onClick={() => setHistoryTarget(row)}
-                  />
-                  <AppButton
-                    label="Người duyệt"
-                    variant="secondary"
-                    size="md"
-                    width="100%"
-                    icon={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
-                    onClick={() => setApproversTarget(row)}
-                  />
-                  <AppButton
-                    label="Chuyển TT"
-                    variant="secondary"
-                    size="md"
-                    width="100%"
-                    icon={<ArrowRightLeft className="h-3.5 w-3.5" aria-hidden="true" />}
-                    onClick={() => setChangeStatusTarget(row)}
-                  />
-                  <AppButton
-                    label="Người đánh giá"
-                    variant="secondary"
-                    size="md"
-                    width="100%"
-                    icon={<UserCog className="h-3.5 w-3.5" aria-hidden="true" />}
-                    onClick={() => setManageStepsTarget(row)}
-                  />
-                  <div className="col-span-2">
-                    <AppButton
-                      label="Xóa bản đánh giá"
-                      variant="destructive"
-                      size="md"
-                      width="100%"
-                      icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                      onClick={() => setDeleteTarget(row)}
-                    />
-                  </div>
-                </div>
-              </div>
-            </Card>
-          ))}
-          <AppPagination
-            page={page}
-            pageSize={pageSize}
-            totalItems={total}
-            onPageChange={setPage}
-            onPageSizeChange={(nextSize) => {
-              setPageSize(nextSize);
-              setPage(1);
+      <div className="ds-eval-list-table @container/list min-w-0">
+        <div className={hasRows ? "hidden @[1080px]/list:block" : "block"}>
+          <DataTable
+            data={items}
+            columns={columns}
+            idKey={(row) => String(row.id)}
+            isLoading={isLoading}
+            error={error}
+            isUnauthorized={isUnauthorized}
+            loginNextPath="/admin/evaluationList"
+            onRetry={() => setReloadTick((t) => t + 1)}
+            emptyTitle="Chưa có bản đánh giá nào"
+            emptyDescription="Không có hồ sơ nào phù hợp với tiêu chí lọc hiện tại."
+            pagination={{
+              page,
+              pageSize,
+              totalItems: total,
+              onPageChange: setPage,
+              onPageSizeChange: (nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              },
+              itemLabel: "hồ sơ",
             }}
-            itemLabel="hồ sơ"
           />
         </div>
-      ) : null}
+
+        {hasRows && (
+          <div className="ds-fade-in flex flex-col gap-3 @[1080px]/list:hidden">
+            {items.map((row) => (
+              <article
+                key={row.id}
+                className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4 [overflow-wrap:anywhere]"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <EmployeeCell row={row} />
+                  <span className="ds-timeline-pill shrink-0 font-mono text-xs">#{row.id}</span>
+                </div>
+                <div className="grid gap-3 border-y border-border py-3 @[560px]/list:grid-cols-2">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <CompanyChip companyCode={row.companyCode} />
+                    <span className="text-xs text-secondary">{row.departmentName || "—"}</span>
+                    <span className="flex flex-wrap gap-x-1 text-xs text-secondary">
+                      Quản lý <strong className="font-semibold text-primary">{row.strDirectManager || "—"}</strong>
+                    </span>
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <PeriodBadgeCell label={row.period} sublabel={row.templateName} />
+                    <SubmissionCell row={row} />
+                  </div>
+                </div>
+                {renderActions(row)}
+              </article>
+            ))}
+            <AppPagination
+              page={page}
+              pageSize={pageSize}
+              totalItems={total}
+              onPageChange={setPage}
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
+              itemLabel="hồ sơ"
+            />
+          </div>
+        )}
+      </div>
 
       <EvaluationHistoryDialog
         evaluation={historyTarget}
