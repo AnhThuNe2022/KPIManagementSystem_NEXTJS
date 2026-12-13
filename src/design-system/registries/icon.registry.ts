@@ -34,6 +34,11 @@ import {
 } from "lucide-react";
 import { normalizeVietnamese } from "@/lib/format/formatters";
 
+export const reportIcons = {
+  detail: BarChart3,
+  period: Calendar,
+} as const;
+
 export type RadixIconComponent = ComponentType<{ className?: string; width?: number; height?: number }>;
 
 const RADIX_ICON_RECORD = RadixIcons as unknown as Record<string, RadixIconComponent>;

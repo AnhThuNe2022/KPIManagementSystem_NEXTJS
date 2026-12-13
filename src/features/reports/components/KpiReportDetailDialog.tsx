@@ -1,20 +1,96 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { BarChart3, Briefcase, Building2, Calendar, ListOrdered } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   AppButton,
   CompanyChip,
+  DataTable,
   DetailDialog,
-  InlineErrorBanner,
   TagBadge,
-  UserIdentityCell,
+  hashAvatarTone,
+  proportional,
+  type TableColumn,
 } from "@/components/ds";
+import { reportIcons } from "@/design-system/registries";
+import { KpiScoreTrend } from "@/features/reports/components/KpiScoreTrend";
+import { kpiReportApi } from "@/features/reports/services/kpiReportApi";
+import type { KpiReportDetail, KpiReportFilterPayload, KpiReportItemDto } from "@/features/reports/types";
+import { formatScore, scoreTierOf } from "@/features/reports/utils";
+import { getInitials } from "@/lib/format/formatters";
 import { getErrorMessage, isAbortError } from "@/lib/http/request";
-import { kpiReportApi } from "../services/kpiReportApi";
-import type { KpiReportDetail, KpiReportFilterPayload, KpiReportItemDto } from "../types";
-import { formatScore, roleBadgeTone, scoreTierOf } from "../utils";
+
+interface PeriodResult {
+  id: string;
+  period: string;
+  score: number | undefined;
+  difference: number | undefined;
+}
+
+function Difference({ value }: { value: number | undefined }) {
+  const positive = value != null && value > 0;
+  return (
+    <span className={`font-semibold tabular-nums ${positive ? "text-success" : "text-secondary"}`}>
+      {positive ? "+" : ""}{formatScore(value)}
+    </span>
+  );
+}
+
+function ScoreTier({ score }: { score: number | undefined }) {
+  if (score == null) return "—";
+  const tier = scoreTierOf(score);
+  return <TagBadge label={tier.label} tone={tier.badgeTone} />;
+}
+
+const periodColumns: TableColumn<PeriodResult>[] = [
+  {
+    key: "period",
+    header: "Kỳ đánh giá",
+    headerIcon: false,
+    width: proportional(1.25, { minWidth: 98 }),
+    renderCell: ({ period }) => (
+      <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+        <reportIcons.period className="hidden size-4 shrink-0 text-accent sm:block" aria-hidden="true" />
+        <span className="truncate" title={period}>{period}</span>
+      </span>
+    ),
+  },
+  {
+    key: "score",
+    header: "Điểm",
+    headerIcon: false,
+    align: "end",
+    width: proportional(1.25, { minWidth: 68 }),
+    renderCell: ({ score }) => (
+      <div className="flex items-center justify-end gap-3">
+        {score != null && (
+          <div className="hidden h-1.5 flex-1 overflow-hidden rounded-full bg-track sm:block" aria-hidden="true">
+            <div
+              className={`h-full rounded-full ${scoreTierOf(score).barClass}`}
+              style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
+            />
+          </div>
+        )}
+        <strong className="min-w-11 text-right text-sm font-extrabold tabular-nums">{formatScore(score)}</strong>
+      </div>
+    ),
+  },
+  {
+    key: "difference",
+    header: <span title="Chênh lệch so với điểm trung bình">So với TB</span>,
+    headerIcon: false,
+    align: "end",
+    width: proportional(0.9, { minWidth: 82 }),
+    renderCell: ({ difference }) => <Difference value={difference} />,
+  },
+  {
+    key: "tier",
+    header: "Xếp loại",
+    headerIcon: false,
+    align: "end",
+    width: proportional(1.1, { minWidth: 128 }),
+    renderCell: ({ score }) => <ScoreTier score={score} />,
+  },
+];
 
 interface KpiReportDetailDialogProps {
   row: KpiReportItemDto;
@@ -61,13 +137,27 @@ export function KpiReportDetailDialog({
     return () => controller.abort();
   }, [row.userId, filters, detailRevision]);
 
+  const count = detail?.periods.length ?? row.evaluationCount;
   const average = detail?.avg ?? row.scoreAvg;
-  const hasScore = Number.isFinite(average);
-  const scorePercent = hasScore ? Math.max(0, Math.min(100, average)) : 0;
-  const scoreMeta = hasScore ? scoreTierOf(scorePercent) : null;
-  const evaluationCount = detail?.periods.length ?? row.evaluationCount;
+  const hasScore = Number.isFinite(average) && (detail
+    ? detail.scores.some((score, index) => index < count && Number.isFinite(score))
+    : count > 0);
+  const results = detail?.periods.map((period, index) => {
+    const value = detail.scores[index];
+    const score = Number.isFinite(value) ? value : undefined;
+    return {
+      id: `${period}-${index}`,
+      period,
+      score,
+      difference: hasScore && score != null ? Number((score - average).toFixed(2)) : undefined,
+    };
+  }) ?? [];
+  const showTrend = results.length > 1 && results.every(({ score }) => score != null);
 
-  const periodCount = detail ? Math.min(detail.periods.length, detail.scores.length || detail.periods.length) : 0;
+  const name = row.fullName?.trim() || "Chưa có tên";
+  const roles = row.jobPositionName?.join(", ");
+  const company = companyFullName || row.companyName;
+  const types = row.evaluationTypeNames?.join(", ");
 
   return (
     <DetailDialog
@@ -76,204 +166,100 @@ export function KpiReportDetailDialog({
         if (!open) onClose();
       }}
       title={
-        <span className="inline-flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-accent" aria-hidden="true" />
-          <span>Chi tiết các bản đánh giá</span>
+        <span className="inline-flex items-center gap-2.5">
+          <reportIcons.detail className="size-5 text-accent" aria-hidden="true" />
+          Chi tiết đánh giá KPI
         </span>
       }
       subtitle={scopeSummary}
-      width={680}
+      width={760}
       footer={<AppButton label="Đóng" variant="primary" onClick={onClose} />}
     >
-      <div className="flex flex-col gap-4 py-1">
-        <section
-          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4"
-          aria-label="Thông tin nhân sự"
-        >
-          <UserIdentityCell
-            name={row.fullName}
-            code={row.systemsCode}
-            department={row.departmentName}
-            size="md"
-          />
-          <div className="shrink-0">
-            <CompanyChip
-              companyCode={row.companyName}
-              companyName={companyFullName || row.companyName}
-              size="md"
-            />
-          </div>
-        </section>
-
-        <section
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-          aria-label="Tổng quan điểm"
-        >
-          <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-4">
-            <span className="text-xs font-semibold text-secondary">
-              Điểm trung bình theo kỳ
-            </span>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <strong
-                className={`text-3xl font-extrabold tracking-tight tabular-nums ${
-                  scoreMeta ? scoreMeta.textClass : "text-primary"
-                }`}
-              >
-                {hasScore ? formatScore(average) : "—"}
-              </strong>
-              {scoreMeta ? (
-                <TagBadge label={scoreMeta.label} tone={scoreMeta.badgeTone} />
-              ) : null}
+      <div className="flex min-w-0 flex-col gap-4 py-1">
+        <section className="flex flex-wrap items-start gap-3 px-1 sm:flex-nowrap sm:items-center" aria-label="Thông tin nhân sự">
+          <span
+            className="ds-avatar-grad size-12 text-base"
+            data-tone={hashAvatarTone(`${name}:`)}
+            aria-hidden="true"
+          >
+            {getInitials(name)}
+          </span>
+          <div className="min-w-0 flex-1 basis-3/4 [overflow-wrap:anywhere] sm:basis-0">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <strong className="text-lg font-extrabold leading-tight text-primary">{name}</strong>
+              {row.systemsCode && <span className="text-xs font-medium tabular-nums text-secondary">{row.systemsCode}</span>}
             </div>
-            {scoreMeta ? (
-              <div
-                className="h-2 w-full overflow-hidden rounded-full bg-track"
-                role="progressbar"
-                aria-valuenow={Math.round(scorePercent)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`Điểm trung bình ${formatScore(average)} trên 100`}
-              >
-                <div
-                  className={`h-full rounded-full transition-all ${scoreMeta.barClass}`}
-                  style={{ width: `${scorePercent}%` }}
-                />
-              </div>
-            ) : null}
+            {roles && <div className="mt-1 text-sm font-semibold text-primary">{roles}</div>}
+            {row.departmentName && <div className="mt-0.5 text-xs text-secondary">{row.departmentName}</div>}
           </div>
-
-          <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
-              <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-              Số kỳ đã đánh giá
-            </span>
-            <div className="flex items-baseline gap-1.5">
-              <strong className="text-3xl font-extrabold tracking-tight tabular-nums text-primary">
-                {evaluationCount}
-              </strong>
-              <span className="text-sm font-medium text-secondary">kỳ</span>
+          {company && (
+            <div className="flex min-w-0 max-w-full flex-col pl-15 sm:max-w-[35%] sm:items-end sm:pl-0 sm:text-right">
+              <CompanyChip companyCode={row.companyName} companyName={company} size="md" />
+              {company !== row.companyName && <span className="mt-1 text-xs text-secondary [overflow-wrap:anywhere]">{company}</span>}
             </div>
-            <p className="text-xs leading-relaxed text-secondary">
-              {(row.evaluationTypeNames ?? []).join(" · ") || "—"}
-            </p>
-          </div>
-        </section>
-
-        <section
-          className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4"
-          aria-labelledby="hr-reports-period-title"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h3
-              id="hr-reports-period-title"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-primary"
-            >
-              <ListOrdered className="h-4 w-4 text-accent" aria-hidden="true" />
-              <span>Điểm từng kỳ đánh giá</span>
-            </h3>
-            {detail && !loading ? (
-              <TagBadge label={`${detail.periods.length} kỳ`} tone="blue" />
-            ) : null}
-          </div>
-
-          {loading ? (
-            <div className="flex flex-col gap-2" aria-label="Đang tải điểm từng kỳ">
-              {Array.from({ length: 3 }).map((_, idx) => (
-                <Skeleton key={idx} width="100%" height={34} index={idx} />
-              ))}
-            </div>
-          ) : detailError ? (
-            <InlineErrorBanner
-              message={detailError}
-              onRetry={() => setDetailRevision((v) => v + 1)}
-            />
-          ) : detail && periodCount > 0 ? (
-            <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
-              {detail.periods.slice(0, periodCount).map((period, index) => {
-                const score = index < detail.scores.length ? detail.scores[index] : undefined;
-                const valid = typeof score === "number" && Number.isFinite(score);
-                const pct = valid ? Math.max(0, Math.min(100, score)) : 0;
-                const meta = valid ? scoreTierOf(pct) : null;
-                return (
-                  <div
-                    key={`${period}:${index}`}
-                    className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
-                  >
-                    <span
-                      className="min-w-0 flex-1 truncate font-medium text-primary"
-                      title={period}
-                    >
-                      {period}
-                    </span>
-                    <div className="flex shrink-0 items-center gap-2.5">
-                      {meta ? (
-                        <div
-                          className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-track sm:block"
-                          aria-hidden="true"
-                        >
-                          <div
-                            className={`h-full rounded-full ${meta.barClass}`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      ) : null}
-                      <strong
-                        className={`min-w-12 text-right font-bold tabular-nums ${
-                          meta ? meta.textClass : "text-secondary"
-                        }`}
-                      >
-                        {formatScore(score)}
-                      </strong>
-                      {meta ? (
-                        <span className="hidden sm:inline-flex">
-                          <TagBadge label={meta.label} tone={meta.badgeTone} />
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="rounded-lg border border-border bg-muted/25 px-3.5 py-3 text-center text-xs text-secondary">
-              Không có điểm từng kỳ cho bộ lọc hiện tại.
-            </p>
           )}
         </section>
 
-        <dl className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <dt className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
-              <Briefcase className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-              Chức vụ
-            </dt>
-            <dd>
-              {row.jobPositionName?.length ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {row.jobPositionName.map((position, idx) => (
-                    <TagBadge
-                      key={`${position}-${idx}`}
-                      label={position}
-                      tone={roleBadgeTone(position)}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <span className="text-sm text-secondary">—</span>
-              )}
-            </dd>
+        <section
+          className={`ds-dialog-hero grid items-center gap-4 ${showTrend ? "sm:grid-cols-[auto_1fr] sm:gap-8" : ""}`}
+          aria-label="Tổng quan điểm"
+        >
+          <div className={`relative z-10 flex flex-wrap items-center justify-between gap-2 ${showTrend ? "sm:flex-col sm:items-start" : ""}`}>
+            <div>
+              <div className="text-sm font-semibold">Điểm trung bình</div>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <strong className="text-[2.5rem] font-extrabold leading-none tracking-tight tabular-nums">
+                  {hasScore ? formatScore(average) : "—"}
+                </strong>
+                <span className="text-sm font-medium opacity-80">/ 100</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              {hasScore && <ScoreTier score={average} />}
+              <span>{count} kỳ</span>
+            </div>
           </div>
+          {showTrend && detail && <KpiScoreTrend periods={detail.periods} scores={detail.scores} />}
+        </section>
 
-          <div className="flex flex-col gap-1.5">
-            <dt className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
-              <Building2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-              Đơn vị công tác
-            </dt>
-            <dd className="text-sm font-medium text-primary">
-              {companyFullName || row.companyName || "—"}
-            </dd>
+        <section aria-label="Điểm từng kỳ đánh giá" className="min-w-0">
+          {types && !scopeSummary.includes(types) && (
+            <div className="mb-2 text-sm font-semibold text-primary">{types}</div>
+          )}
+          <div className={`[&_.astryx-table-scroll-wrapper]:m-0 ${results.length ? "hidden sm:block" : ""}`}>
+            <DataTable
+              data={results}
+              columns={periodColumns}
+              idKey="id"
+              density="compact"
+              isLoading={loading}
+              error={detailError}
+              onRetry={() => setDetailRevision((v) => v + 1)}
+              emptyTitle="Chưa có điểm từng kỳ"
+              emptyDescription="Thử chọn khoảng thời gian hoặc loại đánh giá khác."
+            />
           </div>
-        </dl>
+          {results.length > 0 && (
+            <ul className="divide-y divide-border sm:hidden">
+              {results.map(({ id, period, score, difference }) => (
+                <li key={id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                  <div className="min-w-0">
+                    <div className="font-semibold [overflow-wrap:anywhere]">{period}</div>
+                    {difference != null && (
+                      <div className="text-xs text-secondary">
+                        <Difference value={difference} /> so với TB
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <strong className="tabular-nums">{formatScore(score)}</strong>
+                    {score != null && <ScoreTier score={score} />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </DetailDialog>
   );
