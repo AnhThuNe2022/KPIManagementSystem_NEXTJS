@@ -114,6 +114,8 @@ export function SummaryListDetailView({
 }) {
   const showToast = useAppToast();
   const isHrSummary = mode === "HrSummary";
+  const approveActionLabel = isHrSummary ? "Gửi duyệt" : "Duyệt";
+  const approveAllLabel = isHrSummary ? "Gửi duyệt tất cả" : "Duyệt tất cả";
   const reviewLevel = isHrSummary ? UserRoleSystem.HRSummary : UserRoleSystem.ManagerSenior;
   const routePath = `/summary/summary-list-detail/${mode}/${periodId}/${companyId}`;
 
@@ -714,7 +716,7 @@ export function SummaryListDetailView({
             items={[
               {
                 id: "approve",
-                label: "Gửi duyệt",
+                label: approveActionLabel,
                 icon: <Send className="h-4 w-4" />,
                 onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
               },
@@ -751,7 +753,7 @@ export function SummaryListDetailView({
         ),
       },
     ],
-    [],
+    [approveActionLabel],
   );
 
   const isPartialScope = total > pageSize;
@@ -791,7 +793,7 @@ export function SummaryListDetailView({
               }}
             />
             <AppButton
-              label="Duyệt tất cả"
+              label={approveAllLabel}
               variant="primary"
               size="sm"
               icon={<Send className="h-4 w-4" />}
@@ -946,7 +948,7 @@ export function SummaryListDetailView({
           actions: (
             <>
               <AppButton
-                label={`Gửi duyệt (${selectedRows.length})`}
+                label={`${approveActionLabel} (${selectedRows.length})`}
                 variant="primary"
                 size="sm"
                 icon={<Send className="h-3.5 w-3.5" />}
@@ -1000,6 +1002,7 @@ export function SummaryListDetailView({
 
       <SummaryReviewDialog
         target={reviewTarget}
+        mode={mode}
         level={reviewLevel}
         onClose={() => setReviewTarget(null)}
         onProcessed={(processedIds) => {

@@ -165,21 +165,21 @@ export function KpiEvaluationTimeline({
                       <div
                         className={`min-w-0 flex-1 ${index === steps.length - 1 ? "pb-0" : "pb-5"}`}
                       >
-                        <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                           <p
-                            className={`min-w-0 text-sm font-bold ${
+                            className={`flex min-w-0 flex-[1_1_7rem] flex-wrap items-baseline gap-x-1 text-sm font-bold wrap-anywhere ${
                               state === "current" ? "text-accent" : "text-primary"
                             }`}
                           >
                             {actorName}
                             {step.systemCode?.trim() ? (
-                              <span className="ml-1 text-xs font-normal text-secondary">
+                              <span className="text-xs font-normal text-secondary">
                                 ({step.systemCode.trim()})
                               </span>
                             ) : null}
                           </p>
                           {formattedDate ? (
-                            <time className="shrink-0 text-[11px] tabular-nums text-secondary">
+                            <time className="shrink-0 text-[11px] whitespace-nowrap tabular-nums text-secondary">
                               {formattedDate}
                             </time>
                           ) : null}

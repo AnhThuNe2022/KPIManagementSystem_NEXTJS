@@ -13,7 +13,7 @@ import { userOrganizationApi } from "@/features/user/services/userOrganizationAp
 import type { AvailableManager } from "@/features/user/types";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { summaryApi } from "../services/summaryApi";
-import type { ReviewCustomUser, SummaryDetail } from "../types";
+import type { ReviewCustomUser, SummaryDetail, SummaryMode } from "../types";
 
 export interface SummaryReviewTarget {
   kind: "approve" | "reject";
@@ -23,17 +23,21 @@ export interface SummaryReviewTarget {
 
 export function SummaryReviewDialog({
   target,
+  mode,
   level,
   onClose,
   onProcessed,
 }: {
   target: SummaryReviewTarget | null;
+  mode: SummaryMode;
   level: number;
   onClose: () => void;
   onProcessed: (ids: number[]) => void;
 }) {
   const showToast = useAppToast();
   const isApproving = target?.kind === "approve";
+  const isHrSummary = mode === "HrSummary";
+  const requiresManagers = isApproving && isHrSummary;
 
   const [remaining, setRemaining] = useState<SummaryDetail[]>([]);
   const [managers, setManagers] = useState<AvailableManager[]>([]);
@@ -56,7 +60,7 @@ export function SummaryReviewDialog({
   }, [target]);
 
   useEffect(() => {
-    if (!target || target.kind !== "approve") return;
+    if (!requiresManagers) return;
     const ctrl = new AbortController();
     setLoadingManagers(true);
     setManagerError(null);
@@ -74,11 +78,11 @@ export function SummaryReviewDialog({
         if (!ctrl.signal.aborted) setLoadingManagers(false);
       });
     return () => ctrl.abort();
-  }, [managerReloadTick, target]);
+  }, [managerReloadTick, requiresManagers]);
 
   const handleSubmit = async () => {
     if (!target || isSubmitting || remaining.length === 0) return;
-    if (isApproving && managerIds.length === 0) {
+    if (requiresManagers && managerIds.length === 0) {
       setSubmitError("Vui lòng chọn ít nhất một người duyệt.");
       return;
     }
@@ -95,16 +99,18 @@ export function SummaryReviewDialog({
 
     try {
       if (isApproving) {
-        const selectedManagers: ReviewCustomUser[] = managers
-          .filter((m) => managerIds.includes(String(m.id)))
-          .map((m) => ({
-            Id: Number(m.id),
-            UserId: m.userId ?? "",
-            SystemCode: m.systemCode ?? m.employeeCode ?? "",
-            JobTitle: m.jobTitle ?? m.jobPositionName ?? "",
-            CompanyId: m.companyId ?? null,
-            DepartmentId: m.departmentId ?? null,
-          }));
+        const selectedManagers: ReviewCustomUser[] = requiresManagers
+          ? managers
+              .filter((m) => managerIds.includes(String(m.id)))
+              .map((m) => ({
+                Id: Number(m.id),
+                UserId: m.userId ?? "",
+                SystemCode: m.systemCode ?? m.employeeCode ?? "",
+                JobTitle: m.jobTitle ?? m.jobPositionName ?? "",
+                CompanyId: m.companyId ?? null,
+                DepartmentId: m.departmentId ?? null,
+              }))
+          : [];
         const ids = remaining.map((r) => r.evalId);
         await summaryApi.approve(ids, level, selectedManagers);
         processed.push(...ids);
@@ -129,7 +135,7 @@ export function SummaryReviewDialog({
 
       showToast(
         "success",
-        `${isApproving ? "Đã gửi duyệt" : "Đã trả về"} ${processed.length} bản đánh giá.`,
+        `${isApproving ? (isHrSummary ? "Đã gửi duyệt" : "Đã duyệt") : "Đã trả về"} ${processed.length} bản đánh giá.`,
       );
       completed = true;
     } catch (cause) {
@@ -158,18 +164,34 @@ export function SummaryReviewDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={isApproving ? "Gửi duyệt hồ sơ tổng hợp" : "Trả về hồ sơ tổng hợp"}
+      title={
+        isApproving
+          ? isHrSummary
+            ? "Gửi duyệt hồ sơ tổng hợp"
+            : "Duyệt hồ sơ tổng hợp"
+          : "Trả về hồ sơ tổng hợp"
+      }
       subtitle={
         isApproving
-          ? "Chọn quản lý cấp cao nhận duyệt và xác nhận chuyển bước."
+          ? isHrSummary
+            ? "Chọn quản lý cấp cao nhận duyệt và xác nhận chuyển bước."
+            : "Xác nhận phê duyệt các hồ sơ tổng hợp đã chọn."
           : "Ghi rõ nội dung cần điều chỉnh hoặc bổ sung."
       }
       isDirty={Boolean(comment.trim() || managerIds.length > 0)}
       isSubmitting={isSubmitting}
-      submitLabel={isApproving ? "Xác nhận gửi duyệt" : "Xác nhận trả về"}
+      submitLabel={
+        isApproving
+          ? isHrSummary
+            ? "Xác nhận gửi duyệt"
+            : "Xác nhận duyệt"
+          : "Xác nhận trả về"
+      }
       submitDisabled={
         remaining.length === 0 ||
-        (isApproving ? loadingManagers || managerIds.length === 0 : !comment.trim())
+        (isApproving
+          ? requiresManagers && (loadingManagers || managerIds.length === 0)
+          : !comment.trim())
       }
       onSubmit={handleSubmit}
     >
@@ -190,7 +212,7 @@ export function SummaryReviewDialog({
             </div>
           </div>
 
-          {managerError ? (
+          {requiresManagers && managerError ? (
             <InlineErrorBanner
               message={managerError}
               onRetry={() => setManagerReloadTick((t) => t + 1)}
@@ -199,40 +221,42 @@ export function SummaryReviewDialog({
 
           {submitError ? <InlineErrorBanner title="Thao tác chưa hoàn tất" message={submitError} /> : null}
 
-          <AppForm>
-            {isApproving ? (
-              <AppMultiSelect
-                label="Quản lý cấp cao nhận duyệt"
-                value={managerIds}
-                onChange={(vals) => {
-                  setManagerIds(vals);
-                  if (submitError) setSubmitError(null);
-                }}
-                options={managers.map((m) => ({
-                  value: String(m.id),
-                  label: m.departmentName ? `${m.userName} · ${m.departmentName}` : m.userName,
-                }))}
-                placeholder="Chọn người duyệt tiếp theo..."
-                isRequired
-                isLoading={loadingManagers}
-                isDisabled={isSubmitting || loadingManagers}
-                description="Bắt buộc chọn ít nhất một người duyệt (có thể chọn nhiều)."
-              />
-            ) : (
-              <AppTextArea
-                label="Lý do trả về"
-                value={comment}
-                onChange={(val) => {
-                  setComment(val);
-                  if (submitError) setSubmitError(null);
-                }}
-                placeholder="Nhập nội dung cần bổ sung hoặc điều chỉnh..."
-                rows={4}
-                isRequired
-                isDisabled={isSubmitting}
-              />
-            )}
-          </AppForm>
+          {requiresManagers || !isApproving ? (
+            <AppForm>
+              {requiresManagers ? (
+                <AppMultiSelect
+                  label="Quản lý cấp cao nhận duyệt"
+                  value={managerIds}
+                  onChange={(vals) => {
+                    setManagerIds(vals);
+                    if (submitError) setSubmitError(null);
+                  }}
+                  options={managers.map((m) => ({
+                    value: String(m.id),
+                    label: m.departmentName ? `${m.userName} · ${m.departmentName}` : m.userName,
+                  }))}
+                  placeholder="Chọn người duyệt tiếp theo..."
+                  isRequired
+                  isLoading={loadingManagers}
+                  isDisabled={isSubmitting || loadingManagers}
+                  description="Bắt buộc chọn ít nhất một người duyệt (có thể chọn nhiều)."
+                />
+              ) : (
+                <AppTextArea
+                  label="Lý do trả về"
+                  value={comment}
+                  onChange={(val) => {
+                    setComment(val);
+                    if (submitError) setSubmitError(null);
+                  }}
+                  placeholder="Nhập nội dung cần bổ sung hoặc điều chỉnh..."
+                  rows={4}
+                  isRequired
+                  isDisabled={isSubmitting}
+                />
+              )}
+            </AppForm>
+          ) : null}
         </div>
       ) : null}
     </FormDialog>

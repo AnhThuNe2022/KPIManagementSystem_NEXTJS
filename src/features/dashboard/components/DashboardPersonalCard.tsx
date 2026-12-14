@@ -459,12 +459,11 @@ export function DashboardPersonalCard({
           : "ds-dash-card flex min-w-0 flex-col gap-3 overflow-visible"
       }
     >
-      {/* Compact single-line header with sleek subtle detail link */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
           <h2 className="truncate text-sm font-bold text-primary">Hồ sơ KPI của tôi</h2>
           {!loading ? (
-            <div className="shrink-0">
+            <div className="flex min-w-0 max-w-full [&>span]:h-auto [&>span]:whitespace-normal [&>span]:py-0.5">
               <TagBadge label={pillLabel} tone={pillTone} />
             </div>
           ) : null}

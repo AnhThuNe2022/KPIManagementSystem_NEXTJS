@@ -80,14 +80,14 @@ export function DashboardTopBar({
       <header
         className={
           spatial
-            ? "relative z-[5] flex min-h-[36px] flex-wrap items-center justify-between gap-x-4 gap-y-3 min-[1221px]:grid min-[1221px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+            ? "relative z-[5] flex min-h-[36px] flex-wrap items-center justify-between gap-x-4 gap-y-3"
             : "flex flex-col items-stretch justify-between gap-x-5 gap-y-3 border-b border-[color-mix(in_srgb,var(--color-border)_62%,transparent)] pt-[0.1rem] pb-[0.7rem] min-[1025px]:flex-row min-[1025px]:flex-wrap min-[1025px]:items-end"
         }
       >
         <div
           className={
             spatial
-              ? "grid h-auto w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[0.55rem] gap-y-[0.35rem] min-[761px]:flex min-[761px]:h-[36px] min-[761px]:w-auto min-[761px]:gap-[0.65rem] [&>.ds-dash-view-switch]:col-span-full [&>.ds-dash-view-switch]:justify-self-start"
+              ? "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[0.55rem] gap-y-[0.35rem] min-[761px]:flex min-[761px]:flex-[1_1_360px] min-[761px]:gap-[0.65rem] [&>.ds-dash-view-switch]:col-span-full [&>.ds-dash-view-switch]:justify-self-start"
               : "flex min-w-0 flex-1 basis-[300px] flex-col gap-[0.3rem]"
           }
         >
@@ -102,7 +102,7 @@ export function DashboardTopBar({
             <h1
               className={
                 spatial
-                  ? "m-0 overflow-hidden text-ellipsis whitespace-normal text-[1.25rem] font-extrabold leading-none tracking-[-0.025em] text-primary min-[761px]:whitespace-nowrap [&>span]:text-[var(--d2-ember-ink)]"
+                  ? "m-0 text-[1.25rem] font-extrabold leading-[1.4] tracking-[-0.025em] text-primary wrap-anywhere min-[761px]:truncate [&>span]:text-[var(--d2-ember-ink)]"
                   : "m-0 text-[1.3rem] font-extrabold leading-[1.2] tracking-[-0.025em] text-primary [&>span]:text-accent"
               }
             >
@@ -133,7 +133,7 @@ export function DashboardTopBar({
         <div
           className={
             spatial
-              ? "flex min-h-[36px] min-w-0 flex-wrap items-center justify-end gap-[0.45rem] min-[1221px]:flex-nowrap"
+              ? "flex min-h-[36px] min-w-0 grow flex-wrap items-center justify-end gap-[0.45rem]"
               : "flex w-full flex-wrap items-center justify-start gap-2 min-[641px]:w-auto min-[1025px]:justify-end"
           }
         >
