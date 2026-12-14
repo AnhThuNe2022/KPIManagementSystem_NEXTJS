@@ -360,7 +360,7 @@ export function MyEvaluationListView() {
                 <InlineErrorBanner
                   message={error}
                   isUnauthorized={unauthorized}
-                  loginNextPath="/my-evaluation"
+                  loginNextPath="/my/evaluation"
                   onRetry={() => setRevision((v) => v + 1)}
                 />
               </div>

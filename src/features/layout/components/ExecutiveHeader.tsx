@@ -48,7 +48,7 @@ export function ExecutiveHeader({
       id: "profile",
       label: "Thông tin cá nhân",
       icon: <User className="h-4 w-4" />,
-      href: "/user-infor",
+      href: "/user/infor",
     },
     { type: "divider" as const },
     {

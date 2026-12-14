@@ -257,7 +257,7 @@ export function KpiSelfEvaluationView({
       canRetry={validId}
       onRetry={reload}
       backLabel="Đánh giá của tôi"
-      backHref="/my-evaluation"
+      backHref="/my/evaluation"
       errorBackLabel="Chọn lại kỳ đánh giá"
       errorBackHref={onRequestChangePeriod ? undefined : "/kpievaluation"}
       onErrorBack={onRequestChangePeriod}

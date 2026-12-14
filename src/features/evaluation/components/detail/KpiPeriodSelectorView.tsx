@@ -379,7 +379,7 @@ export function KpiPeriodSelectorView({
                   variant="ghost"
                   size="sm"
                   icon={<ArrowLeft className="h-4 w-4" />}
-                  href="/my-evaluation"
+                  href="/my/evaluation"
                 />
                 <div className="flex items-center gap-2">
                   <AppIconButton

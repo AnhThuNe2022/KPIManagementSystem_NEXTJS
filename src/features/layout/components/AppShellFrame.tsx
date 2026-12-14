@@ -14,8 +14,8 @@ const SIDEBAR_COLLAPSED_STORAGE_KEY = "dcg-sidebar-collapsed";
 const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/dashboard": [{ label: "Tổng quan" }],
   "/dashboard2": [{ label: "Tổng quan" }, { label: "Dashboard tiêu chuẩn" }],
-  "/my-evaluation": [{ label: "Đánh giá" }, { label: "Đánh giá của tôi" }],
-  "/user-infor": [{ label: "Thông tin chung" }, { label: "Tài khoản cá nhân" }],
+  "/my/evaluation": [{ label: "Đánh giá" }, { label: "Đánh giá của tôi" }],
+  "/user/infor": [{ label: "Thông tin chung" }, { label: "Tài khoản cá nhân" }],
   "/notifications": [{ label: "Thông báo" }],
   "/departments": [{ label: "Cơ cấu tổ chức" }, { label: "Phòng ban" }],
   "/condition-assignments": [{ label: "Quản lý" }, { label: "Phân quyền điều kiện" }],
@@ -114,13 +114,13 @@ export function AppShellFrame({
     }
     if (normalizedPathname.startsWith("/kpievaluation/")) {
       return [
-        { label: "Đánh giá của tôi", href: "/my-evaluation" },
+        { label: "Đánh giá của tôi", href: "/my/evaluation" },
         { label: "Thực hiện đánh giá KPI" },
       ];
     }
     if (normalizedPathname.startsWith("/evaluationdetail/")) {
       return [
-        { label: "Đánh giá KPI", href: "/my-evaluation" },
+        { label: "Đánh giá KPI", href: "/my/evaluation" },
         { label: "Chi tiết đánh giá KPI" },
       ];
     }

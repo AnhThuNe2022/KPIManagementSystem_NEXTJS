@@ -1095,7 +1095,7 @@ export function useDashboardData() {
         subtitle: first.templateName || first.period || "Cần chỉnh sửa & gửi duyệt lại",
         count: rejectedEvals.length,
         ctaLabel: "Lọc xem ngay",
-        href: "/my-evaluation?status=rejected",
+        href: "/my/evaluation?status=rejected",
       });
     }
 
@@ -1117,7 +1117,7 @@ export function useDashboardData() {
         subtitle: first.templateName || first.period || "Hoàn thiện và gửi phê duyệt",
         count: draftEvals.length,
         ctaLabel: "Lọc xem ngay",
-        href: "/my-evaluation?status=draft",
+        href: "/my/evaluation?status=draft",
       });
     }
 

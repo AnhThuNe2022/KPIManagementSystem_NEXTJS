@@ -3,8 +3,8 @@ import { resolveInternalLink } from "@/lib/security/redirect";
 import type { MenuDto } from "./types";
 
 export const LEGACY_ROUTE_MAP: Record<string, string> = {
-  "/user/infor": "/user-infor",
-  "/my/evaluation": "/my-evaluation",
+  "/user-infor": "/user/infor",
+  "/my-evaluation": "/my/evaluation",
   "/permissions": "/admin/permission",
   "/menus": "/admin/menu",
 };

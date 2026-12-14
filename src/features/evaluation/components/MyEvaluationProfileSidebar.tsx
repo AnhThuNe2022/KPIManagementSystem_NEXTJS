@@ -165,7 +165,7 @@ function ProfileActions({
       </div>
 
       <Link
-        href="/user-infor"
+        href="/user/infor"
         onMouseEnter={() => onMascotMoodChange?.("curious")}
         onMouseLeave={() => onMascotMoodChange?.("idle")}
         className={`inline-flex items-center gap-1 text-xs text-secondary ds-interactive hover:text-accent ${

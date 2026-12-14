@@ -400,7 +400,7 @@ export function UserInformationView() {
         <InlineErrorBanner
           message={error}
           isUnauthorized={isUnauthorized}
-          loginNextPath="/user-infor"
+          loginNextPath="/user/infor"
           onRetry={() => setReloadTick((t) => t + 1)}
         />
       ) : activeTab === "general" ? (

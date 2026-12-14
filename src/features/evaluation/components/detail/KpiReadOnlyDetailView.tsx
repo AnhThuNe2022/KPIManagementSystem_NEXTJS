@@ -42,7 +42,7 @@ export function KpiReadOnlyDetailView({ id }: { id: string }) {
       router.back();
       return;
     }
-    router.push("/my-evaluation");
+    router.push("/my/evaluation");
   }, [router]);
 
   const detailMode = useMemo<"self" | "manager">(() => {
