@@ -63,6 +63,18 @@ export function KpiEvaluationForm({
     return all;
   }, [definitions]);
 
+  const reviewerNames = useMemo(() => {
+    const names = new Map<number, string>();
+    for (const section of orderedSections) {
+      for (const { reviewerFieldValue: reviewer } of section.fields ?? []) {
+        if (reviewer?.userOrganizationId && reviewer.userOrganizationName?.trim()) {
+          names.set(reviewer.userOrganizationId, reviewer.userOrganizationName.trim());
+        }
+      }
+    }
+    return names;
+  }, [orderedSections]);
+
   const updateExtra = useCallback(
     (field: FormFieldDto, nextVal: unknown, replaceTable = false) => {
       if (!onEvaluationChange) return;
@@ -171,6 +183,7 @@ export function KpiEvaluationForm({
             {kind === "work" ? (
               <KpiWorkSection
                 evaluation={evaluation}
+                reviewerNames={reviewerNames}
                 reloadKey={reloadKey}
                 editable={editable}
                 mode={mode}

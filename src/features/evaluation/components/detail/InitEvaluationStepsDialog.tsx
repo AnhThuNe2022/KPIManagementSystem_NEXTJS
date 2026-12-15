@@ -334,19 +334,8 @@ export function InitEvaluationStepsDialog({
 
     try {
       const created = await evaluationFormApi.getMy(templatePeriodId, undefined, payloadSteps);
-      // Phiếu vừa tạo có thể chỉ trả mã người chấm, chưa có tên để dựng cột quản lý.
-      const namesByOrgId = new Map(
-        selectedRows.map((row) => [row.userOrganizationId, row.fullName]),
-      );
       showToast("success", "Đã khởi tạo phiếu đánh giá KPI thành công.", "kpi-init-steps-ok");
-      onCreated({
-        ...created,
-        items: created.items.map((item) => {
-          if (item.userOrganizationName?.trim() || !item.userOrganizationId) return item;
-          const name = namesByOrgId.get(item.userOrganizationId);
-          return name ? { ...item, userOrganizationName: name } : item;
-        }),
-      });
+      onCreated(created);
     } catch (err) {
       const msg = getErrorMessage(err, "Không thể khởi tạo phiếu đánh giá với danh sách bước đã chọn.");
       setActionError(msg);

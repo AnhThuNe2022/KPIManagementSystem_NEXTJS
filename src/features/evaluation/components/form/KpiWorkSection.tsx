@@ -67,6 +67,7 @@ function KpiActualNumberInput({
 
 export function KpiWorkSection({
   evaluation,
+  reviewerNames,
   reloadKey = 0,
   editable,
   mode,
@@ -75,6 +76,7 @@ export function KpiWorkSection({
   onUpdateManagerItem,
 }: {
   evaluation: KPIEvaluationDto;
+  reviewerNames: ReadonlyMap<number, string>;
   reloadKey?: number;
   editable: boolean;
   mode: "self" | "manager";
@@ -122,6 +124,13 @@ export function KpiWorkSection({
   const resolveItem = (raw: KPIEvaluationItemDto | null | undefined) =>
     raw ? itemById.get(raw.id) ?? raw : null;
 
+  const resolveManagers = (block: EvaluationUiBlockDto) =>
+    (block.managers ?? []).map((mgr) =>
+      mgr.name?.trim() || !mgr.userOrganizationId
+        ? mgr
+        : { ...mgr, name: reviewerNames.get(mgr.userOrganizationId) },
+    );
+
   const managerColumnCount = useMemo(
     () => blocks.reduce((max, b) => Math.max(max, b.managers?.length ?? 0), 0),
     [blocks],
@@ -164,7 +173,7 @@ export function KpiWorkSection({
       {/* Mobile stacked layout — không cần kéo ngang */}
       <div className="overflow-hidden rounded-xl border border-border bg-surface md:hidden">
         {blocks.map((block, blockIndex) => {
-          const managers = block.managers ?? [];
+          const managers = resolveManagers(block);
 
           return (
             <div
@@ -375,7 +384,7 @@ export function KpiWorkSection({
         {/* Blocks */}
         <div role="rowgroup">
           {blocks.map((block, blockIndex) => {
-            const managers = block.managers ?? [];
+            const managers = resolveManagers(block);
             const padCount = Math.max(0, managerColumnCount - managers.length);
 
             return (
