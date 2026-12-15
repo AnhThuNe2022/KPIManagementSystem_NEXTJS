@@ -73,7 +73,9 @@ export const employeeListApi = {
   exportEmployees(filters: EmployeeListFilters, signal?: AbortSignal): Promise<string> {
     return downloadFile("/export-file/employees", "danh-sach-nhan-vien.xlsx", {
       method: "POST",
-      body: JSON.stringify(buildEmployeeFilters(filters)),
+      body: JSON.stringify({
+        Filters: buildEmployeeFilters(filters),
+      }),
       signal,
     });
   },
