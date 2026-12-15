@@ -58,6 +58,7 @@ const ROLE_LABEL_MAP: Record<string, string> = {
   chiefofstaff: "Chánh văn phòng",
   departmenthead: "Giám đốc ban",
   hrsummary: "HR tổng hợp",
+  hrcontractmanagement: "HR quản lý HĐLĐ",
 };
 
 const NUMERIC_ROLE_NAME_MAP: Record<number, string> = {
@@ -72,6 +73,7 @@ const NUMERIC_ROLE_NAME_MAP: Record<number, string> = {
   [UserRoleSystem.DepartmentHead]: "DepartmentHead",
   [UserRoleSystem.HRSummary]: "HRSummary",
   [UserRoleSystem.Unknown]: "Unknown",
+  [UserRoleSystem.HRContractManagement]: "HRContractManagement",
 };
 
 export function resolveConditionTone(conditionStatus?: string | null): StepStatusTone {
