@@ -725,7 +725,7 @@ export function EmployeeManagementView() {
                 variant="secondary"
                 size="sm"
                 icon={<Upload className="h-3.5 w-3.5" />}
-                isDisabled
+                href="/employees/import"
               />
               <AppButton
                 label={exporting ? "Đang xuất..." : "Xuất Excel"}

@@ -82,6 +82,10 @@ export const BACKEND_PATHS = {
   exportEvaluationScore: "/ExportFile/ExportEvaluationScore",
   exportEmployees: "/ExportFile/ExportEmployee",
   exportEmployeeTemplate: "/ExportFile/download-template",
+  importEmployeeValidate: "/ExportFile/Validate",
+  importEmployeeValidateSystemCode: "/ExportFile/validate-update-systemcode",
+  importEmployeeConfirm: "/ExportFile/Confirm",
+  importEmployeeConfirmSystemCode: "/ExportFile/confirm-update-systemcode",
 
   // KPI Periods, Types, Templates (trailing slash on update-period/ preserved)
   periodCreate: "/kpi-evaluation-periods/create",

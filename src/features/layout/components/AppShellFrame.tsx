@@ -22,6 +22,11 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/admin/menu": [{ label: "Quản trị" }, { label: "Quản lý Menu" }],
   "/admin/permission": [{ label: "Quản trị" }, { label: "Phân quyền RBAC" }],
   "/admin/userinfor": [{ label: "Quản trị hệ thống" }, { label: "Quản lý nhân viên" }],
+  "/employees/import": [
+    { label: "Quản trị hệ thống" },
+    { label: "Quản lý nhân viên", href: "/admin/UserInfor" },
+    { label: "Import nhân viên" },
+  ],
   "/admin/evaluationlist": [{ label: "Nhân sự" }, { label: "Danh sách đánh giá toàn hệ thống" }],
   "/admin/sendemailalert": [{ label: "Quản trị" }, { label: "Gửi email thông báo" }],
   "/admin/background-jobs": [{ label: "Quản trị" }, { label: "Background Job Monitor" }],

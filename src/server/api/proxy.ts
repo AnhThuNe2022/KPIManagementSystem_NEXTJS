@@ -15,6 +15,7 @@ export { buildAllowedQuery, isPositiveIntId, isSameOriginMutation, parsePositive
 
 export const DEFAULT_MAX_JSON_BYTES = 2 * 1024 * 1024; // 2 MiB
 export const EXPORT_MAX_JSON_BYTES = 5 * 1024 * 1024; // 5 MiB
+export const IMPORT_MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MiB
 
 export class PayloadTooLargeError extends Error {
   /** Tạo lỗi riêng để phân biệt request có JSON vượt quá giới hạn kích thước. */
@@ -295,5 +296,54 @@ export async function proxyJsonRequest(
   return proxyApiRequest(request, upstreamEndpoint, {
     ...clientOptions,
     body: serializedBody,
+  });
+}
+
+export interface ProxyFormDataOptions extends ApiClientOptions {
+  maxBytes?: number;
+}
+
+/** Kiểm tra quyền ghi, giới hạn dung lượng rồi chuyển tiếp multipart/form-data tới backend. */
+export async function proxyFormDataRequest(
+  request: Request,
+  upstreamEndpoint: string,
+  options: ProxyFormDataOptions = {},
+): Promise<NextResponse> {
+  const { maxBytes = IMPORT_MAX_UPLOAD_BYTES, ...clientOptions } = options;
+
+  const denied = await assertProtectedMutation(request, {
+    skipAuth: clientOptions.skipAuth,
+  });
+  if (denied) return denied;
+
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    return NextResponse.json({ message: "Tệp tải lên vượt quá dung lượng cho phép." }, { status: 413 });
+  }
+
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json({ message: "Dữ liệu tệp tải lên không hợp lệ." }, { status: 400 });
+  }
+
+  let totalFileBytes = 0;
+  for (const value of formData.values()) {
+    if (value instanceof Blob) {
+      totalFileBytes += value.size;
+      if (totalFileBytes > maxBytes) {
+        return NextResponse.json(
+          { message: "Tệp tải lên vượt quá dung lượng cho phép." },
+          { status: 413 },
+        );
+      }
+    }
+  }
+
+  return proxyApiRequest(request, upstreamEndpoint, {
+    ...clientOptions,
+    method: clientOptions.method ?? "POST",
+    body: formData,
   });
 }
