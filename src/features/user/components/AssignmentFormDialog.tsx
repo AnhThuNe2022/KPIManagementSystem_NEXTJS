@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import type { SearchableItem } from "@astryxdesign/core/Typeahead";
 import {
   AppAsyncCombobox,
   AppForm,
   AppSelect,
   AppTextInput,
   FormDialog,
+  type SearchableItem,
   type SelectOption,
 } from "@/components/ds";
 import { AssignmentType } from "@/design-system/registries";

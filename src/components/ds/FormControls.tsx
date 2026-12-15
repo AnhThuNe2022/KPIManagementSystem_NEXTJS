@@ -24,6 +24,8 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Typeahead, type SearchSource, type SearchableItem } from "@astryxdesign/core/Typeahead";
 
+export type { SearchableItem };
+
 export type SelectOption = {
   value: string;
   label: string;

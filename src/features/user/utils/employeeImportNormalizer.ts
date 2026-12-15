@@ -68,11 +68,11 @@ export const EMPLOYEE_IMPORT_MODE_META: Record<EmployeeImportMode, EmployeeImpor
   import: {
     id: "import",
     tabLabel: "Import nhân viên",
-    pageTitle: "Import & cập nhật nhân viên từ Excel",
+    pageTitle: "Import nhân viên từ Excel",
     previewTitle: "Kết quả kiểm tra import nhân viên",
     actionLabel: "Import dữ liệu đã chọn",
     description:
-      "Tải file Excel nhân sự: Mã HT mới sẽ tự tạo mới nhân viên, Mã HT đã tồn tại sẽ tự động cập nhật thông tin & kiêm nhiệm.",
+      "Mã HT mới sẽ tạo hồ sơ nhân viên. Với mã đã có, bạn có thể cập nhật thông tin và vị trí kiêm nhiệm.",
     confirmDescription:
       "Hệ thống sẽ tạo mới (Mã HT mới) và cập nhật (Mã HT đã có) cho các dòng hợp lệ bạn đã chọn.",
     badgeTone: "green",
@@ -80,11 +80,11 @@ export const EMPLOYEE_IMPORT_MODE_META: Record<EmployeeImportMode, EmployeeImpor
   "update-systemcode": {
     id: "update-systemcode",
     tabLabel: "Cập nhật mã HT",
-    pageTitle: "Cập nhật mã hệ thống (Mã HT)",
+    pageTitle: "Cập nhật mã hệ thống từ Excel",
     previewTitle: "Kết quả kiểm tra cập nhật mã HT",
     actionLabel: "Cập nhật mã HT đã chọn",
     description:
-      "Tải lên file Excel đối chiếu để gán hoặc cập nhật hàng loạt Mã hệ thống (Mã HT) cho nhân sự hiện hữu trong hệ thống.",
+      "Dùng tệp Excel để gán hoặc cập nhật mã hệ thống (Mã HT) cho nhân viên đã có hồ sơ.",
     confirmDescription:
       "Hệ thống sẽ cập nhật Mã hệ thống (Mã HT) cho các dòng hợp lệ bạn đã chọn.",
     badgeTone: "blue",
@@ -106,9 +106,7 @@ export const EMPLOYEE_IMPORT_FILTER_OPTIONS: Array<{
   value: EmployeeImportFilterMode;
   label: string;
 }> = [
-  { value: "ALL", label: "Tất cả" },
-  { value: "VALID", label: "Chỉ hợp lệ" },
-  { value: "ERROR", label: "Chỉ lỗi" },
+  { value: "ALL", label: "Tất cả loại import" },
   { value: "Create", label: "Tạo mới nhân viên" },
   { value: "Update", label: "Cập nhật nhân viên" },
   { value: "CreateAssignment", label: "Tạo kiêm nhiệm" },

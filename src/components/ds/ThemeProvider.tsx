@@ -20,6 +20,13 @@ import { deocaTheme } from "@/design-system/theme/deoca";
 
 const STORAGE_KEY = "dcg-theme";
 
+const VI_VN_MESSAGES: Record<string, string> = {
+  ...viVN,
+  "@astryx.multiSelector.selectedCount": "Đã chọn {count, number}",
+  "@astryx.multiSelector.createOption": 'Tạo "{query}"',
+  "@astryx.multiSelector.optionCreated": "Đã tạo {label}",
+};
+
 interface ColorModeContextValue {
   mode: ThemeMode;
   resolvedMode: "light" | "dark";
@@ -131,7 +138,7 @@ export function DesignSystemProvider({ children }: { children: React.ReactNode }
   return (
     <ColorModeContext.Provider value={ctxValue}>
       <Theme theme={deocaTheme} mode={resolvedMode}>
-        <InternationalizationProvider locale="vi-VN" messages={{ "vi-VN": viVN }}>
+        <InternationalizationProvider locale="vi-VN" messages={{ "vi-VN": VI_VN_MESSAGES }}>
           <LayerProvider>
             <LinkProvider component={NextLinkAdapter}>
               {children}

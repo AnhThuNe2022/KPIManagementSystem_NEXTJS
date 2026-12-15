@@ -1,4 +1,5 @@
 import { request } from "@/lib/http/request";
+import { unwrapApiData, type ApiResponse } from "@/server/api/types";
 import type { ChangePasswordDto, EmployeeInforDto } from "../types";
 
 export interface CreateEmployeeRequest {
@@ -24,28 +25,34 @@ export interface UpdateEmployeeRequest {
   roles: string[];
 }
 
-type CreateEmployeeResponse =
-  | string
-  | { id?: string; userId?: string; data?: string | { id?: string; userId?: string } };
+type CreateEmployeePayload = string | { id?: string; userId?: string };
 
 export const userApi = {
   async get(userId: string, signal?: AbortSignal): Promise<EmployeeInforDto> {
-    return request<EmployeeInforDto>(`/employeeinfor/infor/${encodeURIComponent(userId)}`, {
-      signal,
-    });
+    const raw = await request<EmployeeInforDto | ApiResponse<EmployeeInforDto>>(
+      `/employeeinfor/infor/${encodeURIComponent(userId)}`,
+      { signal },
+    );
+    const data = unwrapApiData(raw);
+    if (!data) {
+      throw new Error("Không tìm thấy thông tin nhân viên.");
+    }
+    return data;
   },
 
   async create(body: CreateEmployeeRequest): Promise<string> {
-    const res = await request<CreateEmployeeResponse>("/employeeinfor/infor", {
-      method: "POST",
-      body: JSON.stringify(body),
-    });
+    const res = await request<CreateEmployeePayload | ApiResponse<CreateEmployeePayload>>(
+      "/employeeinfor/infor",
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    );
+    const unwrapped = unwrapApiData(res);
     const raw =
-      typeof res === "string"
-        ? res
-        : typeof res?.data === "string"
-          ? res.data
-          : res?.userId ?? res?.id ?? res?.data?.userId ?? res?.data?.id ?? "";
+      typeof unwrapped === "string"
+        ? unwrapped
+        : unwrapped?.userId ?? unwrapped?.id ?? "";
     return String(raw).trim();
   },
 
@@ -82,7 +89,7 @@ export const userApi = {
     userId: string | undefined,
     payload: ChangePasswordDto,
   ): Promise<{ success?: boolean; ok?: boolean; message?: string }> {
-    if (!userId) throw new Error("USER_ID_REQUIRED");
+    if (!userId) throw new Error("Không xác định được mã tài khoản người dùng.");
     return request<{ success?: boolean; ok?: boolean; message?: string }>(
       `/employeeinfor/password/${encodeURIComponent(userId)}`,
       {

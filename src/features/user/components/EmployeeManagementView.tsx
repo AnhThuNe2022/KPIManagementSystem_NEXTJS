@@ -6,8 +6,6 @@ import {
   ArrowUpZA,
   Download,
   FileSpreadsheet,
-  IdCard,
-  Mail,
   Pencil,
   Plus,
   RefreshCw,
@@ -41,7 +39,6 @@ import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/reque
 import { employeeListApi } from "../services/employeeListApi";
 import { userApi } from "../services/userApi";
 import {
-  EMPLOYEE_SORT_OPTIONS,
   MISSING_INFO_OPTIONS,
   ROLE_LABELS,
   type EmployeeListFilters,
@@ -94,7 +91,7 @@ export function EmployeeManagementView() {
   const [deleteTarget, setDeleteTarget] = useState<EmployeeListItemDto | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const searchWrapRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Keyboard shortcuts: "/" focuses search, "N" opens Create dialog (matching legacy)
   useEffect(() => {
@@ -107,7 +104,7 @@ export function EmployeeManagementView() {
       if (dialogOpen || deleteTarget) return;
       if (event.key === "/") {
         event.preventDefault();
-        searchWrapRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+        searchInputRef.current?.focus();
       } else if (event.key.toLowerCase() === "n") {
         event.preventDefault();
         setDialogEmployee(null);
@@ -154,14 +151,17 @@ export function EmployeeManagementView() {
       .then((rows) => {
         if (!ctrl.signal.aborted) setDepartments(rows);
       })
-      .catch(() => {
-        if (!ctrl.signal.aborted) setDepartments([]);
+      .catch((cause) => {
+        if (!isAbortError(cause) && !ctrl.signal.aborted) {
+          setDepartments([]);
+          showToast("error", getErrorMessage(cause, "Chưa tải được danh sách phòng ban."));
+        }
       })
       .finally(() => {
         if (!ctrl.signal.aborted) setDepartmentsLoading(false);
       });
     return () => ctrl.abort();
-  }, [draft.companyId]);
+  }, [draft.companyId, showToast]);
 
   // Load paged employees
   useEffect(() => {
@@ -248,14 +248,24 @@ export function EmployeeManagementView() {
     setPage(1);
   };
 
+  const isFilterDirty = useMemo(
+    () =>
+      draft.keyword.trim() !== applied.keyword ||
+      draft.companyId !== applied.companyId ||
+      draft.departmentId !== applied.departmentId ||
+      draft.jobId !== applied.jobId ||
+      draft.roleId !== applied.roleId ||
+      draft.missingInfo !== applied.missingInfo,
+    [applied, draft],
+  );
+
   const advancedActiveCount = useMemo(() => {
     let count = 0;
     if (applied.jobId) count++;
     if (applied.roleId) count++;
     if (applied.missingInfo !== "0") count++;
-    if (applied.sortOrder !== "EmployeeAsc") count++;
     return count;
-  }, [applied.jobId, applied.missingInfo, applied.roleId, applied.sortOrder]);
+  }, [applied.jobId, applied.missingInfo, applied.roleId]);
 
   const activeChips = useMemo<ActiveFilterChip[]>(() => {
     const chips: ActiveFilterChip[] = [];
@@ -445,7 +455,6 @@ export function EmployeeManagementView() {
       {
         key: "email",
         header: "Email",
-        headerIcon: <Mail className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
         width: proportional(1.4, { minWidth: 145 }),
         renderCell: (row) => {
           const email = row.email?.trim() ?? "";
@@ -461,7 +470,6 @@ export function EmployeeManagementView() {
       {
         key: "employeeCode",
         header: "Mã HT",
-        headerIcon: <IdCard className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
         width: pixel(142),
         renderCell: (row) => {
           const code = row.systemCode?.trim() ?? "";
@@ -566,8 +574,9 @@ export function EmployeeManagementView() {
       <FilterBar
         primaryControls={
           <>
-            <div ref={searchWrapRef} className="w-full sm:min-w-[180px] sm:flex-1">
+            <div className="w-full sm:min-w-[180px] sm:flex-1">
               <AppTextInput
+                inputRef={searchInputRef}
                 label="Tìm kiếm"
                 value={draft.keyword}
                 onChange={(keyword) => setDraft((p) => ({ ...p, keyword }))}
@@ -636,26 +645,13 @@ export function EmployeeManagementView() {
               hasClear={false}
               hasSearch={false}
             />
-            <AppSelect
-              label="Sắp xếp họ tên"
-              value={draft.sortOrder}
-              onChange={(val) =>
-                setDraft((p) => ({
-                  ...p,
-                  sortOrder: (val || "EmployeeAsc") as EmployeeSortOrder,
-                }))
-              }
-              options={EMPLOYEE_SORT_OPTIONS.map((s) => ({ value: s.value, label: s.label }))}
-              placeholder="Tên A → Z"
-              hasClear={false}
-              hasSearch={false}
-            />
           </>
         }
         advancedActiveCount={advancedActiveCount}
         chips={activeChips}
         onApply={handleApplyFilters}
         onReset={activeChips.length > 0 ? handleResetFilters : undefined}
+        isDirty={isFilterDirty}
         isApplyDisabled={isLoading}
       />
 
@@ -698,7 +694,7 @@ export function EmployeeManagementView() {
           )
         }
         headerSlot={
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-primary">Danh sách nhân viên</span>
               <span className="ds-count-pill">

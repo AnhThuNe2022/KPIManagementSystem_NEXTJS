@@ -53,6 +53,7 @@ export {
   AppSwitch,
   AppCheckbox,
   AppRadioList,
+  type SearchableItem,
   type SelectOption,
 } from "./FormControls";
 export { AppTabs, StatusFilterTabs, ViewModeToggle, type AppTabItem } from "./NavigationTabs";

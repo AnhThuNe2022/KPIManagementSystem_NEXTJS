@@ -2,17 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertCircle,
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
   CheckCheck,
   CheckCircle2,
   CloudUpload,
+  Download,
   FileSpreadsheet,
   IdCard,
-  Info,
   RefreshCw,
   RotateCcw,
   Upload,
@@ -22,24 +20,20 @@ import {
 import {
   AppButton,
   AppSelect,
-  AppTextInput,
+  AppIconButton,
+  AppSearchInput,
   CompanyChip,
   ConfirmDialog,
   DataTable,
   DetailDialog,
-  FilterBar,
   InlineErrorBanner,
-  MetricStrip,
   PageFrame,
-  PageHeader,
   StatusFilterTabs,
   TagBadge,
   UserIdentityCell,
   pixel,
   proportional,
   useAppToast,
-  type ActiveFilterChip,
-  type MetricCardItem,
   type SelectOption,
   type TableColumn,
 } from "@/components/ds";
@@ -67,6 +61,29 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function SpreadsheetArtwork() {
+  return (
+    <svg viewBox="0 0 180 120" className="h-24 w-36 sm:h-28 sm:w-44" aria-hidden="true">
+      <ellipse cx="90" cy="108" rx="63" ry="6" className="fill-blue-subtle" />
+      <g transform="rotate(-12 84 70)" className="fill-blue-subtle stroke-blue-ring">
+        <rect x="40" y="22" width="74" height="82" rx="9" />
+        <path d="M50 37h51M50 45h33" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <rect x="60" y="13" width="79" height="94" rx="10" className="fill-card stroke-blue-ring" strokeWidth="1.5" />
+      <path d="M60 23a10 10 0 0 1 10-10h59a10 10 0 0 1 10 10v11H60Z" className="fill-green-vivid" />
+      <path d="M71 24h27" strokeWidth="3" strokeLinecap="round" className="stroke-card" />
+      <g className="fill-green-subtle stroke-green-ring">
+        <rect x="71" y="44" width="57" height="51" rx="3" />
+        <path d="M71 57h57M71 70h57M71 82h57M88 44v51M110 44v51" fill="none" />
+      </g>
+      <rect x="34" y="51" width="45" height="44" rx="9" className="fill-green-vivid stroke-card" strokeWidth="3" />
+      <path d="m50 64 13 18m0-18L50 82" strokeWidth="4.5" strokeLinecap="round" className="stroke-card" />
+      <circle cx="134" cy="89" r="20" className="fill-accent stroke-card" strokeWidth="3" />
+      <path d="M134 97V81m-7 7 7-7 7 7" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="stroke-card" />
+    </svg>
+  );
+}
+
 export function EmployeeImportView({
   initialMode = "import",
 }: {
@@ -86,6 +103,7 @@ export function EmployeeImportView({
   const [isUnauthorized, setIsUnauthorized] = useState(false);
   const [preview, setPreview] = useState<EmployeeImportPreviewResult | null>(null);
 
+  const [statusFilter, setStatusFilter] = useState<EmployeeImportFilterMode>("ALL");
   const [filterMode, setFilterMode] = useState<EmployeeImportFilterMode>("ALL");
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
@@ -109,25 +127,32 @@ export function EmployeeImportView({
     };
   }, []);
 
+  const clearFilters = useCallback(() => {
+    setStatusFilter("ALL");
+    setFilterMode("ALL");
+    setKeyword("");
+    setPage(1);
+  }, []);
+
   const resetSession = useCallback(() => {
     validateCtrlRef.current?.abort();
+    setIsValidating(false);
+    setIsDragging(false);
     setSelectedFile(null);
     setPreview(null);
     setValidateError(null);
     setIsUnauthorized(false);
     setSelectedKeys(new Set());
-    setFilterMode("ALL");
-    setKeyword("");
-    setPage(1);
+    clearFilters();
     setConfirmResult(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-  }, []);
+  }, [clearFilters]);
 
   const handleModeChange = (nextMode: string) => {
     const resolved = nextMode as EmployeeImportMode;
-    if (resolved === mode) return;
+    if (resolved === mode || isConfirming) return;
     setMode(resolved);
     resetSession();
   };
@@ -148,29 +173,13 @@ export function EmployeeImportView({
         if (ctrl.signal.aborted) return;
 
         setPreview(result);
-        setFilterMode("ALL");
-        setKeyword("");
-        setPage(1);
+        clearFilters();
 
         // Pre-select all valid rows by default so HR can review and confirm quickly
         const initialValidKeys = new Set(
           result.items.filter((row) => row.isValid).map((row) => row.rowKey),
         );
         setSelectedKeys(initialValidKeys);
-
-        if (result.items.length === 0) {
-          showToast("warning", "Tệp Excel không có dòng dữ liệu nào để kiểm tra.");
-        } else if (result.invalidCount > 0) {
-          showToast(
-            "warning",
-            `Đã kiểm tra ${result.totalRows} dòng: ${result.validCount} hợp lệ, ${result.invalidCount} dòng lỗi.`,
-          );
-        } else {
-          showToast(
-            "success",
-            `Tất cả ${result.validCount} dòng đều hợp lệ và sẵn sàng thực thi.`,
-          );
-        }
       } catch (cause) {
         if (isAbortError(cause) || ctrl.signal.aborted) return;
         setPreview(null);
@@ -183,7 +192,6 @@ export function EmployeeImportView({
           "Không thể kiểm tra tệp Excel. Vui lòng kiểm tra lại định dạng file mẫu.",
         );
         setValidateError(message);
-        showToast("error", message);
       } finally {
         if (validateCtrlRef.current === ctrl) {
           validateCtrlRef.current = null;
@@ -193,7 +201,7 @@ export function EmployeeImportView({
         }
       }
     },
-    [showToast],
+    [clearFilters],
   );
 
   const acceptFile = useCallback(
@@ -267,21 +275,14 @@ export function EmployeeImportView({
     return counts;
   }, [selectedItems]);
 
-  const filterCounts = useMemo(() => {
-    return {
-      ALL: allItems.length,
-      VALID: allItems.filter((x) => x.isValid).length,
-      ERROR: allItems.filter((x) => !x.isValid).length,
-      Create: allItems.filter((x) => x.action === "Create" && x.isValid).length,
-      Update: allItems.filter((x) => x.action === "Update").length,
-      CreateAssignment: allItems.filter((x) => x.action === "CreateAssignment").length,
-      UpdateAssignment: allItems.filter((x) => x.action === "UpdateAssignment").length,
-    };
-  }, [allItems]);
+  const statusItems = useMemo(
+    () => filterImportItems(allItems, statusFilter, ""),
+    [allItems, statusFilter],
+  );
 
   const filteredItems = useMemo(
-    () => filterImportItems(allItems, filterMode, keyword),
-    [allItems, filterMode, keyword],
+    () => filterImportItems(statusItems, filterMode, keyword),
+    [statusItems, filterMode, keyword],
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
@@ -342,10 +343,15 @@ export function EmployeeImportView({
 
   const modeTabItems = useMemo(
     () => [
-      { value: "import", label: EMPLOYEE_IMPORT_MODE_META.import.tabLabel },
+      {
+        value: "import",
+        label: EMPLOYEE_IMPORT_MODE_META.import.tabLabel,
+        icon: <Users className="hidden h-4 w-4 sm:block" />,
+      },
       {
         value: "update-systemcode",
         label: EMPLOYEE_IMPORT_MODE_META["update-systemcode"].tabLabel,
+        icon: <IdCard className="hidden h-4 w-4 sm:block" />,
       },
     ],
     [],
@@ -353,106 +359,29 @@ export function EmployeeImportView({
 
   const filterSelectOptions = useMemo<SelectOption[]>(
     () =>
-      EMPLOYEE_IMPORT_FILTER_OPTIONS.map((opt) => ({
-        value: opt.value,
-        label: `${opt.label} (${filterCounts[opt.value]})`,
+      EMPLOYEE_IMPORT_FILTER_OPTIONS.map(({ value, label }) => ({
+        value,
+        label: value === "ALL" ? label : `${label} (${filterImportItems(statusItems, value, "").length})`,
       })),
-    [filterCounts],
+    [statusItems],
   );
 
-  const metricItems = useMemo<MetricCardItem[]>(() => {
-    const totalRows = preview?.totalRows ?? 0;
-    const validCount = preview?.validCount ?? 0;
-    const invalidCount = preview?.invalidCount ?? 0;
-    const validPct = totalRows > 0 ? `${Math.round((validCount / totalRows) * 100)}%` : undefined;
-    return [
-      {
-        id: "total",
-        label: "Tổng số dòng",
-        value: totalRows,
-        hint: selectedFile ? "trong file Excel" : "chưa tải tệp",
-        icon: <FileSpreadsheet className="h-4 w-4" />,
-        tone: "blue",
-      },
-      {
-        id: "valid",
-        label: "Dòng hợp lệ",
-        value: validCount,
-        hint: validPct,
-        icon: <CheckCircle2 className="h-4 w-4" />,
-        tone: "green",
-      },
-      {
-        id: "invalid",
-        label: "Dòng lỗi",
-        value: invalidCount,
-        hint: invalidCount > 0 ? "không thể chọn" : "không có lỗi",
-        icon: <AlertCircle className="h-4 w-4" />,
-        tone: invalidCount > 0 ? "red" : "neutral",
-      },
-      {
-        id: "selected",
-        label: "Đã chọn lưu",
-        value: selectedItems.length,
-        hint: validCount > 0 ? `/ ${validCount} hợp lệ` : undefined,
-        icon: <BadgeCheck className="h-4 w-4" />,
-        tone: "orange",
-      },
-    ];
-  }, [preview, selectedFile, selectedItems.length]);
-
-  const activeChips = useMemo<ActiveFilterChip[]>(() => {
-    const chips: ActiveFilterChip[] = [];
-    if (filterMode !== "ALL") {
-      const label =
-        EMPLOYEE_IMPORT_FILTER_OPTIONS.find((o) => o.value === filterMode)?.label ?? filterMode;
-      chips.push({
-        key: "filterMode",
-        label: `Hiển thị: ${label}`,
-        onRemove: () => {
-          setFilterMode("ALL");
-          setPage(1);
-        },
-      });
-    }
-    if (keyword.trim()) {
-      chips.push({
-        key: "keyword",
-        label: `Từ khóa: ${keyword.trim()}`,
-        onRemove: () => {
-          setKeyword("");
-          setPage(1);
-        },
-      });
-    }
-    return chips;
-  }, [filterMode, keyword]);
+  const changeFilter = (value: string) => {
+    setFilterMode((value || "ALL") as EmployeeImportFilterMode);
+    setPage(1);
+  };
 
   const columns = useMemo<TableColumn<EmployeeImportPreviewItem>[]>(
     () => [
       {
         key: "rowNumber",
         header: "Dòng",
-        width: pixel(72),
+        width: pixel(86),
         renderCell: (row) => (
           <span className="inline-flex min-w-[34px] items-center justify-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs font-bold tabular-nums text-primary">
             #{row.rowNumber}
           </span>
         ),
-      },
-      {
-        key: "action",
-        header: "Loại import",
-        width: pixel(156),
-        renderCell: (row) => {
-          const meta = EMPLOYEE_IMPORT_ACTION_META[row.action];
-          return (
-            <TagBadge
-              label={row.action === "Unknown" ? row.actionLabel : meta.label}
-              tone={meta.tone}
-            />
-          );
-        },
       },
       {
         key: "employee",
@@ -495,9 +424,23 @@ export function EmployeeImportView({
         ),
       },
       {
+        key: "action",
+        header: "Loại import",
+        width: pixel(156),
+        renderCell: (row) => {
+          const meta = EMPLOYEE_IMPORT_ACTION_META[row.action];
+          return (
+            <TagBadge
+              label={row.action === "Unknown" ? row.actionLabel : meta.label}
+              tone={meta.tone}
+            />
+          );
+        },
+      },
+      {
         key: "organization",
-        header: "Đơn vị & Phòng ban",
-        width: proportional(1.4, { minWidth: 175 }),
+        header: "Đơn vị",
+        width: proportional(1.4, { minWidth: 156 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-1">
             <div>
@@ -518,7 +461,7 @@ export function EmployeeImportView({
       },
       {
         key: "position",
-        header: "Chức danh & Nhóm",
+        header: "Chức danh",
         width: proportional(1.0, { minWidth: 130 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
@@ -534,7 +477,7 @@ export function EmployeeImportView({
       {
         key: "manager",
         header: "Quản lý trực tiếp",
-        width: proportional(1.25, { minWidth: 165 }),
+        width: proportional(1.25, { minWidth: 154 }),
         renderCell: (row) => {
           if (!row.managerName && !row.managerSystemCode && !row.managerCompanyCode) {
             return <span className="text-xs text-secondary">—</span>;
@@ -561,7 +504,7 @@ export function EmployeeImportView({
       {
         key: "result",
         header: "Kết quả",
-        width: proportional(2.0, { minWidth: 270 }),
+        width: proportional(2.0, { minWidth: 224 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col items-start gap-1.5 whitespace-normal break-words text-left">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -641,469 +584,338 @@ export function EmployeeImportView({
     [],
   );
 
+  const busy = isValidating || isConfirming;
+  const fileStatus = () => {
+    if (isValidating) return "Đang kiểm tra dữ liệu…";
+    if (isDragging) return "Thả tệp mới để thay thế";
+    if (confirmResult) return "Đã xử lý";
+    if (!preview) return "Chưa thể kiểm tra tệp";
+    if (!allItems.length) return "Không có dữ liệu";
+    if (validItems.length === allItems.length) return `${allItems.length} dòng hợp lệ`;
+    return `${validItems.length} dòng hợp lệ, ${allItems.length - validItems.length} dòng lỗi`;
+  };
+  const allSelected = validItems.length > 0 && selectedItems.length === validItems.length;
+  const hasFilters = statusFilter !== "ALL" || filterMode !== "ALL" || Boolean(keyword.trim());
+
   return (
-    <PageFrame maxWidth="full">
-      <PageHeader
-        artwork="organization"
-        contextDomain="QUẢN LÝ NHÂN SỰ · IMPORT EXCEL"
-        icon={<Users className="h-5 w-5" />}
-        title={modeMeta.pageTitle}
-        description={modeMeta.description}
-        badge={
-          preview ? (
-            <TagBadge label={`${preview.validCount}/${preview.totalRows} hợp lệ`} tone={modeMeta.badgeTone} />
-          ) : undefined
-        }
-        actions={
-          <>
-            <AppButton
-              label="Quay lại"
-              variant="secondary"
-              size="sm"
-              icon={<ArrowLeft className="h-4 w-4" />}
-              href="/admin/UserInfor"
-            />
-            <AppButton
-              label={downloadingTemplate ? "Đang tải..." : "Tải file mẫu"}
-              variant="secondary"
-              size="sm"
-              icon={<FileSpreadsheet className="h-4 w-4" />}
-              isLoading={downloadingTemplate}
-              isDisabled={downloadingTemplate}
-              onClick={() => void handleDownloadTemplate()}
-            />
-          </>
-        }
-      />
-
-      {/* Hidden native file input */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".xlsx,.xls"
-        className="hidden"
-        onChange={handleFileInputChange}
-      />
-
-      {/* Mode Selector + Drag & Drop Upload Workspace */}
+    <PageFrame>
       <section
-        aria-label="Chọn chế độ và tải tệp Excel"
-        className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+        aria-label="Xử lý dữ liệu nhân viên từ Excel"
+        className={`flex w-full min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-3 sm:gap-5 sm:p-5 ${
+          selectedFile
+            ? ""
+            : "min-h-[calc(100dvh-60px-1.5rem)] min-[701px]:min-h-[calc(100dvh-var(--shell-header-height)-8px-1.5rem)] md:min-h-[calc(100dvh-var(--shell-header-height)-8px-2rem)]"
+        }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
           <StatusFilterTabs
             label="Chế độ xử lý Excel"
             items={modeTabItems}
             value={mode}
             onChange={handleModeChange}
-            size="sm"
           />
-
-          <div className="flex flex-wrap items-center gap-2">
-            {selectedFile ? (
-              <>
-                <AppButton
-                  label="Chọn file khác"
-                  variant="secondary"
-                  size="sm"
-                  icon={<Upload className="h-3.5 w-3.5" />}
-                  isDisabled={isValidating || isConfirming}
-                  onClick={() => fileInputRef.current?.click()}
-                />
-                <AppButton
-                  label="Kiểm tra lại"
-                  variant="secondary"
-                  size="sm"
-                  icon={<RefreshCw className={`h-3.5 w-3.5 ${isValidating ? "animate-spin" : ""}`} />}
-                  isLoading={isValidating}
-                  isDisabled={isValidating || isConfirming}
-                  onClick={() => {
-                    if (selectedFile) void runValidate(selectedFile, mode);
-                  }}
-                />
-              </>
-            ) : null}
-
-            {!confirmResult ? (
-              <AppButton
-                label={
-                  selectedItems.length > 0
-                    ? `${modeMeta.actionLabel} (${selectedItems.length})`
-                    : modeMeta.actionLabel
-                }
-                variant="primary"
-                size="sm"
-                icon={<CloudUpload className="h-4 w-4" />}
-                isDisabled={!canConfirm}
-                isLoading={isConfirming}
-                onClick={() => setConfirmOpen(true)}
-              />
-            ) : null}
+          <div className="order-first flex w-full items-center justify-between gap-2 sm:order-none sm:w-auto">
+            <AppButton
+              label="Quay lại"
+              variant="ghost"
+              size="sm"
+              icon={<ArrowLeft className="h-4 w-4" />}
+              href="/admin/UserInfor"
+            />
+            <AppButton
+              label={downloadingTemplate ? "Đang tải…" : "Tải file mẫu"}
+              variant="secondary"
+              size="sm"
+              icon={<Download className="h-4 w-4" />}
+              isLoading={downloadingTemplate}
+              isDisabled={downloadingTemplate}
+              onClick={() => void handleDownloadTemplate()}
+            />
           </div>
         </div>
 
-        {/* Upload Dropzone (expands before upload, compacts into sleek file strip once loaded) */}
-        {!selectedFile ? (
-          <div
-            role="button"
-            tabIndex={0}
-            aria-label="Kéo thả hoặc chọn tệp Excel để kiểm tra"
-            onClick={() => {
-              if (!isValidating) fileInputRef.current?.click();
-            }}
-            onKeyDown={(e) => {
-              if ((e.key === "Enter" || e.key === " ") && !isValidating) {
-                e.preventDefault();
-                fileInputRef.current?.click();
-              }
-            }}
-            onDragOver={(e) => {
-              e.preventDefault();
-              if (!isDragging) setIsDragging(true);
-            }}
-            onDragLeave={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-            }}
-            onDrop={handleDrop}
-            className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
-              isDragging
-                ? "border-blue-ring bg-blue-subtle"
-                : "border-border bg-muted/40 hover:border-blue-ring hover:bg-muted/70"
-            }`}
-          >
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-blue-ring bg-blue-subtle text-blue-vivid">
-              <FileSpreadsheet className="h-6 w-6" aria-hidden="true" />
-            </span>
-
-            <div className="flex max-w-xl flex-col gap-1">
-              <p className="text-sm font-bold text-primary">
-                Kéo thả tệp Excel (.xlsx, .xls) vào đây hoặc bấm để chọn tệp
-              </p>
-              <p className="text-xs leading-relaxed text-secondary">
-                Hệ thống sẽ kiểm tra hợp lệ toàn bộ các cột (Mã HT, Mã NV, Mã Cty, Họ tên, Chức
-                danh, Nhóm chức vụ, Phòng ban, Email, QLTT) và cho phép bạn chọn dòng trước khi lưu.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <AppButton
-                label="Chọn file Excel"
-                variant="primary"
-                size="sm"
-                icon={<Upload className="h-4 w-4" />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  fileInputRef.current?.click();
-                }}
-              />
-              <span className="text-xs text-secondary">Tối đa 15 MB · Sheet đầu tiên</span>
-            </div>
-          </div>
-        ) : (
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              if (!isDragging) setIsDragging(true);
-            }}
-            onDragLeave={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-            }}
-            onDrop={handleDrop}
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 transition-colors ${
-              isDragging ? "border-blue-ring bg-blue-subtle" : "border-border bg-muted/40"
-            }`}
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-green-ring bg-green-subtle text-primary">
-                <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-bold text-primary" title={selectedFile.name}>
-                    {selectedFile.name}
-                  </span>
-                  <span className="text-xs tabular-nums text-secondary">
-                    ({formatFileSize(selectedFile.size)})
-                  </span>
-                  {isValidating ? (
-                    <TagBadge label="Đang kiểm tra dữ liệu..." tone="blue" />
-                  ) : hasActiveSession && preview ? (
-                    <span className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] text-secondary">
-                      Phiên: {preview.sessionId.slice(0, 12)}
-                      {preview.sessionId.length > 12 ? "…" : ""}
-                    </span>
-                  ) : null}
-                </div>
-                <p className="text-xs text-secondary">
-                  Kéo thả tệp Excel mới vào khung này bất cứ lúc nào để kiểm tra lại.
-                </p>
-              </div>
-            </div>
-
-            <AppButton
-              label="Gỡ tệp"
-              variant="ghost"
-              size="sm"
-              icon={<RotateCcw className="h-3.5 w-3.5" />}
-              isDisabled={isValidating || isConfirming}
-              onClick={resetSession}
-            />
-          </div>
-        )}
-      </section>
-
-      {/* Post-confirm completion summary */}
-      {confirmResult ? (
-        <section
-          aria-label="Kết quả thực thi import"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-green-ring bg-green-subtle px-4 py-3.5"
-        >
-          <div className="flex min-w-0 items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-primary">Hoàn tất xử lý dữ liệu Excel</div>
-              <p className="mt-0.5 text-xs text-primary">{confirmResult.message}</p>
-              {confirmResult.errors.length > 0 ? (
-                <ul className="mt-1.5 list-disc pl-4 text-xs text-secondary">
-                  {confirmResult.errors.slice(0, 5).map((err, i) => (
-                    <li key={i}>{err}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <AppButton
-              label="Import tệp khác"
-              variant="secondary"
-              size="sm"
-              icon={<Upload className="h-3.5 w-3.5" />}
-              onClick={resetSession}
-            />
-            <AppButton
-              label="Về danh sách nhân viên"
-              variant="primary"
-              size="sm"
-              icon={<Users className="h-3.5 w-3.5" />}
-              href="/admin/UserInfor"
-            />
-          </div>
-        </section>
-      ) : null}
-
-      {/* Validation error banner */}
-      {validateError ? (
-        <InlineErrorBanner
-          title="Chưa thể kiểm tra tệp Excel"
-          message={validateError}
-          onRetry={selectedFile ? () => void runValidate(selectedFile, mode) : undefined}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".xlsx,.xls"
+          className="hidden"
+          onChange={handleFileInputChange}
         />
-      ) : null}
 
-      {/* 4-Card Summary Strip */}
-      <MetricStrip items={metricItems} />
-
-      {/* Preview Filter Bar */}
-      <FilterBar
-        primaryControls={
-          <>
-            <div className="min-w-[200px] flex-1">
-              <AppTextInput
-                label="Tìm trong kết quả"
-                value={keyword}
-                onChange={(val) => {
-                  setKeyword(val);
-                  setPage(1);
-                }}
-                placeholder="Tìm dòng, họ tên, mã HT, mã NV, email, phòng ban, lỗi..."
-                startIcon="search"
-                hasClear
-                isDisabled={!preview || allItems.length === 0}
-              />
+        <div
+          onClick={(event) => {
+            if (!selectedFile && !(event.target as Element).closest("button")) fileInputRef.current?.click();
+          }}
+          onDragOver={(event) => {
+            event.preventDefault();
+            if (!busy) setIsDragging(true);
+          }}
+          onDragLeave={(event) => {
+            if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+              setIsDragging(false);
+            }
+          }}
+          onDrop={handleDrop}
+          className={`relative rounded-xl border transition-colors ${selectedFile ? "" : "grid flex-1 place-items-center"} ${
+            isDragging
+              ? "border-dashed border-accent bg-blue-subtle"
+              : selectedFile
+                ? "border-border bg-muted/40"
+                : "cursor-pointer border-dashed border-blue-ring bg-blue-subtle/30 hover:border-accent hover:bg-blue-subtle/50"
+          }`}
+        >
+          {!selectedFile ? (
+            <div className="flex min-w-0 flex-col items-center px-4 py-8 text-center sm:px-8">
+              <SpreadsheetArtwork />
+              <h1 className="mt-5 text-balance text-xl font-extrabold leading-snug tracking-tight text-primary sm:text-2xl">
+                {isDragging ? "Thả tệp để kiểm tra" : modeMeta.pageTitle}
+              </h1>
+              <p className="mt-2 max-w-lg text-balance text-sm leading-relaxed text-secondary">
+                {modeMeta.description}
+              </p>
+              <div className="mt-6">
+                <AppButton
+                  label="Chọn tệp Excel"
+                  variant="primary"
+                  icon={<Upload className="h-4 w-4" />}
+                  onClick={() => fileInputRef.current?.click()}
+                />
+              </div>
+              <p className="mt-4 text-balance text-xs leading-relaxed text-secondary">
+                <span className="hidden sm:inline">Kéo thả tệp </span>.xlsx hoặc .xls &nbsp;·&nbsp; Tối đa 15 MB
+                <span className="hidden sm:inline"> &nbsp;·&nbsp; </span>
+                <span className="block sm:inline">Chỉ đọc trang tính đầu tiên</span>
+              </p>
             </div>
-            <div className="w-full sm:w-[240px]">
-              <AppSelect
-                label="Hiển thị"
-                value={filterMode}
-                onChange={(val) => {
-                  setFilterMode((val || "ALL") as EmployeeImportFilterMode);
-                  setPage(1);
-                }}
-                options={filterSelectOptions}
-                hasClear={false}
-                hasSearch
-                isDisabled={!preview || allItems.length === 0}
-              />
-            </div>
-          </>
-        }
-        trailingActions={confirmResult ? null : (
-          <div className="flex flex-wrap items-center gap-2">
-            <AppButton
-              label={`Chọn tất cả hợp lệ (${validItems.length})`}
-              variant="secondary"
-              size="sm"
-              icon={<CheckCheck className="h-3.5 w-3.5" />}
-              isDisabled={!preview || validItems.length === 0 || isValidating || isConfirming}
-              onClick={handleSelectAllValid}
-            />
-            <AppButton
-              label="Bỏ chọn tất cả"
-              variant="secondary"
-              size="sm"
-              icon={<XCircle className="h-3.5 w-3.5" />}
-              isDisabled={selectedItems.length === 0 || isValidating || isConfirming}
-              onClick={handleClearSelection}
-            />
-          </div>
-        )}
-        chips={activeChips}
-        onReset={
-          activeChips.length > 0
-            ? () => {
-                setFilterMode("ALL");
-                setKeyword("");
-                setPage(1);
-              }
-            : undefined
-        }
-      />
-
-      {/* Preview Validation DataTable */}
-      <DataTable
-        data={pagedItems}
-        columns={columns}
-        idKey="rowKey"
-        density="balanced"
-        isLoading={isValidating}
-        error={null}
-        isUnauthorized={isUnauthorized}
-        loginNextPath="/employees/import"
-        emptyTitle={
-          preview
-            ? activeChips.length > 0
-              ? "Không có dòng nào khớp bộ lọc hiện tại"
-              : "Không tìm thấy dữ liệu nhân sự trong tệp Excel"
-            : modeMeta.previewTitle
-        }
-        emptyDescription={
-          preview
-            ? activeChips.length > 0
-              ? "Thử chuyển bộ lọc về Tất cả hoặc xóa từ khóa tìm kiếm."
-              : "Kiểm tra lại sheet đầu tiên trong tệp Excel có chứa dòng dữ liệu theo đúng file mẫu hay không."
-            : "Tải tệp Excel ở khu vực phía trên để xem trước danh sách kiểm tra hợp lệ trước khi lưu."
-        }
-        emptyActions={
-          preview && activeChips.length > 0 ? (
-            <AppButton
-              label="Xem tất cả dòng"
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setFilterMode("ALL");
-                setKeyword("");
-                setPage(1);
-              }}
-            />
           ) : (
-            <AppButton
-              label="Chọn file Excel"
-              variant="primary"
-              size="sm"
-              icon={<Upload className="h-4 w-4" />}
-              onClick={() => fileInputRef.current?.click()}
-            />
-          )
-        }
-        headerSlot={
-          preview ? (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-secondary">
-                <span className="font-bold text-primary">{modeMeta.previewTitle}</span>
-                <span>·</span>
-                <span className="tabular-nums">
-                  Hiển thị <strong className="text-primary">{filteredItems.length}</strong> /{" "}
-                  {allItems.length} dòng
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 p-3 sm:px-4">
+              <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-subtle text-green-vivid">
+                  <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
                 </span>
-                {preview.invalidCount > 0 ? (
-                  <span className="inline-flex items-center gap-1 text-primary">
-                    <Info className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                    Các dòng lỗi tự động khóa chọn.
-                  </span>
+                <div className="min-w-0">
+                  <h1 className="truncate text-sm font-bold text-primary" title={selectedFile.name}>
+                    {selectedFile.name}
+                  </h1>
+                  <p className="mt-1 text-xs text-secondary" role="status">
+                    {formatFileSize(selectedFile.size)} · {fileStatus()}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {!confirmResult ? (
+                  <AppButton
+                    label="Đổi tệp"
+                    variant="secondary"
+                    size="sm"
+                    icon={<Upload className="h-4 w-4" />}
+                    isDisabled={busy}
+                    onClick={() => fileInputRef.current?.click()}
+                  />
+                ) : null}
+                {!validateError ? (
+                  <AppButton
+                    label="Kiểm tra lại"
+                    variant="secondary"
+                    size="sm"
+                    icon={<RefreshCw className="h-4 w-4" />}
+                    isLoading={isValidating}
+                    isDisabled={busy}
+                    onClick={() => void runValidate(selectedFile, mode)}
+                  />
+                ) : null}
+                {!confirmResult ? (
+                  <AppIconButton
+                    label="Gỡ tệp"
+                    tooltip="Gỡ tệp"
+                    icon={<XCircle className="h-4 w-4" />}
+                    isDisabled={busy}
+                    onClick={resetSession}
+                  />
                 ) : null}
               </div>
+            </div>
+          )}
+        </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(["ALL", "VALID", "ERROR"] as const).map((quick) => {
-                  const active = filterMode === quick;
-                  const label =
-                    quick === "ALL"
-                      ? `Tất cả (${filterCounts.ALL})`
-                      : quick === "VALID"
-                        ? `Hợp lệ (${filterCounts.VALID})`
-                        : `Lỗi (${filterCounts.ERROR})`;
-                  return (
-                    <AppButton
-                      key={quick}
-                      label={label}
-                      variant={active ? "primary" : "secondary"}
-                      size="sm"
-                      onClick={() => {
-                        setFilterMode(quick);
-                        setPage(1);
-                      }}
-                    />
-                  );
-                })}
+        {confirmResult ? (
+          <section
+            aria-label="Kết quả thực thi import"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-green-ring bg-green-subtle px-4 py-3.5"
+          >
+            <div className="flex min-w-0 items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-primary">Hoàn tất xử lý dữ liệu Excel</div>
+                <p className="mt-0.5 text-xs text-primary">{confirmResult.message}</p>
+                {confirmResult.errors.length > 0 ? (
+                  <ul className="mt-1.5 list-disc pl-4 text-xs text-secondary">
+                    {confirmResult.errors.slice(0, 5).map((err, i) => (
+                      <li key={i}>{err}</li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             </div>
-          ) : undefined
-        }
-        selection={
-          hasActiveSession && allItems.length > 0
-            ? {
-                selectedKeys,
-                onSelectedKeysChange: setSelectedKeys,
-                getIsItemSelectable: (row) => row.isValid,
-                getIsItemEnabled: (row) => row.isValid,
-                selectionLabel: (count) => (
-                  <span>
-                    Đã chọn <strong className="tabular-nums">{count}</strong> dòng hợp lệ
-                  </span>
-                ),
-                actions: (
-                  <AppButton
-                    label={`${modeMeta.actionLabel} (${selectedItems.length})`}
-                    variant="primary"
-                    size="sm"
-                    icon={<CloudUpload className="h-3.5 w-3.5" />}
-                    isDisabled={!canConfirm}
-                    isLoading={isConfirming}
-                    onClick={() => setConfirmOpen(true)}
+            <div className="flex flex-wrap items-center gap-2">
+              <AppButton
+                label="Import tệp khác"
+                variant="secondary"
+                size="sm"
+                icon={<Upload className="h-3.5 w-3.5" />}
+                onClick={resetSession}
+              />
+              <AppButton
+                label="Về danh sách nhân viên"
+                variant="primary"
+                size="sm"
+                icon={<Users className="h-3.5 w-3.5" />}
+                href="/admin/UserInfor"
+              />
+            </div>
+          </section>
+        ) : null}
+
+        {validateError ? (
+          <InlineErrorBanner
+            title="Chưa thể kiểm tra tệp Excel"
+            message={validateError}
+            isUnauthorized={isUnauthorized}
+            loginNextPath="/employees/import"
+            onRetry={selectedFile ? () => void runValidate(selectedFile, mode) : undefined}
+          />
+        ) : null}
+
+        {preview && !isValidating ? (
+          <div
+            className="flex min-w-0 flex-col gap-3"
+            role="region"
+            aria-label={modeMeta.previewTitle}
+          >
+            {allItems.length > 0 ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <StatusFilterTabs
+                    label="Kết quả kiểm tra"
+                    items={[
+                      { value: "ALL", label: "Tất cả", count: allItems.length },
+                      { value: "VALID", label: "Hợp lệ", count: validItems.length, tone: "green" },
+                      { value: "ERROR", label: "Lỗi", count: allItems.length - validItems.length, tone: "orange" },
+                    ]}
+                    value={statusFilter}
+                    onChange={(value) => {
+                      setStatusFilter(value as EmployeeImportFilterMode);
+                      setPage(1);
+                    }}
                   />
-                ),
+                  {hasActiveSession ? (
+                    <AppButton
+                      label={allSelected ? "Bỏ chọn tất cả" : `Chọn tất cả hợp lệ (${validItems.length})`}
+                      variant="ghost"
+                      size="sm"
+                      icon={allSelected ? <XCircle className="h-4 w-4" /> : <CheckCheck className="h-4 w-4" />}
+                      isDisabled={!validItems.length || busy}
+                      onClick={allSelected ? handleClearSelection : handleSelectAllValid}
+                    />
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-0 flex-[1_1_18rem]">
+                    <AppSearchInput
+                      label="Tìm trong kết quả"
+                      value={keyword}
+                      onChange={(value) => {
+                        setKeyword(value);
+                        setPage(1);
+                      }}
+                      placeholder="Tìm tên, mã, email hoặc lỗi…"
+                    />
+                  </div>
+                  <div className="w-full min-w-0 sm:w-64">
+                    <AppSelect
+                      label="Lọc theo loại import"
+                      isLabelHidden
+                      size="sm"
+                      value={filterMode}
+                      onChange={changeFilter}
+                      options={filterSelectOptions}
+                      hasClear={false}
+                    />
+                  </div>
+                  {hasFilters ? (
+                    <AppButton
+                      label="Xóa lọc"
+                      icon={<RotateCcw className="h-4 w-4" />}
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearFilters}
+                    />
+                  ) : null}
+                </div>
+              </>
+            ) : null}
+            <DataTable
+              data={pagedItems}
+              columns={columns}
+              idKey="rowKey"
+              density="balanced"
+              emptyTitle={hasFilters ? "Không có dòng nào khớp bộ lọc" : "Tệp chưa có dữ liệu nhân viên"}
+              emptyDescription={
+                hasFilters
+                  ? "Thử đổi bộ lọc hoặc từ khóa tìm kiếm."
+                  : "Kiểm tra lại trang tính đầu tiên trong tệp Excel rồi chọn lại tệp."
               }
-            : undefined
-        }
-        pagination={
-          preview && filteredItems.length > 0
-            ? {
-                page: safePage,
-                pageSize,
-                totalItems: filteredItems.length,
-                pageSizeOptions: [20, 50, 100],
-                onPageChange: setPage,
-                onPageSizeChange: (nextSize) => {
-                  setPageSize(nextSize);
-                  setPage(1);
-                },
-                itemLabel: "dòng",
+              emptyActions={
+                hasFilters ? (
+                  <AppButton label="Xóa bộ lọc" variant="secondary" size="sm" onClick={clearFilters} />
+                ) : undefined
               }
-            : undefined
-        }
-      />
+              selection={
+                hasActiveSession && allItems.length > 0
+                  ? {
+                      selectedKeys,
+                      onSelectedKeysChange: setSelectedKeys,
+                      getIsItemSelectable: (row) => row.isValid,
+                      getIsItemEnabled: (row) => row.isValid,
+                      selectionLabel: (count) => (
+                        <span>
+                          Đã chọn <strong className="tabular-nums">{count}</strong> dòng hợp lệ
+                        </span>
+                      ),
+                      actions: (
+                        <AppButton
+                          label={modeMeta.actionLabel}
+                          variant="primary"
+                          size="sm"
+                          icon={<CloudUpload className="h-3.5 w-3.5" />}
+                          isDisabled={!canConfirm}
+                          isLoading={isConfirming}
+                          onClick={() => setConfirmOpen(true)}
+                        />
+                      ),
+                    }
+                  : undefined
+              }
+              pagination={
+                filteredItems.length > 0
+                  ? {
+                      page: safePage,
+                      pageSize,
+                      totalItems: filteredItems.length,
+                      pageSizeOptions: [20, 50, 100],
+                      onPageChange: setPage,
+                      onPageSizeChange: (nextSize) => {
+                        setPageSize(nextSize);
+                        setPage(1);
+                      },
+                      itemLabel: "dòng",
+                    }
+                  : undefined
+              }
+            />
+          </div>
+        ) : null}
+      </section>
 
       {/* Confirm Execute Dialog */}
       <ConfirmDialog

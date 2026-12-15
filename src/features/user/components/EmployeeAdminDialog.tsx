@@ -397,8 +397,14 @@ export function EmployeeAdminDialog({
           setUnitDefaultHrs(dedupeAssignmentHrs(results.flat()));
         }
       })
-      .catch(() => {
-        if (!ctrl.signal.aborted) setUnitDefaultHrs([]);
+      .catch((cause) => {
+        if (!isAbortError(cause) && !ctrl.signal.aborted) {
+          setUnitDefaultHrs([]);
+          showToast(
+            "warning",
+            getErrorMessage(cause, "Chưa tải được gợi ý HR phụ trách theo đơn vị."),
+          );
+        }
       })
       .finally(() => {
         if (!ctrl.signal.aborted) {
@@ -409,7 +415,7 @@ export function EmployeeAdminDialog({
 
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, unitPairsKey, assignmentsLoading]);
+  }, [isOpen, unitPairsKey, assignmentsLoading, showToast]);
 
   const hrBusy =
     hrLoading ||
@@ -1205,12 +1211,14 @@ export function EmployeeAdminDialog({
                         <div className="flex shrink-0 items-center gap-1">
                           <AppIconButton
                             label="Chỉnh sửa đơn vị công tác"
+                            tooltip="Chỉnh sửa"
                             icon={<Pencil className="h-4 w-4" />}
                             isDisabled={isSubmitting}
                             onClick={() => setDraftAssignment({ index, value: row })}
                           />
                           <AppIconButton
                             label="Gỡ đơn vị công tác"
+                            tooltip="Gỡ đơn vị công tác"
                             icon={<Trash2 className="h-4 w-4 text-error" />}
                             isDisabled={isSubmitting}
                             onClick={() => handleRemoveAssignment(index)}

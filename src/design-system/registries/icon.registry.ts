@@ -20,6 +20,7 @@ import {
   IdCard,
   Layers,
   List,
+  Mail,
   MessageSquareText,
   ShieldCheck,
   SlidersHorizontal,
@@ -106,6 +107,7 @@ export function resolveDepartmentIcon(name: string | null | undefined): LucideIc
 const TABLE_HEADER_KEY_ICON_MAP: Record<string, LucideIcon> = {
   actions: SlidersHorizontal,
   employeeCode: IdCard,
+  email: Mail,
   code: Hash,
   manager: UserCheck,
   employee: Users,
@@ -148,6 +150,7 @@ const TABLE_HEADER_KEY_ICON_MAP: Record<string, LucideIcon> = {
 const TABLE_HEADER_LABEL_RULES: IconRule[] = [
   { keywords: ["thao tac"], icon: SlidersHorizontal },
   { keywords: ["ma nv", "ma nhan vien"], icon: IdCard },
+  { keywords: ["email"], icon: Mail },
   { keywords: ["ma ky", "ma "], icon: Hash },
   { keywords: ["quan ly", "nguoi duyet"], icon: UserCheck },
   { keywords: ["nhan vien", "nhan su"], icon: Users },
