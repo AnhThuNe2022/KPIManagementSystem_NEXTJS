@@ -22,26 +22,26 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Nội dung Auth giữ nguyên tỷ lệ gốc, tự thu phóng gọn theo chiều cao màn hình laptop */}
       <div className="ds-auth-shell flex flex-1 flex-col">
         {/* Executive Top Header */}
-      <header className="mx-auto flex min-h-[84px] w-full max-w-[1360px] items-center gap-4 sm:min-h-[100px] sm:gap-5">
+      <header className="mx-auto flex min-h-[76px] w-full max-w-[1440px] items-center gap-4 sm:min-h-[86px] sm:gap-5">
         <a
           href="https://deoca.vn/"
           target="_blank"
           rel="noreferrer"
           aria-label="Website Tập đoàn Đèo Cả (mở tab mới)"
-          className="ds-auth-brand shrink-0 rounded-2xl px-3 py-2 shadow-sm ds-interactive hover:-translate-y-0.5"
+          className="ds-auth-brand shrink-0 rounded-2xl px-3.5 py-2 shadow-sm ds-interactive hover:-translate-y-0.5"
         >
           <Image
             src="/brand/deoca-group.svg"
             alt="Đèo Cả Group — Nghĩ khác biệt, tạo cách biệt"
             width={960}
             height={389}
-            className="h-auto w-[102px] sm:w-[122px]"
+            className="h-auto w-[108px] sm:w-[130px]"
             priority
           />
         </a>
 
         <div className="flex flex-col gap-0.5">
-          <strong className="ds-auth-workspace-title inline-flex items-center gap-2 text-sm font-extrabold tracking-tight text-primary sm:text-[15.5px]">
+          <strong className="ds-auth-workspace-title inline-flex items-center gap-2 text-sm font-extrabold tracking-tight text-primary sm:text-[16px]">
             KPI Workspace
           </strong>
           <span className="hidden pl-3 text-xs text-secondary sm:inline">
@@ -78,35 +78,35 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </header>
 
       {/* Editorial 2-Column Stage */}
-      <div className="mx-auto grid w-full max-w-[1360px] flex-1 grid-cols-1 items-center gap-8 py-4 md:grid-cols-[minmax(0,1fr)_396px] md:gap-10 lg:grid-cols-[minmax(0,1fr)_468px] lg:gap-16">
+      <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-center gap-8 py-2 md:grid-cols-[minmax(0,1fr)_424px] md:gap-10 lg:grid-cols-[minmax(0,1fr)_504px] lg:gap-16">
         {/* Left Brand Story + Tilted Landscape & 3D Clay Sculpture */}
         <section
-          className="min-w-0 pb-3 pt-1 md:pb-10"
+          className="min-w-0 pb-3 pt-1 md:pb-8"
           aria-labelledby="login-story-heading"
         >
           <div className="ds-fade-in pl-1 lg:pl-3">
-            <p className="ds-auth-pill mb-5 hidden w-fit items-center gap-2 rounded-full px-3 py-1 text-xs font-bold text-secondary md:inline-flex">
+            <p className="ds-auth-pill mb-4 hidden w-fit items-center gap-2 rounded-full px-3.5 py-1 text-xs font-bold text-secondary md:inline-flex">
               <span className="ds-auth-dot h-2 w-2 rounded-full" aria-hidden="true" />
               Mỗi ngày. Một bước tiến.
             </p>
             <h1
               id="login-story-heading"
-              className="text-[34px] font-extrabold leading-[1.09] tracking-[-0.04em] text-primary sm:text-[44px] lg:text-[62px]"
+              className="text-[36px] font-extrabold leading-[1.08] tracking-[-0.04em] text-primary sm:text-[46px] lg:text-[66px]"
             >
               Bắt nhịp mới.
               <br />
               <span className="ds-auth-headline-accent">Tiến xa hơn.</span>
             </h1>
-            <p className="mt-4 hidden text-[15px] leading-relaxed text-secondary md:block">
+            <p className="mt-3.5 hidden text-[15.5px] leading-relaxed text-secondary md:block">
               Kết nối mục tiêu. Ghi nhận đóng góp.
               <br />
               Cùng kiến tạo giá trị Đèo Cả.
             </p>
           </div>
 
-          <div className="relative mt-5 md:mt-8">
+          <div className="relative mt-5 md:mt-7">
             <figure className="ds-auth-photo m-0 rounded-[22px] p-1.5 md:rounded-[28px] md:p-2">
-              <div className="relative isolate h-[126px] overflow-hidden rounded-[16px] bg-muted md:h-[252px] md:rounded-[20px] lg:h-[272px]">
+              <div className="relative isolate h-[136px] overflow-hidden rounded-[16px] bg-muted md:h-[264px] md:rounded-[20px] lg:h-[288px]">
                 <Image
                   src="/images/deoca-coast.webp"
                   alt="Cung đường ven biển dẫn vào cửa hầm, giữa núi xanh và biển"
@@ -142,7 +142,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </figure>
 
             <div
-              className="ds-auth-clay pointer-events-none absolute -bottom-6 -right-2 z-10 w-[148px] md:-bottom-12 md:-right-4 md:w-[205px] lg:-bottom-14 lg:-right-6 lg:w-[276px]"
+              className="ds-auth-clay pointer-events-none absolute -bottom-6 -right-2 z-10 w-[156px] md:-bottom-12 md:-right-4 md:w-[216px] lg:-bottom-14 lg:-right-6 lg:w-[292px]"
               aria-hidden="true"
             >
               <Image
@@ -150,7 +150,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 alt=""
                 width={1536}
                 height={1024}
-                sizes="(max-width: 768px) 148px, 276px"
+                sizes="(max-width: 768px) 156px, 292px"
                 className="ds-auth-clay-art h-auto w-full"
               />
             </div>
@@ -159,20 +159,20 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         {/* Right Frosted Glass Auth Card */}
         <section
-          className="ds-auth-panel relative isolate mx-auto w-full max-w-[468px] rounded-[28px] p-7 sm:rounded-[32px] sm:p-10"
+          className="ds-auth-panel relative isolate mx-auto w-full max-w-[504px] rounded-[28px] p-7 sm:rounded-[32px] sm:p-10"
           id="login-panel"
           aria-labelledby="auth-heading"
         >
           <div
-            className="ds-auth-emblem mb-5 hidden h-[56px] w-[56px] place-items-center rounded-[17px] md:inline-grid"
+            className="ds-auth-emblem mb-4 hidden h-[58px] w-[58px] place-items-center rounded-[18px] md:inline-grid"
             aria-hidden="true"
           >
-            <Image src="/brand/deoca-icon.svg" alt="" width={32} height={32} />
+            <Image src="/brand/deoca-icon.svg" alt="" width={34} height={34} />
           </div>
 
           {children}
 
-          <div className="mt-5 flex items-center gap-2 border-t border-border/70 pt-4 text-[13px] text-secondary">
+          <div className="mt-5 flex items-center gap-2 border-t border-border/70 pt-4 text-[13.5px] text-secondary">
             <ShieldCheck className="h-[17px] w-[17px] shrink-0 text-accent" aria-hidden="true" />
             <span>Kết nối nội bộ · Đồng hành cùng Đèo Cả.</span>
           </div>
@@ -180,7 +180,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </div>
 
       {/* Executive Footer */}
-      <footer className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-4 py-5 text-xs text-secondary">
+      <footer className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 py-3.5 text-xs text-secondary">
         <span>© {new Date().getFullYear()} Công ty Cổ phần Tập đoàn Đèo Cả</span>
         <span className="hidden items-center gap-2 font-semibold sm:inline-flex">
           Nghĩ khác biệt, tạo cách biệt.

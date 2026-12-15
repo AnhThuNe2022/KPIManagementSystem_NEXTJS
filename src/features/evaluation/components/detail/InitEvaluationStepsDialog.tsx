@@ -156,19 +156,19 @@ export function InitEvaluationStepsDialog({
     };
   }, [isOpen, loadSteps, templatePeriodId]);
 
-  // Chỉ hiển thị các bước có dữ liệu người thực hiện trả về từ generate-evaluation-steps (ẩn bước trống như màn Quản lý người đánh giá)
+  // Hiển thị đầy đủ mọi bước duyệt trả về từ generate-evaluation-steps (kể cả bước chưa có userIdStr gợi ý như Phó giám đốc / Giám đốc ban để người dùng chọn)
   const effectiveLevels = useMemo<TemplateStatusOption[]>(() => {
-    const populatedSteps = generatedSteps.filter(
-      (step) => Number.isFinite(step.templateLevelId) && step.templateLevelId > 0 && step.userId.trim().length > 0,
+    const validGeneratedSteps = generatedSteps.filter(
+      (step) => Number.isFinite(step.templateLevelId) && step.templateLevelId > 0,
     );
-    const populatedLevelIds = new Set(populatedSteps.map((step) => step.templateLevelId));
+    const generatedLevelIds = new Set(validGeneratedSteps.map((step) => step.templateLevelId));
 
     const seenLevelIds = new Set<number>();
     const filteredLevels = levels.filter((lvl) => {
       const id = Number(lvl.id ?? 0);
       if (!Number.isFinite(id) || id <= 0 || seenLevelIds.has(id)) return false;
-      if (populatedLevelIds.size > 0) {
-        if (!populatedLevelIds.has(id)) return false;
+      if (generatedLevelIds.size > 0) {
+        if (!generatedLevelIds.has(id)) return false;
         seenLevelIds.add(id);
         return true;
       }
@@ -180,7 +180,7 @@ export function InitEvaluationStepsDialog({
 
     const knownIds = new Set(filteredLevels.map((lvl) => Number(lvl.id)));
     const extras = new Map<number, TemplateStatusOption>();
-    for (const step of populatedSteps) {
+    for (const step of validGeneratedSteps) {
       if (
         step.templateLevelId > 0 &&
         !knownIds.has(step.templateLevelId) &&
@@ -190,7 +190,9 @@ export function InitEvaluationStepsDialog({
           id: step.templateLevelId,
           status: Number(step.status ?? 0) || 0,
           stepStatus: typeof step.status === "string" ? step.status : null,
-          name: step.statusName ?? `Bước #${step.templateLevelId}`,
+          name:
+            resolveStepDisplayLabel(step.statusName, null, step.status) ||
+            `Bước #${step.templateLevelId}`,
           role: step.role,
           roleName: step.roleName,
           conditionStatus: step.conditionStatus,
@@ -332,8 +334,19 @@ export function InitEvaluationStepsDialog({
 
     try {
       const created = await evaluationFormApi.getMy(templatePeriodId, undefined, payloadSteps);
+      // Phiếu vừa tạo có thể chỉ trả mã người chấm, chưa có tên để dựng cột quản lý.
+      const namesByOrgId = new Map(
+        selectedRows.map((row) => [row.userOrganizationId, row.fullName]),
+      );
       showToast("success", "Đã khởi tạo phiếu đánh giá KPI thành công.", "kpi-init-steps-ok");
-      onCreated(created);
+      onCreated({
+        ...created,
+        items: created.items.map((item) => {
+          if (item.userOrganizationName?.trim() || !item.userOrganizationId) return item;
+          const name = namesByOrgId.get(item.userOrganizationId);
+          return name ? { ...item, userOrganizationName: name } : item;
+        }),
+      });
     } catch (err) {
       const msg = getErrorMessage(err, "Không thể khởi tạo phiếu đánh giá với danh sách bước đã chọn.");
       setActionError(msg);

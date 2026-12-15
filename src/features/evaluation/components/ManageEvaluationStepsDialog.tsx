@@ -204,7 +204,9 @@ export function ManageEvaluationStepsDialog({
           id: step.templateLevelId,
           status: Number(step.status ?? 0) || 0,
           stepStatus: typeof step.status === "string" ? step.status : null,
-          name: step.statusName ?? `Bước #${step.templateLevelId}`,
+          name:
+            resolveStepDisplayLabel(step.statusName, null, step.status) ||
+            `Bước #${step.templateLevelId}`,
           role: step.role,
           roleName: step.roleName,
           conditionStatus: step.conditionStatus,
@@ -232,6 +234,7 @@ export function ManageEvaluationStepsDialog({
       if (step.stepId > 0 && deletedStepIds.has(step.stepId)) continue;
       const lvl = levelById.get(step.templateLevelId);
       const updated = step.stepId > 0 ? pendingUpdates.get(step.stepId) : undefined;
+      if (!updated && !step.userId.trim()) continue;
       const list = map.get(step.templateLevelId) ?? [];
       list.push({
         rowKey: `server-${step.stepId || `${step.templateLevelId}-${step.userId}`}`,

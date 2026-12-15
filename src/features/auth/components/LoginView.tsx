@@ -200,14 +200,14 @@ export function LoginView() {
   return (
     <div className="ds-fade-in flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-medium text-secondary">Không gian làm việc của bạn</span>
+        <span className="text-[13.5px] font-medium text-secondary">Không gian làm việc của bạn</span>
         <h2
           id="auth-heading"
-          className="text-[32px] font-extrabold leading-[1.15] tracking-[-0.03em] text-primary sm:text-[36px]"
+          className="text-[34px] font-extrabold leading-[1.14] tracking-[-0.03em] text-primary sm:text-[38px]"
         >
           Đăng nhập
         </h2>
-        <p className="text-[14.5px] leading-relaxed text-secondary">
+        <p className="text-[15px] leading-relaxed text-secondary">
           Chào mừng trở lại! Cùng Đèo Cả bắt đầu một ngày làm việc hiệu quả.
         </p>
       </div>
