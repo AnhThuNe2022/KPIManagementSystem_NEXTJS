@@ -1,5 +1,6 @@
 import type { FormDefinitionDto, KPIEvaluationDto, KPIEvaluationItemDto } from "../types";
 import {
+  checkboxGroups,
   findTableCell,
   formFieldValue,
   isFieldRequired,
@@ -8,6 +9,22 @@ import {
   sectionType,
   type TableConfig,
 } from "./kpiFormParsers";
+
+/** Nhắc người dùng tự chọn lại khi bản nháp cũ chứa các lựa chọn mâu thuẫn. */
+export function checkboxConflictMessage(
+  definitions: FormDefinitionDto[],
+  evaluation: KPIEvaluationDto,
+): string | null {
+  for (const group of checkboxGroups(definitions)) {
+    const checked = group.filter(
+      (field) => String(formFieldValue(field, evaluation)).toLowerCase() === "true",
+    );
+    if (checked.length > 1) {
+      return `Bạn đang chọn cả “${checked[0].label}” và “${checked[1].label}”. Vui lòng chỉ giữ một phương án.`;
+    }
+  }
+  return null;
+}
 
 export function validateKpiEvaluation(
   definitions: FormDefinitionDto[],

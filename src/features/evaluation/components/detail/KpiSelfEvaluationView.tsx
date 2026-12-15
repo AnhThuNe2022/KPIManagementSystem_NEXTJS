@@ -12,7 +12,7 @@ import {
   type GeneralReviewRequest,
   type KPIEvaluationDto,
 } from "../../types";
-import { validateKpiEvaluation } from "../../utils/kpiFormValidation";
+import { checkboxConflictMessage, validateKpiEvaluation } from "../../utils/kpiFormValidation";
 import { KpiEvaluationForm } from "../form/KpiEvaluationForm";
 import { InitEvaluationStepsDialog } from "./InitEvaluationStepsDialog";
 import {
@@ -111,6 +111,8 @@ export function KpiSelfEvaluationView({
 
   const handleSaveDraft = async () => {
     if (!evaluation || !canEdit || savingDraft || actionBusy) return;
+    const conflict = checkboxConflictMessage(definitions, evaluation);
+    if (conflict) return showToast("warning", conflict);
     setSavingDraft(true);
     try {
       await evaluationFormApi.reviewAction(evaluation.id, buildSelfPayload(evaluation, true));
@@ -129,6 +131,8 @@ export function KpiSelfEvaluationView({
 
   const handleRequestSubmit = () => {
     if (!evaluation || !canEdit || savingDraft || actionBusy) return;
+    const conflict = checkboxConflictMessage(definitions, evaluation);
+    if (conflict) return showToast("warning", conflict);
     const invalid = validateKpiEvaluation(definitions, evaluation, "self");
     setValidationErrors(invalid);
     if (invalid.length > 0) {

@@ -13,7 +13,7 @@ import {
   type KPIEvaluationDto,
 } from "../../types";
 import { extractReviewComment } from "../../utils/kpiFormParsers";
-import { validateKpiEvaluation } from "../../utils/kpiFormValidation";
+import { checkboxConflictMessage, validateKpiEvaluation } from "../../utils/kpiFormValidation";
 import { KpiEvaluationForm } from "../form/KpiEvaluationForm";
 import {
   KpiEvaluationActionDialog,
@@ -109,6 +109,8 @@ export function KpiReviewDetailView({
 
   const handleSaveDraft = async () => {
     if (!evaluation || !canEdit || savingDraft || actionBusy) return;
+    const conflict = checkboxConflictMessage(definitions, evaluation);
+    if (conflict) return showToast("warning", conflict);
     setSavingDraft(true);
     try {
       await evaluationFormApi.reviewAction(
@@ -129,6 +131,8 @@ export function KpiReviewDetailView({
 
   const handleRequestApprove = () => {
     if (!evaluation || !canEdit || savingDraft || actionBusy) return;
+    const conflict = checkboxConflictMessage(definitions, evaluation);
+    if (conflict) return showToast("warning", conflict);
     const invalid = validateKpiEvaluation(definitions, evaluation, "manager");
     setValidationErrors(invalid);
     if (invalid.length > 0) {

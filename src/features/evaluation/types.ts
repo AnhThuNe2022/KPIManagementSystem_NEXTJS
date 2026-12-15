@@ -424,6 +424,7 @@ export interface ReviewerFieldValue {
 export interface FormFieldDto {
   id: number;
   key?: string | null;
+  selectionGroup?: string | null;
   value?: string | null;
   label?: string | null;
   type: string;

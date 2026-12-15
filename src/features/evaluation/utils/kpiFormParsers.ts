@@ -1,5 +1,6 @@
 import { normalizeVietnamese } from "@/lib/format/formatters";
 import type {
+  FormDefinitionDto,
   FormFieldDto,
   FormFieldOption,
   FormSectionDto,
@@ -71,6 +72,28 @@ export function fieldStorageKey(field: FormFieldDto): string {
 
 export function isFieldRequired(field: FormFieldDto): boolean {
   return field.required === true || field.isRequired === true;
+}
+
+/** Chỉ ghép các ô chọn độc lập có cùng nhóm trong cùng phần được phép sửa. */
+export function checkboxGroups(definitions: FormDefinitionDto[]): FormFieldDto[][] {
+  const result: FormFieldDto[][] = [];
+  for (const def of definitions) {
+    for (const section of def.sections ?? []) {
+      const groups = new Map<string, FormFieldDto[]>();
+      for (const field of section.fields ?? []) {
+        const group = field.selectionGroup?.trim();
+        if (!group || field.isVisible === false || field.type?.trim().toLowerCase() !== "checkbox") continue;
+        if (!fieldStorageKey(field) || isTableField(field) || isRepeatField(field)) continue;
+        const choices = groups.get(group);
+        if (choices) choices.push(field);
+        else groups.set(group, [field]);
+      }
+      for (const choices of groups.values()) {
+        if (choices.length > 1) result.push(choices);
+      }
+    }
+  }
+  return result;
 }
 
 export function isRepeatField(field: FormFieldDto): boolean {

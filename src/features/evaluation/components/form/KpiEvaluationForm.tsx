@@ -9,6 +9,7 @@ import type {
   ReviewerFieldValue,
 } from "../../types";
 import {
+  checkboxGroups,
   fieldStorageKey,
   formFieldValue,
   isRepeatField,
@@ -42,6 +43,7 @@ export function KpiEvaluationForm({
   mode?: "self" | "manager";
 }) {
   const invalidSet = useMemo(() => new Set(validationErrors), [validationErrors]);
+  const choiceGroups = useMemo(() => checkboxGroups(definitions), [definitions]);
 
   useEffect(() => {
     if (validationErrors.length === 0) return;
@@ -100,11 +102,18 @@ export function KpiEvaluationForm({
           : mergeTableValues(parseStoredTableValue(nextExtra[key]), incoming);
       } else {
         nextExtra[key] = nextVal;
+        if (nextVal === true) {
+          const group = choiceGroups.find((choices) => choices.includes(field));
+          for (const choice of group ?? []) {
+            const otherKey = fieldStorageKey(choice);
+            if (otherKey !== key) nextExtra[otherKey] = false;
+          }
+        }
       }
 
       onEvaluationChange({ ...evaluation, extraData: nextExtra });
     },
-    [evaluation, onEvaluationChange],
+    [choiceGroups, evaluation, onEvaluationChange],
   );
 
   const updateItem = useCallback(
