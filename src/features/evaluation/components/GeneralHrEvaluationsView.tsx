@@ -42,6 +42,7 @@ import {
 import {
   EVALUATION_STATUS_REGISTRY,
   GENERAL_HR_FILTER_STATUS_KEYS,
+  resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
 import { companyApi } from "@/features/company/services/companyApi";
 import { departmentApi } from "@/features/department/services/departmentApi";
@@ -490,14 +491,16 @@ export function GeneralHrEvaluationsView() {
           icon={<History className="h-3.5 w-3.5" />}
           onClick={() => setHistoryTarget(row)}
         />
-        <AppButton
-          label="Người duyệt"
-          variant="secondary"
-          size="sm"
-          width="100%"
-          icon={<UserCheck className="h-3.5 w-3.5" />}
-          onClick={() => setApproversTarget(row)}
-        />
+        {resolveEvaluationStatusGroup(row.status) !== "done" ? (
+          <AppButton
+            label="Người duyệt"
+            variant="secondary"
+            size="sm"
+            width="100%"
+            icon={<UserCheck className="h-3.5 w-3.5" />}
+            onClick={() => setApproversTarget(row)}
+          />
+        ) : null}
         <RowActionMenu
           label={`Thao tác hồ sơ ${row.name ?? row.id}`}
           triggerLabel="Thao tác"

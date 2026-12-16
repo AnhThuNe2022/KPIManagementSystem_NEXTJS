@@ -31,6 +31,7 @@ import {
 import {
   CHANGE_STATUS_EXCLUDED_IDS,
   resolveEvaluationStatus,
+  resolveEvaluationStatusGroup,
   splitEvaluationStatuses,
 } from "@/design-system/registries";
 import { formatDateTime, getInitials } from "@/lib/format/formatters";
@@ -160,15 +161,15 @@ function CompactRecordHero({
   );
 }
 
-/** Modal "Quá trình phê duyệt" — hiển thị các bước quy trình từ `/evaluation/{id}/steps` */
-export function EvaluationHistoryDialog({
+/** Người đang duyệt theo từng bước của hồ sơ. */
+export function EvaluationApproversDialog({
   evaluation,
   onClose,
-  onOpenApprovers,
+  onOpenHistory,
 }: {
   evaluation: GeneralHrEvaluationDto | null;
   onClose: () => void;
-  onOpenApprovers?: (row: GeneralHrEvaluationDto) => void;
+  onOpenHistory?: (row: GeneralHrEvaluationDto) => void;
 }) {
   const [steps, setSteps] = useState<EvaluationApprover[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -186,7 +187,7 @@ export function EvaluationHistoryDialog({
       })
       .catch((err) => {
         if (!isAbortError(err) && !ctrl.signal.aborted) {
-          setError(getErrorMessage(err, "Không thể tải các bước quy trình phê duyệt."));
+          setError(getErrorMessage(err, "Không thể tải danh sách người đang duyệt."));
         }
       })
       .finally(() => {
@@ -206,23 +207,23 @@ export function EvaluationHistoryDialog({
       title={
         <div className="flex items-center gap-2.5">
           <span className="ds-section-icon" data-tone="blue" aria-hidden="true">
-            <ListChecks className="h-4 w-4" />
+            <UserCheck className="h-4 w-4" />
           </span>
-          <span>Quá trình phê duyệt</span>
+          <span>Người đang duyệt</span>
         </div>
       }
-      subtitle={evaluation ? `Các bước quy trình của hồ sơ #${evaluation.id}` : undefined}
+      subtitle={evaluation ? `Người duyệt theo từng bước của hồ sơ #${evaluation.id}` : undefined}
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div>
-            {evaluation && onOpenApprovers ? (
+            {evaluation && onOpenHistory ? (
               <AppButton
-                label="Người đang duyệt"
+                label="Quá trình phê duyệt"
                 variant="ghost"
                 size="sm"
-                icon={<UserCheck className="h-4 w-4" />}
+                icon={<History className="h-4 w-4" />}
                 endContent={<ArrowRight className="h-3.5 w-3.5" />}
-                onClick={() => onOpenApprovers(evaluation)}
+                onClick={() => onOpenHistory(evaluation)}
               />
             ) : null}
           </div>
@@ -249,15 +250,15 @@ export function EvaluationHistoryDialog({
             </div>
 
             {isLoading ? (
-              <LoadingOverlay label="Đang tải các bước quy trình..." />
+              <LoadingOverlay label="Đang tải danh sách người đang duyệt..." />
             ) : error ? (
               <InlineErrorBanner message={error} />
             ) : steps.length === 0 ? (
               <div className="ds-empty-dropzone">
                 <ListChecks className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
-                <div className="text-sm font-semibold text-primary">Chưa có bước quy trình</div>
+                <div className="text-sm font-semibold text-primary">Không có người đang duyệt</div>
                 <p className="max-w-xs text-xs text-secondary">
-                  Hồ sơ chưa có thông tin các bước phê duyệt. Bạn có thể xem nhật ký người đang duyệt.
+                  Hồ sơ hiện không có bước nào chờ phê duyệt.
                 </p>
               </div>
             ) : (
@@ -337,15 +338,15 @@ export function EvaluationHistoryDialog({
   );
 }
 
-/** Modal "Người đang duyệt" — hiển thị nhật ký lượt xử lý từ `/evaluation/{id}/approval-history` */
-export function EvaluationApproversDialog({
+/** Quá trình phê duyệt theo nhật ký xử lý hồ sơ. */
+export function EvaluationHistoryDialog({
   evaluation,
   onClose,
-  onOpenHistory,
+  onOpenApprovers,
 }: {
   evaluation: GeneralHrEvaluationDto | null;
   onClose: () => void;
-  onOpenHistory?: (row: GeneralHrEvaluationDto) => void;
+  onOpenApprovers?: (row: GeneralHrEvaluationDto) => void;
 }) {
   const [entries, setEntries] = useState<ApprovalHistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -363,7 +364,7 @@ export function EvaluationApproversDialog({
       })
       .catch((err) => {
         if (!isAbortError(err) && !ctrl.signal.aborted) {
-          setError(getErrorMessage(err, "Không thể tải danh sách người đang duyệt."));
+          setError(getErrorMessage(err, "Không thể tải lịch sử phê duyệt."));
         }
       })
       .finally(() => {
@@ -394,23 +395,23 @@ export function EvaluationApproversDialog({
       title={
         <div className="flex items-center gap-2.5">
           <span className="ds-section-icon" data-tone="purple" aria-hidden="true">
-            <UserCheck className="h-4 w-4" />
+            <History className="h-4 w-4" />
           </span>
-          <span>Người đang duyệt</span>
+          <span>Quá trình phê duyệt</span>
         </div>
       }
       subtitle={evaluation ? `Nhật ký xử lý của hồ sơ #${evaluation.id}` : undefined}
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div>
-            {evaluation && onOpenHistory ? (
+            {evaluation && onOpenApprovers && resolveEvaluationStatusGroup(evaluation.status) !== "done" ? (
               <AppButton
-                label="Quá trình phê duyệt"
+                label="Người đang duyệt"
                 variant="ghost"
                 size="sm"
-                icon={<History className="h-4 w-4" />}
+                icon={<UserCheck className="h-4 w-4" />}
                 endContent={<ArrowRight className="h-3.5 w-3.5" />}
-                onClick={() => onOpenHistory(evaluation)}
+                onClick={() => onOpenApprovers(evaluation)}
               />
             ) : null}
           </div>
@@ -439,13 +440,13 @@ export function EvaluationApproversDialog({
             </div>
 
             {isLoading ? (
-              <LoadingOverlay label="Đang tải danh sách người đang duyệt..." />
+              <LoadingOverlay label="Đang tải lịch sử phê duyệt..." />
             ) : error ? (
               <InlineErrorBanner message={error} />
             ) : reversedEntries.length === 0 ? (
               <div className="ds-empty-dropzone">
-                <UserCheck className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
-                <div className="text-sm font-semibold text-primary">Chưa có người đang duyệt</div>
+                <History className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
+                <div className="text-sm font-semibold text-primary">Chưa có lịch sử phê duyệt</div>
                 <p className="max-w-xs text-xs text-secondary">
                   Các lần gửi, duyệt hoặc từ chối sẽ được ghi nhận tại đây.
                 </p>

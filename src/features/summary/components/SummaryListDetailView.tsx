@@ -44,6 +44,7 @@ import {
   EVALUATION_STATUS_REGISTRY,
   EvaluationStatus,
   resolveBandSpec,
+  resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
 import { UserRoleSystem } from "@/features/auth/types";
 import { companyApi } from "@/features/company/services/companyApi";
@@ -742,12 +743,12 @@ export function SummaryListDetailView({
                 icon: <History className="h-4 w-4" />,
                 onClick: () => setHistoryRow(row),
               },
-              {
+              ...(resolveEvaluationStatusGroup(row.status) === "done" ? [] : [{
                 id: "approvers",
                 label: "Người đang duyệt",
                 icon: <UserCheck className="h-4 w-4" />,
                 onClick: () => setApproversRow(row),
-              },
+              }]),
             ]}
           />
         ),
