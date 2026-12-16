@@ -81,11 +81,6 @@ type BatchTaskKind =
   | "export-detail-selected"
   | "export-detail-all";
 
-function toCompletionPercent(value: number | null): number {
-  if (value === null || value === undefined || Number.isNaN(value)) return 0;
-  return Math.max(0, Math.min(200, value));
-}
-
 function asGeneralHrStub(row: SummaryDetail): GeneralHrEvaluationDto {
   return {
     id: row.evalId,
@@ -312,7 +307,7 @@ export function SummaryListDetailView({
         selfCount += 1;
       }
       if (row.rPercent !== null && row.rPercent !== undefined && !Number.isNaN(row.rPercent)) {
-        rSum += toCompletionPercent(row.rPercent);
+        rSum += row.rPercent;
         rCount += 1;
       }
       if (row.isCanApprove) canApproveCount += 1;
@@ -327,7 +322,7 @@ export function SummaryListDetailView({
     const avgSelf = selfCount > 0 ? selfSum / selfCount : null;
     const delta =
       avgMgr !== null && avgSelf !== null ? Math.round((avgMgr - avgSelf) * 10) / 10 : null;
-    const avgR = rCount > 0 ? Math.round(rSum / rCount) : null;
+    const avgR = rCount > 0 ? rSum / rCount : null;
 
     const totalLoaded = items.length;
     const bands: BandBucket[] = Array.from(bandCounts.entries())
@@ -599,7 +594,7 @@ export function SummaryListDetailView({
     return chips;
   }, [activeBand, departments, filters]);
 
-  // Streamlined 7-column comparison table (merges R% + Band cleanly, removes noisy per-row bars)
+  // Hiển thị xếp loại và tỷ lệ chi trong cùng một cột.
   const columns = useMemo<TableColumn<SummaryDetail>[]>(
     () => [
       {
@@ -637,24 +632,18 @@ export function SummaryListDetailView({
       },
       {
         key: "result",
-        header: "Xếp loại & R%",
+        header: "Xếp loại & R",
         headerIcon: false,
         width: pixel(114),
         align: "center",
-        renderCell: (row) => {
-          const pct =
-            row.rPercent !== null && row.rPercent !== undefined
-              ? Math.round(toCompletionPercent(row.rPercent))
-              : null;
-          return (
-            <div className="inline-flex flex-col items-center gap-0.5">
-              <BandBadge band={row.band} />
-              <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
-                {pct !== null ? `R = ${pct}%` : "R = —"}
-              </span>
-            </div>
-          );
-        },
+        renderCell: (row) => (
+          <div className="inline-flex flex-col items-center gap-0.5">
+            <BandBadge band={row.band} />
+            <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
+              R = {formatScore(row.rPercent)}
+            </span>
+          </div>
+        ),
       },
       {
         key: "status",

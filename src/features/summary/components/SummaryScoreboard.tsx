@@ -97,11 +97,11 @@ export function SummaryScoreboard({
 
                 <div
                   className="inline-flex items-baseline gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs tabular-nums"
-                  title={isPartialScope ? "Tỷ lệ R% trung bình trên trang hiện tại" : "Tỷ lệ R% trung bình"}
+                  title={isPartialScope ? "Tỷ lệ chi trung bình trên trang hiện tại" : "Tỷ lệ chi trung bình"}
                 >
-                  <span className="font-medium text-secondary">R% TB</span>
+                  <span className="font-medium text-secondary">R TB</span>
                   <strong className="text-sm font-extrabold text-primary">
-                    {scoreboard.avgR !== null ? `${scoreboard.avgR}%` : "—"}
+                    {formatScore(scoreboard.avgR)}
                   </strong>
                 </div>
 
