@@ -9,6 +9,7 @@ import {
   AppEmptyState,
   AppSelect,
   CompanyChip,
+  ConfirmDialog,
   DataTable,
   EvaluationStatusBadge,
   FilterBar,
@@ -103,6 +104,7 @@ export function SendEmailAlertView() {
 
   // Cross-page selection keyed by String(row.id)
   const [selectedMap, setSelectedMap] = useState<Map<string, EmailAlertItem>>(() => new Map());
+  const [confirmSendOpen, setConfirmSendOpen] = useState(false);
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
@@ -412,6 +414,7 @@ export function SendEmailAlertView() {
       );
     } finally {
       setSending(false);
+      setConfirmSendOpen(false);
     }
   };
 
@@ -563,7 +566,7 @@ export function SendEmailAlertView() {
               icon={<Send className="h-4 w-4" />}
               isLoading={sending}
               isDisabled={sending || selectedCount === 0}
-              onClick={() => void handleSendEmails()}
+              onClick={() => setConfirmSendOpen(true)}
             />
           </>
         }
@@ -746,7 +749,7 @@ export function SendEmailAlertView() {
                   icon={<Send className="h-3.5 w-3.5" />}
                   isLoading={sending}
                   isDisabled={sending || selectedCount === 0}
-                  onClick={() => void handleSendEmails()}
+                  onClick={() => setConfirmSendOpen(true)}
                 />
               </>
             ),
@@ -765,6 +768,24 @@ export function SendEmailAlertView() {
           }}
         />
       )}
+      <ConfirmDialog
+        isOpen={confirmSendOpen}
+        onOpenChange={setConfirmSendOpen}
+        title="Xác nhận gửi email"
+        description={
+          <>
+            Bạn có muốn gửi email thông báo cho {numberFormat.format(selectedCount)} bản đánh giá đã chọn?
+            {selectedItems[0]?.period && (
+              <p className="mt-2 font-medium text-primary">{selectedItems[0].period}</p>
+            )}
+          </>
+        }
+        confirmLabel="Gửi email"
+        confirmVariant="primary"
+        icon={<Send className="h-5 w-5" />}
+        isLoading={sending}
+        onConfirm={handleSendEmails}
+      />
     </PageFrame>
   );
 }
