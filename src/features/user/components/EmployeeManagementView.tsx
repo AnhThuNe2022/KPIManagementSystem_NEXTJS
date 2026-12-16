@@ -149,7 +149,7 @@ export function EmployeeManagementView() {
     employeeListApi
       .getDepartments(draft.companyId, ctrl.signal)
       .then((rows) => {
-        if (!ctrl.signal.aborted) setDepartments(rows);
+        if (!ctrl.signal.aborted) setDepartments(rows.filter((d) => d.isActive));
       })
       .catch((cause) => {
         if (!isAbortError(cause) && !ctrl.signal.aborted) {
