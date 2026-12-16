@@ -114,7 +114,7 @@ export const generalHrEvaluationApi = {
         status: isMatchAll ? "" : filters.statuses.join(";"),
         ismatchall: isMatchAll ? "true" : "false",
         sortBy: "Id",
-        sortOrder: filters.sortOrder,
+        sortOrder: "desc",
       },
     };
 

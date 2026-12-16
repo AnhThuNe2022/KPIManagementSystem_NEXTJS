@@ -71,13 +71,7 @@ const INITIAL_FILTERS: GeneralHrFilters = {
   typeId: "",
   periodId: "",
   statuses: [],
-  sortOrder: "desc",
 };
-
-const SORT_OPTIONS: SelectOption[] = [
-  { value: "desc", label: "Mới nhất trước" },
-  { value: "asc", label: "Cũ nhất trước" },
-];
 
 const STATUS_FILTER_OPTIONS: SelectOption[] = GENERAL_HR_FILTER_STATUS_KEYS.map((key) => ({
   value: key,
@@ -92,7 +86,6 @@ function filtersEqual(a: GeneralHrFilters, b: GeneralHrFilters): boolean {
     a.reviewerId === b.reviewerId &&
     a.typeId === b.typeId &&
     a.periodId === b.periodId &&
-    a.sortOrder === b.sortOrder &&
     a.statuses.length === b.statuses.length &&
     a.statuses.every((s, idx) => s === b.statuses[idx])
   );
@@ -381,7 +374,6 @@ export function GeneralHrEvaluationsView() {
     if (applied.reviewerId) count++;
     if (applied.typeId) count++;
     if (applied.periodId) count++;
-    if (applied.sortOrder !== "desc") count++;
     return count;
   }, [applied]);
 
@@ -472,17 +464,6 @@ export function GeneralHrEvaluationsView() {
         onRemove: () => {
           setDraft((p) => ({ ...p, statuses: [] }));
           setApplied((p) => ({ ...p, statuses: [] }));
-          setPage(1);
-        },
-      });
-    }
-    if (applied.sortOrder === "asc") {
-      chips.push({
-        key: "sortOrder",
-        label: "Sắp xếp: Cũ nhất trước",
-        onRemove: () => {
-          setDraft((p) => ({ ...p, sortOrder: "desc" }));
-          setApplied((p) => ({ ...p, sortOrder: "desc" }));
           setPage(1);
         },
       });
@@ -717,16 +698,6 @@ export function GeneralHrEvaluationsView() {
               onChange={(periodId) => setDraft((p) => ({ ...p, periodId }))}
               options={periodOptions}
               placeholder="Tất cả kỳ đánh giá"
-            />
-            <AppSelect
-              label="Sắp xếp"
-              value={draft.sortOrder}
-              onChange={(val) =>
-                setDraft((p) => ({ ...p, sortOrder: val === "asc" ? "asc" : "desc" }))
-              }
-              options={SORT_OPTIONS}
-              hasClear={false}
-              hasSearch={false}
             />
           </>
         }

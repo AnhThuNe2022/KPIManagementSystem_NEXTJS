@@ -111,7 +111,6 @@ export interface GeneralHrFilters {
   typeId: string;
   periodId: string;
   statuses: string[];
-  sortOrder: "desc" | "asc";
 }
 
 export interface ApprovalHistoryEntry {
