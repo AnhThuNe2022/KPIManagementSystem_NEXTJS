@@ -46,6 +46,10 @@ import {
   type LatestEvaluationSummary,
 } from "./MyEvaluationProfileSidebar";
 
+function canUpdateEvaluation(row: EvaluationDto): boolean {
+  return isEditableEvaluationStatus(row.status) && (row.evalPeriodTemplateId ?? 0) > 0;
+}
+
 function pickLatestEvaluation(items: EvaluationDto[]): LatestEvaluationSummary | null {
   if (items.length === 0) return null;
   let best = items[0];
@@ -201,16 +205,12 @@ export function MyEvaluationListView() {
   const totalItems = snapshot?.total ?? 0;
 
   const groupCounts = useMemo(() => {
-    const counts = { all: pageItems.length, waiting: 0, done: 0, other: 0, editable: 0 };
+    const counts = { all: pageItems.length, waiting: 0, done: 0, editable: 0 };
     for (const item of pageItems) {
       const group = resolveEvaluationStatusGroup(item.status);
       if (group === "waiting") counts.waiting += 1;
       else if (group === "done") counts.done += 1;
-      else counts.other += 1;
-
-      if (isEditableEvaluationStatus(item.status)) {
-        counts.editable += 1;
-      }
+      else if (canUpdateEvaluation(item)) counts.editable += 1;
     }
     return counts;
   }, [pageItems]);
@@ -221,14 +221,9 @@ export function MyEvaluationListView() {
       const group = resolveEvaluationStatusGroup(item.status);
       if (statusGroup === "waiting" && group !== "waiting") return false;
       if (statusGroup === "done" && group !== "done") return false;
-      if (statusGroup === "other" && (group === "waiting" || group === "done")) return false;
+      if (statusGroup === "other" && !canUpdateEvaluation(item)) return false;
       if (subStatusFilter === "rejected" && group !== "rejected") return false;
-      if (
-        subStatusFilter === "draft" &&
-        (!isEditableEvaluationStatus(item.status) || group === "rejected")
-      ) {
-        return false;
-      }
+      if (subStatusFilter === "draft" && group === "rejected") return false;
       if (needle) {
         const statusLabel = formatEvaluationStatusLabel(item.status, " và ");
         const hay = [
@@ -250,12 +245,7 @@ export function MyEvaluationListView() {
     statusGroup !== "all" || subStatusFilter !== "" || search.trim().length > 0;
   const isInitialLoading = loading && snapshot === null;
   const hasEditableRow = useMemo(
-    () =>
-      filteredItems.some(
-        (row) =>
-          isEditableEvaluationStatus(row.status) &&
-          Boolean(row.evalPeriodTemplateId && row.evalPeriodTemplateId > 0),
-      ),
+    () => filteredItems.some(canUpdateEvaluation),
     [filteredItems],
   );
 
@@ -318,7 +308,7 @@ export function MyEvaluationListView() {
                     {
                       value: "other",
                       label: "Cần sửa",
-                      count: groupCounts.other,
+                      count: groupCounts.editable,
                       tone: "neutral",
                     },
                   ]}
@@ -428,7 +418,7 @@ export function MyEvaluationListView() {
                 <ul className="divide-y divide-border">
                   {filteredItems.map((row) => {
                     const title = row.templateName?.trim() || `Phiếu đánh giá #${row.id}`;
-                    const editable = isEditableEvaluationStatus(row.status);
+                      const editable = canUpdateEvaluation(row);
                     const submittedText = formatDate(row.submitDate);
                     const visual = resolveRowVisual(row.status);
                     const rowGroup = resolveEvaluationStatusGroup(row.status);
@@ -522,7 +512,7 @@ export function MyEvaluationListView() {
 
                           <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5">
                             {/* Preserve exact legacy routes; always anchor "Xem" at the far right */}
-                            {editable && row.evalPeriodTemplateId && row.evalPeriodTemplateId > 0 ? (
+                            {editable ? (
                               <div
                                 onMouseEnter={() => setMascotMood("determined")}
                                 onMouseLeave={() => setMascotMood(rowHoverMood)}
@@ -563,7 +553,7 @@ export function MyEvaluationListView() {
               <AppPagination
                 page={page}
                 pageSize={pageSize}
-                totalItems={totalItems}
+                totalItems={totalItems > pageSize ? totalItems : filteredItems.length}
                 pageSizeOptions={[10, 20, 50]}
                 onPageChange={setPage}
                 onPageSizeChange={(next) => {
