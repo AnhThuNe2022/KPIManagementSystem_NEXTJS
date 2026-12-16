@@ -3,13 +3,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FileText,
+  Info,
   RefreshCw,
   RotateCcw,
   Trash2,
   UserCheck,
   UserCog,
   UserPlus,
-  Users,
 } from "lucide-react";
 import {
   AppButton,
@@ -24,7 +24,7 @@ import {
   resolveEvaluationStatus,
   splitEvaluationStatuses,
 } from "@/design-system/registries";
-import { getErrorMessage, isAbortError } from "@/lib/http/request";
+import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { generalHrEvaluationApi } from "../services/generalHrEvaluationApi";
 import type {
   EvaluationStepAssignmentDto,
@@ -139,8 +139,10 @@ export function ManageEvaluationStepsDialog({
             { templateId: target.templateId },
             signal,
           );
-        } catch {
-          genList = [];
+        } catch (err) {
+          if (!(err instanceof ApiRequestError && err.status === 404 && err.code === "NOT_FOUND")) {
+            throw err;
+          }
         }
       }
       if (signal.aborted) return;
@@ -592,14 +594,9 @@ export function ManageEvaluationStepsDialog({
             ) : loadError ? (
               <InlineErrorBanner message={loadError} />
             ) : effectiveLevels.length === 0 ? (
-              <div className="ds-empty-dropzone">
-                <Users className="h-6 w-6 text-secondary opacity-70" aria-hidden="true" />
-                <div className="text-sm font-semibold text-primary">
-                  Chưa có bước đánh giá nào có người thực hiện
-                </div>
-                <p className="max-w-sm text-xs text-secondary">
-                  Bản đánh giá này hiện chưa có bước duyệt được phân công nhân sự.
-                </p>
+              <div role="status" className="flex items-center gap-3 rounded-md bg-blue-subtle p-4 text-sm text-blue-vivid">
+                <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Không còn Step nào chưa được duyệt.
               </div>
             ) : (
               <div className="flex flex-col gap-3.5">
