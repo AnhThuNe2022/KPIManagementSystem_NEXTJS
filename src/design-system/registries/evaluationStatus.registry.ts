@@ -21,7 +21,9 @@ export enum EvaluationStatus {
   DeputyDirector = "DeputyDirector",
   DepartmentDirector = "DepartmentDirector",
   HRContractReviewing = "HRContractReviewing",
+  HRDepartmentReviewing = "HRDepartmentReviewing",
   Over = "Over",
+  VerticalManagerReviewing = "VerticalManagerReviewing",
 }
 
 export type EvaluationStatusKey = EvaluationStatus | "Approved" | "Pending";
@@ -37,7 +39,7 @@ export interface EvaluationStatusSpec {
 }
 
 /**
- * SINGLE SOURCE OF TRUTH for all 21 EvaluationStatus values + Approved/Pending.
+ * SINGLE SOURCE OF TRUTH for EvaluationStatus values + Approved/Pending.
  * Replaces 5 conflicting legacy switch/map tables across Evaluation & Summary screens.
  */
 export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationStatusSpec> = {
@@ -97,10 +99,26 @@ export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationS
     group: "waiting",
     isReviewingStep: true,
   },
+  [EvaluationStatus.HRDepartmentReviewing]: {
+    key: EvaluationStatus.HRDepartmentReviewing,
+    label: "Phòng/Ban NS đang duyệt",
+    shortLabel: "Phòng/Ban NS duyệt",
+    badgeVariant: "purple",
+    group: "waiting",
+    isReviewingStep: true,
+  },
   [EvaluationStatus.ManagerSeniorReviewing]: {
     key: EvaluationStatus.ManagerSeniorReviewing,
     label: "Quản lý cấp cao đang duyệt",
     shortLabel: "QLCC đang duyệt",
+    badgeVariant: "blue",
+    group: "waiting",
+    isReviewingStep: true,
+  },
+  [EvaluationStatus.VerticalManagerReviewing]: {
+    key: EvaluationStatus.VerticalManagerReviewing,
+    label: "Quản lý đơn vị ngành dọc đang duyệt",
+    shortLabel: "QL ngành dọc duyệt",
     badgeVariant: "blue",
     group: "waiting",
     isReviewingStep: true,
@@ -248,7 +266,9 @@ export const NUMERIC_EVALUATION_STATUS_MAP: Record<number, EvaluationStatus> = {
   17: EvaluationStatus.DeputyDirector,
   18: EvaluationStatus.DepartmentDirector,
   19: EvaluationStatus.HRContractReviewing,
-  20: EvaluationStatus.Over,
+  20: EvaluationStatus.HRDepartmentReviewing,
+  21: EvaluationStatus.Over,
+  22: EvaluationStatus.VerticalManagerReviewing,
 };
 
 /** Exact 9 status filter options preserved from legacy GeneralHrEvaluations (/admin/evaluationList). */
@@ -269,7 +289,6 @@ export const CHANGE_STATUS_EXCLUDED_IDS = new Set<number>([1, 9]);
 
 const LOWER_LOOKUP = new Map<string, EvaluationStatusSpec>([
   ...Object.values(EVALUATION_STATUS_REGISTRY).map((spec) => [spec.key.toLowerCase(), spec] as const),
-  ["hrdepartmentreviewing", EVALUATION_STATUS_REGISTRY[EvaluationStatus.HRContractReviewing]],
 ]);
 
 export function resolveEvaluationStatus(
