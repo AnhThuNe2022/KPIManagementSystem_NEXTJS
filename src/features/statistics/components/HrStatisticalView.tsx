@@ -43,6 +43,7 @@ export function HrStatisticalView() {
         selectedTypeName={vm.selectedType?.name}
         lookupBusy={vm.lookupBusy}
         periodsBusy={vm.periodsBusy}
+        companiesBusy={vm.kpiBusy}
         isDefaultFilterState={vm.isDefaultFilterState}
         noOpenPeriods={vm.noOpenPeriods}
         errorMessage={vm.lookupError || vm.statsError}

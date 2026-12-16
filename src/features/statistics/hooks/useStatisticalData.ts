@@ -25,6 +25,7 @@ import {
 } from "../utils/chartTransforms";
 import {
   buildCompanyMap,
+  deriveCompaniesFromStatsRows,
   pickDefaultPeriodId,
   pickDefaultTypeId,
 } from "../utils/companyMeta";
@@ -408,9 +409,15 @@ export function useStatisticalData() {
     () => periods.map((p) => ({ value: String(p.id), label: p.name })),
     [periods],
   );
+  // Companies that actually have data in the currently selected period (matches legacy filter)
+  const availableCompanies = useMemo<StatisticalCompanyDto[]>(
+    () => deriveCompaniesFromStatsRows(statusRows, scoreRows, companyMap),
+    [companyMap, scoreRows, statusRows],
+  );
+
   const companyOptions: SelectOption[] = useMemo(
     () =>
-      companies.map((c) => {
+      availableCompanies.map((c) => {
         const code = (c.shortName || c.companyCode || "").trim();
         const label =
           code && !c.companyName.toUpperCase().includes(code.toUpperCase())
@@ -418,7 +425,7 @@ export function useStatisticalData() {
             : c.companyName;
         return { value: String(c.id), label };
       }),
-    [companies],
+    [availableCompanies],
   );
 
   const selectedType = useMemo(
@@ -468,6 +475,7 @@ export function useStatisticalData() {
   const handleTypeChange = useCallback(
     (nextTypeId: string) => {
       if (!nextTypeId || nextTypeId === selectedTypeId) return;
+      setSelectedCompanyIds((prev) => (prev.length === 0 ? prev : []));
       setSelectedTypeId(nextTypeId);
       loadPeriodsForType(nextTypeId);
     },
@@ -477,6 +485,7 @@ export function useStatisticalData() {
   const handlePeriodChange = useCallback(
     (nextPeriodId: string) => {
       if (!nextPeriodId || nextPeriodId === selectedPeriodId) return;
+      setSelectedCompanyIds((prev) => (prev.length === 0 ? prev : []));
       setSelectedPeriodId(nextPeriodId);
     },
     [selectedPeriodId],

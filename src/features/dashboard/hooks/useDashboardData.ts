@@ -40,6 +40,7 @@ import {
 } from "@/features/statistics/utils/analytics";
 import {
   buildCompanyMap,
+  deriveCompaniesFromStatsRows,
   pickDefaultPeriodId,
   pickDefaultTypeId,
 } from "@/features/statistics/utils/companyMeta";
@@ -801,6 +802,7 @@ export function useDashboardData() {
 
   const onPeriodChange = useCallback((nextPeriodId: string) => {
     if (!nextPeriodId) return;
+    setSelectedCompanyId("");
     setSelectedPeriodId(nextPeriodId);
   }, []);
 
@@ -1229,15 +1231,39 @@ export function useDashboardData() {
     [periods],
   );
 
+  const availableCompanies = useMemo(
+    () => deriveCompaniesFromStatsRows(statusRows, scoreRows, companyMap),
+    [companyMap, scoreRows, statusRows],
+  );
+
+  // Clear stale saved companyId if it has no data in the loaded period
+  useEffect(() => {
+    if (!initialized || lookupBusy || periodsBusy || statsBusy || !selectedCompanyId) return;
+    if (statusRows.length === 0 && scoreRows.length === 0) return;
+    const existsInPeriod = availableCompanies.some((c) => String(c.id) === selectedCompanyId);
+    if (!existsInPeriod) {
+      setSelectedCompanyId("");
+    }
+  }, [
+    availableCompanies,
+    initialized,
+    lookupBusy,
+    periodsBusy,
+    scoreRows.length,
+    selectedCompanyId,
+    statsBusy,
+    statusRows.length,
+  ]);
+
   const companyOptions = useMemo<SelectOption[]>(
     () => [
       { value: "", label: "Tất cả đơn vị" },
-      ...companies.map((c) => ({
+      ...availableCompanies.map((c) => ({
         value: String(c.id),
         label: c.shortName ? `${c.shortName} · ${c.companyName}` : c.companyName,
       })),
     ],
-    [companies],
+    [availableCompanies],
   );
 
   const anyBusy = lookupBusy || periodsBusy || statsBusy || topBusy || myBusy;
