@@ -164,7 +164,7 @@ export function GeneralHrEvaluationsView() {
   useEffect(() => {
     const ctrl = new AbortController();
     Promise.all([
-      companyApi.getAll(ctrl.signal).catch(() => []),
+      companyApi.getForHrCompile(ctrl.signal).catch(() => []),
       generalHrEvaluationApi.getReviewers(ctrl.signal).catch(() => []),
       evaluationLookupApi.getTypes(ctrl.signal).catch(() => []),
       evaluationLookupApi.getPeriods(ctrl.signal).catch(() => []),
@@ -186,7 +186,7 @@ export function GeneralHrEvaluationsView() {
     }
     const ctrl = new AbortController();
     departmentApi
-      .getAll(draft.companyId, { signal: ctrl.signal })
+      .getAll(draft.companyId, { byScope: true, signal: ctrl.signal })
       .then((list) => {
         if (!ctrl.signal.aborted) {
           const mapped = list.map((d) => ({ id: String(d.id), name: d.name }));
