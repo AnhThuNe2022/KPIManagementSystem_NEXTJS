@@ -659,7 +659,7 @@ export function GeneralHrEvaluationsView() {
                 value={draft.statuses}
                 onChange={(statuses) => setDraft((p) => ({ ...p, statuses }))}
                 options={STATUS_FILTER_OPTIONS}
-                placeholder="Tất cả trạng thái (9)"
+                placeholder={`Tất cả trạng thái (${STATUS_FILTER_OPTIONS.length})`}
               />
             </div>
           </>
