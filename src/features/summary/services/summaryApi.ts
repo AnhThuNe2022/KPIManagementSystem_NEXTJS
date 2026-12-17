@@ -25,7 +25,7 @@ export const summaryApi = {
         PageSize: pageSize,
         Filters: {
           typeScreen: "Summary",
-          typeScreenRole: mode === "HrSummary" ? "HrSummary" : "Director",
+          typeScreenRole: mode,
           companyids: filters.companyIds.join(";"),
           jobpositionid: filters.jobPositionId,
           kpievaluationtypeid: filters.typeId || null,
@@ -53,7 +53,7 @@ export const summaryApi = {
         Filters: {
           periodId: String(periodId),
           status: filters.status,
-          typeScreenRole: mode === "HrSummary" ? "HrSummary" : "Director",
+          typeScreenRole: mode,
           typeScreen: "Summary",
           keyword: filters.keyword.trim(),
           departmentId: filters.departmentId === "-1" ? "" : filters.departmentId,
@@ -82,7 +82,7 @@ export const summaryApi = {
         companyids: Array.from(new Set(companyIds.filter(Boolean))).join(";"),
         jobpositionid: extraFilters?.jobPositionId ?? "",
         kpievaluationtypeid: extraFilters?.typeId || null,
-        typeScreenRole: mode === "HrSummary" ? "HrSummary" : "Director",
+        typeScreenRole: mode,
         typeScreen: "Summary",
       },
     };
