@@ -34,8 +34,38 @@ function toOrigin(value: string): string | null {
   }
 }
 
+/** Trích xuất danh sách origin hợp lệ của chính ứng dụng từ URL, Host header và biến `APP_ORIGIN`. */
 function getAllowedOrigins(request: Request): Set<string> {
   const candidates = [request.url, ...(process.env.APP_ORIGIN ?? "").split(",")];
+
+  const forwardedProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  let requestProto: string | null = null;
+  try {
+    const p = new URL(request.url).protocol.replace(/:$/, "").toLowerCase();
+    if (p === "http" || p === "https") requestProto = p;
+  } catch {
+    // ignore malformed URL
+  }
+  const proto =
+    forwardedProto === "http" || forwardedProto === "https"
+      ? forwardedProto
+      : (requestProto ?? "http");
+
+  const hostHeaders = [
+    request.headers.get("host"),
+    request.headers.get("x-forwarded-host")?.split(",")[0],
+  ];
+  for (const rawHost of hostHeaders) {
+    const host = rawHost?.trim();
+    if (host && !/[\s/@\\]/.test(host)) {
+      candidates.push(`${proto}://${host}`);
+    }
+  }
+
   return new Set(
     candidates.map((v) => toOrigin(v.trim())).filter((o): o is string => !!o),
   );
