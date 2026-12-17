@@ -6,6 +6,7 @@ export default function nextConfig(phase: string): NextConfig {
   return {
     // Isolate dev cache from production build so `next build` never corrupts `next dev` vendor-chunks
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+    output: "standalone",
     outputFileTracingRoot: path.join(__dirname),
     poweredByHeader: false,
     transpilePackages: ["@astryxdesign/core", "@astryxdesign/theme-neutral"],
