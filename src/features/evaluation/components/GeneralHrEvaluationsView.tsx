@@ -649,9 +649,12 @@ export function GeneralHrEvaluationsView() {
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
-                onChange={(companyId) =>
-                  setDraft((p) => ({ ...p, companyId, departmentId: "" }))
-                }
+                onChange={(companyId) => {
+                  const next = { ...draft, companyId, departmentId: "" };
+                  setDraft(next);
+                  setApplied(next);
+                  setPage(1);
+                }}
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
                 placeholder="Tất cả công ty"
               />

@@ -590,9 +590,13 @@ export function EmployeeManagementView() {
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
-                onChange={(companyId) =>
-                  setDraft((p) => ({ ...p, companyId, departmentId: "" }))
-                }
+                onChange={(companyId) => {
+                  const next = { ...draft, companyId, departmentId: "" };
+                  setDraft(next);
+                  setApplied({ ...next, keyword: next.keyword.trim() });
+                  setAppliedDeptLabel("");
+                  setPage(1);
+                }}
                 options={companyOptions}
                 placeholder="Tất cả công ty"
               />

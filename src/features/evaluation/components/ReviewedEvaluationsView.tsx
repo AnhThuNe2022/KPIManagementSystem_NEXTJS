@@ -455,9 +455,12 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
-                onChange={(companyId) =>
-                  setDraft((p) => ({ ...p, companyId, departmentId: "" }))
-                }
+                onChange={(companyId) => {
+                  const next = { ...draft, companyId, departmentId: "" };
+                  setDraft(next);
+                  setApplied(dateRangeInvalid ? { ...next, from: applied.from, to: applied.to } : next);
+                  setPage(1);
+                }}
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
                 placeholder="Tất cả công ty"
               />

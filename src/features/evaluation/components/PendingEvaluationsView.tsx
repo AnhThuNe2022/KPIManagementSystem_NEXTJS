@@ -562,7 +562,12 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
                 label="Công ty"
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
                 value={filters.companyId}
-                onChange={(v) => setFilters((p) => ({ ...p, companyId: v, departmentId: "" }))}
+                onChange={(companyId) => {
+                  const next = { ...filters, companyId, departmentId: "" };
+                  setFilters(next);
+                  setApplied(hrPeriodRequiredMissing ? { ...next, typeId: "" } : next);
+                  setPage(1);
+                }}
                 placeholder="Tất cả công ty"
               />
             </div>
