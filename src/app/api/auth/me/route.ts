@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { appConfig } from "@/config/app";
 import { clearAllAuthCookies, isJwtUnexpired } from "@/server/api/cookies";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(appConfig.authCookieName)?.value;
@@ -14,7 +14,7 @@ export async function GET() {
     if (!token || !userId || !isJwtUnexpired(token)) {
       const response = NextResponse.json({ user: null }, { status: 401 });
       if (token && !isJwtUnexpired(token)) {
-        clearAllAuthCookies(response);
+        clearAllAuthCookies(response, request);
       }
       return response;
     }

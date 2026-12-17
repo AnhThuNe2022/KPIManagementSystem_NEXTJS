@@ -7,6 +7,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Invalid origin" }, { status: 403 });
   }
   const response = NextResponse.json({ ok: true }, { status: 200 });
-  clearAllAuthCookies(response);
+  clearAllAuthCookies(response, request);
   return response;
 }

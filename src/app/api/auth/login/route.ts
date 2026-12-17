@@ -82,12 +82,16 @@ export async function POST(request: Request) {
     }
 
     const response = NextResponse.json({ ok: true }, { status: 200 });
-    setAuthCookies(response, {
-      token: data.token,
-      userId: String(data.userId),
-      roles: Array.isArray(data.roles) ? data.roles.map(String) : [],
-      userName: username,
-    });
+    setAuthCookies(
+      response,
+      {
+        token: data.token,
+        userId: String(data.userId),
+        roles: Array.isArray(data.roles) ? data.roles.map(String) : [],
+        userName: username,
+      },
+      request,
+    );
     return response;
   } catch {
     return NextResponse.json({ message: "Không thể kết nối đến máy chủ đăng nhập." }, { status: 502 });

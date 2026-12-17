@@ -22,7 +22,7 @@ export function middleware(request: NextRequest) {
     }
     const response = NextResponse.redirect(loginUrl);
     if (token) {
-      clearAllAuthCookies(response);
+      clearAllAuthCookies(response, request);
     }
     return response;
   }

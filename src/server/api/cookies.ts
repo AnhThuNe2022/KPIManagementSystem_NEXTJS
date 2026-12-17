@@ -34,11 +34,43 @@ export function isJwtUnexpired(token: string | null | undefined, nowSeconds = Ma
   return payload.exp > nowSeconds;
 }
 
+/**
+ * Xác định cờ `Secure` cho auth cookie theo cấu hình hoặc giao thức thực tế của request.
+ * - Ưu tiên biến môi trường `AUTH_COOKIE_SECURE` ("true" / "false") nếu được khai báo.
+ * - Nếu không khai báo: tự nhận diện HTTPS qua `x-forwarded-proto` hoặc `request.url`
+ *   (cho phép chạy bản build production trên HTTP LAN nội bộ mà không bị trình duyệt chặn cookie,
+ *   nhưng vẫn tự bật `Secure` khi chạy sau HTTPS).
+ */
+export function shouldUseSecureCookie(request?: Request): boolean {
+  const override = process.env.AUTH_COOKIE_SECURE?.trim().toLowerCase();
+  if (override === "true") return true;
+  if (override === "false") return false;
+
+  if (request) {
+    const forwardedProto = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim()
+      .toLowerCase();
+    if (forwardedProto === "https" || forwardedProto === "http") {
+      return forwardedProto === "https";
+    }
+    try {
+      return new URL(request.url).protocol === "https:";
+    } catch {
+      // fallback below
+    }
+  }
+
+  return process.env.NODE_ENV === "production";
+}
+
 export function setAuthCookies(
   response: NextResponse,
   params: { token: string; userId: string; roles: string[]; userName: string },
+  request?: Request,
 ): void {
-  const secure = process.env.NODE_ENV === "production";
+  const secure = shouldUseSecureCookie(request);
   const base = {
     httpOnly: true,
     secure,
@@ -52,8 +84,8 @@ export function setAuthCookies(
   response.cookies.set(appConfig.userNameCookieName, params.userName, base);
 }
 
-export function clearAllAuthCookies(response: NextResponse): void {
-  const secure = process.env.NODE_ENV === "production";
+export function clearAllAuthCookies(response: NextResponse, request?: Request): void {
+  const secure = shouldUseSecureCookie(request);
   const expired = {
     httpOnly: true,
     secure,
