@@ -7,7 +7,10 @@ const PUBLIC_PATHS = new Set(["/login", "/reset-password"]);
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  if (PUBLIC_PATHS.has(pathname) || pathname.startsWith("/dev/")) {
+  if (
+    PUBLIC_PATHS.has(pathname) ||
+    (process.env.NODE_ENV !== "production" && pathname.startsWith("/dev/"))
+  ) {
     return NextResponse.next();
   }
 
@@ -22,7 +25,7 @@ export function middleware(request: NextRequest) {
     }
     const response = NextResponse.redirect(loginUrl);
     if (token) {
-      clearAllAuthCookies(response);
+      clearAllAuthCookies(response, request);
     }
     return response;
   }
@@ -31,5 +34,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|login|reset-password|_next/static|_next/image|favicon\\.ico|.*\\..*).*)"],
+  matcher: [
+    "/((?!(?:api|login|reset-password)(?:/|$)|_next/static|_next/image|favicon\\.ico$|.*\\.(?:png|jpg|jpeg|svg|webp|gif|ico|css|js|woff2?|ttf|map)$).*)",
+  ],
 };
