@@ -31,6 +31,7 @@ const EVALUATION_TONE_MAP: Record<EvaluationStatusKey, StepStatusTone> = {
   [EvaluationStatus.CompileHRList]: "warning",
   [EvaluationStatus.CompileChiefOfStaffList]: "warning",
   [EvaluationStatus.ManagerSeniorReviewing]: "primary",
+  [EvaluationStatus.VerticalManagerReviewing]: "primary",
   [EvaluationStatus.ChairManReviewing]: "primary",
   [EvaluationStatus.DirectorReviewCompileHRList]: "primary",
   [EvaluationStatus.ChairManReviewCompile]: "primary",
@@ -39,6 +40,7 @@ const EVALUATION_TONE_MAP: Record<EvaluationStatusKey, StepStatusTone> = {
   [EvaluationStatus.DeputyDirector]: "primary",
   [EvaluationStatus.DepartmentDirector]: "primary",
   [EvaluationStatus.HRContractReviewing]: "warning",
+  [EvaluationStatus.HRDepartmentReviewing]: "warning",
   [EvaluationStatus.SentHR]: "success",
   [EvaluationStatus.Imported]: "success",
   [EvaluationStatus.Over]: "success",
@@ -58,6 +60,7 @@ const ROLE_LABEL_MAP: Record<string, string> = {
   chiefofstaff: "Chánh văn phòng",
   departmenthead: "Giám đốc ban",
   hrsummary: "HR tổng hợp",
+  hrcontractmanagement: "HR quản lý HĐLĐ",
 };
 
 const NUMERIC_ROLE_NAME_MAP: Record<number, string> = {
@@ -72,6 +75,54 @@ const NUMERIC_ROLE_NAME_MAP: Record<number, string> = {
   [UserRoleSystem.DepartmentHead]: "DepartmentHead",
   [UserRoleSystem.HRSummary]: "HRSummary",
   [UserRoleSystem.Unknown]: "Unknown",
+  [UserRoleSystem.HRContractManagement]: "HRContractManagement",
+};
+
+export const STEP_PILL_BASE_CLASS =
+  "inline-flex items-center whitespace-nowrap rounded-full text-[11px] font-bold";
+
+export const STEP_REQUIRED_PILL_CLASS =
+  "inline-flex items-center rounded-full bg-[var(--deoca-red)] px-2 py-[1px] text-[11px] font-bold text-[var(--shell-on-wedge)]";
+
+export const STEP_ADD_TAG_CLASS =
+  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--ribbon-green-ink)]";
+
+export const STEP_DEL_TAG_CLASS =
+  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-red-border)] bg-[var(--ribbon-red-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--ribbon-red-ink)]";
+
+export const STEP_APPROVED_TAG_CLASS =
+  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-2 py-[1px] text-[11px] font-bold text-[var(--ribbon-blue-ink)]";
+
+export const STEP_DUP_TAG_CLASS =
+  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-neutral-border)] bg-[var(--ribbon-neutral-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--ribbon-neutral-ink)]";
+
+export const STEP_ROLE_PILL_CLASS =
+  "ds-step-rolePill inline-flex max-w-full items-center truncate whitespace-nowrap rounded-full px-[11px] py-[3px] text-xs font-bold";
+
+export const STEP_GROUP_CARD_CLASS =
+  "overflow-hidden rounded-[14px] border border-border bg-card shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]";
+
+export const STEP_GROUP_HEAD_CLASS =
+  "flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2.5 border-b border-border bg-[linear-gradient(180deg,var(--vibrant-table-head-start)_0%,var(--vibrant-table-head-end)_100%)] px-4 py-3";
+
+export const STEP_TABLE_HEAD_CLASS =
+  "grid grid-cols-[minmax(150px,1.1fr)_minmax(130px,0.85fr)_minmax(200px,1.45fr)_84px] items-center gap-3 border-b border-border bg-[var(--color-background-muted)] px-4 py-[9px] text-xs font-bold text-secondary max-[681px]:hidden";
+
+export const STEP_TABLE_ROW_CLASS =
+  "grid grid-cols-[minmax(150px,1.1fr)_minmax(130px,0.85fr)_minmax(200px,1.45fr)_84px] items-center gap-3 px-4 py-[11px] transition-colors duration-150 hover:bg-[var(--shell-hover-wash)] data-[pending=true]:bg-[color-mix(in_srgb,var(--ribbon-green-bg)_42%,var(--color-background-surface))] max-[681px]:grid-cols-[minmax(0,1fr)_minmax(0,auto)] max-[681px]:gap-x-2.5 max-[681px]:gap-y-2 max-[681px]:px-3 max-[681px]:py-2.5";
+
+export const STEP_TONE_VARS: Record<StepStatusTone, string> = {
+  default:
+    "border-[var(--ribbon-neutral-border)] bg-[var(--ribbon-neutral-bg)] text-[var(--ribbon-neutral-ink)] [--sb-dot:var(--ribbon-neutral-dot)]",
+  info: "border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] text-[var(--ribbon-cyan-ink)] [--sb-dot:var(--ribbon-cyan-dot)]",
+  primary:
+    "border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] text-[var(--ribbon-blue-ink)] [--sb-dot:var(--ribbon-blue-dot)]",
+  warning:
+    "border-[var(--ribbon-orange-border)] bg-[var(--ribbon-orange-bg)] text-[var(--ribbon-orange-ink)] [--sb-dot:var(--ribbon-orange-dot)]",
+  success:
+    "border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] text-[var(--ribbon-green-ink)] [--sb-dot:var(--ribbon-green-dot)]",
+  error:
+    "border-[var(--ribbon-red-border)] bg-[var(--ribbon-red-bg)] text-[var(--ribbon-red-ink)] [--sb-dot:var(--ribbon-red-dot)]",
 };
 
 export function resolveConditionTone(conditionStatus?: string | null): StepStatusTone {

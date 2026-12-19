@@ -20,6 +20,7 @@ interface StatisticalFilterBarProps {
   selectedTypeName?: string | null;
   lookupBusy: boolean;
   periodsBusy: boolean;
+  companiesBusy?: boolean;
   isDefaultFilterState: boolean;
   noOpenPeriods: boolean;
   errorMessage: string;
@@ -40,6 +41,7 @@ export function StatisticalFilterBar({
   selectedTypeName,
   lookupBusy,
   periodsBusy,
+  companiesBusy = false,
   isDefaultFilterState,
   noOpenPeriods,
   errorMessage,
@@ -78,10 +80,17 @@ export function StatisticalFilterBar({
 
         <AppMultiSelect
           label="Công ty / Đơn vị"
-          placeholder="Tất cả công ty"
+          placeholder={
+            companiesBusy
+              ? "Đang tải công ty..."
+              : companyOptions.length > 0
+                ? "Tất cả công ty"
+                : "Chưa có dữ liệu công ty"
+          }
           options={companyOptions}
           value={selectedCompanyIds}
-          isDisabled={lookupBusy || companyOptions.length === 0}
+          isLoading={companiesBusy}
+          isDisabled={lookupBusy || companiesBusy || companyOptions.length === 0}
           onChange={onCompanyIdsChange}
         />
 

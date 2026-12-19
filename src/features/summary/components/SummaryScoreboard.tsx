@@ -54,7 +54,7 @@ export function SummaryScoreboard({
 }: SummaryScoreboardProps) {
   return (
     <section aria-label="Tổng quan chất lượng KPI">
-      <Card padding={3} className="ds-summary-board">
+      <Card padding={3} className="ds-summary-board relative overflow-hidden rounded-[18px] border border-border">
         {isLoading ? (
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -97,11 +97,11 @@ export function SummaryScoreboard({
 
                 <div
                   className="inline-flex items-baseline gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs tabular-nums"
-                  title={isPartialScope ? "Tỷ lệ R% trung bình trên trang hiện tại" : "Tỷ lệ R% trung bình"}
+                  title={isPartialScope ? "Tỷ lệ chi trung bình trên trang hiện tại" : "Tỷ lệ chi trung bình"}
                 >
-                  <span className="font-medium text-secondary">R% TB</span>
+                  <span className="font-medium text-secondary">R TB</span>
                   <strong className="text-sm font-extrabold text-primary">
-                    {scoreboard.avgR !== null ? `${scoreboard.avgR}%` : "—"}
+                    {formatScore(scoreboard.avgR)}
                   </strong>
                 </div>
 
@@ -157,7 +157,7 @@ export function SummaryScoreboard({
               {scoreboard.bands.length > 0 ? (
                 <>
                   <div
-                    className="ds-band-bar w-28 shrink-0 sm:w-40"
+                    className="flex h-3 w-28 shrink-0 gap-[3px] overflow-hidden rounded-full bg-[var(--color-background-muted)] p-0.5 sm:w-40"
                     role="group"
                     aria-label="Thanh phân bố xếp loại KPI"
                   >
@@ -179,7 +179,7 @@ export function SummaryScoreboard({
                               onActiveBandChange(isSelected ? null : bucket.label)
                             }
                             aria-label={`Lọc xếp loại ${bucket.label} (${bucket.count} hồ sơ)`}
-                            className="ds-band-seg border-0 p-0"
+                            className="ds-band-seg h-full min-w-2.5 cursor-pointer rounded-full border-0 p-0 data-[dimmed=true]:opacity-[0.28]"
                           />
                         </Tooltip>
                       );
@@ -199,9 +199,9 @@ export function SummaryScoreboard({
                           onClick={() =>
                             onActiveBandChange(isSelected ? null : bucket.label)
                           }
-                          className="ds-band-legend-btn"
+                          className="ds-band-legend-btn inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-primary hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] data-[active=true]:border-[var(--ribbon-blue-border)] data-[active=true]:bg-[var(--ribbon-blue-bg)] data-[active=true]:text-[var(--ribbon-blue-ink)] data-[dimmed=true]:opacity-[0.52]"
                         >
-                          <span className="ds-band-dot" data-tier={bucket.tier} aria-hidden="true" />
+                          <span className="ds-band-dot h-2 w-2 shrink-0 rounded-full" data-tier={bucket.tier} aria-hidden="true" />
                           <span>{bucket.label === "—" ? "Chưa xếp" : bucket.label}</span>
                           <span className="text-secondary">({bucket.count})</span>
                         </button>

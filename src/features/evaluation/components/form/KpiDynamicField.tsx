@@ -155,8 +155,19 @@ export function KpiDynamicField({
     const parsedNum = trimmed === "" ? null : Number(trimmed);
     const numValue = parsedNum != null && Number.isFinite(parsedNum) ? parsedNum : null;
 
+    const outOfRange =
+      maxValue != null && numValue != null && (numValue < 0 || numValue > maxValue);
+
     return (
-      <div tabIndex={invalid ? -1 : undefined} className={invalidWrapClass}>
+      <div
+        tabIndex={invalid ? -1 : undefined}
+        className={invalidWrapClass}
+        onBlur={() => {
+          if (maxValue != null && numValue != null && outOfRange) {
+            onChange(String(Math.max(0, Math.min(maxValue, numValue))));
+          }
+        }}
+      >
         <AppNumberInput
           label={labelText || "Giá trị"}
           isLabelHidden={hideLabel || !labelText}
@@ -166,15 +177,15 @@ export function KpiDynamicField({
           value={numValue}
           isDisabled={!editable}
           isRequired={required}
-          error={invalid ? "Trường này bắt buộc nhập." : undefined}
+          error={
+            invalid
+              ? "Trường này bắt buộc nhập."
+              : outOfRange
+                ? `Giá trị hợp lệ từ 0 đến ${maxValue}.`
+                : undefined
+          }
           onChange={(next) => {
-            if (next == null) {
-              onChange("");
-              return;
-            }
-            const clamped =
-              maxValue != null ? Math.max(0, Math.min(maxValue, next)) : next;
-            onChange(String(clamped));
+            onChange(next == null ? "" : String(next));
           }}
         />
       </div>

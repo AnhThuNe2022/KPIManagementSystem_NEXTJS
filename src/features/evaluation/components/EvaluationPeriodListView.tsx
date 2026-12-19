@@ -366,16 +366,14 @@ export function EvaluationPeriodListView() {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="organization"
-        contextDomain="CẤU HÌNH KỲ KPI"
-        icon={<Calendar className="h-5 w-5" />}
+        icon={<Calendar className="h-6 w-6" />}
         title="Kỳ đánh giá KPI"
-        description="Thiết lập chu kỳ đánh giá (Tháng, Quý, 6 tháng, Năm), thời hạn và biểu mẫu áp dụng."
         actions={
           <>
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               isLoading={loading && snapshot !== null}
               onClick={() => setRevision((v) => v + 1)}
@@ -383,7 +381,7 @@ export function EvaluationPeriodListView() {
             <AppButton
               label="Thêm kỳ đánh giá"
               variant="primary"
-              size="sm"
+              size="md"
               icon={<Plus className="h-4 w-4" />}
               onClick={() => {
                 setEditingPeriod(null);

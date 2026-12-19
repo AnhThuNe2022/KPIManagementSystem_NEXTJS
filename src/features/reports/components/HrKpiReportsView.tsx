@@ -39,10 +39,9 @@ export function HrKpiReportsView() {
     <PageFrame>
       <PageHeader
         artwork="summary"
-        contextDomain="BÁO CÁO KPI"
         title="Báo cáo KPI nhân sự"
-        description={vm.scopeSummary}
-        icon={<BarChart3 className="h-5 w-5" />}
+        contextMeta={vm.scopeSummary || undefined}
+        icon={<BarChart3 className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <AppButton
@@ -54,7 +53,7 @@ export function HrKpiReportsView() {
                     : "Xuất Excel"
               }
               variant={!vm.error && vm.total && vm.total > 0 ? "primary" : "secondary"}
-              size="sm"
+              size="md"
               icon={
                 vm.exportState === "complete" ? (
                   <Check className="h-4 w-4" />
@@ -69,7 +68,7 @@ export function HrKpiReportsView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className={`h-4 w-4 ${vm.loading ? "animate-spin" : ""}`} />}
               isDisabled={vm.loading || vm.lookupBusy}
               onClick={vm.handleRefresh}
@@ -247,7 +246,7 @@ export function HrKpiReportsView() {
         isUnauthorized={vm.isUnauthorized}
         loginNextPath="/hr/reports"
         onRetry={vm.handleRefresh}
-        headerSlot={
+        toolbar={
           <KpiReportSummaryStrip
             total={vm.total}
             itemCount={vm.items.length}

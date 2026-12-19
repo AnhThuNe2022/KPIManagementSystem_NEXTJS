@@ -1,6 +1,9 @@
 import { emitAppEvent, NOTIFICATIONS_CHANGED_EVENT } from "@/lib/events/appEvents";
 import { request } from "@/lib/http/request";
+import { unwrapPagedResult } from "@/server/api/types";
 import type { NotificationDto, NotificationItem, NotificationPage } from "../types";
+
+const MAX_NOTIFICATION_PAGES = 50;
 
 export const notificationApi = {
   async get(params: {
@@ -17,10 +20,11 @@ export const notificationApi = {
       { signal: params.signal },
     );
 
+    const firstPaged = unwrapPagedResult<NotificationItem>(first);
     const normalizedFirst: NotificationPage = {
       unreadCount: Number(first?.unreadCount ?? 0),
-      total: Number(first?.total ?? 0),
-      items: Array.isArray(first?.items) ? first.items : [],
+      total: firstPaged.total,
+      items: firstPaged.items,
       page: Number(first?.page ?? page),
       pageSize: Number(first?.pageSize ?? pageSize),
     };
@@ -36,7 +40,10 @@ export const notificationApi = {
         ? Math.min(normalizedFirst.pageSize || pageSize, normalizedFirst.items.length)
         : normalizedFirst.pageSize || pageSize,
     );
-    const totalPages = Math.ceil(normalizedFirst.total / effectivePageSize);
+    const totalPages = Math.min(
+      MAX_NOTIFICATION_PAGES,
+      Math.ceil(normalizedFirst.total / effectivePageSize),
+    );
     for (
       let nextPage = 2;
       nextPage <= totalPages && collected.length < normalizedFirst.total;

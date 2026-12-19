@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   ArrowRightLeft,
   ClipboardCheck,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import {
   AppButton,
+  AppIconButton,
   AppMultiSelect,
   AppPagination,
   ApproverTimeCell,
@@ -42,6 +42,7 @@ import {
 import {
   EVALUATION_STATUS_REGISTRY,
   GENERAL_HR_FILTER_STATUS_KEYS,
+  resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
 import { companyApi } from "@/features/company/services/companyApi";
 import { departmentApi } from "@/features/department/services/departmentApi";
@@ -71,13 +72,7 @@ const INITIAL_FILTERS: GeneralHrFilters = {
   typeId: "",
   periodId: "",
   statuses: [],
-  sortOrder: "desc",
 };
-
-const SORT_OPTIONS: SelectOption[] = [
-  { value: "desc", label: "Mới nhất trước" },
-  { value: "asc", label: "Cũ nhất trước" },
-];
 
 const STATUS_FILTER_OPTIONS: SelectOption[] = GENERAL_HR_FILTER_STATUS_KEYS.map((key) => ({
   value: key,
@@ -92,7 +87,6 @@ function filtersEqual(a: GeneralHrFilters, b: GeneralHrFilters): boolean {
     a.reviewerId === b.reviewerId &&
     a.typeId === b.typeId &&
     a.periodId === b.periodId &&
-    a.sortOrder === b.sortOrder &&
     a.statuses.length === b.statuses.length &&
     a.statuses.every((s, idx) => s === b.statuses[idx])
   );
@@ -125,7 +119,6 @@ function SubmissionCell({ row }: { row: GeneralHrEvaluationDto }) {
 }
 
 export function GeneralHrEvaluationsView() {
-  const router = useRouter();
   const showToast = useAppToast();
 
   const [draft, setDraft] = useState<GeneralHrFilters>(INITIAL_FILTERS);
@@ -163,27 +156,50 @@ export function GeneralHrEvaluationsView() {
     label: "",
   });
   const exportCtrlRef = useRef<AbortController | null>(null);
+  const exportResetTimerRef = useRef<number | null>(null);
   const fetchCtrlRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      exportCtrlRef.current?.abort();
+      if (exportResetTimerRef.current !== null) {
+        window.clearTimeout(exportResetTimerRef.current);
+      }
+    };
+  }, []);
 
   const isDirty = !filtersEqual(draft, applied);
 
   // Initial lookups
   useEffect(() => {
     const ctrl = new AbortController();
-    Promise.all([
-      companyApi.getAll(ctrl.signal).catch(() => []),
-      generalHrEvaluationApi.getReviewers(ctrl.signal).catch(() => []),
-      evaluationLookupApi.getTypes(ctrl.signal).catch(() => []),
-      evaluationLookupApi.getPeriods(ctrl.signal).catch(() => []),
-    ]).then(([companyList, reviewerList, typeList, periodList]) => {
+    Promise.allSettled([
+      companyApi.getForHrCompile(ctrl.signal),
+      generalHrEvaluationApi.getReviewers(ctrl.signal),
+      evaluationLookupApi.getTypes(ctrl.signal),
+      evaluationLookupApi.getPeriods(ctrl.signal),
+    ]).then(([companyRes, reviewerRes, typeRes, periodRes]) => {
       if (ctrl.signal.aborted) return;
-      setCompanies(companyList.map((c) => ({ id: String(c.id), name: c.companyName })));
-      setReviewers(reviewerList);
-      setTypes(typeList);
-      setFallbackPeriods(periodList);
+      setCompanies(
+        companyRes.status === "fulfilled"
+          ? companyRes.value.map((c) => ({ id: String(c.id), name: c.companyName }))
+          : [],
+      );
+      setReviewers(reviewerRes.status === "fulfilled" ? reviewerRes.value : []);
+      setTypes(typeRes.status === "fulfilled" ? typeRes.value : []);
+      setFallbackPeriods(periodRes.status === "fulfilled" ? periodRes.value : []);
+      const failed = [companyRes, reviewerRes, typeRes, periodRes].find(
+        (res) => res.status === "rejected" && !isAbortError(res.reason),
+      );
+      if (failed?.status === "rejected") {
+        showToast(
+          "error",
+          getErrorMessage(failed.reason, "Chưa tải đủ dữ liệu bộ lọc. Vui lòng thử làm mới."),
+        );
+      }
     });
     return () => ctrl.abort();
-  }, []);
+  }, [showToast]);
 
   // Cascading departments when companyId changes
   useEffect(() => {
@@ -193,7 +209,7 @@ export function GeneralHrEvaluationsView() {
     }
     const ctrl = new AbortController();
     departmentApi
-      .getAll(draft.companyId, { signal: ctrl.signal })
+      .getAll(draft.companyId, { byScope: true, signal: ctrl.signal })
       .then((list) => {
         if (!ctrl.signal.aborted) {
           const mapped = list.map((d) => ({ id: String(d.id), name: d.name }));
@@ -362,7 +378,11 @@ export function GeneralHrEvaluationsView() {
 
       setExportState({ active: true, progress: 100, label: `Đã tải xuống ${filename}` });
       showToast("success", `Đã xuất tệp Excel: ${filename}`);
-      window.setTimeout(() => {
+      if (exportResetTimerRef.current !== null) {
+        window.clearTimeout(exportResetTimerRef.current);
+      }
+      exportResetTimerRef.current = window.setTimeout(() => {
+        exportResetTimerRef.current = null;
         setExportState({ active: false, progress: 0, label: "" });
       }, 1500);
     } catch (err) {
@@ -381,7 +401,6 @@ export function GeneralHrEvaluationsView() {
     if (applied.reviewerId) count++;
     if (applied.typeId) count++;
     if (applied.periodId) count++;
-    if (applied.sortOrder !== "desc") count++;
     return count;
   }, [applied]);
 
@@ -476,77 +495,108 @@ export function GeneralHrEvaluationsView() {
         },
       });
     }
-    if (applied.sortOrder === "asc") {
-      chips.push({
-        key: "sortOrder",
-        label: "Sắp xếp: Cũ nhất trước",
-        onRemove: () => {
-          setDraft((p) => ({ ...p, sortOrder: "desc" }));
-          setApplied((p) => ({ ...p, sortOrder: "desc" }));
-          setPage(1);
-        },
-      });
-    }
     return chips;
   }, [applied, companies, departments, deptNameById, fallbackPeriods, periodOptions, reviewers, types]);
 
-  const renderActions = useCallback(
-    (row: GeneralHrEvaluationDto) => (
-      <div className="grid w-full min-w-0 grid-cols-[1.12fr_1fr] gap-1.5 [&_.astryx-button]:min-h-9 [&_.astryx-button]:px-1.5 [&_.astryx-button]:text-[13px]">
-        <AppButton
-          label="Xem"
-          variant="primary"
-          size="sm"
-          width="100%"
-          icon={<Eye className="h-3.5 w-3.5" />}
-          onClick={() => router.push(`/evaluationDetail/${row.id}`)}
-        />
-        <AppButton
-          label="Quá trình"
-          variant="secondary"
-          size="sm"
-          width="100%"
-          icon={<History className="h-3.5 w-3.5" />}
-          onClick={() => setHistoryTarget(row)}
-        />
-        <AppButton
-          label="Người duyệt"
-          variant="secondary"
-          size="sm"
-          width="100%"
-          icon={<UserCheck className="h-3.5 w-3.5" />}
-          onClick={() => setApproversTarget(row)}
-        />
-        <RowActionMenu
-          label={`Thao tác hồ sơ ${row.name ?? row.id}`}
-          triggerLabel="Thao tác"
-          triggerVariant="secondary"
-          triggerWidth="100%"
-          items={[
-            {
-              id: "change-status",
-              label: "Chuyển trạng thái",
-              icon: <ArrowRightLeft className="h-4 w-4" />,
-              onClick: () => setChangeStatusTarget(row),
-            },
-            {
-              id: "manage-steps",
-              label: "Chọn người đánh giá từng trạng thái",
-              icon: <UserCog className="h-4 w-4" />,
-              onClick: () => setManageStepsTarget(row),
-            },
-            {
-              id: "delete",
-              label: "Xóa bản đánh giá",
-              icon: <Trash2 className="h-4 w-4" />,
-              variant: "destructive",
-              onClick: () => setDeleteTarget(row),
-            },
-          ]}
-        />
-      </div>
-    ),
-    [router],
+  const buildRowMenuItems = useCallback(
+    (row: GeneralHrEvaluationDto) => [
+      {
+        id: "change-status",
+        label: "Chuyển trạng thái",
+        icon: <ArrowRightLeft className="h-4 w-4" />,
+        onClick: () => setChangeStatusTarget(row),
+      },
+      {
+        id: "manage-steps",
+        label: "Chọn người đánh giá từng trạng thái",
+        icon: <UserCog className="h-4 w-4" />,
+        onClick: () => setManageStepsTarget(row),
+      },
+      {
+        id: "delete",
+        label: "Xóa bản đánh giá",
+        icon: <Trash2 className="h-4 w-4" />,
+        variant: "destructive" as const,
+        onClick: () => setDeleteTarget(row),
+      },
+    ],
+    [],
+  );
+
+  const renderTableActions = useCallback(
+    (row: GeneralHrEvaluationDto) => {
+      const isDone = resolveEvaluationStatusGroup(row.status) === "done";
+      return (
+        <div className="grid shrink-0 grid-cols-[auto_32px_32px_32px] items-center justify-items-center gap-1">
+          <AppButton
+            label="Xem"
+            variant="primary"
+            size="sm"
+            icon={<Eye className="h-3.5 w-3.5" />}
+            href={`/evaluationDetail/${row.id}`}
+          />
+          <AppIconButton
+            label="Quá trình phê duyệt"
+            tooltip="Quá trình phê duyệt"
+            icon={<History className="h-4 w-4" />}
+            onClick={() => setHistoryTarget(row)}
+          />
+          {!isDone ? (
+            <AppIconButton
+              label="Người đang duyệt"
+              tooltip="Người đang duyệt"
+              icon={<UserCheck className="h-4 w-4" />}
+              onClick={() => setApproversTarget(row)}
+            />
+          ) : (
+            <span className="inline-block h-8 w-8" aria-hidden="true" />
+          )}
+          <RowActionMenu
+            label={`Thao tác hồ sơ ${row.name ?? row.id}`}
+            items={buildRowMenuItems(row)}
+          />
+        </div>
+      );
+    },
+    [buildRowMenuItems],
+  );
+
+  const renderCardActions = useCallback(
+    (row: GeneralHrEvaluationDto) => {
+      const isDone = resolveEvaluationStatusGroup(row.status) === "done";
+      return (
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <AppButton
+            label="Xem"
+            variant="primary"
+            size="sm"
+            icon={<Eye className="h-3.5 w-3.5" />}
+            href={`/evaluationDetail/${row.id}`}
+          />
+          <AppButton
+            label="Quá trình"
+            variant="secondary"
+            size="sm"
+            icon={<History className="h-3.5 w-3.5" />}
+            onClick={() => setHistoryTarget(row)}
+          />
+          {!isDone ? (
+            <AppButton
+              label="Người duyệt"
+              variant="secondary"
+              size="sm"
+              icon={<UserCheck className="h-3.5 w-3.5" />}
+              onClick={() => setApproversTarget(row)}
+            />
+          ) : null}
+          <RowActionMenu
+            label={`Thao tác hồ sơ ${row.name ?? row.id}`}
+            items={buildRowMenuItems(row)}
+          />
+        </div>
+      );
+    },
+    [buildRowMenuItems],
   );
 
   const columns = useMemo<TableColumn<GeneralHrEvaluationDto>[]>(
@@ -554,13 +604,13 @@ export function GeneralHrEvaluationsView() {
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.3, { minWidth: 174 }),
+        width: proportional(1.2, { minWidth: 175 }),
         renderCell: (row) => <EmployeeCell row={row} />,
       },
       {
         key: "companyDept",
         header: "Đơn vị",
-        width: proportional(1.05, { minWidth: 134 }),
+        width: proportional(0.85, { minWidth: 120 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} />
@@ -571,17 +621,29 @@ export function GeneralHrEvaluationsView() {
         ),
       },
       {
-        key: "periodTemplate",
-        header: "Kỳ & Biểu mẫu",
-        width: proportional(1.25, { minWidth: 158 }),
+        key: "period",
+        header: "Kỳ đánh giá",
+        width: proportional(1.55, { minWidth: 220 }),
         renderCell: (row) => (
-          <PeriodBadgeCell label={row.period} sublabel={row.templateName} />
+          <span className="block text-pretty [overflow-wrap:anywhere] text-sm font-semibold leading-snug text-primary">
+            {row.period?.trim() || "—"}
+          </span>
+        ),
+      },
+      {
+        key: "template",
+        header: "Biểu mẫu",
+        width: proportional(1.1, { minWidth: 156 }),
+        renderCell: (row) => (
+          <span className="block text-pretty [overflow-wrap:anywhere] text-sm font-medium leading-snug text-primary">
+            {row.templateName?.trim() || "—"}
+          </span>
         ),
       },
       {
         key: "manager",
         header: "Quản lý",
-        width: proportional(0.85, { minWidth: 112 }),
+        width: proportional(0.75, { minWidth: 112 }),
         renderCell: (row) => (
           <span className="block text-balance [overflow-wrap:anywhere] text-sm font-medium leading-snug text-primary">
             {row.strDirectManager || "—"}
@@ -590,20 +652,20 @@ export function GeneralHrEvaluationsView() {
       },
       {
         key: "status",
-        header: "Trạng thái & ngày nộp",
-        width: pixel(190),
+        header: "Trạng thái",
+        width: pixel(180),
         renderCell: (row) => <SubmissionCell row={row} />,
       },
       {
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(280),
-        align: "center",
-        renderCell: renderActions,
+        width: pixel(204),
+        align: "end",
+        renderCell: renderTableActions,
       },
     ],
-    [renderActions],
+    [renderTableActions],
   );
 
   const hasRows = !isLoading && !error && items.length > 0;
@@ -612,16 +674,14 @@ export function GeneralHrEvaluationsView() {
     <PageFrame>
       <PageHeader
         artwork="evaluation"
-        contextDomain="QUẢN TRỊ ĐÁNH GIÁ"
-        icon={<ClipboardCheck className="h-5 w-5" />}
+        icon={<ClipboardCheck className="h-6 w-6" />}
         title="Danh sách đánh giá toàn hệ thống"
-        description="Quản lý danh sách hồ sơ KPI, lọc đa điều kiện, đổi trạng thái, phân công người đánh giá và xuất Excel."
         actions={
           <>
             <AppButton
               label="Xuất Excel"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<Download className="h-4 w-4" />}
               isLoading={exportState.active}
               isDisabled={exportState.active || total === 0}
@@ -630,7 +690,7 @@ export function GeneralHrEvaluationsView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
@@ -650,7 +710,7 @@ export function GeneralHrEvaluationsView() {
         defaultAdvancedOpen={false}
         primaryControls={
           <>
-            <div className="w-full sm:min-w-[180px] sm:flex-[1.2_1_180px]">
+            <div className="w-full sm:min-w-[200px] sm:flex-[1.35_1_220px]">
               <AppTextInput
                 label="Tìm kiếm"
                 value={draft.keyword}
@@ -661,24 +721,26 @@ export function GeneralHrEvaluationsView() {
                 onEnter={handleApply}
               />
             </div>
-            <div className="w-full sm:w-[176px] xl:w-[200px]">
+            <div className="w-full sm:min-w-[180px] sm:flex-[1_1_200px]">
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
-                onChange={(companyId) =>
-                  setDraft((p) => ({ ...p, companyId, departmentId: "" }))
-                }
+                onChange={(companyId) => {
+                  setDraft((p) => ({ ...p, companyId, departmentId: "" }));
+                  setApplied((p) => ({ ...p, companyId, departmentId: "" }));
+                  setPage(1);
+                }}
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
                 placeholder="Tất cả công ty"
               />
             </div>
-            <div className="w-full sm:w-[200px] xl:w-[230px]">
+            <div className="w-full sm:min-w-[200px] sm:flex-[1.1_1_220px]">
               <AppMultiSelect
                 label="Trạng thái"
                 value={draft.statuses}
                 onChange={(statuses) => setDraft((p) => ({ ...p, statuses }))}
                 options={STATUS_FILTER_OPTIONS}
-                placeholder="Tất cả trạng thái (9)"
+                placeholder={`Tất cả trạng thái (${STATUS_FILTER_OPTIONS.length})`}
               />
             </div>
           </>
@@ -718,16 +780,6 @@ export function GeneralHrEvaluationsView() {
               options={periodOptions}
               placeholder="Tất cả kỳ đánh giá"
             />
-            <AppSelect
-              label="Sắp xếp"
-              value={draft.sortOrder}
-              onChange={(val) =>
-                setDraft((p) => ({ ...p, sortOrder: val === "asc" ? "asc" : "desc" }))
-              }
-              options={SORT_OPTIONS}
-              hasClear={false}
-              hasSearch={false}
-            />
           </>
         }
         advancedActiveCount={advancedActiveCount}
@@ -738,7 +790,7 @@ export function GeneralHrEvaluationsView() {
       />
 
       <div className="ds-eval-list-table @container/list min-w-0">
-        <div className={hasRows ? "hidden @[1080px]/list:block" : "block"}>
+        <div className={hasRows ? "hidden @[1100px]/list:block" : "block"}>
           <DataTable
             data={items}
             columns={columns}
@@ -748,6 +800,22 @@ export function GeneralHrEvaluationsView() {
             isUnauthorized={isUnauthorized}
             loginNextPath="/admin/evaluationList"
             onRetry={() => setReloadTick((t) => t + 1)}
+            toolbar={
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-primary">Danh sách hồ sơ</span>
+                  <span className="ds-count-pill">
+                    {isLoading ? "…" : total.toLocaleString("vi-VN")}
+                  </span>
+                </div>
+                {total > 0 ? (
+                  <span className="text-xs tabular-nums text-secondary">
+                    Trang <strong className="font-semibold text-primary">{page}</strong> /{" "}
+                    {Math.max(1, Math.ceil(total / pageSize))}
+                  </span>
+                ) : null}
+              </>
+            }
             emptyTitle="Chưa có bản đánh giá nào"
             emptyDescription="Không có hồ sơ nào phù hợp với tiêu chí lọc hiện tại."
             pagination={{
@@ -765,7 +833,7 @@ export function GeneralHrEvaluationsView() {
         </div>
 
         {hasRows && (
-          <div className="ds-fade-in flex flex-col gap-3 @[1080px]/list:hidden">
+          <div className="ds-fade-in flex flex-col gap-3 @[1100px]/list:hidden">
             {items.map((row) => (
               <article
                 key={row.id}
@@ -783,12 +851,15 @@ export function GeneralHrEvaluationsView() {
                       Quản lý <strong className="font-semibold text-primary">{row.strDirectManager || "—"}</strong>
                     </span>
                   </div>
-                  <div className="flex min-w-0 flex-col gap-2">
-                    <PeriodBadgeCell label={row.period} sublabel={row.templateName} />
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <PeriodBadgeCell label={row.period} />
+                    <span className="text-xs font-medium text-secondary">
+                      Biểu mẫu: <strong className="font-semibold text-primary">{row.templateName?.trim() || "—"}</strong>
+                    </span>
                     <SubmissionCell row={row} />
                   </div>
                 </div>
-                {renderActions(row)}
+                {renderCardActions(row)}
               </article>
             ))}
             <AppPagination

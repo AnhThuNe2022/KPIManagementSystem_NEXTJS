@@ -16,28 +16,6 @@ import {
   evalNumberFmt,
 } from "../../utils/kpiFormScoring";
 
-function applyActualInputChange(
-  raw: string,
-  onUpdate: (value: number | null) => void,
-) {
-  if (raw === "") {
-    onUpdate(null);
-    return;
-  }
-  const num = Number(raw);
-  if (!Number.isFinite(num)) return;
-  onUpdate(Math.max(0, Math.min(100, num)));
-}
-
-function clampActualInputBlur(
-  value: number | null | undefined,
-  onUpdate: (value: number | null) => void,
-) {
-  if (value == null || !Number.isFinite(value)) return;
-  const clamped = Math.max(1, Math.min(100, value));
-  if (clamped !== value) onUpdate(clamped);
-}
-
 function KpiActualNumberInput({
   value,
   invalid,
@@ -49,16 +27,58 @@ function KpiActualNumberInput({
   ariaLabel: string;
   onUpdate: (value: number | null) => void;
 }) {
+  const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState(() => (value == null ? "" : String(value)));
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(value == null ? "" : String(value));
+    }
+  }, [focused, value]);
+
   return (
     <input
       type="number"
       min={1}
       max={100}
       step="any"
-      value={value ?? ""}
+      value={focused ? draft : (value ?? "")}
       aria-invalid={invalid || undefined}
-      onChange={(e) => applyActualInputChange(e.target.value, onUpdate)}
-      onBlur={() => clampActualInputBlur(value, onUpdate)}
+      onFocus={() => {
+        setFocused(true);
+        setDraft(value == null ? "" : String(value));
+      }}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setDraft(raw);
+        if (raw.trim() === "") {
+          onUpdate(null);
+          return;
+        }
+        const num = Number(raw);
+        if (Number.isFinite(num)) {
+          onUpdate(num);
+        }
+      }}
+      onBlur={() => {
+        setFocused(false);
+        const trimmed = draft.trim();
+        if (trimmed === "") {
+          onUpdate(null);
+          setDraft("");
+          return;
+        }
+        const num = Number(trimmed);
+        if (!Number.isFinite(num)) {
+          const fallback = value == null ? null : Math.max(1, Math.min(100, value));
+          onUpdate(fallback);
+          setDraft(fallback == null ? "" : String(fallback));
+          return;
+        }
+        const clamped = Math.max(1, Math.min(100, num));
+        onUpdate(clamped);
+        setDraft(String(clamped));
+      }}
       aria-label={ariaLabel}
       className={`ds-eval-input text-right tabular-nums ${invalid ? "ds-eval-invalid" : ""}`}
     />

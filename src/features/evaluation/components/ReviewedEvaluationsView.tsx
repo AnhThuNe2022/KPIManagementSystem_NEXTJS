@@ -373,7 +373,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "band",
         header: "Xếp loại",
-        width: pixel(102),
+        width: pixel(152),
         align: "center",
         renderCell: (row) => <BandBadge band={row.band} />,
       },
@@ -401,7 +401,6 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
     <PageFrame>
       <PageHeader
         artwork="evaluation"
-        contextDomain="LỊCH SỬ PHÊ DUYỆT"
         extra={
           <HeaderRouteSwitch
             ariaLabel="Chuyển danh sách phê duyệt"
@@ -422,14 +421,13 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
             ]}
           />
         }
-        icon={<FileCheck2 className="h-5 w-5" />}
+        icon={<FileCheck2 className="h-6 w-6" />}
         title={isHr ? "Hồ sơ HR đã xử lý" : "Hồ sơ quản lý đã xử lý"}
-        description="Tra cứu bản đánh giá KPI đã phê duyệt hoặc trả lại, kèm điểm số và xếp loại."
         actions={
           <AppButton
             label="Làm mới"
             variant="secondary"
-            size="sm"
+            size="md"
             icon={<RefreshCw className="h-4 w-4" />}
             onClick={() => setReloadTick((t) => t + 1)}
           />
@@ -455,9 +453,11 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
-                onChange={(companyId) =>
-                  setDraft((p) => ({ ...p, companyId, departmentId: "" }))
-                }
+                onChange={(companyId) => {
+                  setDraft((p) => ({ ...p, companyId, departmentId: "" }));
+                  setApplied((p) => ({ ...p, companyId, departmentId: "" }));
+                  setPage(1);
+                }}
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
                 placeholder="Tất cả công ty"
               />

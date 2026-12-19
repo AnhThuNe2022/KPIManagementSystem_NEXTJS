@@ -89,7 +89,10 @@ export function KpiEvaluationShell({
       </div>
     </section>
   ) : (
-    <div className="ds-eval-shell" data-has-dock={hasDock ? "true" : undefined}>
+    <div
+      className="flex w-full max-w-none flex-col gap-5 data-[has-dock=true]:pb-[5.75rem] max-[768px]:data-[has-dock=true]:pb-[7.25rem]"
+      data-has-dock={hasDock ? "true" : undefined}
+    >
       {!embedded ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <AppButton
@@ -134,7 +137,10 @@ export function KpiEvaluationShell({
         </div>
 
         {evaluation.rejectedReason?.trim() ? (
-          <p role="alert" className="ds-eval-reject-note">
+          <p
+            role="alert"
+            className="mt-4 rounded-[12px] border border-[color-mix(in_srgb,var(--color-border-error)_42%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_10%,transparent)] px-4 py-3 text-sm text-primary"
+          >
             <strong>{rejectedLabel}:</strong> {evaluation.rejectedReason.trim()}
           </p>
         ) : null}
@@ -146,7 +152,7 @@ export function KpiEvaluationShell({
         </div>
 
         {showTimeline ? (
-          <div className="ds-eval-tl-sticky min-w-0 lg:col-span-3">
+          <div className="min-w-0 lg:sticky lg:top-[calc(var(--shell-header-height,76px)+1rem)] lg:col-span-3">
             <KpiEvaluationTimeline summary={timeline} error={timelineError} />
           </div>
         ) : null}

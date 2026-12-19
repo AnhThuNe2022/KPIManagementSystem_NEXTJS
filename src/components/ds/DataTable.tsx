@@ -69,6 +69,7 @@ export function DataTable<T extends object>({
   viewMode = "table",
   renderCard,
   headerSlot,
+  toolbar,
 }: {
   data: T[];
   columns: TableColumn<T>[];
@@ -87,6 +88,8 @@ export function DataTable<T extends object>({
   viewMode?: "table" | "grid";
   renderCard?: (item: T, index: number) => ReactNode;
   headerSlot?: ReactNode;
+  /** Optional unified toolbar rendered inside the top of the table frame with a bottom divider. */
+  toolbar?: ReactNode;
 }) {
   const [fallbackKeys, setFallbackKeys] = React.useState<Set<string>>(() => new Set());
   const selectionEnabled = Boolean(selection);
@@ -194,10 +197,15 @@ export function DataTable<T extends object>({
   const selectedCount = selection?.selectedKeys.size ?? selectionState.selectedCount;
 
   return (
-    <div className="flex min-w-0 flex-col gap-2.5">
+    <div className="flex min-w-0 flex-col gap-3">
       {headerSlot}
 
       <div className="ds-table-shell min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
+        {toolbar ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-surface px-4 py-3">
+            {toolbar}
+          </div>
+        ) : null}
         {error ? (
           <div className="p-4">
             <InlineErrorBanner

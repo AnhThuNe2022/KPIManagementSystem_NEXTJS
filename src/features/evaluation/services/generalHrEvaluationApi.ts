@@ -114,7 +114,7 @@ export const generalHrEvaluationApi = {
         status: isMatchAll ? "" : filters.statuses.join(";"),
         ismatchall: isMatchAll ? "true" : "false",
         sortBy: "Id",
-        sortOrder: filters.sortOrder,
+        sortOrder: "desc",
       },
     };
 
@@ -226,6 +226,28 @@ export const generalHrEvaluationApi = {
     },
     signal?: AbortSignal,
   ): Promise<PagedResult<StepSearchUserOption>> {
+    const filters: Record<string, string> = {
+      keyword: params.keyword.trim(),
+    };
+    const conditionStatus = params.conditionStatus?.trim();
+    if (conditionStatus) {
+      filters.conditionstatus = conditionStatus;
+    }
+    const statusCondition =
+      params.statusCondition !== null && params.statusCondition !== undefined
+        ? String(params.statusCondition).trim()
+        : "";
+    if (statusCondition) {
+      filters.status_condition = statusCondition;
+    }
+    const roleCondition =
+      params.roleCondition !== null && params.roleCondition !== undefined
+        ? String(params.roleCondition).trim()
+        : "";
+    if (roleCondition) {
+      filters.role_condition = roleCondition;
+    }
+
     const raw = await request<
       PagedResult<Record<string, unknown>> | ApiResponse<PagedResult<Record<string, unknown>>>
     >("/userorganizations/get-page-search", {
@@ -233,18 +255,7 @@ export const generalHrEvaluationApi = {
       body: JSON.stringify({
         Page: params.page ?? 1,
         Take: params.pageSize ?? 20,
-        Filters: {
-          keyword: params.keyword.trim(),
-          conditionstatus: params.conditionStatus?.trim() ?? "",
-          status_condition:
-            params.statusCondition !== null && params.statusCondition !== undefined
-              ? String(params.statusCondition)
-              : "",
-          role_condition:
-            params.roleCondition !== null && params.roleCondition !== undefined
-              ? String(params.roleCondition)
-              : "",
-        },
+        Filters: filters,
       }),
       signal,
     });

@@ -47,6 +47,40 @@ export function buildCompanyMap(
   return map;
 }
 
+/**
+ * Extracts distinct companies that actually have data in the selected period's
+ * status / score-rank chart datasets, sorted alphabetically (Vietnamese).
+ */
+export function deriveCompaniesFromStatsRows(
+  statusRows: ReadonlyArray<{ companyId: number; companyName?: string | null; count?: number }>,
+  scoreRows: ReadonlyArray<{ companyId: number; companyName?: string | null; count?: number }>,
+  companyMap: Map<number, StatisticalCompanyDto>,
+): StatisticalCompanyDto[] {
+  const map = new Map<number, StatisticalCompanyDto>();
+  const collect = (
+    rows: ReadonlyArray<{ companyId: number; companyName?: string | null; count?: number }>,
+  ) => {
+    for (const row of rows) {
+      if (!Number.isFinite(row.companyId) || row.companyId <= 0) continue;
+      if (row.count !== undefined && (Number(row.count) || 0) <= 0) continue;
+      if (map.has(row.companyId)) continue;
+      const known = companyMap.get(row.companyId);
+      map.set(
+        row.companyId,
+        known ?? {
+          id: row.companyId,
+          companyName: row.companyName?.trim() || `Công ty #${row.companyId}`,
+        },
+      );
+    }
+  };
+  collect(statusRows);
+  collect(scoreRows);
+  return Array.from(map.values()).sort((a, b) =>
+    a.companyName.localeCompare(b.companyName, "vi"),
+  );
+}
+
 export function resolveCompanyMeta(
   companyId: number,
   fallbackName: string | null | undefined,

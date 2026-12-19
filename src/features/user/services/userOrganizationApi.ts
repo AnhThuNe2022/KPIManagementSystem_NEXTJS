@@ -66,7 +66,7 @@ export const userOrganizationApi = {
     const seen = new Set<string>();
     const deduped: UserOrganizationDto[] = [];
     for (const item of items) {
-      const key = String(item.userId ?? item.id ?? "");
+      const key = item.id != null ? String(item.id) : item.userId;
       if (!key || seen.has(key)) continue;
       seen.add(key);
       deduped.push(item);

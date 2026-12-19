@@ -81,21 +81,21 @@ export function FilterBar({
         if (isApplyDisabled) return;
         onApply?.();
       }}
-      className="ds-filter-bar flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3"
+      className="ds-filter-bar flex flex-col gap-3 rounded-xl border border-border bg-surface p-4"
     >
-      <div className="ds-filter-bar-row flex flex-wrap items-end gap-2.5">
-        <div className="ds-filter-bar-controls flex w-full min-w-0 flex-col gap-2.5 sm:w-auto sm:flex-[1_1_300px] sm:flex-row sm:flex-wrap sm:items-end">
+      <div className="ds-filter-bar-row flex flex-wrap items-end gap-3">
+        <div className="ds-filter-bar-controls flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:flex-[1_1_300px] sm:flex-row sm:flex-wrap sm:items-end">
           {primaryControls}
         </div>
 
         {hasActions ? (
-          <div className="ds-filter-bar-actions ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-1.5 sm:w-auto">
+          <div className="ds-filter-bar-actions ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:w-auto">
             {advancedControls ? (
               <AppButton
                 label="Lọc thêm"
                 variant={isAdvancedOpen ? "primary" : "secondary"}
-                size="sm"
-                icon={<Filter className="h-3.5 w-3.5" />}
+                size="md"
+                icon={<Filter className="h-4 w-4" />}
                 endContent={
                   advancedActiveCount > 0 ? (
                     <Badge variant="info" label={advancedActiveCount} />
@@ -108,8 +108,8 @@ export function FilterBar({
               <AppButton
                 label="Xóa lọc"
                 variant="secondary"
-                size="sm"
-                icon={<RotateCcw className="h-3.5 w-3.5" />}
+                size="md"
+                icon={<RotateCcw className="h-4 w-4" />}
                 onClick={onReset}
               />
             ) : null}
@@ -118,8 +118,8 @@ export function FilterBar({
                 type="submit"
                 label={applyLabel}
                 variant="primary"
-                size="sm"
-                icon={<Search className="h-3.5 w-3.5" />}
+                size="md"
+                icon={<Search className="h-4 w-4" />}
                 isDisabled={isApplyDisabled}
               />
             ) : null}
@@ -131,7 +131,7 @@ export function FilterBar({
       {advancedControls ? (
         <div className="ds-collapsible" data-open={isAdvancedOpen ? "true" : "false"}>
           <div className="ds-collapsible-inner">
-            <div className="grid grid-cols-1 gap-2.5 border-t border-border pt-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 border-t border-border pt-3.5 sm:grid-cols-2 lg:grid-cols-4">
               {advancedControls}
             </div>
           </div>

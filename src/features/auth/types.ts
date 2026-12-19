@@ -10,6 +10,7 @@ export enum UserRoleSystem {
   DepartmentHead = 9,
   HRSummary = 10,
   Unknown = 11,
+  HRContractManagement = 12,
 }
 
 export type ReviewRole = UserRoleSystem.ManagerMid | UserRoleSystem.HR;

@@ -544,10 +544,8 @@ export function BackgroundJobMonitor() {
     <PageFrame>
       <PageHeader
         artwork="admin"
-        contextDomain="QUẢN TRỊ HỆ THỐNG · GIÁM SÁT HÀNG ĐỢI"
-        icon={<Cpu className="h-5 w-5" />}
-        title="Background Job Monitor"
-        description="Giám sát sức khỏe hàng đợi, tra cứu nguyên nhân lỗi và kiểm tra email hệ thống."
+        icon={<Cpu className="h-6 w-6" />}
+        title="Giám sát tác vụ nền"
         extra={
           queueStatus ? (
             <HeaderStatusPill
@@ -567,7 +565,7 @@ export function BackgroundJobMonitor() {
             <AppButton
               label={deckOpen ? "Thu gọn" : "Mở tổng quan"}
               variant="secondary"
-              size="sm"
+              size="md"
               icon={
                 deckOpen ? (
                   <ChevronUp className="h-4 w-4" />
@@ -580,7 +578,7 @@ export function BackgroundJobMonitor() {
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />}
               isDisabled={refreshing}
               onClick={() => setRevision((v) => v + 1)}

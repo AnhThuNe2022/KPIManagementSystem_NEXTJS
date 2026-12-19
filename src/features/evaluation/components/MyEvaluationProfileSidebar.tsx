@@ -66,9 +66,27 @@ function ProfileStatsGrid({
   className?: string;
 }) {
   const tiles = [
-    { label: "Tổng", value: totalItems, tone: undefined },
-    { label: "Đang duyệt", value: waitingCount, tone: "orange" as const },
-    { label: "Hoàn thành", value: doneCount, tone: "green" as const },
+    {
+      label: "Tổng",
+      value: totalItems,
+      boxClass:
+        "border-[var(--ribbon-blue-border)] bg-[color-mix(in_srgb,var(--ribbon-blue-bg)_52%,var(--color-background-surface))]",
+      valueClass: "text-[var(--ribbon-blue-ink)]",
+    },
+    {
+      label: "Đang duyệt",
+      value: waitingCount,
+      boxClass:
+        "border-[var(--ribbon-orange-border)] bg-[color-mix(in_srgb,var(--ribbon-orange-bg)_56%,var(--color-background-surface))]",
+      valueClass: "text-[var(--ribbon-orange-ink)]",
+    },
+    {
+      label: "Hoàn thành",
+      value: doneCount,
+      boxClass:
+        "border-[var(--ribbon-green-border)] bg-[color-mix(in_srgb,var(--ribbon-green-bg)_56%,var(--color-background-surface))]",
+      valueClass: "text-[var(--ribbon-green-ink)]",
+    },
   ];
 
   return (
@@ -76,11 +94,17 @@ function ProfileStatsGrid({
       {tiles.map((tile) => (
         <div
           key={tile.label}
-          className="ds-cv-stat"
-          data-tone={tile.tone}
-          data-compact={compact ? "true" : undefined}
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-[12px] border text-center ${
+            compact ? "px-1.5 py-[7px]" : "px-1.5 py-2"
+          } ${tile.boxClass}`}
         >
-          <div className="ds-cv-stat-value">{tile.value}</div>
+          <div
+            className={`font-extrabold leading-[1.15] tabular-nums ${
+              compact ? "text-base" : "text-[18px]"
+            } ${tile.valueClass}`}
+          >
+            {tile.value}
+          </div>
           <div className="text-[0.6875rem] font-medium text-secondary">{tile.label}</div>
         </div>
       ))}
@@ -265,7 +289,7 @@ export function MyEvaluationProfileSidebar({
   return (
     <aside
       aria-label="Hồ sơ cá nhân"
-      className="ds-cv-card flex flex-col overflow-hidden @[900px]/page:sticky @[900px]/page:top-[calc(var(--shell-header-height,76px)+16px)] @[900px]/page:max-h-[min(calc(100dvh-var(--shell-header-height,76px)-28px),780px)]"
+      className="ds-cv-card flex flex-col overflow-hidden rounded-[18px] border border-border shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)] @[900px]/page:sticky @[900px]/page:top-[calc(var(--shell-header-height,76px)+16px)] @[900px]/page:max-h-[min(calc(100dvh-var(--shell-header-height,76px)-28px),780px)]"
     >
       {/* Narrow (<900px): Compact horizontal Deoca CV banner above the list */}
       <div className="@[900px]/page:hidden">
@@ -335,7 +359,9 @@ export function MyEvaluationProfileSidebar({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {/* Deoca navy-royal cover header */}
           <div className="ds-cv-cover flex h-[78px] w-full shrink-0 items-start justify-between px-3.5 pt-2">
-            <span className="ds-cv-cover-pill">Hồ sơ KPI</span>
+            <span className="relative z-[1] inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--shell-on-wedge)_24%,transparent)] bg-[color-mix(in_srgb,var(--shell-on-wedge)_12%,transparent)] px-[9px] py-0.5 text-xs font-bold uppercase leading-[1.3] tracking-[0.06em] text-[var(--shell-on-wedge)] backdrop-blur-[8px] before:h-[5px] before:w-[5px] before:rounded-full before:bg-[var(--deoca-orange)] before:content-['']">
+              Hồ sơ KPI
+            </span>
           </div>
 
           {/* Body */}
@@ -431,7 +457,10 @@ export function MyEvaluationProfileSidebar({
                 <dl className="flex flex-col gap-1.5">
                   {departmentName ? (
                     <div className="flex items-start gap-2">
-                      <span className="ds-cv-fact-icon" aria-hidden="true">
+                      <span
+                        className="inline-grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] text-[var(--ribbon-blue-ink)]"
+                        aria-hidden="true"
+                      >
                         <Building2 className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -457,7 +486,10 @@ export function MyEvaluationProfileSidebar({
 
                   {managerName ? (
                     <div className="flex items-start gap-2">
-                      <span className="ds-cv-fact-icon" data-tone="cyan" aria-hidden="true">
+                      <span
+                        className="inline-grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] border border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] text-[var(--ribbon-cyan-ink)]"
+                        aria-hidden="true"
+                      >
                         <UserCheck className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -476,7 +508,10 @@ export function MyEvaluationProfileSidebar({
 
                   {email ? (
                     <div className="flex items-start gap-2">
-                      <span className="ds-cv-fact-icon" data-tone="orange" aria-hidden="true">
+                      <span
+                        className="inline-grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] border border-[var(--ribbon-orange-border)] bg-[var(--ribbon-orange-bg)] text-[var(--ribbon-orange-ink)]"
+                        aria-hidden="true"
+                      >
                         <Mail className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -503,22 +538,23 @@ export function MyEvaluationProfileSidebar({
                       padding={2}
                       className="ds-cv-latest-card mt-0.5"
                     >
-                      <div className="flex flex-col gap-1.5 px-1 py-0.5">
+                      <div className="flex min-w-0 flex-col gap-1.5 px-1 py-0.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-secondary">
+                          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[0.6875rem] font-semibold text-secondary">
                             <Calendar className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                             <span>Kỳ gần nhất</span>
                           </span>
-                          <span className="inline-flex items-center gap-0.5 truncate text-xs font-bold text-primary">
-                            <span>
-                              {latestEvaluation.period?.trim() || `Phiếu #${latestEvaluation.id}`}
-                            </span>
-                            <ChevronRight
-                              className="h-3.5 w-3.5 shrink-0 text-secondary"
-                              aria-hidden="true"
-                            />
-                          </span>
+                          <ChevronRight
+                            className="h-3.5 w-3.5 shrink-0 text-secondary"
+                            aria-hidden="true"
+                          />
                         </div>
+                        <span
+                          className="line-clamp-2 break-words text-xs font-bold leading-snug text-primary"
+                          title={latestEvaluation.period?.trim() || `Phiếu #${latestEvaluation.id}`}
+                        >
+                          {latestEvaluation.period?.trim() || `Phiếu #${latestEvaluation.id}`}
+                        </span>
                         <div className="min-w-0 max-w-full">
                           <EvaluationStatusBadge status={latestEvaluation.status} compact />
                         </div>

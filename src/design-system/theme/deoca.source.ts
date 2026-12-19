@@ -334,6 +334,121 @@ const deocaLocalTokens: Record<string, TokenValue> = {
   "--d2-bronze": ["#9A3412", "#F09E6E"],
   "--d2-bronze-ink": ["#9A3412", "#FDBA74"],
   "--d2-bronze-dot-ink": ["#FFFFFF", "#1A0C04"],
+
+  // Lớp ánh sáng/phủ trắng dùng chung & mặt nạ alpha (cho 1C, 1E, mask-image)
+  "--surface-sheen-08": "rgba(255, 255, 255, 0.08)",
+  "--surface-sheen-14": "rgba(255, 255, 255, 0.14)",
+  "--surface-sheen-16": "rgba(255, 255, 255, 0.16)",
+  "--surface-sheen-18": "rgba(255, 255, 255, 0.18)",
+  "--surface-sheen-24": "rgba(255, 255, 255, 0.24)",
+  "--surface-sheen-32": "rgba(255, 255, 255, 0.32)",
+  "--surface-sheen-42": "rgba(255, 255, 255, 0.42)",
+  "--surface-sheen-45": "rgba(255, 255, 255, 0.45)",
+  "--mask-solid": "#000000",
+  "--mask-alpha-88": "rgb(0 0 0 / 0.88)",
+  "--mask-alpha-34": "rgb(0 0 0 / 0.34)",
+
+  // Cổng chuyển đổi Workspace (5A-2 — 3D Coverflow Portal)
+  "--wp-fg": ["var(--color-text-primary)", "#F8FAFC"],
+  "--wp-fg-soft": ["color-mix(in srgb, var(--color-text-primary) 88%, transparent)", "rgb(248 250 252 / 0.9)"],
+  "--wp-fg-meta": ["var(--color-text-secondary)", "rgb(226 232 240 / 0.78)"],
+  "--wp-canvas-bg": [
+    "linear-gradient(180deg, #fdfcfa 0%, #f8f7f5 52%, #f4f5f9 100%)",
+    "#070c18",
+  ],
+  "--wp-glass": ["rgb(255 255 255 / 0.76)", "rgb(10 17 34 / 0.72)"],
+  "--wp-glass-shadow": [
+    "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.68), 0 16px 36px -14px rgb(19 31 107 / 0.24)",
+    "inset 0 1px 0 rgb(255 255 255 / 0.15), 0 0 0 1px rgb(255 255 255 / 0.14), 0 18px 40px -14px rgb(0 0 0 / 0.62)",
+  ],
+  "--wp-btn-glass": ["rgb(255 255 255 / 0.8)", "rgb(255 255 255 / 0.08)"],
+  "--wp-btn-ring": [
+    "0 0 0 1px var(--color-border), 0 4px 12px -6px rgb(19 31 107 / 0.14)",
+    "0 0 0 1px rgb(255 255 255 / 0.14)",
+  ],
+  "--wp-btn-hover-bg": ["#ffffff", "rgb(255 255 255 / 0.16)"],
+  "--wp-btn-hover-fg": ["var(--color-text-accent)", "#ffffff"],
+  "--wp-btn-hover-shadow": [
+    "0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent), 0 6px 14px -6px rgb(19 31 107 / 0.16)",
+    "0 0 0 1px rgb(255 255 255 / 0.24)",
+  ],
+  "--wp-card-bg": ["rgb(255 255 255 / 0.96)", "rgb(17 27 46 / 0.95)"],
+  "--wp-card-active": ["#ffffff", "#131f36"],
+  "--wp-card-shadow": [
+    "0 0 0 1px var(--color-border), 0 24px 56px -22px rgb(19 31 107 / 0.2)",
+    "0 0 0 1px rgb(148 163 184 / 0.2), 0 30px 70px -20px rgb(0 0 0 / 0.7)",
+  ],
+  "--wp-card-active-shadow": [
+    "0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent), 0 32px 68px -20px rgb(19 31 107 / 0.28)",
+    "0 0 0 1px rgb(125 157 255 / 0.42), 0 34px 76px -20px rgb(0 0 0 / 0.84)",
+  ],
+  "--wp-card-glare-a": ["rgb(186 220 255 / 0.34)", "rgb(191 219 254 / 0.16)"],
+  "--wp-card-glare-b": ["rgb(243 224 255 / 0.18)", "rgb(147 197 253 / 0.06)"],
+  "--wp-p2-fg": "var(--color-text-cyan)",
+  "--wp-p2-bg": "var(--color-background-cyan)",
+  "--wp-enter-bg": ["var(--deoca-blue)", "var(--color-accent)"],
+  "--wp-enter-hover": [
+    "var(--deoca-blue-80)",
+    "color-mix(in srgb, var(--color-accent) 88%, #ffffff)",
+  ],
+  "--wp-dock-btn-bg": ["#ffffff", "rgb(26 39 66 / 0.94)"],
+  "--wp-dock-btn-fg": ["var(--deoca-blue)", "var(--color-text-accent)"],
+  "--wp-dock-btn-shadow": [
+    "0 0 0 1px var(--color-border), 0 6px 14px -6px rgb(19 31 107 / 0.18)",
+    "0 0 0 1px rgb(148 163 184 / 0.22), 0 8px 20px -8px rgb(0 0 0 / 0.65)",
+  ],
+  "--wp-dock-active-shadow": [
+    "0 0 0 2px var(--deoca-blue), 0 10px 22px -8px rgb(19 31 107 / 0.3)",
+    "0 0 0 2px var(--color-accent), 0 12px 26px -8px rgb(0 0 0 / 0.78)",
+  ],
+  "--wp-dock-dot": ["var(--deoca-blue)", "#ffffff"],
+  "--wp-dock-tooltip-bg": "rgb(15 23 42 / 0.94)",
+  "--wp-dock-tooltip-fg": "#ffffff",
+  "--wp-dock-tooltip-edge": "rgb(255 255 255 / 0.14)",
+  "--wp-dock-tooltip-shadow": "0 0 0 1px rgb(255 255 255 / 0.14), 0 10px 24px -6px rgb(6 14 36 / 0.4)",
+  "--wp-menu-bg": ["var(--color-background-popover)", "rgb(15 23 42 / 0.96)"],
+  "--wp-menu-shadow": [
+    "0 0 0 1px var(--color-border), 0 16px 36px -12px rgb(9 18 42 / 0.34)",
+    "0 0 0 1px rgb(255 255 255 / 0.14), 0 18px 40px -12px rgb(0 0 0 / 0.72)",
+  ],
+  "--wp-brand-logo-bg": "#ffffff",
+  "--wp-brand-logo-shadow": [
+    "0 0 0 1px var(--color-border), 0 8px 20px -8px rgb(19 31 107 / 0.18)",
+    "0 8px 20px -6px rgb(0 0 0 / 0.5)",
+  ],
+  "--wp-brand-title-fg": ["var(--deoca-blue)", "#ffffff"],
+  "--wp-city-hover-bg": ["var(--color-background-blue)", "rgb(255 255 255 / 0.1)"],
+  "--wp-city-hover-fg": ["var(--color-text-accent)", "#ffffff"],
+  "--wp-bokeh-bg": ["rgb(255 255 255 / 0.72)", "rgb(224 236 255 / 0.65)"],
+  "--wp-pearl-bg": [
+    "radial-gradient(62% 46% at 50% 6%, rgb(255 255 255 / 0.96) 0%, transparent 72%), radial-gradient(46% 42% at 14% 26%, rgb(255 236 224 / 0.44) 0%, transparent 68%), radial-gradient(48% 44% at 86% 22%, rgb(224 240 255 / 0.46) 0%, transparent 70%), radial-gradient(42% 38% at 72% 52%, rgb(246 230 252 / 0.32) 0%, transparent 68%), linear-gradient(126deg, rgb(255 255 255 / 0.86) 0%, rgb(252 248 244 / 0.22) 32%, rgb(255 255 255 / 0.74) 52%, rgb(240 246 255 / 0.26) 74%, rgb(255 255 255 / 0.8) 100%)",
+    "radial-gradient(62% 46% at 50% 6%, rgb(226 236 255 / 0.08) 0%, transparent 70%), linear-gradient(126deg, rgb(255 255 255 / 0.04) 0%, transparent 36%, rgb(226 238 255 / 0.035) 54%, transparent 78%)",
+  ],
+  "--wp-aura-kpi": [
+    "radial-gradient(58% 54% at 24% 20%, rgb(41 82 224 / 0.24) 0%, transparent 70%), radial-gradient(50% 48% at 78% 26%, rgb(56 189 248 / 0.18) 0%, transparent 72%), radial-gradient(46% 42% at 54% 84%, rgb(225 65 82 / 0.15) 0%, transparent 72%)",
+    "radial-gradient(58% 54% at 26% 20%, rgb(52 104 246 / 0.36) 0%, transparent 70%), radial-gradient(50% 48% at 78% 28%, rgb(56 189 248 / 0.2) 0%, transparent 72%), radial-gradient(46% 42% at 52% 86%, rgb(225 56 76 / 0.19) 0%, transparent 72%)",
+  ],
+  "--wp-aura-p2": [
+    "radial-gradient(58% 54% at 52% 18%, rgb(14 165 233 / 0.25) 0%, transparent 70%), radial-gradient(52% 50% at 80% 74%, rgb(20 184 166 / 0.21) 0%, transparent 72%), radial-gradient(46% 44% at 20% 66%, rgb(59 130 246 / 0.16) 0%, transparent 72%)",
+    "radial-gradient(58% 54% at 50% 18%, rgb(14 165 233 / 0.35) 0%, transparent 70%), radial-gradient(50% 48% at 80% 76%, rgb(20 184 166 / 0.26) 0%, transparent 72%), radial-gradient(46% 44% at 18% 68%, rgb(99 102 241 / 0.2) 0%, transparent 72%)",
+  ],
+  "--wp-aura-upcoming": [
+    "radial-gradient(56% 52% at 30% 24%, rgb(139 92 246 / 0.2) 0%, transparent 70%), radial-gradient(50% 48% at 74% 72%, rgb(100 116 139 / 0.18) 0%, transparent 72%)",
+    "radial-gradient(56% 52% at 32% 24%, rgb(139 92 246 / 0.28) 0%, transparent 70%), radial-gradient(50% 48% at 74% 74%, rgb(148 163 184 / 0.18) 0%, transparent 72%)",
+  ],
+
+  // Bảng màu minh họa linh vật Yeti (5B — /my/evaluation)
+  "--yeti-frame-bg": "#a9ddf3",
+  "--yeti-bg": ["#3ad1ff", "#1f8fb8"],
+  "--yeti-fur": "#ffffff",
+  "--yeti-skin": ["#ddf1fa", "#cde8f5"],
+  "--yeti-ink": "#2c4a6b",
+  "--yeti-ring": ["#2c4a6b", "#63b5d9"],
+  "--yeti-feature": "#25405f",
+  "--yeti-blush": "#ff8ca8",
+  "--yeti-accent-orange": "#ff6b35",
+  "--yeti-accent-gold": "#fbbf24",
+  "--yeti-accent-navy": "#1b365d",
 };
 
 export const deocaTheme = defineTheme({

@@ -3,13 +3,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FileText,
+  Info,
   RefreshCw,
   RotateCcw,
   Trash2,
   UserCheck,
   UserCog,
   UserPlus,
-  Users,
 } from "lucide-react";
 import {
   AppButton,
@@ -24,7 +24,7 @@ import {
   resolveEvaluationStatus,
   splitEvaluationStatuses,
 } from "@/design-system/registries";
-import { getErrorMessage, isAbortError } from "@/lib/http/request";
+import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { generalHrEvaluationApi } from "../services/generalHrEvaluationApi";
 import type {
   EvaluationStepAssignmentDto,
@@ -38,6 +38,16 @@ import {
   resolveEvaluationTone,
   resolveRoleDisplayLabel,
   resolveStepDisplayLabel,
+  STEP_ADD_TAG_CLASS,
+  STEP_APPROVED_TAG_CLASS,
+  STEP_DEL_TAG_CLASS,
+  STEP_GROUP_CARD_CLASS,
+  STEP_GROUP_HEAD_CLASS,
+  STEP_REQUIRED_PILL_CLASS,
+  STEP_ROLE_PILL_CLASS,
+  STEP_TABLE_HEAD_CLASS,
+  STEP_TABLE_ROW_CLASS,
+  STEP_TONE_VARS,
 } from "../utils/evaluationStepLabels";
 import { StepStatusPill, StepUserSearchDialog } from "./StepUserSearchDialog";
 
@@ -139,8 +149,10 @@ export function ManageEvaluationStepsDialog({
             { templateId: target.templateId },
             signal,
           );
-        } catch {
-          genList = [];
+        } catch (err) {
+          if (!(err instanceof ApiRequestError && err.status === 404 && err.code === "NOT_FOUND")) {
+            throw err;
+          }
         }
       }
       if (signal.aborted) return;
@@ -500,13 +512,13 @@ export function ManageEvaluationStepsDialog({
           isDirty ? (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {pendingAdds.length > 0 ? (
-                <span className="ds-step-addTag">+{pendingAdds.length} thêm mới</span>
+                <span className={STEP_ADD_TAG_CLASS}>+{pendingAdds.length} thêm mới</span>
               ) : null}
               {pendingUpdates.size > 0 ? (
-                <span className="ds-step-addTag">~{pendingUpdates.size} đổi người</span>
+                <span className={STEP_ADD_TAG_CLASS}>~{pendingUpdates.size} đổi người</span>
               ) : null}
               {deletedStepIds.size > 0 ? (
-                <span className="ds-step-delTag">-{deletedStepIds.size} sẽ xóa</span>
+                <span className={STEP_DEL_TAG_CLASS}>-{deletedStepIds.size} sẽ xóa</span>
               ) : null}
               <AppButton
                 label="Khôi phục"
@@ -592,14 +604,9 @@ export function ManageEvaluationStepsDialog({
             ) : loadError ? (
               <InlineErrorBanner message={loadError} />
             ) : effectiveLevels.length === 0 ? (
-              <div className="ds-empty-dropzone">
-                <Users className="h-6 w-6 text-secondary opacity-70" aria-hidden="true" />
-                <div className="text-sm font-semibold text-primary">
-                  Chưa có bước đánh giá nào có người thực hiện
-                </div>
-                <p className="max-w-sm text-xs text-secondary">
-                  Bản đánh giá này hiện chưa có bước duyệt được phân công nhân sự.
-                </p>
+              <div role="status" className="flex items-center gap-3 rounded-md bg-blue-subtle p-4 text-sm text-blue-vivid">
+                <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Không còn Step nào chưa được duyệt.
               </div>
             ) : (
               <div className="flex flex-col gap-3.5">
@@ -612,14 +619,13 @@ export function ManageEvaluationStepsDialog({
                   return (
                     <section
                       key={levelId || `lvl-${lvlIndex}`}
-                      className="ds-step-group"
+                      className={STEP_GROUP_CARD_CLASS}
                       aria-label={groupTitle}
                     >
-                      <div className="ds-step-group-head">
+                      <div className={STEP_GROUP_HEAD_CLASS}>
                         <div className="flex min-w-0 flex-1 basis-[200px] items-center gap-3">
                           <span
-                            className="ds-step-group-icon"
-                            data-tone={conditionTone}
+                            className={`inline-grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full border ${STEP_TONE_VARS[conditionTone]}`}
                             aria-hidden="true"
                           >
                             <UserCheck className="h-4 w-4" />
@@ -654,13 +660,13 @@ export function ManageEvaluationStepsDialog({
                       </div>
 
                       {rows.length === 0 ? (
-                        <div className="ds-step-empty">
+                        <div className="px-4 py-3.5 text-[13px] text-secondary">
                           Chưa có người thực hiện ở bước này. Nhấn &ldquo;Thêm người thực hiện&rdquo;
                           để chọn nhân sự.
                         </div>
                       ) : (
-                        <div className="ds-step-table">
-                          <div className="ds-step-table-head" aria-hidden="true">
+                        <div>
+                          <div className={STEP_TABLE_HEAD_CLASS} aria-hidden="true">
                             <span>Bước thực hiện</span>
                             <span>Vai trò</span>
                             <span>Người thực hiện</span>
@@ -670,7 +676,7 @@ export function ManageEvaluationStepsDialog({
                             {rows.map((row) => (
                               <li
                                 key={row.rowKey}
-                                className="ds-step-table-row"
+                                className={STEP_TABLE_ROW_CLASS}
                                 data-pending={
                                   row.source === "pending" || row.source === "updated"
                                     ? "true"
@@ -689,16 +695,16 @@ export function ManageEvaluationStepsDialog({
                                   row.isApprove ? (
                                     <div className="flex flex-wrap items-center gap-1">
                                       {row.isRequired ? (
-                                        <span className="ds-step-requiredPill">Bắt buộc</span>
+                                        <span className={STEP_REQUIRED_PILL_CLASS}>Bắt buộc</span>
                                       ) : null}
                                       {row.source === "pending" ? (
-                                        <span className="ds-step-addTag">Mới thêm</span>
+                                        <span className={STEP_ADD_TAG_CLASS}>Mới thêm</span>
                                       ) : null}
                                       {row.source === "updated" ? (
-                                        <span className="ds-step-addTag">Đã đổi</span>
+                                        <span className={STEP_ADD_TAG_CLASS}>Đã đổi</span>
                                       ) : null}
                                       {row.isApprove ? (
-                                        <span className="ds-step-approvedTag">Đã duyệt</span>
+                                        <span className={STEP_APPROVED_TAG_CLASS}>Đã duyệt</span>
                                       ) : null}
                                     </div>
                                   ) : null}
@@ -706,7 +712,7 @@ export function ManageEvaluationStepsDialog({
 
                                 <div className="min-w-0">
                                   {row.roleLabel ? (
-                                    <span className="ds-step-rolePill">{row.roleLabel}</span>
+                                    <span className={STEP_ROLE_PILL_CLASS}>{row.roleLabel}</span>
                                   ) : null}
                                 </div>
 

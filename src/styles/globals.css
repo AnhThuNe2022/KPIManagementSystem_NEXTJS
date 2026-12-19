@@ -194,6 +194,7 @@
     color: var(--shell-on-wedge);
     font-size: 13px;
     font-weight: 700;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
     box-shadow: 0 4px 10px -2px color-mix(in srgb, var(--deoca-red) 45%, transparent);
   }
@@ -280,15 +281,15 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 14px;
-    padding: 13px 18px 12px;
+    gap: 12px 16px;
+    padding: 17px 20px 15px;
   }
 
   .ds-ph-tel-lead {
     order: 1;
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 14px;
     min-width: 0;
     flex: 1 1 240px;
   }
@@ -299,9 +300,9 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
     color: var(--art-dashboard-ink);
     background: linear-gradient(
       145deg,
@@ -352,56 +353,25 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 3px;
-  }
-
-  .ds-ph-tel-metaRow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 6px;
-    min-width: 0;
-  }
-
-  .ds-ph-tel-eyebrow {
-    display: inline-flex;
-    align-items: center;
     gap: 5px;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: 0.045em;
-    text-transform: uppercase;
-    color: var(--art-dashboard-ink);
-  }
-
-  .ds-ph-tel-eyebrow::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background-color: var(--shell-stripe-red);
   }
 
   .ds-ph-tel-metaPill {
     display: inline-flex;
     align-items: center;
-    flex-shrink: 0;
-    height: 18px;
-    padding: 0 7px;
+    max-width: 100%;
+    min-height: 24px;
+    padding: 2px 10px;
     border-radius: 999px;
     border: 1px solid var(--color-border);
     background-color: var(--shell-well);
-    color: var(--color-text-primary);
+    color: var(--color-text-secondary);
     font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1;
+    font-weight: 600;
+    line-height: 1.25;
     font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -409,15 +379,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 8px;
+    gap: 8px 10px;
     min-width: 0;
   }
 
   .ds-page-header h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.375rem;
     font-weight: 800;
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: -0.022em;
   }
 
@@ -430,7 +400,7 @@
     display: block;
     margin: 0;
     font-size: 0.875rem;
-    line-height: 1.38;
+    line-height: 1.45;
     color: var(--color-text-secondary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -475,8 +445,8 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 28px;
-    padding: 0 11px;
+    min-height: 32px;
+    padding: 0 13px;
     border-radius: 8px;
     color: var(--color-text-secondary);
     font-size: 0.8125rem;
@@ -635,8 +605,8 @@
     align-items: center;
     gap: 7px;
     max-width: 100%;
-    min-height: 30px;
-    padding: 0 11px;
+    min-height: 34px;
+    padding: 0 13px;
     border-radius: 999px;
     border: 1px solid var(--ph-status-border);
     background-color: var(--ph-status-bg);
@@ -731,12 +701,8 @@
   @container page-header (min-width: 960px) {
     .ds-ph-tel-body {
       flex-wrap: nowrap;
-      gap: 10px 12px;
-      padding: 8px 14px 7px;
-    }
-
-    .ds-ph-tel-metaRow {
-      flex-wrap: nowrap;
+      gap: 12px 16px;
+      padding: 17px 22px 15px;
     }
 
     .ds-ph-extraWrap {
@@ -761,7 +727,7 @@
     border-radius: 12px;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
-    padding: 10px 12px;
+    padding: 14px 16px;
     box-shadow: 0 1px 3px 0 var(--shell-shadow-soft);
     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
   }
@@ -812,21 +778,20 @@
 
   .ds-metric-icon {
     display: flex;
-    height: 34px;
-    width: 34px;
+    height: 40px;
+    width: 40px;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 9px;
+    border-radius: 10px;
     color: var(--shell-on-wedge);
     background: linear-gradient(135deg, var(--metric-start) 0%, var(--metric-end) 100%);
-    box-shadow: 0 8px 18px -6px var(--metric-glow), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    box-shadow: 0 8px 18px -6px var(--metric-glow), inset 0 1px 0 var(--surface-sheen-32);
   }
 
   /* Huy hiệu trạng thái Ribbon vát mũi tên + chấm tròn (tự nhấp nháy khi data-reviewing="true") */
   .ds-status-ribbon {
     --rb-bg: var(--ribbon-neutral-bg);
-    --rb-border: var(--ribbon-neutral-border);
     --rb-ink: var(--ribbon-neutral-ink);
     --rb-dot: var(--ribbon-neutral-dot);
     position: relative;
@@ -892,49 +857,42 @@
 
   .ds-status-ribbon[data-tone="blue"] {
     --rb-bg: var(--ribbon-blue-bg);
-    --rb-border: var(--ribbon-blue-border);
     --rb-ink: var(--ribbon-blue-ink);
     --rb-dot: var(--ribbon-blue-dot);
   }
 
   .ds-status-ribbon[data-tone="green"] {
     --rb-bg: var(--ribbon-green-bg);
-    --rb-border: var(--ribbon-green-border);
     --rb-ink: var(--ribbon-green-ink);
     --rb-dot: var(--ribbon-green-dot);
   }
 
   .ds-status-ribbon[data-tone="orange"] {
     --rb-bg: var(--ribbon-orange-bg);
-    --rb-border: var(--ribbon-orange-border);
     --rb-ink: var(--ribbon-orange-ink);
     --rb-dot: var(--ribbon-orange-dot);
   }
 
   .ds-status-ribbon[data-tone="purple"] {
     --rb-bg: var(--ribbon-purple-bg);
-    --rb-border: var(--ribbon-purple-border);
     --rb-ink: var(--ribbon-purple-ink);
     --rb-dot: var(--ribbon-purple-dot);
   }
 
   .ds-status-ribbon[data-tone="red"] {
     --rb-bg: var(--ribbon-red-bg);
-    --rb-border: var(--ribbon-red-border);
     --rb-ink: var(--ribbon-red-ink);
     --rb-dot: var(--ribbon-red-dot);
   }
 
   .ds-status-ribbon[data-tone="teal"] {
     --rb-bg: var(--ribbon-teal-bg);
-    --rb-border: var(--ribbon-teal-border);
     --rb-ink: var(--ribbon-teal-ink);
     --rb-dot: var(--ribbon-teal-dot);
   }
 
   .ds-status-ribbon[data-tone="cyan"] {
     --rb-bg: var(--ribbon-cyan-bg);
-    --rb-border: var(--ribbon-cyan-border);
     --rb-ink: var(--ribbon-cyan-ink);
     --rb-dot: var(--ribbon-cyan-dot);
   }
@@ -944,17 +902,23 @@
     --bc-bg: var(--ribbon-neutral-bg);
     --bc-border: var(--ribbon-neutral-border);
     --bc-ink: var(--ribbon-neutral-ink);
-    display: inline-grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-width: 44px;
-    height: 26px;
-    padding: 0 9px;
+    max-width: 100%;
+    min-height: 26px;
+    padding: 3px 9px;
     border-radius: 7px;
     border: 1px solid var(--bc-border);
     background-color: var(--bc-bg);
     color: var(--bc-ink);
     font-size: 0.84375rem;
     font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
   }
@@ -1525,32 +1489,14 @@
     color: var(--ribbon-green-ink);
   }
 
-  /* Thanh lọc dữ liệu gọn (FilterBar): đồng bộ ô nhập & nút bấm cao 36px trên cùng 1 hàng */
+  /* Thanh lọc dữ liệu (FilterBar): giữ đồng bộ ô nhập & nút bấm chuẩn cao 40px trên cùng 1 hàng */
   .ds-filter-bar .astryx-field-label {
     font-size: 0.8125rem;
-    line-height: 1.3;
+    line-height: 1.35;
   }
 
-  .ds-filter-bar :is(
-    .astryx-text-input,
-    .astryx-selector,
-    .astryx-typeahead,
-    .astryx-number-input,
-    .astryx-date-input
-  ) {
-    height: 36px;
-    min-height: 36px;
-    border-radius: 9px;
-  }
-
-  .ds-filter-bar .astryx-multi-selector {
-    min-height: 36px;
-    border-radius: 9px;
-  }
-
-  .ds-filter-bar-actions .astryx-button[data-size="sm"] {
-    min-height: 36px;
-    padding-inline: 11px;
+  .ds-filter-bar-actions .astryx-button[data-size="md"] {
+    padding-inline: 14px;
   }
 
   /* Khung bộ lọc (FilterBar) & khung bảng dữ liệu (DataTable): đổ bóng mảnh đồng bộ sau 5ac56ff */
@@ -1572,6 +1518,10 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  .ds-table-flush .astryx-table-scroll-wrapper {
+    margin: 0;
+  }
+
   .ds-table-shell thead tr {
     background: linear-gradient(180deg, var(--vibrant-table-head-start) 0%, var(--vibrant-table-head-end) 100%);
   }
@@ -1583,18 +1533,18 @@
 
   .ds-table-shell .astryx-table-header-cell,
   .ds-table-shell thead th {
-    padding-block: 0.5rem;
-    padding-inline: 0.625rem;
+    padding-block: 0.6875rem;
+    padding-inline: 0.75rem;
     font-size: 0.8125rem;
-    line-height: 1.35;
+    line-height: 1.4;
     min-width: 0;
     overflow: hidden;
   }
 
   .ds-table-shell .astryx-table-cell,
   .ds-table-shell tbody td {
-    padding-block: 0.5rem;
-    padding-inline: 0.625rem;
+    padding-block: 0.75rem;
+    padding-inline: 0.75rem;
     font-size: 0.875rem;
     min-width: 0;
     max-width: 100%;
@@ -1824,7 +1774,8 @@
   }
 
   /* =========================================================================
-   * 1E. ĐẦU MODAL XANH GRADIENT HR, DÒNG THỜI GIAN DUYỆT 2 CỘT & THẺ CHUYỂN TRẠNG THÁI
+   * 1E. ĐẦU MODAL XANH GRADIENT HR & OVERRIDE RIBBON TRONG BẢNG (Layout trong TSX bằng Tailwind v4;
+   *     giữ pseudo-element diagonal stripe, shared pill/quote, dark rolePill & status ribbon override)
    * ========================================================================= */
   .ds-dialog-hero {
     position: relative;
@@ -1840,7 +1791,7 @@
     );
     box-shadow:
       0 14px 32px -18px var(--shell-shadow-strong),
-      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      inset 0 1px 0 var(--surface-sheen-16);
   }
 
   .ds-dialog-hero::before {
@@ -1864,11 +1815,11 @@
     background:
       repeating-linear-gradient(
         -35deg,
-        rgba(255, 255, 255, 0.45) 0 10px,
+        var(--surface-sheen-45) 0 10px,
         transparent 10px 24px
       );
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, var(--mask-solid) 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, var(--mask-solid) 100%);
   }
 
   .ds-dialog-hero.ds-dialog-hero--compact {
@@ -1876,167 +1827,14 @@
     border-radius: 14px;
   }
 
-  .ds-dialog-hero--compact .ds-dialog-hero-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    font-size: 13px;
-  }
-
-  .ds-dialog-hero--compact .ds-dialog-hero-divider {
-    margin-top: 10px;
-    padding-top: 8px;
-  }
-
   @media (max-width: 639px) {
     .ds-dialog-hero.ds-dialog-hero--compact {
       padding: 9px 12px;
       border-radius: 12px;
     }
-    .ds-dialog-hero--compact .ds-dialog-hero-avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      font-size: 12px;
-    }
-    .ds-dialog-hero--compact .ds-dialog-hero-divider {
-      margin-top: 8px;
-      padding-top: 6px;
-    }
   }
 
-  .ds-dialog-hero-avatar {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background-color: rgba(255, 255, 255, 0.14);
-    color: var(--shell-on-wedge);
-    font-size: 14.5px;
-    font-weight: 800;
-  }
-
-  .ds-dialog-hero-muted {
-    color: var(--shell-brand-subtitle);
-  }
-
-  .ds-dialog-hero-divider {
-    border-color: rgba(255, 255, 255, 0.14);
-  }
-
-  .ds-dialog-hero-dest {
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background-color: rgba(255, 255, 255, 0.08);
-    padding: 11px 13px;
-    transition: background-color 180ms ease, border-color 180ms ease;
-  }
-
-  .ds-dialog-hero-dest[data-selected="true"] {
-    border-color: rgba(255, 255, 255, 0.42);
-    background-color: rgba(255, 255, 255, 0.16);
-  }
-
-  /* Dòng thời gian lịch sử phê duyệt 2 cột chi tiết (trong modal quản trị HR) */
-  .ds-timeline-rich {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .ds-timeline-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 92px 28px minmax(0, 1fr);
-    gap: 12px;
-    align-items: start;
-  }
-
-  .ds-timeline-row:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 30px;
-    bottom: -16px;
-    left: 117px;
-    width: 1.5px;
-    background-color: var(--color-border);
-  }
-
-  .ds-timeline-time {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    padding-top: 4px;
-    font-size: 13px;
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-secondary);
-  }
-
-  .ds-timeline-node {
-    position: relative;
-    z-index: 1;
-    display: inline-grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    margin-top: 2px;
-    border-radius: 999px;
-    border: 1.5px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-  }
-
-  .ds-timeline-node[data-tone="waiting"] {
-    border-color: var(--ribbon-orange-border);
-    background-color: var(--ribbon-orange-bg);
-    color: var(--ribbon-orange-ink);
-  }
-
-  .ds-timeline-node[data-tone="success"] {
-    border-color: var(--ribbon-green-border);
-    background-color: var(--ribbon-green-bg);
-    color: var(--ribbon-green-ink);
-  }
-
-  .ds-timeline-node[data-tone="danger"] {
-    border-color: var(--ribbon-red-border);
-    background-color: var(--ribbon-red-bg);
-    color: var(--ribbon-red-ink);
-  }
-
-  .ds-timeline-card {
-    border-radius: 13px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    padding: 13px 15px;
-    transition: border-color 150ms ease;
-  }
-
-  .ds-timeline-card[data-latest="true"] {
-    border-color: var(--ribbon-blue-border);
-    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 42%, var(--color-background-surface));
-  }
-
-  .ds-timeline-latestTag {
-    display: inline-flex;
-    align-items: center;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 999px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--color-background-surface);
-    color: var(--ribbon-blue-ink);
-    font-size: 12.5px;
-    font-weight: 700;
-  }
-
+  /* Quote & pill dùng chung (PageLayout.tsx, GeneralHrEvaluationsView.tsx, UserInformationView.tsx) */
   .ds-timeline-quote {
     margin: 10px 0 0;
     padding: 9px 12px;
@@ -2050,410 +1848,28 @@
   .ds-timeline-pill {
     display: inline-flex;
     align-items: center;
-    height: 24px;
-    padding: 0 9px;
+    max-width: 100%;
+    min-height: 24px;
+    padding: 2px 9px;
     border-radius: 6px;
     background-color: var(--ribbon-neutral-bg);
     color: var(--ribbon-neutral-ink);
     font-size: 12.5px;
     font-weight: 600;
-  }
-
-  .ds-timeline-pill[data-tone="waiting"] {
-    background-color: var(--ribbon-orange-bg);
-    color: var(--ribbon-orange-ink);
-  }
-
-  .ds-timeline-pill[data-tone="success"] {
-    background-color: var(--ribbon-green-bg);
-    color: var(--ribbon-green-ink);
-  }
-
-  .ds-timeline-pill[data-tone="danger"] {
-    background-color: var(--ribbon-red-bg);
-    color: var(--ribbon-red-ink);
-  }
-
-  .ds-timeline-pill[data-tone="info"] {
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-  }
-
-  /* Thẻ radio chọn chuyển đổi trạng thái bản đánh giá KPI */
-  .ds-status-option {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 11px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    cursor: pointer;
-    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 160ms ease, transform 120ms ease;
-  }
-
-  .ds-status-option:hover:not([data-current="true"]) {
-    border-color: var(--ribbon-blue-border);
-    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 32%, var(--color-background-surface));
-  }
-
-  .ds-status-option[data-selected="true"] {
-    border-color: var(--deoca-blue);
-    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 55%, var(--color-background-surface));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--deoca-blue) 18%, transparent);
-  }
-
-  .ds-status-option[data-selected="true"][data-tone="danger"] {
-    border-color: var(--deoca-red);
-    background-color: color-mix(in srgb, var(--ribbon-red-bg) 55%, var(--color-background-surface));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--deoca-red) 18%, transparent);
-  }
-
-  .ds-status-option[data-selected="true"][data-tone="success"] {
-    border-color: var(--ribbon-green-dot);
-    background-color: color-mix(in srgb, var(--ribbon-green-bg) 55%, var(--color-background-surface));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ribbon-green-dot) 18%, transparent);
-  }
-
-  .ds-status-option[data-current="true"] {
-    opacity: 0.56;
-    cursor: not-allowed;
-    background-color: var(--color-background-muted);
-  }
-
-  .ds-status-radio {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 2px;
-    border-radius: 999px;
-    border: 1.5px solid var(--color-border-emphasized);
-    background-color: var(--color-background-surface);
-    color: var(--shell-on-wedge);
-    transition: background-color 140ms ease, border-color 140ms ease;
-  }
-
-  .ds-status-option[data-selected="true"] .ds-status-radio {
-    border-color: var(--deoca-blue);
-    background-color: var(--deoca-blue);
-  }
-
-  .ds-status-option[data-selected="true"][data-tone="danger"] .ds-status-radio {
-    border-color: var(--deoca-red);
-    background-color: var(--deoca-red);
-  }
-
-  .ds-status-option[data-selected="true"][data-tone="success"] .ds-status-radio {
-    border-color: var(--ribbon-green-dot);
-    background-color: var(--ribbon-green-dot);
-  }
-
-  /* Quản lý người đánh giá từng bước (Modal & Search picker) */
-  .ds-step-badge {
-    --sb-bg: var(--ribbon-neutral-bg);
-    --sb-border: var(--ribbon-neutral-border);
-    --sb-ink: var(--ribbon-neutral-ink);
-    --sb-dot: var(--ribbon-neutral-dot);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    min-height: 24px;
-    padding: 0 10px;
-    border-radius: 999px;
-    border: 1px solid var(--sb-border);
-    background-color: var(--sb-bg);
-    color: var(--sb-ink);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-
-  .ds-step-badge-dot {
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background-color: var(--sb-dot);
-  }
-
-  .ds-step-badge[data-tone="info"],
-  .ds-step-group-icon[data-tone="info"] {
-    --sb-bg: var(--ribbon-cyan-bg);
-    --sb-border: var(--ribbon-cyan-border);
-    --sb-ink: var(--ribbon-cyan-ink);
-    --sb-dot: var(--ribbon-cyan-dot);
-  }
-
-  .ds-step-badge[data-tone="primary"],
-  .ds-step-group-icon[data-tone="primary"] {
-    --sb-bg: var(--ribbon-blue-bg);
-    --sb-border: var(--ribbon-blue-border);
-    --sb-ink: var(--ribbon-blue-ink);
-    --sb-dot: var(--ribbon-blue-dot);
-  }
-
-  .ds-step-badge[data-tone="warning"],
-  .ds-step-group-icon[data-tone="warning"] {
-    --sb-bg: var(--ribbon-orange-bg);
-    --sb-border: var(--ribbon-orange-border);
-    --sb-ink: var(--ribbon-orange-ink);
-    --sb-dot: var(--ribbon-orange-dot);
-  }
-
-  .ds-step-badge[data-tone="success"],
-  .ds-step-group-icon[data-tone="success"] {
-    --sb-bg: var(--ribbon-green-bg);
-    --sb-border: var(--ribbon-green-border);
-    --sb-ink: var(--ribbon-green-ink);
-    --sb-dot: var(--ribbon-green-dot);
-  }
-
-  .ds-step-badge[data-tone="error"],
-  .ds-step-group-icon[data-tone="error"] {
-    --sb-bg: var(--ribbon-red-bg);
-    --sb-border: var(--ribbon-red-border);
-    --sb-ink: var(--ribbon-red-ink);
-    --sb-dot: var(--ribbon-red-dot);
-  }
-
-  .ds-step-group {
-    overflow: hidden;
-    border-radius: 14px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--shell-shadow-soft) 65%, transparent);
-  }
-
-  .ds-step-group-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 14px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--color-border);
-    background: linear-gradient(180deg, var(--vibrant-table-head-start) 0%, var(--vibrant-table-head-end) 100%);
-  }
-
-  .ds-step-group-icon {
-    --sb-bg: var(--ribbon-neutral-bg);
-    --sb-border: var(--ribbon-neutral-border);
-    --sb-ink: var(--ribbon-neutral-ink);
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    border-radius: 999px;
-    border: 1px solid var(--sb-border);
-    background-color: var(--sb-bg);
-    color: var(--sb-ink);
-  }
-
-  .ds-step-table-head {
-    display: grid;
-    grid-template-columns: minmax(150px, 1.1fr) minmax(130px, 0.85fr) minmax(200px, 1.45fr) 84px;
-    align-items: center;
-    gap: 12px;
-    padding: 9px 16px;
-    border-bottom: 1px solid var(--color-border);
-    background-color: var(--color-background-muted);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--color-text-secondary);
-  }
-
-  .ds-step-table-row {
-    display: grid;
-    grid-template-columns: minmax(150px, 1.1fr) minmax(130px, 0.85fr) minmax(200px, 1.45fr) 84px;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 16px;
-    transition: background-color 140ms ease;
-  }
-
-  .ds-step-table-row:hover {
-    background-color: var(--shell-hover-wash);
-  }
-
-  .ds-step-table-row[data-pending="true"] {
-    background-color: color-mix(in srgb, var(--ribbon-green-bg) 42%, var(--color-background-surface));
-  }
-
-  @media (max-width: 680px) {
-    .ds-step-table-head {
-      display: none;
-    }
-
-    .ds-step-table-row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-      gap: 8px 10px;
-      padding: 10px 12px;
-    }
-  }
-
-  .ds-step-empty {
-    padding: 14px 16px;
-    font-size: 13px;
-    color: var(--color-text-secondary);
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .ds-step-rolePill {
-    display: inline-flex;
-    align-items: center;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 3px 11px;
-    border-radius: 999px;
     background-color: var(--deoca-navy);
     color: var(--shell-on-wedge);
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
   }
 
   html[data-theme="dark"] .ds-step-rolePill {
     background-color: var(--ribbon-blue-bg);
     border: 1px solid var(--ribbon-blue-border);
     color: var(--ribbon-blue-ink);
-  }
-
-  .ds-step-requiredPill {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background-color: var(--deoca-red);
-    color: var(--shell-on-wedge);
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .ds-step-addTag {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--ribbon-green-border);
-    background-color: var(--ribbon-green-bg);
-    color: var(--ribbon-green-ink);
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .ds-step-delTag {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--ribbon-red-border);
-    background-color: var(--ribbon-red-bg);
-    color: var(--ribbon-red-ink);
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .ds-step-approvedTag {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .ds-step-dupTag {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--ribbon-neutral-border);
-    background-color: var(--ribbon-neutral-bg);
-    color: var(--ribbon-neutral-ink);
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .ds-step-pickRow {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 12px;
-    padding: 9px 12px;
-    border-radius: 11px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    cursor: pointer;
-    transition: border-color 140ms ease, background-color 140ms ease;
-  }
-
-  .ds-step-pickRow:hover:not([data-duplicate="true"]) {
-    border-color: var(--ribbon-blue-border);
-    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 28%, var(--color-background-surface));
-  }
-
-  .ds-step-pickRow[data-selected="true"] {
-    border-color: var(--deoca-blue);
-    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 52%, var(--color-background-surface));
-  }
-
-  .ds-step-pickRow[data-duplicate="true"] {
-    opacity: 0.62;
-    background-color: var(--color-background-muted);
-  }
-
-  .ds-step-checkbox {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    border: 1.5px solid var(--color-border-emphasized);
-    background-color: var(--color-background-surface);
-    color: var(--shell-on-wedge);
-  }
-
-  .ds-step-checkbox[data-checked="true"] {
-    border-color: var(--deoca-blue);
-    background-color: var(--deoca-blue);
-  }
-
-  .ds-step-pickRow[data-duplicate="true"] .ds-step-checkbox {
-    border-color: var(--ribbon-neutral-dot);
-    background-color: var(--ribbon-neutral-dot);
-  }
-
-  /* Cột Thao tác xếp dọc gọn nhẹ (Xem / Quá trình / Theo dõi / Thao tác) để cột Trạng thái hiển thị rộng rãi */
-  .ds-table-action-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    width: 100%;
-    padding-block: 3px;
-  }
-
-  .ds-table-action-stack .astryx-button {
-    min-height: 28px;
-    height: auto;
-    padding: 4px 10px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
-    justify-content: flex-start;
   }
 
   /* Căn icon lịch ở dòng đầu và cho trạng thái tự xuống dòng rõ ràng trong /admin/evaluationList */
@@ -2483,108 +1899,6 @@
     text-overflow: clip;
     line-height: 1.35;
     padding-block: 0;
-  }
-
-  .ds-timeline-rich.ds-timeline-rich--compact {
-    gap: 7px;
-  }
-
-  .ds-timeline-rich--compact .ds-timeline-row {
-    grid-template-columns: 78px 24px minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .ds-timeline-rich--compact .ds-timeline-row:not(:last-child)::after {
-    top: 26px;
-    bottom: -9px;
-    left: 99px;
-  }
-
-  .ds-timeline-rich--compact .ds-timeline-time {
-    padding-top: 3px;
-    font-size: 11.5px;
-    line-height: 1.25;
-  }
-
-  .ds-timeline-rich--compact .ds-timeline-node {
-    width: 24px;
-    height: 24px;
-    margin-top: 3px;
-  }
-
-  .ds-timeline-rich--compact .ds-timeline-card {
-    min-width: 0;
-    overflow: hidden;
-    padding: 8px 12px;
-    border-radius: 10px;
-  }
-
-  .ds-timeline-rich--compact .ds-timeline-latestTag {
-    height: 20px;
-    padding: 0 7px;
-    font-size: 11px;
-  }
-
-  .ds-timeline-rich--compact .ds-timeline-pill {
-    height: auto;
-    min-height: 20px;
-    max-width: 100%;
-    padding: 2px 7px;
-    font-size: 11.5px;
-    line-height: 1.25;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .ds-timeline-rich--compact .ds-timeline-quote {
-    margin: 6px 0 0;
-    padding: 5px 9px;
-    border-radius: 7px;
-    font-size: 12.5px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-
-  @media (max-width: 600px) {
-    .ds-timeline-row {
-      grid-template-columns: 28px minmax(0, 1fr);
-    }
-    .ds-timeline-time {
-      grid-column: 2;
-      flex-direction: row;
-      gap: 6px;
-      align-items: center;
-      padding-top: 0;
-    }
-    .ds-timeline-row:not(:last-child)::after {
-      left: 13px;
-    }
-    .ds-timeline-rich--compact .ds-timeline-row {
-      grid-template-columns: 24px minmax(0, 1fr);
-      row-gap: 3px;
-      column-gap: 8px;
-    }
-    .ds-timeline-rich--compact .ds-timeline-node {
-      grid-column: 1;
-      grid-row: 1 / span 2;
-      margin-top: 1px;
-      align-self: start;
-    }
-    .ds-timeline-rich--compact .ds-timeline-time {
-      grid-column: 2;
-      grid-row: 1;
-      align-items: center;
-      padding-top: 2px;
-    }
-    .ds-timeline-rich--compact .ds-timeline-card {
-      grid-column: 2;
-      grid-row: 2;
-    }
-    .ds-timeline-rich--compact .ds-timeline-row:not(:last-child)::after {
-      top: 26px;
-      bottom: -8px;
-      left: 11px;
-    }
   }
 
   /* =========================================================================
@@ -2730,13 +2044,9 @@
   }
 
   /* =========================================================================
-   * 1G. TRANG HỒ SƠ CÁ NHÂN (/user-infor) & THẺ NHÂN SỰ 3D NGHIÊNG PHẢN QUANG
+   * 1G. TRANG HỒ SƠ CÁ NHÂN (/user/infor) — nền radial & viền 3D
    * ========================================================================= */
   .ds-profile-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 20px;
-    border: 1px solid var(--color-border);
     background:
       radial-gradient(
         ellipse at 100% 0%,
@@ -2764,15 +2074,7 @@
   }
 
   .ds-profile-avatar {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
     border: 1px solid color-mix(in srgb, var(--shell-on-wedge) 32%, transparent);
-    color: var(--shell-on-wedge);
     background: linear-gradient(
       145deg,
       var(--shell-wedge-end) 0%,
@@ -2783,88 +2085,11 @@
       inset 1.5px 2px 3px color-mix(in srgb, var(--shell-on-wedge) 24%, transparent),
       inset -2px -3px 5px var(--shell-shadow-soft),
       0 10px 20px -12px var(--shell-shadow-strong);
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-
-  .ds-profile-meta-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    padding: 4px 11px;
-    border-radius: 999px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-    font-size: 13.5px;
-    font-weight: 600;
-  }
-
-  .ds-profile-fact-icon {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-  }
-
-  .ds-profile-fact-icon[data-tone="cyan"] {
-    border-color: var(--ribbon-cyan-border);
-    background-color: var(--ribbon-cyan-bg);
-    color: var(--ribbon-cyan-ink);
-  }
-
-  .ds-profile-fact-icon[data-tone="orange"] {
-    border-color: var(--ribbon-orange-border);
-    background-color: var(--ribbon-orange-bg);
-    color: var(--ribbon-orange-ink);
-  }
-
-  .ds-profile-code-pill {
-    display: inline-block;
-    vertical-align: middle;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding: 2px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--ribbon-cyan-border);
-    background-color: var(--ribbon-cyan-bg);
-    color: var(--ribbon-cyan-ink);
-    font-size: 0.84375rem;
-    font-weight: 700;
-    line-height: 1.4;
-    font-variant-numeric: tabular-nums;
   }
 
   /* =========================================================================
-   * 1H. DÒNG THỜI GIAN THEO DÕI GỌN (CỘT PHẢI HR) & 3 NÚT PHÍM TẮT NHANH
+   * 1H. DÒNG THỜI GIAN THEO DÕI GỌN (Layout trong PageLayout.tsx bằng Tailwind)
    * ========================================================================= */
-  .ds-compact-timeline {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 2px 0;
-    list-style: none;
-  }
-
-  .ds-compact-timeline-item {
-    position: relative;
-    display: grid;
-    grid-template-columns: 26px minmax(0, 1fr);
-    gap: 10px;
-    align-items: start;
-  }
-
   .ds-compact-timeline-item:not(:last-child)::before {
     content: "";
     position: absolute;
@@ -2877,76 +2102,24 @@
   }
 
   .ds-compact-timeline-node {
-    position: relative;
-    z-index: 1;
-    display: inline-grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    margin-top: 1px;
-    border-radius: 999px;
-    border: 1.5px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
     box-shadow: 0 0 0 3px var(--color-background-surface);
   }
 
-  .ds-compact-timeline-node[data-tone="waiting"] {
-    border-color: var(--ribbon-orange-border);
-    background-color: var(--ribbon-orange-bg);
-    color: var(--ribbon-orange-ink);
-  }
-
-  .ds-compact-timeline-node[data-tone="success"] {
-    border-color: var(--ribbon-green-border);
-    background-color: var(--ribbon-green-bg);
-    color: var(--ribbon-green-ink);
-  }
-
-  .ds-compact-timeline-node[data-tone="danger"] {
-    border-color: var(--ribbon-red-border);
-    background-color: var(--ribbon-red-bg);
-    color: var(--ribbon-red-ink);
-  }
-
-  .ds-compact-timeline-card {
-    min-width: 0;
-    border-radius: 12px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    padding: 10px 12px;
-    transition: border-color 140ms ease, background-color 140ms ease;
-  }
-
   .ds-compact-timeline-card[data-latest="true"] {
-    border-color: var(--ribbon-blue-border);
     background-color: color-mix(in srgb, var(--ribbon-blue-bg) 32%, var(--color-background-surface));
   }
 
   /* =========================================================================
-   * 1I. BÀN LÀM VIỆC PHÂN QUYỀN RBAC (/admin/permission — Kế thừa bố cục bản gốc theo style Đèo Cả)
+   * 1I. BÀN LÀM VIỆC PHÂN QUYỀN RBAC (Layout trong PermissionsView.tsx bằng Tailwind v4;
+   *     giữ shadow, gradient, pseudo-element & các trạng thái chọn/busy)
    * ========================================================================= */
   .ds-perm-workbench {
-    display: grid;
-    grid-template-columns: 336px minmax(0, 1fr);
-    overflow: clip;
-    border-radius: 18px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
     box-shadow:
       0 12px 32px -22px var(--shell-shadow-strong),
       0 2px 8px -4px var(--shell-shadow-soft);
   }
 
-  /* Cột trái: Thư viện quyền nhóm theo Phân hệ (Module) */
   .ds-perm-library {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    height: calc(100dvh - 252px);
-    min-height: 580px;
-    max-height: 820px;
-    border-right: 1px solid var(--color-border);
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--shell-well) 56%, var(--color-background-surface)) 0%,
@@ -2954,70 +2127,10 @@
     );
   }
 
-  .ds-perm-libHead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 14px 14px 10px 16px;
-  }
-
-  .ds-perm-libSearch {
-    padding: 0 14px 12px;
-  }
-
-  .ds-perm-catalog {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 0 10px 14px;
-  }
-
-  .ds-perm-moduleHead {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 12px 6px 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--color-text-accent);
-  }
-
-  .ds-perm-moduleHead:first-child {
-    margin-top: 2px;
-  }
-
-  .ds-perm-moduleHead > span {
-    padding: 2px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-  }
-
-  .ds-perm-moduleHead::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background-color: var(--color-border);
-  }
-
   .ds-perm-item {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 10px 12px;
     border: 1px solid transparent;
-    border-radius: 12px;
     background: transparent;
     color: var(--color-text-primary);
-    text-align: left;
-    cursor: pointer;
-    outline: none;
     transition:
       background-color 150ms ease,
       border-color 150ms ease,
@@ -3059,135 +2172,12 @@
     background: linear-gradient(180deg, var(--deoca-red) 0%, var(--deoca-orange) 100%);
   }
 
-  .ds-perm-itemCode {
-    font-family: var(--font-family-code);
-    font-size: 13px;
-    color: var(--color-text-secondary);
-  }
-
-  .ds-perm-item[aria-current="true"] .ds-perm-itemCode,
-  .ds-perm-item[aria-current="true"] .ds-perm-itemArrow {
-    color: var(--shell-brand-subtitle);
-  }
-
-  .ds-perm-itemDot {
-    width: 7px;
-    height: 7px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background-color: var(--ribbon-green-dot);
-  }
-
-  .ds-perm-itemDot[data-active="false"] {
-    background-color: var(--ribbon-red-dot);
-  }
-
-  /* Chân cột trái: phân trang gọn trên 1 dòng */
-  .ds-perm-libFooter {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 14px;
-    border-top: 1px solid var(--color-border);
-    background-color: color-mix(in srgb, var(--color-background-surface) 82%, transparent);
-    font-size: 13.5px;
-    color: var(--color-text-secondary);
-  }
-
-  .ds-perm-pageSelect {
-    height: 32px;
-    padding: 0 7px;
-    border-radius: 8px;
-    border: 1px solid var(--color-border-emphasized);
-    background-color: var(--color-background-surface);
-    color: var(--color-text-primary);
-    font-size: 13.5px;
-    font-weight: 600;
-    outline: none;
-  }
-
-  .ds-perm-pageSelect:focus-visible {
-    border-color: var(--color-accent);
-  }
-
-  .ds-perm-pageBtn {
-    display: inline-grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    color: var(--color-text-primary);
-    cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-  }
-
-  .ds-perm-pageBtn:hover:not(:disabled) {
-    border-color: var(--ribbon-blue-border);
-    background-color: var(--shell-hover-wash);
-    color: var(--color-text-accent);
-  }
-
-  .ds-perm-pageBtn:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
-  }
-
-  /* Cột phải: Vùng xem chi tiết & gán quyền */
-  .ds-perm-inspector {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    height: calc(100dvh - 252px);
-    min-height: 580px;
-    max-height: 820px;
-    overflow-y: auto;
-  }
-
-  /* Màn hình chào khi chưa chọn quyền nào */
-  .ds-perm-welcome {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    max-width: 580px;
-    min-height: 100%;
-    margin-inline: auto;
-    padding: 40px 32px;
-  }
-
   .ds-perm-welcomeIcon {
-    display: inline-grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    margin-bottom: 18px;
-    border-radius: 15px;
-    color: var(--shell-on-wedge);
     background: linear-gradient(135deg, var(--deoca-navy) 0%, var(--deoca-blue) 64%, var(--deoca-sky) 100%);
     box-shadow: 0 12px 24px -10px var(--shell-shadow-strong);
   }
 
-  .ds-perm-welcomePaths {
-    display: grid;
-    gap: 12px;
-    width: 100%;
-    margin: 22px 0 26px;
-  }
-
-  .ds-perm-welcomePath {
-    display: grid;
-    grid-template-columns: 132px minmax(0, 1fr);
-    gap: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--color-border);
-  }
-
-  /* Đầu vùng chi tiết quyền (Context Bar) */
   .ds-perm-context {
-    position: relative;
-    padding: 22px 26px 16px;
     background: radial-gradient(
       460px 180px at 96% 0%,
       color-mix(in srgb, var(--deoca-blue) 7%, transparent) 0%,
@@ -3195,86 +2185,11 @@
     );
   }
 
-  .ds-perm-moduleBadge {
-    display: inline-flex;
-    align-items: center;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 6px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-  }
-
-  .ds-perm-codeBadge {
-    display: inline-flex;
-    align-items: center;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 6px;
-    border: 1px solid var(--color-border);
-    background-color: color-mix(in srgb, var(--shell-well) 70%, var(--color-background-surface));
-    color: var(--color-text-secondary);
-    font-family: var(--font-family-code);
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .ds-perm-closeBtn {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-    display: inline-grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-  }
-
-  .ds-perm-closeBtn:hover {
-    border-color: var(--color-border);
-    background-color: var(--shell-hover-wash);
-    color: var(--color-text-primary);
-  }
-
-  /* Thanh 4 Tab chia đều có thanh trượt xanh Đèo Cả + vạch đỏ thương hiệu dưới đáy */
-  .ds-perm-tabSticky {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    padding: 0 26px 14px;
-    background-color: var(--color-background-surface);
-  }
-
   .ds-perm-tabs {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: 100%;
-    padding: 4px;
-    border-radius: 13px;
-    border: 1px solid var(--shell-sidebar-edge);
-    background-color: color-mix(in srgb, var(--shell-well) 72%, var(--color-background-surface));
     box-shadow: inset 0 1px 2px var(--shell-shadow-soft);
   }
 
   .ds-perm-tabMarker {
-    position: absolute;
-    z-index: 0;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / 4);
-    border-radius: 9px;
     background: linear-gradient(
       135deg,
       var(--shell-wedge-start) 0%,
@@ -3284,7 +2199,6 @@
     box-shadow:
       0 6px 16px -6px var(--shell-shadow-strong),
       inset 0 1px 0 color-mix(in srgb, var(--shell-on-wedge) 20%, transparent);
-    pointer-events: none;
     transition: transform 200ms cubic-bezier(0.22, 0.8, 0.25, 1);
   }
 
@@ -3300,23 +2214,8 @@
   }
 
   .ds-perm-tab {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 0;
-    min-height: 42px;
-    padding: 6px 8px;
-    border: 0;
-    border-radius: 9px;
     background: transparent;
     color: var(--color-text-secondary);
-    font-size: 14.5px;
-    font-weight: 600;
-    cursor: pointer;
-    outline: none;
     transition: color 150ms ease, background-color 150ms ease;
   }
 
@@ -3330,66 +2229,10 @@
     font-weight: 700;
   }
 
-  .ds-perm-tab:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
-  }
-
-  .ds-perm-tabCount {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 21px;
-    padding: 0 7px;
-    border-radius: 999px;
-    background-color: color-mix(in srgb, var(--color-text-secondary) 12%, transparent);
-    color: var(--color-text-secondary);
-    font-size: 12.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ds-perm-tab[aria-selected="true"] .ds-perm-tabCount {
-    background-color: color-mix(in srgb, var(--shell-on-wedge) 20%, transparent);
-    color: var(--shell-on-wedge);
-  }
-
-  /* Lưới thẻ gán quyền 2 cột (Màn hình / Vai trò) & 1 cột giàu thông tin (Người dùng) */
-  .ds-perm-panelBody {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 14px;
-    padding: 4px 26px 24px;
-  }
-
-  .ds-perm-assignGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .ds-perm-assignGrid[data-kind="users"] {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
   .ds-perm-tile {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    width: 100%;
-    min-height: 58px;
-    padding: 10px 12px;
-    border-radius: 12px;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
     color: var(--color-text-primary);
-    text-align: left;
-    cursor: pointer;
-    outline: none;
     transition:
       border-color 150ms ease,
       background-color 150ms ease,
@@ -3422,12 +2265,6 @@
   }
 
   .ds-perm-tileIcon {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
     border: 1px solid var(--color-border);
     background-color: color-mix(in srgb, var(--shell-well) 70%, var(--color-background-surface));
     color: var(--color-text-secondary);
@@ -3441,12 +2278,6 @@
   }
 
   .ds-perm-check {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-    border-radius: 7px;
     border: 1.5px solid var(--color-border-emphasized);
     background-color: var(--color-background-surface);
     color: var(--shell-on-wedge);
@@ -3466,11 +2297,6 @@
   }
 
   .ds-perm-stateTag {
-    flex-shrink: 0;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
     color: var(--color-text-secondary);
     background-color: color-mix(in srgb, var(--shell-well) 72%, transparent);
   }
@@ -3480,95 +2306,7 @@
     color: var(--ribbon-blue-ink);
   }
 
-  .ds-perm-backBtn {
-    display: none;
-  }
-
-  /* Responsive bàn làm việc phân quyền */
-  @media (max-width: 1180px) {
-    .ds-perm-workbench {
-      grid-template-columns: 292px minmax(0, 1fr);
-    }
-
-    .ds-perm-assignGrid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 860px) {
-    .ds-perm-workbench {
-      display: block;
-    }
-
-    .ds-perm-library,
-    .ds-perm-inspector {
-      height: auto;
-      max-height: none;
-      min-height: 460px;
-      border-right: 0;
-    }
-
-    .ds-perm-workbench[data-mobile-view="catalog"] .ds-perm-inspector {
-      display: none;
-    }
-
-    .ds-perm-workbench[data-mobile-view="detail"] .ds-perm-library {
-      display: none;
-    }
-
-    .ds-perm-backBtn {
-      display: inline-flex;
-      margin-bottom: 12px;
-    }
-
-    .ds-perm-context {
-      padding: 18px 18px 14px;
-    }
-
-    .ds-perm-tabSticky {
-      padding: 0 18px 12px;
-    }
-
-    .ds-perm-panelBody {
-      padding: 4px 18px 20px;
-    }
-
-    .ds-perm-tab {
-      font-size: 13px;
-      gap: 4px;
-      padding: 6px 4px;
-    }
-  }
-
   @media (max-width: 639px) {
-    .ds-perm-context {
-      padding: 14px 14px 12px;
-    }
-
-    .ds-perm-tabSticky {
-      padding: 0 14px 12px;
-    }
-
-    .ds-perm-panelBody {
-      padding: 4px 14px 18px;
-    }
-
-    .ds-perm-tabs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
-    }
-
-    .ds-perm-tabMarker {
-      display: none;
-    }
-
-    .ds-perm-tab {
-      min-height: 38px;
-      padding: 6px 8px;
-      font-size: 13px;
-      gap: 5px;
-    }
-
     .ds-perm-tab[aria-selected="true"] {
       background: linear-gradient(
         135deg,
@@ -5227,33 +3965,16 @@
   }
 
   /* =========================================================================
-   * 5A. HỘP THOẠI TRAO ĐỔI KHIẾU NẠI (Wave Header + Luồng Chat Trái + Hồ Sơ Phải)
+   * 5A. HỘP THOẠI TRAO ĐỔI KHIẾU NẠI (Layout trong TSX bằng Tailwind v4;
+   * đây chỉ giữ gradients, dot grid, pseudo-elements, shadows & animation)
    * ========================================================================= */
   .ds-conv-dialog {
-    overflow: hidden;
-    border-radius: 20px;
-    border: 1px solid var(--shell-sidebar-edge);
     box-shadow:
       0 28px 68px -20px var(--shell-shadow-strong),
       0 8px 20px -8px var(--shell-shadow-soft);
   }
 
-  .ds-conv-shell {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    height: min(640px, calc(100dvh - 44px));
-    overflow: hidden;
-    background-color: var(--color-background-surface);
-  }
-
   .ds-conv-hero {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 18px 20px 15px;
-    border-bottom: 1px solid var(--color-border);
     background: linear-gradient(
       180deg,
       var(--color-background-surface) 0%,
@@ -5266,12 +3987,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: 3px;
-    background: linear-gradient(
-      90deg,
-      var(--deoca-blue) 0%,
-      var(--deoca-sky) 64%,
-      var(--deoca-red) 100%
-    );
+    background: linear-gradient(90deg, var(--deoca-blue) 0%, var(--deoca-sky) 64%, var(--deoca-red) 100%);
   }
 
   html[data-theme="dark"] .ds-conv-hero {
@@ -5283,60 +3999,11 @@
   }
 
   .ds-conv-heroIcon {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: linear-gradient(
-      135deg,
-      var(--deoca-blue) 0%,
-      var(--shell-wedge-mid) 100%
-    );
-    color: var(--shell-on-wedge);
+    background: linear-gradient(135deg, var(--deoca-blue) 0%, var(--shell-wedge-mid) 100%);
     box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--deoca-blue) 58%, transparent);
   }
 
-  .ds-conv-heroTitle {
-    margin: 0;
-    font-size: 17.5px;
-    font-weight: 800;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    color: var(--color-text-primary);
-  }
-
-  .ds-conv-heroSub {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-  }
-
-  .ds-conv-countPill {
-    display: inline-flex;
-    align-items: center;
-    height: 22px;
-    padding: 0 9px;
-    border-radius: 999px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-    font-size: 11.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
   .ds-conv-heroBtn {
-    display: inline-grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    background-color: var(--color-background-surface);
-    color: var(--color-text-secondary);
-    cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   }
 
@@ -5352,38 +4019,11 @@
     color: var(--ribbon-blue-ink);
   }
 
-  .ds-conv-heroBtn:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
-
   .ds-conv-heroBtn[data-spinning="true"] svg {
     animation: dsConvSpin 780ms linear infinite;
   }
 
-  /* Không gian 2 cột đảo chiều: Trái là Luồng chat chính, Phải là Thẻ hồ sơ khiếu nại */
-  .ds-conv-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-
-  .ds-conv-workspace[data-has-dossier="true"] {
-    grid-template-columns: minmax(0, 1fr) clamp(256px, 31%, 304px);
-  }
-
-  .ds-conv-thread {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    min-height: 0;
-    min-width: 0;
-  }
-
   .ds-conv-body {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 18px 20px;
     background-color: color-mix(in srgb, var(--shell-well) 64%, var(--color-background-surface));
     background-image: radial-gradient(
       color-mix(in srgb, var(--color-border-emphasized) 48%, transparent) 1px,
@@ -5392,55 +4032,13 @@
     background-size: 18px 18px;
   }
 
-  .ds-conv-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    min-height: 100%;
-    padding: 28px 16px;
-  }
-
   .ds-conv-spinner {
-    width: 28px;
-    height: 28px;
-    border-radius: 999px;
-    border: 2.5px solid var(--ribbon-blue-border);
-    border-top-color: var(--deoca-blue);
     animation: dsConvSpin 760ms linear infinite;
   }
 
   .ds-conv-emptyOrb {
-    display: inline-grid;
-    place-items: center;
-    width: 54px;
-    height: 54px;
-    border-radius: 16px;
-    border: 1px solid var(--ribbon-blue-border);
     background: linear-gradient(145deg, var(--ribbon-blue-bg) 0%, var(--color-background-surface) 100%);
-    color: var(--color-text-accent);
     box-shadow: 0 10px 24px -14px var(--shell-shadow-strong);
-  }
-
-  .ds-conv-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .ds-conv-dayDivider {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 12px 0 8px;
-  }
-
-  .ds-conv-dayDivider:first-child {
-    margin-top: 0;
   }
 
   .ds-conv-dayDivider::before,
@@ -5451,153 +4049,31 @@
     background-color: color-mix(in srgb, var(--color-border) 82%, transparent);
   }
 
-  .ds-conv-dayDivider > span {
-    padding: 2px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    color: var(--color-text-secondary);
-    font-size: 11.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ds-conv-systemRow {
-    margin: 10px auto;
-    width: min(100%, 480px);
-  }
-
-  .ds-conv-msg {
-    display: flex;
-    align-items: flex-end;
-    gap: 9px;
-    margin-top: 10px;
-  }
-
-  .ds-conv-msg[data-grouped="true"] {
-    margin-top: 2px;
-  }
-
-  .ds-conv-msg[data-mine="true"] {
-    justify-content: flex-end;
-  }
-
-  .ds-conv-avatarSlot {
-    width: 32px;
-    flex-shrink: 0;
-  }
-
-  .ds-conv-avatarSlot[data-hidden="true"] {
-    visibility: hidden;
-  }
-
-  .ds-conv-content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    max-width: min(78%, 490px);
-    min-width: 0;
-  }
-
-  .ds-conv-msg[data-mine="true"] .ds-conv-content {
-    align-items: flex-end;
-  }
-
-  .ds-conv-senderRow {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 4px 4px;
-    max-width: 100%;
-  }
+  .ds-conv-msg[data-mine="true"] .ds-conv-content { align-items: flex-end; }
 
   .ds-conv-bubble {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 6px 10px;
-    max-width: 100%;
-    padding: 10px 13px;
     border-radius: 17px 17px 17px 5px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    color: var(--color-text-primary);
     box-shadow: 0 3px 12px -8px var(--shell-shadow-strong);
   }
 
-  .ds-conv-msg[data-mine="false"][data-grouped="true"] .ds-conv-bubble {
-    border-top-left-radius: 6px;
-  }
-
-  .ds-conv-msg[data-mine="false"][data-has-next="true"] .ds-conv-bubble {
-    border-bottom-left-radius: 6px;
-  }
+  .ds-conv-msg[data-mine="false"][data-grouped="true"] .ds-conv-bubble { border-top-left-radius: 6px; }
+  .ds-conv-msg[data-mine="false"][data-has-next="true"] .ds-conv-bubble { border-bottom-left-radius: 6px; }
 
   .ds-conv-msg[data-mine="true"] .ds-conv-bubble {
     border-color: transparent;
     border-radius: 17px 17px 5px 17px;
-    background: linear-gradient(
-      135deg,
-      var(--deoca-blue) 0%,
-      var(--shell-wedge-mid) 100%
-    );
+    background: linear-gradient(135deg, var(--deoca-blue) 0%, var(--shell-wedge-mid) 100%);
     color: var(--shell-on-wedge);
     box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--deoca-blue) 62%, transparent);
   }
 
-  .ds-conv-msg[data-mine="true"][data-grouped="true"] .ds-conv-bubble {
-    border-top-right-radius: 6px;
-  }
-
-  .ds-conv-msg[data-mine="true"][data-has-next="true"] .ds-conv-bubble {
-    border-bottom-right-radius: 6px;
-  }
-
-  .ds-conv-text {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: 14px;
-    line-height: 1.52;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .ds-conv-msg[data-mine="true"] .ds-conv-text {
-    color: var(--shell-on-wedge);
-  }
-
-  .ds-conv-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    margin-left: auto;
-    flex-shrink: 0;
-    font-size: 11px;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-secondary);
-  }
-
-  .ds-conv-msg[data-mine="true"] .ds-conv-meta {
-    color: color-mix(in srgb, var(--shell-on-wedge) 80%, transparent);
-  }
-
-  /* Thanh nhập phản hồi dạng pill nổi */
-  .ds-conv-footer {
-    padding: 12px 18px 11px;
-    border-top: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-  }
+  .ds-conv-msg[data-mine="true"][data-grouped="true"] .ds-conv-bubble { border-top-right-radius: 6px; }
+  .ds-conv-msg[data-mine="true"][data-has-next="true"] .ds-conv-bubble { border-bottom-right-radius: 6px; }
+  .ds-conv-msg[data-mine="true"] .ds-conv-text { color: var(--shell-on-wedge); }
+  .ds-conv-msg[data-mine="true"] .ds-conv-meta { color: color-mix(in srgb, var(--shell-on-wedge) 80%, transparent); }
 
   .ds-conv-composer {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    padding: 6px 6px 6px 12px;
     border: 1px solid color-mix(in srgb, var(--color-border-emphasized) 82%, transparent);
-    border-radius: 14px;
     background-color: color-mix(in srgb, var(--shell-well) 56%, var(--color-background-surface));
     transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
   }
@@ -5608,46 +4084,8 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--deoca-blue) 14%, transparent);
   }
 
-  .ds-conv-textarea {
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-    min-height: 38px;
-    max-height: 120px;
-    padding: 7px 2px;
-    resize: none;
-    border: 0;
-    outline: none;
-    background: transparent;
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .ds-conv-textarea::placeholder {
-    color: var(--color-text-secondary);
-  }
-
   .ds-conv-sendBtn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    gap: 6px;
-    height: 38px;
-    padding: 0 15px;
-    border: 0;
-    border-radius: 10px;
-    background: linear-gradient(
-      132deg,
-      var(--deoca-blue) 0%,
-      var(--shell-wedge-mid) 100%
-    );
-    color: var(--shell-on-wedge);
-    font-size: 13.5px;
-    font-weight: 700;
-    cursor: pointer;
+    background: linear-gradient(132deg, var(--deoca-blue) 0%, var(--shell-wedge-mid) 100%);
     box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--deoca-blue) 68%, transparent);
     transition: transform 130ms ease, filter 140ms ease, opacity 140ms ease;
   }
@@ -5659,85 +4097,21 @@
 
   .ds-conv-sendBtn:disabled {
     background: color-mix(in srgb, var(--color-border-emphasized) 55%, transparent);
-    color: var(--color-text-secondary);
-    box-shadow: none;
-    cursor: not-allowed;
-  }
-
-  .ds-conv-hint {
-    margin: 6px 0 0 2px;
-    font-size: 11.5px;
-    color: var(--color-text-secondary);
   }
 
   .ds-conv-kbd {
-    display: inline-block;
-    padding: 0 5px;
-    border-radius: 5px;
-    border: 1px solid var(--color-border);
     background-color: color-mix(in srgb, var(--shell-well) 70%, var(--color-background-surface));
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-text-primary);
   }
 
-  /* Cột phải: Thẻ hồ sơ khiếu nại */
   .ds-conv-dossier {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    border-left: 1px solid var(--color-border);
     background-color: color-mix(in srgb, var(--shell-well) 36%, var(--color-background-surface));
   }
 
-  .ds-conv-dossierHead {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 16px 12px;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .ds-conv-dossierIcon {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 1px solid var(--ribbon-orange-border);
-    background-color: var(--ribbon-orange-bg);
-    color: var(--ribbon-orange-ink);
-  }
-
-  .ds-conv-mobileDossierBtn {
-    display: none;
-  }
-
-  .ds-conv-dossierBody {
-    min-height: 0;
-    flex: 1;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 14px 16px;
-  }
-
   .ds-conv-adminNotice[data-variant="inline"] {
-    padding: 12px 14px;
-    border-radius: 14px;
-    border: 1px solid var(--ribbon-blue-border);
     background-color: color-mix(in srgb, var(--ribbon-blue-bg) 56%, var(--color-background-surface));
   }
 
   .ds-conv-dossierHeadline {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 10px 12px 10px 16px;
-    border-radius: 11px;
-    border: 1px solid var(--ribbon-blue-border);
     background-color: color-mix(in srgb, var(--ribbon-blue-bg) 45%, var(--color-background-surface));
   }
 
@@ -5758,114 +4132,14 @@
     background: transparent;
   }
 
-  .ds-conv-adminNotice[data-variant="inline"] .ds-conv-dossierHeadline::before {
-    display: none;
-  }
-
-  .ds-conv-dossierField {
-    padding: 9px 11px;
-    border-radius: 10px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-  }
-
-  .ds-conv-recipientToggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-size: 12.5px;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .ds-conv-recipientToggle:hover {
-    color: var(--color-text-primary);
-  }
-
-  .ds-conv-chevron {
-    transition: transform 160ms ease;
-  }
-
-  .ds-conv-chevron[data-open="true"] {
-    transform: rotate(180deg);
-  }
+  .ds-conv-adminNotice[data-variant="inline"] .ds-conv-dossierHeadline::before { display: none; }
 
   .ds-conv-recipientChip {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 7px;
-    border: 1px solid var(--color-border);
     background-color: color-mix(in srgb, var(--shell-well) 65%, var(--color-background-surface));
-    color: var(--color-text-primary);
-    font-size: 11.5px;
-    font-weight: 500;
-    list-style: none;
   }
 
   @media (max-width: 720px) {
-    .ds-conv-shell {
-      height: calc(100dvh - 28px);
-    }
-
-    .ds-conv-hero {
-      padding: 16px 14px 12px;
-    }
-
-    .ds-conv-dossierToggleBtn {
-      display: none;
-    }
-
-    .ds-conv-workspace[data-has-dossier="true"] {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
-    }
-
-    .ds-conv-dossier {
-      order: -1;
-      border-left: 0;
-      border-bottom: 1px solid var(--color-border);
-      max-height: min(38dvh, 250px);
-    }
-
-    .ds-conv-dossier[data-mobile-expanded="false"] .ds-conv-dossierBody {
-      display: none;
-    }
-
-    .ds-conv-mobileDossierBtn {
-      display: inline-grid;
-      place-items: center;
-      width: 36px;
-      height: 36px;
-      border: 1px solid var(--color-border);
-      border-radius: 9px;
-      background-color: var(--color-background-surface);
-      color: var(--color-text-primary);
-      cursor: pointer;
-    }
-
-    .ds-conv-body {
-      padding: 14px 12px;
-    }
-
-    .ds-conv-content {
-      max-width: 86%;
-    }
-
-    .ds-conv-footer {
-      padding: 10px 12px;
-    }
-
-    .ds-conv-hint {
-      display: none;
-    }
+    .ds-conv-dossier[data-mobile-expanded="false"] .ds-conv-dossierBody { display: none; }
   }
 
   /* Chip người nhận email nhắc duyệt (/admin/sendEmailAlert) */
@@ -5885,159 +4159,32 @@
   }
 
   /* =========================================================================
-   * CỔNG CHUYỂN ĐỔI WORKSPACE (3D Coverflow Portal + Đồng hồ/Thời tiết + Dock)
+   * 5A-2. CỔNG CHUYỂN ĐỔI WORKSPACE (Layout trong TSX bằng Tailwind v4;
+   * token màu tại deoca.source.ts; đây chỉ giữ 3D/glass/glare/bokeh/hover)
    * ========================================================================= */
   .ds-wp-root {
     --wp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --wp-fg: var(--color-text-primary);
-    --wp-fg-soft: color-mix(in srgb, var(--color-text-primary) 88%, transparent);
-    --wp-fg-meta: var(--color-text-secondary);
-    --wp-glass: rgb(255 255 255 / 0.76);
-    --wp-glass-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      0 0 0 1px rgb(255 255 255 / 0.68),
-      0 16px 36px -14px rgb(19 31 107 / 0.24);
-    --wp-btn-glass: rgb(255 255 255 / 0.8);
-    --wp-btn-ring:
-      0 0 0 1px var(--color-border),
-      0 4px 12px -6px rgb(19 31 107 / 0.14);
-    --wp-card-bg: rgb(255 255 255 / 0.96);
-    --wp-card-active: #ffffff;
-    --wp-card-shadow:
-      0 0 0 1px var(--color-border),
-      0 24px 56px -22px rgb(19 31 107 / 0.2);
-    --wp-card-active-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent),
-      0 32px 68px -20px rgb(19 31 107 / 0.28);
-    --wp-p2-fg: var(--color-text-cyan);
-    --wp-p2-bg: var(--color-background-cyan);
-    --wp-enter-bg: var(--deoca-blue);
-    --wp-enter-hover: var(--deoca-blue-80);
-    --wp-dock-btn-bg: #ffffff;
-    --wp-dock-btn-fg: var(--deoca-blue);
-    --wp-dock-btn-shadow:
-      0 0 0 1px var(--color-border),
-      0 6px 14px -6px rgb(19 31 107 / 0.18);
-    --wp-dock-active-shadow:
-      0 0 0 2px var(--deoca-blue),
-      0 10px 22px -8px rgb(19 31 107 / 0.3);
-    --wp-dock-dot: var(--deoca-blue);
-    --wp-menu-bg: var(--color-background-popover);
-    --wp-menu-shadow:
-      0 0 0 1px var(--color-border),
-      0 16px 36px -12px rgb(9 18 42 / 0.34);
-
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: linear-gradient(180deg, #fdfcfa 0%, #f8f7f5 52%, #f4f5f9 100%);
-    color: var(--wp-fg);
-    font-family: var(--font-family-body);
     -webkit-tap-highlight-color: transparent;
   }
 
-  html.dark .ds-wp-root {
-    --wp-fg: #f8fafc;
-    --wp-fg-soft: rgb(248 250 252 / 0.9);
-    --wp-fg-meta: rgb(226 232 240 / 0.78);
-    --wp-glass: rgb(10 17 34 / 0.72);
-    --wp-glass-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.15),
-      0 0 0 1px rgb(255 255 255 / 0.14),
-      0 18px 40px -14px rgb(0 0 0 / 0.62);
-    --wp-btn-glass: rgb(255 255 255 / 0.08);
-    --wp-btn-ring: 0 0 0 1px rgb(255 255 255 / 0.14);
-    --wp-card-bg: rgb(17 27 46 / 0.95);
-    --wp-card-active: #131f36;
-    --wp-card-shadow:
-      0 0 0 1px rgb(148 163 184 / 0.2),
-      0 30px 70px -20px rgb(0 0 0 / 0.7);
-    --wp-card-active-shadow:
-      0 0 0 1px rgb(125 157 255 / 0.42),
-      0 34px 76px -20px rgb(0 0 0 / 0.84);
-    --wp-enter-bg: var(--color-accent);
-    --wp-enter-hover: color-mix(in srgb, var(--color-accent) 88%, #ffffff);
-    --wp-dock-btn-bg: rgb(26 39 66 / 0.94);
-    --wp-dock-btn-fg: var(--color-text-accent);
-    --wp-dock-btn-shadow:
-      0 0 0 1px rgb(148 163 184 / 0.22),
-      0 8px 20px -8px rgb(0 0 0 / 0.65);
-    --wp-dock-active-shadow:
-      0 0 0 2px var(--color-accent),
-      0 12px 26px -8px rgb(0 0 0 / 0.78);
-    --wp-dock-dot: #ffffff;
-    --wp-menu-bg: rgb(15 23 42 / 0.96);
-    --wp-menu-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.14),
-      0 18px 40px -12px rgb(0 0 0 / 0.72);
-    background: #070c18;
-  }
-
-  .ds-wp-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .ds-wp-pearl {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(62% 46% at 50% 6%, rgb(255 255 255 / 0.96) 0%, transparent 72%),
-      radial-gradient(46% 42% at 14% 26%, rgb(255 236 224 / 0.44) 0%, transparent 68%),
-      radial-gradient(48% 44% at 86% 22%, rgb(224 240 255 / 0.46) 0%, transparent 70%),
-      radial-gradient(42% 38% at 72% 52%, rgb(246 230 252 / 0.32) 0%, transparent 68%),
-      linear-gradient(
-        126deg,
-        rgb(255 255 255 / 0.86) 0%,
-        rgb(252 248 244 / 0.22) 32%,
-        rgb(255 255 255 / 0.74) 52%,
-        rgb(240 246 255 / 0.26) 74%,
-        rgb(255 255 255 / 0.8) 100%
-      );
-  }
-
-  html.dark .ds-wp-pearl {
-    background:
-      radial-gradient(62% 46% at 50% 6%, rgb(226 236 255 / 0.08) 0%, transparent 70%),
-      linear-gradient(
-        126deg,
-        rgb(255 255 255 / 0.04) 0%,
-        transparent 36%,
-        rgb(226 238 255 / 0.035) 54%,
-        transparent 78%
-      );
-  }
-
   .ds-wp-horizon {
-    position: absolute;
-    inset: auto 0 0;
-    height: clamp(240px, 44vh, 430px);
     -webkit-mask-image: linear-gradient(
       to top,
-      #000 0%,
-      rgb(0 0 0 / 0.88) 38%,
-      rgb(0 0 0 / 0.34) 70%,
+      var(--mask-solid) 0%,
+      var(--mask-alpha-88) 38%,
+      var(--mask-alpha-34) 70%,
       transparent 100%
     );
     mask-image: linear-gradient(
       to top,
-      #000 0%,
-      rgb(0 0 0 / 0.88) 38%,
-      rgb(0 0 0 / 0.34) 70%,
+      var(--mask-solid) 0%,
+      var(--mask-alpha-88) 38%,
+      var(--mask-alpha-34) 70%,
       transparent 100%
     );
   }
 
   .ds-wp-horizonImg {
-    object-fit: cover;
-    object-position: center 62%;
     opacity: 0.48;
     filter: saturate(1.06) brightness(1.03);
   }
@@ -6048,74 +4195,23 @@
   }
 
   .ds-wp-aura {
-    position: absolute;
-    inset: -12%;
-    opacity: 0;
-    will-change: opacity;
     transition: opacity 560ms var(--wp-ease-out);
   }
 
-  .ds-wp-aura[data-active="true"] {
-    opacity: 1;
-  }
-
-  .ds-wp-aura[data-kind="kpi"] {
-    background:
-      radial-gradient(58% 54% at 24% 20%, rgb(41 82 224 / 0.24) 0%, transparent 70%),
-      radial-gradient(50% 48% at 78% 26%, rgb(56 189 248 / 0.18) 0%, transparent 72%),
-      radial-gradient(46% 42% at 54% 84%, rgb(225 65 82 / 0.15) 0%, transparent 72%);
-  }
-
-  .ds-wp-aura[data-kind="p2"] {
-    background:
-      radial-gradient(58% 54% at 52% 18%, rgb(14 165 233 / 0.25) 0%, transparent 70%),
-      radial-gradient(52% 50% at 80% 74%, rgb(20 184 166 / 0.21) 0%, transparent 72%),
-      radial-gradient(46% 44% at 20% 66%, rgb(59 130 246 / 0.16) 0%, transparent 72%);
-  }
-
-  .ds-wp-aura[data-kind="upcoming"] {
-    background:
-      radial-gradient(56% 52% at 30% 24%, rgb(139 92 246 / 0.2) 0%, transparent 70%),
-      radial-gradient(50% 48% at 74% 72%, rgb(100 116 139 / 0.18) 0%, transparent 72%);
-  }
-
-  html.dark .ds-wp-aura[data-kind="kpi"] {
-    background:
-      radial-gradient(58% 54% at 26% 20%, rgb(52 104 246 / 0.36) 0%, transparent 70%),
-      radial-gradient(50% 48% at 78% 28%, rgb(56 189 248 / 0.2) 0%, transparent 72%),
-      radial-gradient(46% 42% at 52% 86%, rgb(225 56 76 / 0.19) 0%, transparent 72%);
-  }
-
-  html.dark .ds-wp-aura[data-kind="p2"] {
-    background:
-      radial-gradient(58% 54% at 50% 18%, rgb(14 165 233 / 0.35) 0%, transparent 70%),
-      radial-gradient(50% 48% at 80% 76%, rgb(20 184 166 / 0.26) 0%, transparent 72%),
-      radial-gradient(46% 44% at 18% 68%, rgb(99 102 241 / 0.2) 0%, transparent 72%);
-  }
-
-  html.dark .ds-wp-aura[data-kind="upcoming"] {
-    background:
-      radial-gradient(56% 52% at 32% 24%, rgb(139 92 246 / 0.28) 0%, transparent 70%),
-      radial-gradient(50% 48% at 74% 74%, rgb(148 163 184 / 0.18) 0%, transparent 72%);
-  }
-
-  .ds-wp-bokeh {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
+  .ds-wp-aura[data-kind="kpi"] { background: var(--wp-aura-kpi); }
+  .ds-wp-aura[data-kind="p2"] { background: var(--wp-aura-p2); }
+  .ds-wp-aura[data-kind="upcoming"] { background: var(--wp-aura-upcoming); }
 
   .ds-wp-bokeh span {
     position: absolute;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.72);
+    background: var(--wp-bokeh-bg);
     filter: blur(1.5px);
     opacity: 0.34;
     animation: dsWpBokehDrift 16s ease-in-out infinite alternate;
   }
 
   html.dark .ds-wp-bokeh span {
-    background: rgb(224 236 255 / 0.65);
     opacity: 0.24;
   }
 
@@ -6126,108 +4222,16 @@
   .ds-wp-bokeh span:nth-child(5) { top: 44%; left: 26%; width: 5px; height: 5px; animation-duration: 14s; animation-delay: -9s; }
   .ds-wp-bokeh span:nth-child(6) { top: 76%; right: 27%; width: 6px; height: 6px; animation-duration: 18s; animation-delay: -6s; }
 
-  .ds-wp-topBar {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: calc(18px + env(safe-area-inset-top, 0px)) clamp(16px, 4vw, 40px) 12px;
-  }
-
-  .ds-wp-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-  }
-
   .ds-wp-brandLogo {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: #ffffff;
-    box-shadow:
-      0 0 0 1px var(--color-border),
-      0 8px 20px -8px rgb(19 31 107 / 0.18);
-  }
-
-  html.dark .ds-wp-brandLogo {
-    box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5);
-  }
-
-  .ds-wp-brandLogo img {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
-  }
-
-  .ds-wp-brandCopy {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-  }
-
-  .ds-wp-brandCopy strong {
-    font-size: 14px;
-    font-weight: 750;
-    letter-spacing: 0.08em;
-    color: var(--deoca-blue);
-  }
-
-  html.dark .ds-wp-brandCopy strong {
-    color: #ffffff;
-  }
-
-  .ds-wp-brandCopy span {
-    font-size: 12.5px;
-    color: var(--wp-fg-meta);
-  }
-
-  .ds-wp-topActions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    box-shadow: var(--wp-brand-logo-shadow);
   }
 
   .ds-wp-backBtn,
   .ds-wp-themeBtn {
-    height: 40px;
-    border: 0;
-    border-radius: 11px;
-    background: var(--wp-btn-glass);
     backdrop-filter: blur(14px);
-    color: var(--wp-fg);
     box-shadow: var(--wp-btn-ring);
-    cursor: pointer;
     touch-action: manipulation;
-    user-select: none;
-    transition:
-      background-color 150ms ease,
-      color 150ms ease,
-      box-shadow 150ms ease,
-      transform 120ms ease;
-  }
-
-  .ds-wp-backBtn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 0 14px;
-    font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-  }
-
-  .ds-wp-themeBtn {
-    display: grid;
-    place-items: center;
-    width: 40px;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
   }
 
   .ds-wp-backBtn:active,
@@ -6236,83 +4240,20 @@
   }
 
   .ds-wp-backBtn:focus-visible,
-  .ds-wp-themeBtn:focus-visible {
+  .ds-wp-themeBtn:focus-visible,
+  .ds-wp-enterBtn:focus-visible,
+  .ds-wp-cityBtn:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
-  .ds-wp-main {
-    position: relative;
-    z-index: 3;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 16px;
-  }
-
-  .ds-wp-intro {
-    text-align: center;
-    max-width: 540px;
-    margin-bottom: 24px;
-  }
-
-  .ds-wp-intro h1 {
-    margin: 0;
-    font-size: clamp(26px, 3.2vw, 38px);
-    font-weight: 780;
-    line-height: 1.2;
-    letter-spacing: -0.03em;
-    color: var(--wp-fg);
-    text-wrap: balance;
-  }
-
-  .ds-wp-intro p {
-    margin: 10px 0 0;
-    font-size: 14.5px;
-    line-height: 1.55;
-    color: var(--wp-fg-meta);
-  }
-
   .ds-wp-stage {
-    position: relative;
-    width: min(100%, 1040px);
-    height: 360px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     perspective: 1200px;
-    touch-action: pan-y;
-    user-select: none;
-    cursor: grab;
-  }
-
-  .ds-wp-stage[data-dragging="true"] {
-    cursor: grabbing;
   }
 
   .ds-wp-card {
-    position: absolute;
-    width: min(332px, calc(100vw - 56px));
-    min-height: 312px;
-    padding: 24px;
-    border-radius: 22px;
-    overflow: hidden;
-    background: var(--wp-card-bg);
-    color: var(--wp-fg);
     box-shadow: var(--wp-card-shadow);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 20px;
-    transform-origin: center center;
-    backface-visibility: hidden;
-    will-change: transform, opacity;
-    transition:
-      background-color 240ms ease,
-      box-shadow 260ms ease;
+    transition: background-color 240ms ease, box-shadow 260ms ease;
   }
 
   .ds-wp-card::before {
@@ -6324,21 +4265,12 @@
     z-index: 0;
     background: radial-gradient(
       260px circle at var(--glare-x, 50%) var(--glare-y, 20%),
-      rgb(186 220 255 / 0.34) 0%,
-      rgb(243 224 255 / 0.18) 38%,
+      var(--wp-card-glare-a) 0%,
+      var(--wp-card-glare-b) 38%,
       transparent 74%
     );
     opacity: var(--glare-opacity, 0);
     transition: opacity 220ms ease;
-  }
-
-  html.dark .ds-wp-card::before {
-    background: radial-gradient(
-      260px circle at var(--glare-x, 50%) var(--glare-y, 20%),
-      rgb(191 219 254 / 0.16) 0%,
-      rgb(147 197 253 / 0.06) 40%,
-      transparent 74%
-    );
   }
 
   .ds-wp-card > * {
@@ -6360,100 +4292,14 @@
     outline-offset: 4px;
   }
 
-  .ds-wp-cardTop {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .ds-wp-emblem {
-    display: grid;
-    place-items: center;
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
-    background: var(--color-background-blue);
-    color: var(--color-text-accent);
-  }
-
-  .ds-wp-emblem[data-kind="p2"] {
-    background: var(--wp-p2-bg);
-    color: var(--wp-p2-fg);
-  }
-
   .ds-wp-emblem[data-kind^="upcoming"] {
     background: var(--color-background-muted);
     color: var(--wp-fg-meta);
   }
 
-  .ds-wp-emblem svg {
-    width: 34px;
-    height: 34px;
-  }
-
-  .ds-wp-status {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: var(--color-background-blue);
-    color: var(--color-text-accent);
-    font-size: 12px;
-    font-weight: 650;
-  }
-
-  .ds-wp-status[data-available="false"] {
-    background: var(--color-background-muted);
-    color: var(--wp-fg-meta);
-  }
-
-  .ds-wp-cardBody {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .ds-wp-cardBody h2 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 750;
-    line-height: 1.25;
-    letter-spacing: -0.025em;
-  }
-
-  .ds-wp-cardBody p {
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.58;
-    color: var(--wp-fg-meta);
-  }
-
-  .ds-wp-cardFoot {
-    padding-top: 4px;
-  }
-
   .ds-wp-enterBtn {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: var(--wp-enter-bg);
-    color: var(--color-on-accent);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: 650;
-    cursor: pointer;
     touch-action: manipulation;
-    user-select: none;
-    transition:
-      background-color 150ms ease,
-      transform 120ms ease;
+    transition: background-color 150ms ease, transform 120ms ease;
   }
 
   .ds-wp-enterBtn svg {
@@ -6464,219 +4310,28 @@
     transform: scale(0.97);
   }
 
-  .ds-wp-enterBtn:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
-  .ds-wp-enterBtn:disabled {
-    background: var(--color-background-muted);
-    color: var(--wp-fg-meta);
-    cursor: not-allowed;
-  }
-
-  .ds-wp-bottomBar {
-    position: relative;
-    z-index: 4;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: end;
-    gap: 20px;
-    padding: 8px clamp(16px, 4vw, 40px) calc(22px + env(safe-area-inset-bottom, 0px));
-    pointer-events: none;
-  }
-
-  .ds-wp-bottomLeft {
-    display: flex;
-    justify-content: flex-start;
-    min-width: 0;
-    pointer-events: none;
-  }
-
-  .ds-wp-bottomRight {
-    min-width: 0;
-    pointer-events: none;
-  }
-
-  .ds-wp-ambientSlot {
-    min-width: 1px;
-  }
-
   .ds-wp-ambientCard,
   .ds-wp-dock {
-    background: var(--wp-glass);
     backdrop-filter: blur(22px) saturate(170%);
     box-shadow: var(--wp-glass-shadow);
-    pointer-events: auto;
-  }
-
-  .ds-wp-ambientCard {
-    position: relative;
-    display: inline-flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 12px 20px 13px;
-    border-radius: 18px;
-  }
-
-  .ds-wp-ambientPrimary {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-  }
-
-  .ds-wp-ambientTime,
-  .ds-wp-ambientTemp {
-    font-size: 28px;
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -0.025em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ds-wp-ambientDot {
-    color: var(--wp-fg-meta);
-    font-size: 16px;
-    line-height: 1;
-    opacity: 0.72;
-    user-select: none;
-  }
-
-  .ds-wp-weatherIcon {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    color: var(--color-text-accent);
-  }
-
-  .ds-wp-weatherIcon svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .ds-wp-ambientCond {
-    align-self: flex-end;
-    padding-bottom: 2px;
-    font-size: 13.5px;
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--wp-fg-soft);
-    white-space: nowrap;
-  }
-
-  .ds-wp-ambientMeta {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-    line-height: 1.3;
-    color: var(--wp-fg-meta);
-  }
-
-  .ds-wp-ambientDate {
-    text-transform: capitalize;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .ds-wp-cityWrap {
-    position: relative;
   }
 
   .ds-wp-cityBtn {
-    padding: 2px 5px;
-    margin: -2px -5px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-      background-color 140ms ease,
-      color 140ms ease;
-  }
-
-  .ds-wp-cityBtn:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    transition: background-color 140ms ease, color 140ms ease;
   }
 
   .ds-wp-cityMenu {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: 0;
-    min-width: 176px;
-    margin: 0;
-    padding: 5px;
-    list-style: none;
-    border-radius: 12px;
-    background: var(--wp-menu-bg);
-    color: var(--wp-fg);
     box-shadow: var(--wp-menu-shadow);
-    z-index: 20;
   }
 
   .ds-wp-cityOption {
-    width: 100%;
-    padding: 7px 10px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
     transition: background-color 120ms ease;
   }
 
-  .ds-wp-cityOption[data-active="true"] {
-    background: var(--color-background-blue);
-    color: var(--color-text-accent);
-    font-weight: 650;
-  }
-
-  .ds-wp-dock {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px 7px;
-    border-radius: 20px;
-  }
-
-  .ds-wp-dockItem {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-  }
-
   .ds-wp-dockTooltip {
-    position: absolute;
-    bottom: calc(100% + 14px);
-    left: 50%;
-    padding: 6px 11px;
-    border-radius: 9px;
-    background: rgb(15 23 42 / 0.94);
-    color: #ffffff;
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.25;
-    white-space: nowrap;
-    pointer-events: none;
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.14),
-      0 10px 24px -6px rgb(6 14 36 / 0.4);
-    opacity: 0;
+    box-shadow: var(--wp-dock-tooltip-shadow);
     transform: translateX(-50%) translateY(6px) scale(0.96);
-    transition:
-      opacity 160ms var(--wp-ease-out),
-      transform 180ms var(--wp-ease-out);
+    transition: opacity 160ms var(--wp-ease-out), transform 180ms var(--wp-ease-out);
   }
 
   .ds-wp-dockTooltip::after {
@@ -6686,35 +4341,16 @@
     left: 50%;
     width: 8px;
     height: 8px;
-    background: rgb(15 23 42 / 0.94);
-    border-right: 1px solid rgb(255 255 255 / 0.14);
-    border-bottom: 1px solid rgb(255 255 255 / 0.14);
+    background: var(--wp-dock-tooltip-bg);
+    border-right: 1px solid var(--wp-dock-tooltip-edge);
+    border-bottom: 1px solid var(--wp-dock-tooltip-edge);
     transform: translate(-50%, -50%) rotate(45deg);
   }
 
   .ds-wp-dockBtn {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border: 0;
-    border-radius: 13px;
-    background: var(--wp-dock-btn-bg);
-    color: var(--wp-dock-btn-fg);
     box-shadow: var(--wp-dock-btn-shadow);
-    cursor: pointer;
     touch-action: manipulation;
-    user-select: none;
-    transition:
-      transform 200ms var(--wp-ease-out),
-      background-color 160ms ease,
-      box-shadow 180ms ease,
-      opacity 160ms ease;
-  }
-
-  .ds-wp-dockBtn[data-kind="p2"] {
-    color: var(--wp-p2-fg);
+    transition: transform 200ms var(--wp-ease-out), background-color 160ms ease, box-shadow 180ms ease, opacity 160ms ease;
   }
 
   .ds-wp-dockBtn[data-kind^="upcoming"] {
@@ -6724,12 +4360,6 @@
 
   .ds-wp-dockBtn[data-active="true"] {
     box-shadow: var(--wp-dock-active-shadow);
-    opacity: 1;
-  }
-
-  .ds-wp-dockBtn svg {
-    width: 26px;
-    height: 26px;
   }
 
   .ds-wp-dockBtn:active {
@@ -6747,37 +4377,15 @@
   }
 
   .ds-wp-dockDot {
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--wp-dock-dot);
-    opacity: 0;
-    transform: scale(0.5);
-    transition:
-      opacity 180ms var(--wp-ease-out),
-      transform 180ms var(--wp-ease-out);
-  }
-
-  .ds-wp-dockDot[data-active="true"] {
-    opacity: 0.95;
-    transform: scale(1);
+    transition: opacity 180ms var(--wp-ease-out), transform 180ms var(--wp-ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .ds-wp-backBtn:hover,
     .ds-wp-themeBtn:hover {
-      background: #ffffff;
-      color: var(--color-text-accent);
-      box-shadow:
-        0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent),
-        0 6px 14px -6px rgb(19 31 107 / 0.16);
-    }
-
-    html.dark .ds-wp-backBtn:hover,
-    html.dark .ds-wp-themeBtn:hover {
-      background: rgb(255 255 255 / 0.16);
-      color: #ffffff;
-      box-shadow: 0 0 0 1px rgb(255 255 255 / 0.24);
+      background: var(--wp-btn-hover-bg);
+      color: var(--wp-btn-hover-fg);
+      box-shadow: var(--wp-btn-hover-shadow);
     }
 
     .ds-wp-dockItem:hover .ds-wp-dockBtn {
@@ -6799,13 +4407,8 @@
     }
 
     .ds-wp-cityBtn:hover {
-      background: var(--color-background-blue);
-      color: var(--color-text-accent);
-    }
-
-    html.dark .ds-wp-cityBtn:hover {
-      background: rgb(255 255 255 / 0.1);
-      color: #ffffff;
+      background: var(--wp-city-hover-bg);
+      color: var(--wp-city-hover-fg);
     }
 
     .ds-wp-cityOption:hover {
@@ -6813,90 +4416,10 @@
     }
   }
 
-  @media (max-height: 760px) {
-    .ds-wp-topBar {
-      padding-top: calc(12px + env(safe-area-inset-top, 0px));
-      padding-bottom: 6px;
-    }
-
-    .ds-wp-intro {
-      margin-bottom: 12px;
-    }
-
-    .ds-wp-intro p {
-      margin-top: 6px;
-    }
-
-    .ds-wp-stage {
-      height: 312px;
-    }
-
-    .ds-wp-card {
-      min-height: 280px;
-      padding: 20px;
-      gap: 14px;
-    }
-
-    .ds-wp-bottomBar {
-      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    }
-  }
-
-  @media (max-width: 1040px) {
-    .ds-wp-bottomBar {
-      grid-template-columns: 1fr;
-      justify-items: center;
-    }
-
-    .ds-wp-bottomLeft,
-    .ds-wp-bottomRight {
-      display: none;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .ds-wp-brandCopy span,
-    .ds-wp-backBtn span {
-      display: none;
-    }
-
-    .ds-wp-backBtn {
-      width: 40px;
-      padding: 0;
-      justify-content: center;
-    }
-
-    .ds-wp-intro {
-      margin-bottom: 16px;
-    }
-
-    .ds-wp-stage {
-      height: 340px;
-    }
-
-    .ds-wp-card {
-      padding: 20px;
-      min-height: 292px;
-    }
-
-    .ds-wp-dockBtn {
-      width: 46px;
-      height: 46px;
-    }
-  }
-
   /* =========================================================================
-   * 5B. BỐ CỤC HỒ SƠ CÁ NHÂN & DANH SÁCH ĐÁNH GIÁ (/my-evaluation)
+   * 5B. HỒ SƠ CÁ NHÂN & DANH SÁCH ĐÁNH GIÁ (Layout trong TSX bằng Tailwind v4;
+   *     giữ radial cover, rings, gradient hover card & linh vật SVG Yeti)
    * ========================================================================= */
-  .ds-cv-card,
-  .ds-eval-list-shell,
-  .ds-eval-toolbar {
-    border-radius: 18px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--shell-shadow-soft) 65%, transparent);
-  }
-
   .ds-cv-card {
     background:
       radial-gradient(
@@ -6950,105 +4473,6 @@
     pointer-events: none;
   }
 
-  .ds-cv-cover-pill {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 9px;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--shell-on-wedge) 24%, transparent);
-    background-color: color-mix(in srgb, var(--shell-on-wedge) 12%, transparent);
-    color: var(--shell-on-wedge);
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-
-  .ds-cv-cover-pill::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background-color: var(--deoca-orange);
-  }
-
-  .ds-cv-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 8px 6px;
-    border-radius: 12px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: color-mix(in srgb, var(--ribbon-blue-bg) 52%, var(--color-background-surface));
-    text-align: center;
-  }
-
-  .ds-cv-stat[data-compact="true"] {
-    padding: 7px 6px;
-  }
-
-  .ds-cv-stat-value {
-    font-size: 18px;
-    font-weight: 800;
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-    color: var(--ribbon-blue-ink);
-  }
-
-  .ds-cv-stat[data-compact="true"] .ds-cv-stat-value {
-    font-size: 16px;
-  }
-
-  .ds-cv-stat[data-tone="orange"] {
-    border-color: var(--ribbon-orange-border);
-    background-color: color-mix(in srgb, var(--ribbon-orange-bg) 56%, var(--color-background-surface));
-  }
-
-  .ds-cv-stat[data-tone="orange"] .ds-cv-stat-value {
-    color: var(--ribbon-orange-ink);
-  }
-
-  .ds-cv-stat[data-tone="green"] {
-    border-color: var(--ribbon-green-border);
-    background-color: color-mix(in srgb, var(--ribbon-green-bg) 56%, var(--color-background-surface));
-  }
-
-  .ds-cv-stat[data-tone="green"] .ds-cv-stat-value {
-    color: var(--ribbon-green-ink);
-  }
-
-  .ds-cv-fact-icon {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-  }
-
-  .ds-cv-fact-icon[data-tone="cyan"] {
-    border-color: var(--ribbon-cyan-border);
-    background-color: var(--ribbon-cyan-bg);
-    color: var(--ribbon-cyan-ink);
-  }
-
-  .ds-cv-fact-icon[data-tone="orange"] {
-    border-color: var(--ribbon-orange-border);
-    background-color: var(--ribbon-orange-bg);
-    color: var(--ribbon-orange-ink);
-  }
-
   .ds-cv-latest-card {
     border-radius: 13px;
     border: 1px solid var(--ribbon-blue-border);
@@ -7069,72 +4493,9 @@
     transform: translateY(-1px);
   }
 
-  .ds-eval-list-head {
-    border-bottom: 1px solid var(--color-border);
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--shell-well) 65%, var(--color-background-surface)) 0%,
-      var(--color-background-surface) 100%
-    );
-  }
-
-  .ds-eval-list-row {
-    transition: background-color 150ms ease;
-  }
-
-  .ds-eval-list-row:hover {
-    background-color: color-mix(in srgb, var(--shell-hover-wash) 52%, var(--color-background-surface));
-  }
-
-  .ds-eval-row-icon {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    border: 1px solid var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-  }
-
-  .ds-eval-row-icon[data-tone="orange"] {
-    border-color: var(--ribbon-orange-border);
-    background-color: var(--ribbon-orange-bg);
-    color: var(--ribbon-orange-ink);
-  }
-
-  .ds-eval-row-icon[data-tone="green"] {
-    border-color: var(--ribbon-green-border);
-    background-color: var(--ribbon-green-bg);
-    color: var(--ribbon-green-ink);
-  }
-
-  .ds-eval-row-icon[data-tone="red"] {
-    border-color: var(--ribbon-red-border);
-    background-color: var(--ribbon-red-bg);
-    color: var(--ribbon-red-ink);
-  }
-
-  .ds-eval-period-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    min-width: 0;
-    padding: 3px 10px;
-    border-radius: 7px;
-    border: 1px solid var(--ribbon-purple-border);
-    background-color: var(--ribbon-purple-bg);
-    color: var(--ribbon-purple-ink);
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.45;
-  }
-
-  /* Linh vật Yeti CV tương tác theo con trỏ chuột (/my-evaluation) */
+  /* Linh vật Yeti CV tương tác theo con trỏ chuột (/my/evaluation) */
   .ds-yeti-frame {
-    background-color: #a9ddf3;
+    background-color: var(--yeti-frame-bg);
     box-shadow:
       0 14px 26px -14px var(--shell-shadow-strong),
       0 4px 10px -4px var(--shell-shadow-soft);
@@ -7151,77 +4512,65 @@
   }
 
   .ds-yeti-bg {
-    fill: #3ad1ff;
-  }
-
-  html.dark .ds-yeti-bg {
-    fill: #1f8fb8;
+    fill: var(--yeti-bg);
   }
 
   .ds-yeti-fur {
-    fill: #ffffff;
+    fill: var(--yeti-fur);
   }
 
   .ds-yeti-skin {
-    fill: #ddf1fa;
-  }
-
-  html.dark .ds-yeti-skin {
-    fill: #cde8f5;
+    fill: var(--yeti-skin);
   }
 
   .ds-yeti-ink {
-    stroke: #2c4a6b;
+    stroke: var(--yeti-ink);
   }
 
   .ds-yeti-ring {
-    stroke: #2c4a6b;
-  }
-
-  html.dark .ds-yeti-ring {
-    stroke: #63b5d9;
+    stroke: var(--yeti-ring);
   }
 
   .ds-yeti-dot {
-    fill: #25405f;
+    fill: var(--yeti-feature);
   }
 
   .ds-yeti-shine {
-    fill: #ffffff;
+    fill: var(--yeti-fur);
   }
 
   .ds-yeti-brow {
     fill: none;
-    stroke: #25405f;
+    stroke: var(--yeti-feature);
     stroke-width: 3.4;
     stroke-linecap: round;
   }
 
   .ds-yeti-eye-arc {
     fill: none;
-    stroke: #25405f;
+    stroke: var(--yeti-feature);
     stroke-width: 4;
     stroke-linecap: round;
   }
 
   .ds-yeti-smile {
     fill: none;
-    stroke: #25405f;
+    stroke: var(--yeti-feature);
     stroke-width: 4.4;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .ds-yeti-mouth-fill {
-    fill: #25405f;
+    fill: var(--yeti-feature);
   }
 
   .ds-yeti-tongue {
-    fill: #ff8ca8;
+    fill: var(--yeti-blush);
   }
 
   .ds-yeti-blush {
-    fill: #ff8ca8;
+    fill: var(--yeti-blush);
     opacity: 0;
     transition: opacity 180ms ease, transform 180ms ease;
     transform-box: fill-box;
@@ -7239,19 +4588,19 @@
   }
 
   .ds-yeti-accent-orange {
-    fill: #ff6b35;
+    fill: var(--yeti-accent-orange);
   }
 
   .ds-yeti-accent-gold {
-    fill: #fbbf24;
+    fill: var(--yeti-accent-gold);
   }
 
   .ds-yeti-accent-navy {
-    fill: #1b365d;
+    fill: var(--yeti-accent-navy);
   }
 
   .ds-yeti-accent-navy-stroke {
-    stroke: #1b365d;
+    stroke: var(--yeti-accent-navy);
   }
 
   .ds-yeti-motion {
@@ -7319,13 +4668,9 @@
   }
 
   /* =========================================================================
-   * 5C. EXECUTIVE SCOREBOARD CHI TIẾT TỔNG HỢP (/summary/summary-list-detail)
+   * 5C. EXECUTIVE SCOREBOARD CHI TIẾT TỔNG HỢP (Layout trong TSX bằng Tailwind)
    * ========================================================================= */
   .ds-summary-board {
-    position: relative;
-    overflow: hidden;
-    border-radius: 18px;
-    border: 1px solid var(--color-border);
     box-shadow:
       0 14px 36px -26px var(--shell-shadow-strong),
       0 2px 8px -4px var(--shell-shadow-soft);
@@ -7338,22 +4683,7 @@
       var(--color-background-surface);
   }
 
-  .ds-band-bar {
-    display: flex;
-    height: 12px;
-    width: 100%;
-    gap: 3px;
-    overflow: hidden;
-    border-radius: 999px;
-    background-color: var(--color-background-muted);
-    padding: 2px;
-  }
-
   .ds-band-seg {
-    height: 100%;
-    min-width: 10px;
-    border-radius: 999px;
-    cursor: pointer;
     transition: opacity 150ms ease, transform 150ms ease;
   }
 
@@ -7362,98 +4692,39 @@
     transform: scaleY(1.12);
   }
 
-  .ds-band-seg[data-dimmed="true"] {
-    opacity: 0.28;
-  }
-
-  .ds-band-seg[data-tier="A"] {
-    background-color: var(--ribbon-green-dot, #16a34a);
-  }
-
-  .ds-band-seg[data-tier="B"] {
-    background-color: var(--deoca-blue);
-  }
-
-  .ds-band-seg[data-tier="C"] {
-    background-color: var(--deoca-orange);
-  }
-
-  .ds-band-seg[data-tier="D"] {
-    background-color: var(--deoca-red);
-  }
-
-  .ds-band-seg[data-tier="unknown"] {
-    background-color: var(--color-border-emphasized);
-  }
-
-  .ds-band-legend-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    color: var(--color-text-primary);
-    font-size: 12px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
-  }
-
-  .ds-band-legend-btn:hover {
-    border-color: var(--color-border-emphasized);
-    background-color: var(--color-background-muted);
-  }
-
-  .ds-band-legend-btn[data-active="true"] {
-    border-color: var(--ribbon-blue-border);
-    background-color: var(--ribbon-blue-bg);
-    color: var(--ribbon-blue-ink);
-  }
-
-  .ds-band-legend-btn[data-dimmed="true"] {
-    opacity: 0.52;
-  }
-
-  .ds-band-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    flex-shrink: 0;
-  }
-
+  .ds-band-seg[data-tier="A"],
   .ds-band-dot[data-tier="A"] {
-    background-color: var(--ribbon-green-dot, #16a34a);
+    background-color: var(--ribbon-green-dot);
   }
 
+  .ds-band-seg[data-tier="B"],
   .ds-band-dot[data-tier="B"] {
     background-color: var(--deoca-blue);
   }
 
+  .ds-band-seg[data-tier="C"],
   .ds-band-dot[data-tier="C"] {
     background-color: var(--deoca-orange);
   }
 
+  .ds-band-seg[data-tier="D"],
   .ds-band-dot[data-tier="D"] {
     background-color: var(--deoca-red);
   }
 
+  .ds-band-seg[data-tier="unknown"],
   .ds-band-dot[data-tier="unknown"] {
     background-color: var(--color-border-emphasized);
   }
 
-  /* =========================================================================
-   * 5D. BACKGROUND JOB EXECUTIVE DASHBOARD (/admin/background-jobs)
-   * ========================================================================= */
-  .ds-jobs-card {
-    position: relative;
-    border-radius: 16px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    box-shadow: 0 8px 24px -20px var(--shell-shadow-strong), 0 1px 4px -2px var(--shell-shadow-soft);
+  .ds-band-legend-btn {
+    transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
   }
 
+  /* =========================================================================
+   * 5D. BACKGROUND JOB EXECUTIVE DASHBOARD (Layout trong TSX bằng Tailwind v4;
+   *     giữ SVG donut, tone map, trạng thái chọn/alert & gradient healthy card)
+   * ========================================================================= */
   .ds-jobs-donut-track {
     fill: none;
     stroke: color-mix(in srgb, var(--color-border-emphasized) 38%, transparent);
@@ -7474,65 +4745,31 @@
     filter: brightness(1.1);
   }
 
-  .ds-jobs-donut-seg[data-tone="green"] {
-    stroke: var(--ribbon-green-dot, #16a34a);
-  }
-
-  .ds-jobs-donut-seg[data-tone="blue"] {
-    stroke: var(--ribbon-blue-dot, var(--deoca-blue));
-  }
-
-  .ds-jobs-donut-seg[data-tone="orange"] {
-    stroke: var(--ribbon-orange-dot, var(--deoca-orange));
-  }
-
-  .ds-jobs-donut-seg[data-tone="purple"] {
-    stroke: var(--ribbon-purple-dot, #7c3aed);
-  }
-
-  .ds-jobs-donut-seg[data-tone="red"] {
-    stroke: var(--ribbon-red-dot, var(--deoca-red));
-  }
-
-  .ds-jobs-donut-seg[data-tone="neutral"] {
-    stroke: var(--color-border-emphasized);
-  }
+  .ds-jobs-donut-seg[data-tone="green"] { stroke: var(--ribbon-green-dot); }
+  .ds-jobs-donut-seg[data-tone="blue"] { stroke: var(--ribbon-blue-dot, var(--deoca-blue)); }
+  .ds-jobs-donut-seg[data-tone="orange"] { stroke: var(--ribbon-orange-dot, var(--deoca-orange)); }
+  .ds-jobs-donut-seg[data-tone="purple"] { stroke: var(--ribbon-purple-dot); }
+  .ds-jobs-donut-seg[data-tone="red"] { stroke: var(--ribbon-red-dot, var(--deoca-red)); }
+  .ds-jobs-donut-seg[data-tone="neutral"] { stroke: var(--color-border-emphasized); }
 
   .ds-ops-dot[data-tone="green"],
   .ds-ops-rail[data-tone="green"],
-  .ds-jobs-bar-fill[data-tone="green"] {
-    background-color: var(--ribbon-green-dot, #16a34a);
-  }
-
+  .ds-jobs-bar-fill[data-tone="green"] { background-color: var(--ribbon-green-dot); }
   .ds-ops-dot[data-tone="blue"],
   .ds-ops-rail[data-tone="blue"],
-  .ds-jobs-bar-fill[data-tone="blue"] {
-    background-color: var(--ribbon-blue-dot, var(--deoca-blue));
-  }
-
+  .ds-jobs-bar-fill[data-tone="blue"] { background-color: var(--ribbon-blue-dot, var(--deoca-blue)); }
   .ds-ops-dot[data-tone="orange"],
   .ds-ops-rail[data-tone="orange"],
-  .ds-jobs-bar-fill[data-tone="orange"] {
-    background-color: var(--ribbon-orange-dot, var(--deoca-orange));
-  }
-
+  .ds-jobs-bar-fill[data-tone="orange"] { background-color: var(--ribbon-orange-dot, var(--deoca-orange)); }
   .ds-ops-dot[data-tone="purple"],
   .ds-ops-rail[data-tone="purple"],
-  .ds-jobs-bar-fill[data-tone="purple"] {
-    background-color: var(--ribbon-purple-dot, #7c3aed);
-  }
-
+  .ds-jobs-bar-fill[data-tone="purple"] { background-color: var(--ribbon-purple-dot); }
   .ds-ops-dot[data-tone="red"],
   .ds-ops-rail[data-tone="red"],
-  .ds-jobs-bar-fill[data-tone="red"] {
-    background-color: var(--ribbon-red-dot, var(--deoca-red));
-  }
-
+  .ds-jobs-bar-fill[data-tone="red"] { background-color: var(--ribbon-red-dot, var(--deoca-red)); }
   .ds-ops-dot[data-tone="neutral"],
   .ds-ops-rail[data-tone="neutral"],
-  .ds-jobs-bar-fill[data-tone="neutral"] {
-    background-color: var(--color-border-emphasized);
-  }
+  .ds-jobs-bar-fill[data-tone="neutral"] { background-color: var(--color-border-emphasized); }
 
   .ds-ops-dot[data-pulsing="true"] {
     --rb-dot: var(--ribbon-blue-dot, var(--deoca-blue));
@@ -7540,17 +4777,8 @@
   }
 
   .ds-jobs-bar-row {
-    display: grid;
-    grid-template-columns: minmax(96px, 114px) minmax(56px, 1fr) auto;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 4.5px 8px;
-    border-radius: 9px;
     border: 1px solid transparent;
     background-color: transparent;
-    text-align: left;
-    cursor: pointer;
     transition:
       background-color 140ms ease,
       border-color 140ms ease,
@@ -7594,32 +4822,9 @@
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--deoca-red) 30%, transparent);
   }
 
-  .ds-jobs-bar-track {
-    height: 6px;
-    width: 100%;
-    overflow: hidden;
-    border-radius: 999px;
-    background-color: color-mix(in srgb, var(--color-border-emphasized) 32%, var(--color-background-muted));
-  }
-
-  .ds-jobs-bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
   .ds-jobs-feed-item {
-    position: relative;
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    gap: 3px;
-    padding: 8px 10px 8px 13px;
-    border-radius: 10px;
     border: 1px solid transparent;
     background-color: transparent;
-    text-align: left;
-    cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease;
   }
 
@@ -7633,18 +4838,7 @@
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 34%, transparent);
   }
 
-  .ds-jobs-feed-rail {
-    position: absolute;
-    left: 3px;
-    top: 8px;
-    bottom: 8px;
-    width: 3px;
-    border-radius: 999px;
-  }
-
   .ds-jobs-healthy-card {
-    border-radius: 12px;
-    border: 1px solid var(--ribbon-green-border);
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--ribbon-green-bg) 56%, var(--color-background-surface)) 0%,
@@ -7652,74 +4846,9 @@
     );
   }
 
-  .ds-jobs-stat-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    color: var(--color-text-secondary);
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-  }
-
-  .ds-jobs-stat-chip:hover {
-    border-color: var(--color-border-emphasized);
-    background-color: var(--color-background-muted);
-    color: var(--color-text-primary);
-  }
-
-  .ds-ops-panel {
-    border-radius: 16px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    box-shadow: 0 8px 24px -20px var(--shell-shadow-strong), 0 1px 4px -2px var(--shell-shadow-soft);
-  }
-
-  .ds-ops-timeline {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding-left: 20px;
-  }
-
-  .ds-ops-timeline::before {
-    content: "";
-    position: absolute;
-    left: 6px;
-    top: 10px;
-    bottom: 10px;
-    width: 2px;
-    border-radius: 999px;
-    background-color: var(--color-border);
-  }
-
-  .ds-ops-step {
-    position: relative;
-    border-radius: 12px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    padding: 11px 13px;
-  }
-
-  .ds-ops-step-node {
-    position: absolute;
-    left: -19px;
-    top: 14px;
-    width: 12px;
-    height: 12px;
-    border-radius: 999px;
-    border: 2px solid var(--color-background-surface);
-    box-shadow: 0 0 0 1px var(--color-border);
-  }
-
   /* ---------------------------------------------------------------------------
-   * 5E. THỐNG KÊ & XẾP HẠNG KPI (/hr/statistical)
+   * 5E. THỐNG KÊ & XẾP HẠNG KPI (Layout trong TSX bằng Tailwind v4;
+   *     giữ shared card, legend chip, SVG chart tokens & tie-rail ::before)
    * --------------------------------------------------------------------------- */
   .ds-stats-card,
   .ds-eval-card {
@@ -7730,107 +4859,11 @@
     transition: border-color 180ms ease, box-shadow 180ms ease;
   }
 
-  .ds-stats-charts-wrap {
-    container-type: inline-size;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .ds-stats-charts-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    align-items: stretch;
-  }
-
-  @container (min-width: 1080px) {
-    .ds-stats-charts-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .ds-stats-mode-tabs,
-  .ds-stats-presence-bar {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 3px;
-    border-radius: 10px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-muted);
-    flex-shrink: 0;
-  }
-
-  .ds-stats-presence-bar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .ds-stats-mode-thumb,
-  .ds-stats-presence-thumb {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc(50% - 3px);
-    border-radius: 7px;
-    background-color: var(--color-background-surface);
-    border: 1px solid var(--color-border);
-    box-shadow: 0 1px 3px -1px var(--shell-shadow-soft);
-    transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    pointer-events: none;
-  }
-
-  .ds-stats-presence-thumb {
-    width: calc((100% - 6px) / 3);
-  }
-
-  .ds-stats-mode-tabs[data-active-index="1"] .ds-stats-mode-thumb,
-  .ds-stats-presence-bar[data-active-index="1"] .ds-stats-presence-thumb {
-    transform: translateX(100%);
-  }
-
-  .ds-stats-presence-bar[data-active-index="2"] .ds-stats-presence-thumb {
-    transform: translateX(200%);
-  }
-
-  .ds-stats-mode-btn,
-  .ds-stats-presence-btn {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 5px 10px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.25;
-    color: var(--color-text-secondary);
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color 150ms ease;
-  }
-
-  .ds-stats-mode-btn[data-active="true"],
-  .ds-stats-presence-btn[data-active="true"] {
-    color: var(--color-text-primary);
-  }
-
-  .ds-stats-mode-btn:focus-visible,
-  .ds-stats-presence-btn:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 1px;
-  }
-
-  .ds-stats-cat-pill,
   .ds-stats-legend-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 11px;
+    padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-surface);
@@ -7841,17 +4874,11 @@
     transition: opacity 140ms ease, border-color 140ms ease, background-color 140ms ease, color 140ms ease;
   }
 
-  .ds-stats-legend-chip {
-    padding: 4px 10px;
-  }
-
-  .ds-stats-cat-pill:hover,
   .ds-stats-legend-chip:hover {
     border-color: var(--color-border-emphasized);
     color: var(--color-text-primary);
   }
 
-  .ds-stats-cat-pill[data-active="true"],
   .ds-stats-legend-chip[data-active="true"] {
     border-color: var(--color-accent);
     background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-background-surface));
@@ -7862,39 +4889,9 @@
     opacity: 0.42;
   }
 
-  .ds-stats-cat-pill:focus-visible,
   .ds-stats-legend-chip:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 1px;
-  }
-
-  .ds-stats-detail-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    background-color: var(--color-background-surface);
-    padding: 10px 12px;
-    transition: background-color 140ms ease, opacity 140ms ease;
-  }
-
-  @media (min-width: 640px) {
-    .ds-stats-detail-row {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.875rem;
-    }
-  }
-
-  .ds-stats-detail-row[data-empty="true"] {
-    opacity: 0.64;
-    background-color: var(--color-background-muted);
-  }
-
-  .ds-stats-chart-stage {
-    position: relative;
-    width: 100%;
-    overflow: visible;
   }
 
   .ds-stats-axis-base {
@@ -7981,36 +4978,6 @@
     transition: r 140ms ease, opacity 140ms ease;
   }
 
-  .ds-stats-tooltip {
-    position: absolute;
-    top: 8px;
-    z-index: 20;
-    min-width: 196px;
-    max-width: min(268px, calc(100% - 16px));
-    border-radius: 12px;
-    border: 1px solid var(--color-border-emphasized);
-    background-color: var(--color-background-surface);
-    padding: 10px 12px;
-    box-shadow: 0 14px 28px -12px var(--shell-shadow-strong), 0 4px 10px -4px var(--shell-shadow-soft);
-    transform: translateX(-50%);
-  }
-
-  .ds-stats-tooltip[data-align="left"] {
-    left: 8px;
-    right: auto;
-    transform: none;
-  }
-
-  .ds-stats-tooltip[data-align="center"] {
-    transform: translateX(-50%);
-  }
-
-  .ds-stats-tooltip[data-align="right"] {
-    left: auto;
-    right: 8px;
-    transform: none;
-  }
-
   [data-tone="blue"].ds-stats-spark-stop-top,
   [data-tone="blue"].ds-stats-spark-stop-bottom,
   [data-tone="blue"].ds-stats-spark-line {
@@ -8051,39 +5018,6 @@
     stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  .ds-stats-lb {
-    transition: opacity 180ms ease;
-  }
-
-  .ds-stats-lb[data-updating="true"] {
-    opacity: 0.68;
-  }
-
-  .ds-stats-lb-grid {
-    display: grid;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-  }
-
-  .ds-stats-lb-grid[data-has-plot="true"] {
-    grid-template-columns: 52px minmax(170px, 1.45fr) minmax(132px, 1.1fr) minmax(128px, 1fr) 86px;
-  }
-
-  .ds-stats-lb-grid[data-has-plot="false"] {
-    grid-template-columns: 56px minmax(200px, 1.55fr) minmax(160px, 1.2fr) 96px;
-  }
-
-  .ds-stats-lb-head {
-    background-color: var(--color-background-muted);
-    border-bottom: 1px solid var(--color-border);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
   }
 
   .ds-stats-lb-row {
@@ -8139,112 +5073,10 @@
     border-radius: 999px;
   }
 
-  .ds-stats-podium {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 32px;
-    height: 24px;
-    padding: 0 7px;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    border: 1px solid transparent;
-  }
-
-  .ds-stats-podium[data-podium="gold"] {
-    background-color: var(--podium-gold-bg);
-    border-color: var(--podium-gold-border);
-    color: var(--podium-gold-ink);
-  }
-
-  .ds-stats-podium[data-podium="silver"] {
-    background-color: var(--podium-silver-bg);
-    border-color: var(--podium-silver-border);
-    color: var(--podium-silver-ink);
-  }
-
-  .ds-stats-podium[data-podium="bronze"] {
-    background-color: var(--podium-bronze-bg);
-    border-color: var(--podium-bronze-border);
-    color: var(--podium-bronze-ink);
-  }
-
-  .ds-stats-dotplot {
-    position: relative;
-    width: 100%;
-    height: 20px;
-  }
-
-  .ds-stats-dotplot-track {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 3px;
-    border-radius: 999px;
-    background-color: var(--color-border);
-    transform: translateY(-50%);
-  }
-
-  .ds-stats-dotplot-avg {
-    position: absolute;
-    top: 2px;
-    bottom: 2px;
-    width: 1.5px;
-    background-color: var(--color-text-disabled);
-    transform: translateX(-50%);
-  }
-
-  .ds-stats-dotplot-stem {
-    position: absolute;
-    top: 50%;
-    height: 3px;
-    border-radius: 999px;
-    transform: translateY(-50%);
-    background-color: var(--color-text-disabled);
-  }
-
-  .ds-stats-dotplot-stem[data-above="true"] {
-    background-color: var(--chart-series-0);
-  }
-
-  .ds-stats-dotplot-node {
-    position: absolute;
-    top: 50%;
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    border: 2px solid var(--color-background-surface);
-    transform: translate(-50%, -50%);
-    box-shadow: 0 1px 3px var(--shell-shadow-soft);
-  }
-
-  .ds-stats-dotplot-node[data-tier="leader"] {
-    width: 12px;
-    height: 12px;
-    background-color: var(--podium-gold-ink);
-  }
-
-  .ds-stats-dotplot-node[data-tier="above"] {
-    background-color: var(--chart-series-0);
-  }
-
-  .ds-stats-dotplot-node[data-tier="below"] {
-    background-color: var(--color-text-secondary);
-  }
-
   /* ---------------------------------------------------------------------------
    * 5F. BIỂU MẪU ĐÁNH GIÁ KPI, XEM CHI TIẾT & DUYỆT QUẢN LÝ / HR
+   *     (Layout chính trong TSX bằng Tailwind v4; giữ transition, scrollbar, input & curtain)
    * --------------------------------------------------------------------------- */
-  .ds-eval-workspace {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
   .ds-eval-filter-card {
     position: relative;
     border-radius: 1rem;
@@ -8264,99 +5096,6 @@
     .ds-eval-filter-card[data-collapsed="true"]:hover {
       border-color: color-mix(in srgb, var(--deoca-blue) 36%, var(--color-border));
     }
-  }
-
-  .ds-eval-filter-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1rem;
-    padding: 0.875rem 1.25rem;
-  }
-
-  .ds-eval-filter-card[data-expanded="true"] .ds-eval-filter-header {
-    padding: 1.125rem 1.5rem 0.875rem;
-  }
-
-  @media (max-width: 639px) {
-    .ds-eval-filter-header,
-    .ds-eval-filter-card[data-expanded="true"] .ds-eval-filter-header {
-      padding: 0.875rem 1rem;
-      gap: 0.75rem;
-    }
-
-    .ds-eval-filter-chip {
-      max-width: 100%;
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-
-    .ds-eval-filter-body {
-      padding: 1rem;
-    }
-  }
-
-  .ds-eval-filter-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    flex-shrink: 0;
-    border-radius: 0.625rem;
-    background-color: color-mix(in srgb, var(--deoca-blue) 12%, transparent);
-    color: var(--deoca-blue);
-    transition:
-      transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
-      background-color 200ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .ds-eval-filter-chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem;
-  }
-
-  .ds-eval-filter-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.25rem 0.625rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    line-height: 1.25;
-    color: var(--color-text-primary);
-    white-space: nowrap;
-  }
-
-  .ds-eval-filter-chip[data-emphasis="true"] {
-    border-color: color-mix(in srgb, var(--deoca-blue) 28%, transparent);
-    background-color: color-mix(in srgb, var(--deoca-blue) 10%, transparent);
-    color: var(--deoca-blue);
-  }
-
-  .ds-eval-filter-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .ds-eval-filter-toggle:active {
-    transform: scale(0.97);
-  }
-
-  .ds-eval-filter-chevron {
-    transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .ds-eval-filter-chevron[data-open="true"] {
-    transform: rotate(180deg);
   }
 
   .ds-eval-filter-collapse {
@@ -8391,56 +5130,12 @@
     overflow: visible;
   }
 
-  .ds-eval-filter-body {
-    border-top: 1px solid var(--color-border);
-    padding: 1.125rem 1.5rem 1.25rem;
-    transform: translateY(-6px);
-    transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .ds-eval-filter-collapse[data-open="true"] .ds-eval-filter-body {
-    transform: translateY(0);
-  }
-
   .ds-eval-form-stage {
     animation: dsEvalStageFade 220ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   }
 
   .ds-eval-empty-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    padding: 3rem 1.5rem;
-    text-align: center;
-    border-radius: 1rem;
-    border: 1px dashed var(--color-border-emphasized);
-    background-color: color-mix(in srgb, var(--color-background-card) 60%, transparent);
     animation: dsEvalStageIn 220ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
-  }
-
-  .ds-eval-empty-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 0.875rem;
-    background-color: color-mix(in srgb, var(--deoca-blue) 10%, transparent);
-    color: var(--deoca-blue);
-  }
-
-  .ds-eval-shell {
-    width: 100%;
-    max-width: none;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .ds-eval-shell[data-has-dock="true"] {
-    padding-bottom: 5.75rem;
   }
 
   /* Bổ sung biến riêng của thanh thao tác đánh giá KPI (kế thừa nền chung ở .ds-selection-dock/.ds-eval-dock) */
@@ -8501,10 +5196,6 @@
   }
 
   @media (max-width: 767px) {
-    .ds-eval-shell[data-has-dock="true"] {
-      padding-bottom: 7.25rem;
-    }
-
     .ds-eval-dock {
       inset: auto 12px 14px;
     }
@@ -8522,29 +5213,6 @@
     }
   }
 
-  .ds-eval-emp-stripe {
-    height: 4px;
-    width: 100%;
-    background: linear-gradient(
-      90deg,
-      var(--color-accent) 0%,
-      color-mix(in srgb, var(--color-accent) 55%, transparent) 55%,
-      transparent 100%
-    );
-  }
-
-  .ds-eval-emp-avatar {
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    flex-shrink: 0;
-    border-radius: 1rem;
-    background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
-    color: var(--color-text-accent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 20%, transparent);
-  }
-
   .ds-eval-step-badge {
     display: inline-flex;
     align-items: center;
@@ -8555,16 +5223,6 @@
     color: var(--color-text-accent);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-  }
-
-  .ds-eval-reject-note {
-    margin-top: 1rem;
-    border-radius: 12px;
-    border: 1px solid color-mix(in srgb, var(--color-border-error) 42%, transparent);
-    background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
-    color: var(--color-text-primary);
   }
 
   .ds-eval-matrix-head {
@@ -8696,6 +5354,7 @@
   }
 
   .ds-eval-invalid {
+    /* Cần !important để thắng border-color trên input Astryx/focus khi trường không hợp lệ */
     border-color: var(--color-border-error) !important;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 18%, transparent);
   }
@@ -8709,30 +5368,6 @@
     fill: none;
     stroke: var(--color-accent);
     transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ds-eval-tl-sticky {
-    min-width: 0;
-  }
-
-  @media (min-width: 1024px) {
-    .ds-eval-tl-sticky {
-      position: sticky;
-      top: calc(var(--shell-header-height, 76px) + 1rem);
-    }
-  }
-
-  .ds-eval-tl-panel {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    max-height: min(560px, 75dvh);
-  }
-
-  @media (min-width: 1024px) {
-    .ds-eval-tl-panel {
-      max-height: calc(100dvh - var(--shell-header-height, 76px) - 2rem);
-    }
   }
 
   .ds-eval-tl-scroll {
@@ -8762,19 +5397,6 @@
     background-color: color-mix(in srgb, var(--color-accent) 46%, transparent);
   }
 
-  .ds-eval-tl-icon {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    width: 1.25rem;
-    height: 1.25rem;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    background-color: var(--color-background-surface);
-  }
-
   .ds-eval-tl-icon[data-state="past"][data-approved="true"] {
     color: var(--color-text-accent);
   }
@@ -8793,49 +5415,14 @@
     opacity: 0.7;
   }
 
-  .ds-eval-tl-line {
-    margin: 0.25rem 0;
-    width: 2px;
-    flex: 1;
-    border-radius: 9999px;
-    background-color: var(--color-border);
-  }
-
-  .ds-eval-tl-line[data-state="past"] {
-    background-color: color-mix(in srgb, var(--color-accent) 58%, transparent);
-  }
-
-  .ds-eval-tl-status[data-state="past"][data-approved="true"],
-  .ds-eval-tl-status[data-state="current"] {
-    color: var(--color-text-accent);
-  }
-
-  .ds-eval-tl-status[data-state="past"][data-approved="false"] {
-    color: var(--color-text-error);
-  }
-
-  .ds-eval-tl-status[data-state="future"] {
-    color: var(--color-text-secondary);
-  }
-
   /* Màn chuyển cảnh kính mờ thương hiệu Đèo Cả khi đăng nhập vào không gian làm việc */
   .ds-login-curtain {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: grid;
-    place-items: center;
-    padding: 24px;
     background: radial-gradient(
       120% 90% at 50% 0%,
       color-mix(in srgb, var(--deoca-sky) 14%, var(--color-background-body)) 0%,
       color-mix(in srgb, var(--color-background-body) 94%, transparent) 64%,
       color-mix(in srgb, var(--deoca-navy) 10%, var(--color-background-body)) 100%
     );
-    backdrop-filter: blur(22px) saturate(140%);
-    -webkit-backdrop-filter: blur(22px) saturate(140%);
-    overflow: hidden;
-    will-change: opacity, transform;
   }
 
   html.dark .ds-login-curtain,
@@ -8858,11 +5445,6 @@
   }
 
   .ds-login-curtain-glow {
-    position: absolute;
-    width: min(560px, 88vw);
-    height: min(560px, 88vw);
-    border-radius: 9999px;
-    pointer-events: none;
     background: radial-gradient(
       circle,
       color-mix(in srgb, var(--deoca-sky) 22%, transparent) 0%,
@@ -8872,31 +5454,11 @@
     animation: dsLoginGlowIn 380ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   }
 
-  .ds-login-curtain-stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 18px;
-    text-align: center;
-    max-width: 360px;
-    width: 100%;
-    will-change: opacity, transform;
-  }
-
   .ds-login-curtain[data-phase="exiting"] .ds-login-curtain-stage {
     animation: dsLoginStageOut 300ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
   }
 
   .ds-login-curtain-emblem {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
-    background-color: var(--shell-logo-bg);
-    border: 1px solid var(--ribbon-blue-border);
     box-shadow:
       0 20px 44px -14px var(--shell-shadow-strong),
       0 6px 16px -6px color-mix(in srgb, var(--deoca-blue) 28%, transparent),
@@ -8905,79 +5467,19 @@
   }
 
   .ds-login-curtain-check {
-    position: absolute;
-    right: -6px;
-    bottom: -6px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    background-color: var(--ribbon-green-dot);
-    color: var(--shell-on-wedge);
-    border: 2.5px solid var(--color-background-body);
     box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--ribbon-green-dot) 65%, transparent);
     animation: dsLoginCheckIn 240ms cubic-bezier(0.23, 1, 0.32, 1) 90ms backwards;
   }
 
   .ds-login-curtain-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
     animation: dsLoginItemIn 280ms cubic-bezier(0.23, 1, 0.32, 1) 55ms backwards;
   }
 
-  .ds-login-curtain-eyebrow {
-    margin: 0;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-text-accent);
-  }
-
-  .ds-login-curtain-title {
-    margin: 0;
-    font-family: var(--font-family-heading, "Manrope", system-ui, sans-serif);
-    font-size: 1.45rem;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-    color: var(--shell-sidebar-strong);
-  }
-
-  .ds-login-curtain-user {
-    margin: 2px 0 0;
-    padding: 3px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--vibrant-company-pill-border);
-    background-color: var(--vibrant-company-pill-bg);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--shell-sidebar-ink);
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .ds-login-curtain-track {
-    width: 148px;
-    height: 3.5px;
-    border-radius: 999px;
-    overflow: hidden;
-    background-color: color-mix(in srgb, var(--color-border-emphasized) 55%, transparent);
     animation: dsLoginItemIn 260ms cubic-bezier(0.23, 1, 0.32, 1) 110ms backwards;
   }
 
   .ds-login-curtain-bar {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    transform-origin: left center;
     background-image: linear-gradient(
       90deg,
       var(--deoca-navy) 0%,
@@ -8990,6 +5492,7 @@
 
   /* ---------------------------------------------------------------------------
    * 5I. TRANG TỔNG QUAN & BẢNG XẾP HẠNG KPI (/dashboard2 + primitives dùng chung)
+   * (Ghi chú: 5G / 5H đã được gỡ bỏ trước đây, giữ mã mục 5I để khớp lịch sử commit)
    * Layout/spacing/typography sống trong TSX bằng semantic Tailwind;
    * đây chỉ giữ surface bevel/glass, SVG viz, metallic podium, trend chart & motion.
    * --------------------------------------------------------------------------- */
@@ -9944,6 +6447,162 @@
       border-color: color-mix(in srgb, var(--d2-ember) 40%, var(--d2-glass-border));
     }
   }
+
+  /* =========================================================================
+   * 5K. TRỢ LÝ Q&A NỔI GÓC DƯỚI PHẢI (Layout trong TSX bằng Tailwind)
+   * ========================================================================= */
+  .ds-qa-root {
+    transition: bottom 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  body:has(.ds-selection-dock) .ds-qa-root,
+  body:has(.ds-eval-dock) .ds-qa-root,
+  body:has(.dcg-dock) .ds-qa-root {
+    bottom: 84px;
+  }
+
+  .ds-qa-panel {
+    box-shadow:
+      0 22px 54px -14px var(--shell-shadow-strong),
+      0 6px 18px -4px var(--shell-shadow-soft);
+    animation: dsQaPanelIn 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .ds-qa-header {
+    background: linear-gradient(135deg, var(--deoca-navy) 0%, var(--deoca-blue) 74%, var(--deoca-sky) 100%);
+  }
+
+  .ds-qa-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, var(--deoca-navy) 0%, var(--deoca-blue) 62%, var(--deoca-red) 100%);
+    pointer-events: none;
+  }
+
+  .ds-qa-headerAvatar {
+    background-color: color-mix(in srgb, var(--shell-on-wedge) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--shell-on-wedge) 24%, transparent);
+    color: var(--shell-on-wedge);
+  }
+
+  .ds-qa-hdrBtn {
+    color: color-mix(in srgb, var(--shell-on-wedge) 88%, transparent);
+    transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+    cursor: pointer;
+  }
+
+  .ds-qa-hdrBtn:hover {
+    background-color: color-mix(in srgb, var(--shell-on-wedge) 18%, transparent);
+    color: var(--shell-on-wedge);
+  }
+
+  .ds-qa-hdrBtn:active {
+    transform: scale(0.94);
+  }
+
+  .ds-qa-qBtn {
+    cursor: pointer;
+    box-shadow: 0 1px 2px 0 color-mix(in srgb, var(--shell-shadow-soft) 55%, transparent);
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 160ms ease, transform 120ms ease;
+  }
+
+  .ds-qa-qBtn:hover {
+    border-color: color-mix(in srgb, var(--deoca-blue) 42%, var(--color-border));
+    background-color: color-mix(in srgb, var(--shell-hover-wash) 55%, var(--color-background-surface));
+    box-shadow: 0 6px 16px -10px var(--shell-shadow-strong);
+  }
+
+  .ds-qa-qBtn:active {
+    transform: scale(0.985);
+  }
+
+  .ds-qa-userBubble {
+    background: linear-gradient(135deg, var(--deoca-navy) 0%, var(--deoca-blue) 70%, var(--deoca-sky) 100%);
+    color: var(--shell-on-wedge);
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--deoca-blue) 52%, transparent);
+  }
+
+  .ds-qa-msg {
+    animation: dsQaMsgIn 190ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .ds-qa-robotBtn {
+    filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--shell-shadow-strong) 42%, transparent));
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), filter 180ms ease;
+  }
+
+  .ds-qa-robotIframe {
+    color-scheme: light;
+  }
+
+  .ds-qa-robotBtn:hover {
+    transform: translateY(-3px) scale(1.04);
+    filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--deoca-blue) 36%, transparent));
+  }
+
+  .ds-qa-robotBtn:active {
+    transform: scale(0.95);
+  }
+
+  .ds-qa-robotBtn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .ds-qa-tooltip {
+    transform: translateY(-50%) translateX(4px);
+    box-shadow: 0 8px 20px -8px var(--shell-shadow-strong);
+    transition: opacity 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .ds-qa-launcherWrap:hover .ds-qa-tooltip,
+  .ds-qa-launcherWrap:focus-within .ds-qa-tooltip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .ds-qa-dismissBtn {
+    transform: scale(0.88);
+    box-shadow: 0 3px 10px -2px var(--shell-shadow-strong);
+    transition: opacity 150ms ease, transform 150ms ease, color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .ds-qa-launcherWrap:hover .ds-qa-dismissBtn,
+  .ds-qa-launcherWrap:focus-within .ds-qa-dismissBtn {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .ds-qa-dismissBtn:hover {
+    border-color: var(--ribbon-red-border);
+    background-color: var(--ribbon-red-bg);
+    color: var(--ribbon-red-ink);
+  }
+
+  @media (hover: none) {
+    .ds-qa-dismissBtn {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+  }
+
+  .ds-qa-miniPill {
+    box-shadow:
+      0 12px 28px -10px var(--shell-shadow-strong),
+      0 2px 8px -2px var(--shell-shadow-soft);
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ds-qa-miniPill:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--deoca-blue) 42%, var(--color-border));
+  }
+
+  .ds-qa-miniPill:active {
+    transform: scale(0.96);
+  }
 }
 
 /* =============================================================================
@@ -10318,6 +6977,28 @@
   }
 }
 
+@keyframes dsQaPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dsQaMsgIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Tự động tắt toàn bộ hoạt ảnh và chuyển động khi người dùng bật Reduce Motion trên hệ điều hành */
 @media (prefers-reduced-motion: reduce) {
   .ds-fade-in,
@@ -10336,6 +7017,7 @@
   .ds-wp-bokeh span,
   .ds-yeti-motion,
   .ds-mascot-pop,
+  .ds-yeti-frame:active,
   .ds-yeti-frame[data-petted="true"],
   .ds-dash-podium-enter[data-tier="gold"]::after,
   .ds-dash-trend-ripple,
@@ -10343,7 +7025,9 @@
   .ds-d2-cinema-img,
   .ds-d2-radar-ring--dash,
   .ds-d2-radar-ring--outer,
-  .ds-d2-tl-dot[data-state="current"] {
+  .ds-d2-tl-dot[data-state="current"],
+  .ds-qa-panel,
+  .ds-qa-msg {
     animation: none;
   }
   .ds-d2-pedestal,
@@ -10391,12 +7075,15 @@
   .ds-collapsible,
   .ds-eval-filter-card,
   .ds-eval-filter-collapse,
-  .ds-eval-filter-body,
-  .ds-eval-filter-chevron,
-  .ds-eval-filter-toggle,
   .ds-ph-tel-icon,
   .ds-ph-routeSwitch-item,
   .ds-ph-progressPill-fill,
+  .ds-qa-root,
+  .ds-qa-robotBtn,
+  .ds-qa-qBtn,
+  .ds-qa-tooltip,
+  .ds-qa-dismissBtn,
+  .ds-qa-miniPill,
   .dcg-sidebar,
   .dcg-sidebar *,
   .dcg-sidebar *::before,

@@ -26,7 +26,7 @@ export const PERIOD_TYPE_LABELS: Record<PeriodType, string> = {
   [PeriodType.Month]: "Tháng",
   [PeriodType.Year]: "Năm",
   [PeriodType.Quarter]: "Quý",
-  [PeriodType.HaftYear]: "6 tháng",
+  [PeriodType.HaftYear]: "Nửa năm",
   [PeriodType.Unknown]: "Khác",
 };
 
@@ -163,10 +163,10 @@ export function buildPeriodRangeOptions(
   referenceYear = new Date().getFullYear(),
 ): SelectOption[] {
   if (mode == null || mode === PeriodType.None || mode === PeriodType.Unknown) return [];
-  const startYear = Math.min(2023, referenceYear - 3);
+  const startYear = referenceYear - 1;
   const endYear = referenceYear + 1;
   const years: number[] = [];
-  for (let year = endYear; year >= startYear; year -= 1) years.push(year);
+  for (let year = startYear; year <= endYear; year += 1) years.push(year);
 
   if (mode === PeriodType.Year) {
     return years.map((year) => ({ value: String(year), label: String(year) }));
@@ -175,8 +175,8 @@ export function buildPeriodRangeOptions(
   if (mode === PeriodType.HaftYear) {
     const items: SelectOption[] = [];
     for (const year of years) {
-      items.push({ value: `H2/${year}`, label: `H2/${year} · 6 tháng cuối` });
-      items.push({ value: `H1/${year}`, label: `H1/${year} · 6 tháng đầu` });
+      items.push({ value: `H1/${year}`, label: `H1/${year} · Nửa đầu năm` });
+      items.push({ value: `H2/${year}`, label: `H2/${year} · Nửa cuối năm` });
     }
     return items;
   }
@@ -184,7 +184,7 @@ export function buildPeriodRangeOptions(
   if (mode === PeriodType.Quarter) {
     const items: SelectOption[] = [];
     for (const year of years) {
-      for (let q = 4; q >= 1; q -= 1) {
+      for (let q = 1; q <= 4; q += 1) {
         const label = `Q${q}/${year}`;
         items.push({ value: label, label });
       }
@@ -195,7 +195,7 @@ export function buildPeriodRangeOptions(
   if (mode === PeriodType.Month) {
     const items: SelectOption[] = [];
     for (const year of years) {
-      for (let m = 12; m >= 1; m -= 1) {
+      for (let m = 1; m <= 12; m += 1) {
         const label = `${String(m).padStart(2, "0")}/${year}`;
         items.push({ value: label, label });
       }

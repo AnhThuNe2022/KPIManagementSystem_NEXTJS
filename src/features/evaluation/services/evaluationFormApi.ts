@@ -26,6 +26,10 @@ function normalizeEvaluation(raw: KPIEvaluationDto | null | undefined): KPIEvalu
 
 const inFlightGetMy = new Map<number, Promise<KPIEvaluationDto>>();
 
+export function clearEvaluationFormCache(): void {
+  inFlightGetMy.clear();
+}
+
 export const evaluationFormApi = {
   getMy(
     templatePeriodId: number,

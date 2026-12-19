@@ -244,7 +244,6 @@ export function ConditionAssignmentEditorDialog({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={editingItem ? "Cập nhật phân quyền điều kiện" : "Thêm phân quyền điều kiện"}
-      subtitle="Gán vai trò phê duyệt hoặc tổng hợp theo phạm vi Công ty hoặc Phòng ban."
       width={620}
       isDirty={isDirty}
       isSubmitting={isSubmitting}
@@ -373,7 +372,6 @@ export function ConditionAssignmentEditorDialog({
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <AppSwitch
               label="Kích hoạt phân quyền"
-              description="Tắt nếu muốn tạm ngừng hiệu lực phân quyền này mà không cần xóa."
               value={form.isActive}
               onChange={(isActive) => setForm((p) => ({ ...p, isActive }))}
             />

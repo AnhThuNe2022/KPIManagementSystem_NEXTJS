@@ -149,7 +149,7 @@ export function EmployeeManagementView() {
     employeeListApi
       .getDepartments(draft.companyId, ctrl.signal)
       .then((rows) => {
-        if (!ctrl.signal.aborted) setDepartments(rows);
+        if (!ctrl.signal.aborted) setDepartments(rows.filter((d) => d.isActive));
       })
       .catch((cause) => {
         if (!isAbortError(cause) && !ctrl.signal.aborted) {
@@ -543,16 +543,14 @@ export function EmployeeManagementView() {
     <PageFrame>
       <PageHeader
         artwork="organization"
-        contextDomain="CƠ CẤU TỔ CHỨC · DANH BẠ NHÂN SỰ"
-        icon={<Users className="h-5 w-5" />}
+        icon={<Users className="h-6 w-6" />}
         title="Quản lý nhân viên"
-        description="Tra cứu hồ sơ nhân sự, phân nhóm chức vụ, vai trò và tình trạng đồng bộ."
         actions={
           <>
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               isDisabled={isLoading}
               onClick={() => setRevision((v) => v + 1)}
@@ -560,7 +558,7 @@ export function EmployeeManagementView() {
             <AppButton
               label="Thêm nhân viên"
               variant="primary"
-              size="sm"
+              size="md"
               icon={<Plus className="h-4 w-4" />}
               onClick={() => {
                 setDialogEmployee(null);
@@ -590,9 +588,12 @@ export function EmployeeManagementView() {
               <AppSelect
                 label="Công ty"
                 value={draft.companyId}
-                onChange={(companyId) =>
-                  setDraft((p) => ({ ...p, companyId, departmentId: "" }))
-                }
+                onChange={(companyId) => {
+                  setDraft((p) => ({ ...p, companyId, departmentId: "" }));
+                  setApplied((p) => ({ ...p, companyId, departmentId: "" }));
+                  setAppliedDeptLabel("");
+                  setPage(1);
+                }}
                 options={companyOptions}
                 placeholder="Tất cả công ty"
               />
@@ -693,8 +694,8 @@ export function EmployeeManagementView() {
             />
           )
         }
-        headerSlot={
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2">
+        toolbar={
+          <>
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-primary">Danh sách nhân viên</span>
               <span className="ds-count-pill">
@@ -742,7 +743,7 @@ export function EmployeeManagementView() {
                 onClick={() => void handleDownloadTemplate()}
               />
             </div>
-          </div>
+          </>
         }
         pagination={{
           page,

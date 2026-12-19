@@ -17,15 +17,14 @@ export function HrStatisticalView() {
     <PageFrame>
       <PageHeader
         artwork="summary"
-        contextDomain="THỐNG KÊ & XẾP HẠNG"
         title="Thống kê & Xếp hạng KPI"
-        description={vm.subtitle}
-        icon={<BarChart3 className="h-5 w-5" />}
+        contextMeta={vm.subtitle || undefined}
+        icon={<BarChart3 className="h-6 w-6" />}
         actions={
           <AppButton
             label="Làm mới"
             variant="secondary"
-            size="sm"
+            size="md"
             icon={<RefreshCw className={`h-4 w-4 ${vm.anyBusy ? "animate-spin" : ""}`} />}
             isDisabled={vm.anyBusy}
             onClick={vm.onRefresh}
@@ -43,6 +42,7 @@ export function HrStatisticalView() {
         selectedTypeName={vm.selectedType?.name}
         lookupBusy={vm.lookupBusy}
         periodsBusy={vm.periodsBusy}
+        companiesBusy={vm.kpiBusy}
         isDefaultFilterState={vm.isDefaultFilterState}
         noOpenPeriods={vm.noOpenPeriods}
         errorMessage={vm.lookupError || vm.statsError}
@@ -63,11 +63,10 @@ export function HrStatisticalView() {
       />
 
       {/* Container-Query Responsive 2-Column Charts Deck */}
-      <div className="ds-stats-charts-wrap">
-        <div className="ds-stats-charts-grid">
+      <div className="@container w-full min-w-0">
+        <div className="grid grid-cols-1 items-stretch gap-4 @[1080px]:grid-cols-2">
           <StatusProgressCard
             loading={vm.kpiBusy}
-            scopeSummary={vm.scopeCompanyLabel}
             totalCount={vm.kpiSummary.statusTotal}
             categories={vm.statusChartCategories}
             companySeries={vm.statusSeries}
@@ -81,7 +80,6 @@ export function HrStatisticalView() {
           />
           <ScoreRankCard
             loading={vm.kpiBusy}
-            scopeSummary={vm.scopeCompanyLabel}
             overallTotal={vm.kpiSummary.scoreTotal}
             rankedTotal={vm.kpiSummary.rankedTotal}
             categories={vm.scoreChartCategories}

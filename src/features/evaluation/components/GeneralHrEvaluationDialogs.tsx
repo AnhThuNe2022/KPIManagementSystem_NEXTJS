@@ -31,6 +31,7 @@ import {
 import {
   CHANGE_STATUS_EXCLUDED_IDS,
   resolveEvaluationStatus,
+  resolveEvaluationStatusGroup,
   splitEvaluationStatuses,
 } from "@/design-system/registries";
 import { formatDateTime, getInitials } from "@/lib/format/formatters";
@@ -89,6 +90,45 @@ function resolveHistoryStepInfo(entry: ApprovalHistoryEntry): {
   };
 }
 
+const TL_NODE_TONE_CLASS: Record<"waiting" | "success" | "danger" | "info", string> = {
+  info: "border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] text-[var(--ribbon-blue-ink)]",
+  waiting:
+    "border-[var(--ribbon-orange-border)] bg-[var(--ribbon-orange-bg)] text-[var(--ribbon-orange-ink)]",
+  success:
+    "border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] text-[var(--ribbon-green-ink)]",
+  danger:
+    "border-[var(--ribbon-red-border)] bg-[var(--ribbon-red-bg)] text-[var(--ribbon-red-ink)]",
+};
+
+const TL_PILL_BASE_CLASS =
+  "inline-flex min-h-5 max-w-full items-center whitespace-normal rounded-[6px] px-[7px] py-0.5 text-[11.5px] font-semibold leading-[1.25] [overflow-wrap:anywhere]";
+
+const TL_PILL_TONE_CLASS: Record<"default" | "waiting" | "success" | "danger" | "info", string> = {
+  default: "bg-[var(--ribbon-neutral-bg)] text-[var(--ribbon-neutral-ink)]",
+  waiting: "bg-[var(--ribbon-orange-bg)] text-[var(--ribbon-orange-ink)]",
+  success: "bg-[var(--ribbon-green-bg)] text-[var(--ribbon-green-ink)]",
+  danger: "bg-[var(--ribbon-red-bg)] text-[var(--ribbon-red-ink)]",
+  info: "bg-[var(--ribbon-blue-bg)] text-[var(--ribbon-blue-ink)]",
+};
+
+const TL_LIST_CLASS =
+  "m-0 flex min-h-0 flex-1 list-none flex-col gap-[7px] overflow-x-hidden overflow-y-auto p-0 pr-1";
+
+const TL_ROW_CLASS =
+  "relative grid grid-cols-[78px_24px_minmax(0,1fr)] items-start gap-2.5 not-last:after:absolute not-last:after:top-[26px] not-last:after:-bottom-[9px] not-last:after:left-[99px] not-last:after:w-[1.5px] not-last:after:bg-border not-last:after:content-[''] max-[601px]:grid-cols-[24px_minmax(0,1fr)] max-[601px]:gap-x-2 max-[601px]:gap-y-[3px] max-[601px]:not-last:after:-bottom-2 max-[601px]:not-last:after:left-[11px]";
+
+const TL_TIME_CLASS =
+  "flex flex-col items-end pt-[3px] text-[11.5px] leading-[1.25] tabular-nums text-secondary max-[601px]:col-start-2 max-[601px]:row-start-1 max-[601px]:flex-row max-[601px]:items-center max-[601px]:gap-1.5 max-[601px]:pt-0.5";
+
+const TL_NODE_BASE_CLASS =
+  "relative z-[1] mt-[3px] inline-grid h-6 w-6 place-items-center rounded-full border-[1.5px] max-[601px]:col-start-1 max-[601px]:row-span-2 max-[601px]:row-start-1 max-[601px]:mt-[1px] max-[601px]:self-start";
+
+const TL_CARD_CLASS =
+  "min-w-0 overflow-hidden rounded-[10px] border border-border bg-card px-3 py-2 transition-[border-color] duration-150 data-[latest=true]:border-[var(--ribbon-blue-border)] data-[latest=true]:bg-[color-mix(in_srgb,var(--ribbon-blue-bg)_42%,var(--color-background-surface))] max-[601px]:col-start-2 max-[601px]:row-start-2";
+
+const TL_QUOTE_CLASS =
+  "mt-1.5 mb-0 rounded-[7px] bg-[color-mix(in_srgb,var(--color-background-muted)_72%,var(--color-background-surface))] px-[9px] py-[5px] text-[12.5px] leading-[1.4] text-primary [overflow-wrap:anywhere]";
+
 function CompactRecordHero({
   evaluation,
   effectiveSubmitDate,
@@ -112,7 +152,10 @@ function CompactRecordHero({
     <div className="ds-dialog-hero ds-dialog-hero--compact shrink-0">
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="ds-dialog-hero-avatar" aria-hidden="true">
+          <span
+            className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-[var(--surface-sheen-24)] bg-[var(--surface-sheen-14)] text-[13px] font-extrabold text-[var(--shell-on-wedge)] max-[640px]:h-8 max-[640px]:w-8 max-[640px]:rounded-[9px] max-[640px]:text-xs"
+            aria-hidden="true"
+          >
             {getInitials(evaluation.name || "NV")}
           </span>
           <div className="min-w-0">
@@ -120,7 +163,7 @@ function CompactRecordHero({
               {evaluation.name || `Hồ sơ #${evaluation.id}`}
             </div>
             {identitySub ? (
-              <div className="ds-dialog-hero-muted mt-0.5 truncate text-xs tabular-nums">
+              <div className="mt-0.5 truncate text-xs tabular-nums text-[var(--shell-brand-subtitle)]">
                 {identitySub}
               </div>
             ) : null}
@@ -128,7 +171,7 @@ function CompactRecordHero({
         </div>
 
         <div className="flex min-w-0 max-w-full shrink-0 items-center gap-2">
-          <span className="ds-dialog-hero-muted hidden text-[11px] font-medium sm:inline">
+          <span className="hidden text-[11px] font-medium text-[var(--shell-brand-subtitle)] sm:inline">
             Trạng thái:
           </span>
           <EvaluationStatusBadge status={evaluation.status} compact />
@@ -136,10 +179,10 @@ function CompactRecordHero({
       </div>
 
       {metaItems.length > 0 ? (
-        <dl className="ds-dialog-hero-divider relative z-10 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t sm:grid-cols-3 sm:gap-x-4">
+        <dl className="relative z-10 mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-[var(--surface-sheen-14)] pt-2 max-[640px]:mt-2 max-[640px]:pt-1.5 sm:grid-cols-3 sm:gap-x-4">
           {metaItems.map((meta) => (
             <div key={meta.label} className="min-w-0">
-              <dt className="ds-dialog-hero-muted text-[11px] font-medium leading-tight">
+              <dt className="text-[11px] font-medium leading-tight text-[var(--shell-brand-subtitle)]">
                 {meta.label}
               </dt>
               <dd
@@ -160,15 +203,15 @@ function CompactRecordHero({
   );
 }
 
-/** Modal "Quá trình phê duyệt" — hiển thị các bước quy trình từ `/evaluation/{id}/steps` */
-export function EvaluationHistoryDialog({
+/** Người đang duyệt theo từng bước của hồ sơ. */
+export function EvaluationApproversDialog({
   evaluation,
   onClose,
-  onOpenApprovers,
+  onOpenHistory,
 }: {
   evaluation: GeneralHrEvaluationDto | null;
   onClose: () => void;
-  onOpenApprovers?: (row: GeneralHrEvaluationDto) => void;
+  onOpenHistory?: (row: GeneralHrEvaluationDto) => void;
 }) {
   const [steps, setSteps] = useState<EvaluationApprover[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -186,7 +229,7 @@ export function EvaluationHistoryDialog({
       })
       .catch((err) => {
         if (!isAbortError(err) && !ctrl.signal.aborted) {
-          setError(getErrorMessage(err, "Không thể tải các bước quy trình phê duyệt."));
+          setError(getErrorMessage(err, "Không thể tải danh sách người đang duyệt."));
         }
       })
       .finally(() => {
@@ -206,23 +249,23 @@ export function EvaluationHistoryDialog({
       title={
         <div className="flex items-center gap-2.5">
           <span className="ds-section-icon" data-tone="blue" aria-hidden="true">
-            <ListChecks className="h-4 w-4" />
+            <UserCheck className="h-4 w-4" />
           </span>
-          <span>Quá trình phê duyệt</span>
+          <span>Người đang duyệt</span>
         </div>
       }
-      subtitle={evaluation ? `Các bước quy trình của hồ sơ #${evaluation.id}` : undefined}
+      subtitle={evaluation ? `Người duyệt theo từng bước của hồ sơ #${evaluation.id}` : undefined}
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div>
-            {evaluation && onOpenApprovers ? (
+            {evaluation && onOpenHistory ? (
               <AppButton
-                label="Người đang duyệt"
+                label="Quá trình phê duyệt"
                 variant="ghost"
                 size="sm"
-                icon={<UserCheck className="h-4 w-4" />}
+                icon={<History className="h-4 w-4" />}
                 endContent={<ArrowRight className="h-3.5 w-3.5" />}
-                onClick={() => onOpenApprovers(evaluation)}
+                onClick={() => onOpenHistory(evaluation)}
               />
             ) : null}
           </div>
@@ -249,19 +292,19 @@ export function EvaluationHistoryDialog({
             </div>
 
             {isLoading ? (
-              <LoadingOverlay label="Đang tải các bước quy trình..." />
+              <LoadingOverlay label="Đang tải danh sách người đang duyệt..." />
             ) : error ? (
               <InlineErrorBanner message={error} />
             ) : steps.length === 0 ? (
               <div className="ds-empty-dropzone">
                 <ListChecks className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
-                <div className="text-sm font-semibold text-primary">Chưa có bước quy trình</div>
+                <div className="text-sm font-semibold text-primary">Không có người đang duyệt</div>
                 <p className="max-w-xs text-xs text-secondary">
-                  Hồ sơ chưa có thông tin các bước phê duyệt. Bạn có thể xem nhật ký người đang duyệt.
+                  Hồ sơ hiện không có bước nào chờ phê duyệt.
                 </p>
               </div>
             ) : (
-              <ol className="ds-timeline-rich ds-timeline-rich--compact min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1">
+              <ol className={TL_LIST_CLASS}>
                 {steps.map((item, idx) => {
                   const tone = item.isApprove ? "success" : "waiting";
                   const stepLabels = item.status
@@ -271,8 +314,8 @@ export function EvaluationHistoryDialog({
                     : [];
                   const approvalParts = item.approvalDate ? splitTimeParts(item.approvalDate) : null;
                   return (
-                    <li key={item.id ?? idx} className="ds-timeline-row">
-                      <div className="ds-timeline-time">
+                    <li key={item.id ?? idx} className={TL_ROW_CLASS}>
+                      <div className={TL_TIME_CLASS}>
                         {approvalParts && approvalParts.time !== "—" ? (
                           <>
                             <span className="font-semibold text-primary">{approvalParts.time}</span>
@@ -283,7 +326,10 @@ export function EvaluationHistoryDialog({
                         )}
                       </div>
 
-                      <span className="ds-timeline-node" data-tone={tone} aria-hidden="true">
+                      <span
+                        className={`${TL_NODE_BASE_CLASS} ${TL_NODE_TONE_CLASS[tone]}`}
+                        aria-hidden="true"
+                      >
                         {item.isApprove ? (
                           <Check className="h-3 w-3" />
                         ) : (
@@ -291,7 +337,7 @@ export function EvaluationHistoryDialog({
                         )}
                       </span>
 
-                      <div className="ds-timeline-card">
+                      <div className={TL_CARD_CLASS}>
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                           <div className="flex min-w-0 items-center gap-2">
                             <span className="ds-identity-tile h-7 w-7 shrink-0" aria-hidden="true">
@@ -311,18 +357,23 @@ export function EvaluationHistoryDialog({
 
                           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1">
                             {stepLabels.map((label, labelIdx) => (
-                              <span key={`${label}-${labelIdx}`} className="ds-timeline-pill">
+                              <span
+                                key={`${label}-${labelIdx}`}
+                                className={`${TL_PILL_BASE_CLASS} ${TL_PILL_TONE_CLASS.default}`}
+                              >
                                 {label}
                               </span>
                             ))}
-                            <span className="ds-timeline-pill inline-flex items-center gap-1" data-tone={tone}>
+                            <span
+                              className={`${TL_PILL_BASE_CLASS} gap-1 ${TL_PILL_TONE_CLASS[tone]}`}
+                            >
                               {item.isApprove ? "Đã duyệt" : "Chưa duyệt"}
                             </span>
                           </div>
                         </div>
 
                         {item.message?.trim() ? (
-                          <blockquote className="ds-timeline-quote">{item.message}</blockquote>
+                          <blockquote className={TL_QUOTE_CLASS}>{item.message}</blockquote>
                         ) : null}
                       </div>
                     </li>
@@ -337,15 +388,15 @@ export function EvaluationHistoryDialog({
   );
 }
 
-/** Modal "Người đang duyệt" — hiển thị nhật ký lượt xử lý từ `/evaluation/{id}/approval-history` */
-export function EvaluationApproversDialog({
+/** Quá trình phê duyệt theo nhật ký xử lý hồ sơ. */
+export function EvaluationHistoryDialog({
   evaluation,
   onClose,
-  onOpenHistory,
+  onOpenApprovers,
 }: {
   evaluation: GeneralHrEvaluationDto | null;
   onClose: () => void;
-  onOpenHistory?: (row: GeneralHrEvaluationDto) => void;
+  onOpenApprovers?: (row: GeneralHrEvaluationDto) => void;
 }) {
   const [entries, setEntries] = useState<ApprovalHistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -363,7 +414,7 @@ export function EvaluationApproversDialog({
       })
       .catch((err) => {
         if (!isAbortError(err) && !ctrl.signal.aborted) {
-          setError(getErrorMessage(err, "Không thể tải danh sách người đang duyệt."));
+          setError(getErrorMessage(err, "Không thể tải lịch sử phê duyệt."));
         }
       })
       .finally(() => {
@@ -394,23 +445,23 @@ export function EvaluationApproversDialog({
       title={
         <div className="flex items-center gap-2.5">
           <span className="ds-section-icon" data-tone="purple" aria-hidden="true">
-            <UserCheck className="h-4 w-4" />
+            <History className="h-4 w-4" />
           </span>
-          <span>Người đang duyệt</span>
+          <span>Quá trình phê duyệt</span>
         </div>
       }
       subtitle={evaluation ? `Nhật ký xử lý của hồ sơ #${evaluation.id}` : undefined}
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div>
-            {evaluation && onOpenHistory ? (
+            {evaluation && onOpenApprovers && resolveEvaluationStatusGroup(evaluation.status) !== "done" ? (
               <AppButton
-                label="Quá trình phê duyệt"
+                label="Người đang duyệt"
                 variant="ghost"
                 size="sm"
-                icon={<History className="h-4 w-4" />}
+                icon={<UserCheck className="h-4 w-4" />}
                 endContent={<ArrowRight className="h-3.5 w-3.5" />}
-                onClick={() => onOpenHistory(evaluation)}
+                onClick={() => onOpenApprovers(evaluation)}
               />
             ) : null}
           </div>
@@ -439,31 +490,34 @@ export function EvaluationApproversDialog({
             </div>
 
             {isLoading ? (
-              <LoadingOverlay label="Đang tải danh sách người đang duyệt..." />
+              <LoadingOverlay label="Đang tải lịch sử phê duyệt..." />
             ) : error ? (
               <InlineErrorBanner message={error} />
             ) : reversedEntries.length === 0 ? (
               <div className="ds-empty-dropzone">
-                <UserCheck className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
-                <div className="text-sm font-semibold text-primary">Chưa có người đang duyệt</div>
+                <History className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
+                <div className="text-sm font-semibold text-primary">Chưa có lịch sử phê duyệt</div>
                 <p className="max-w-xs text-xs text-secondary">
                   Các lần gửi, duyệt hoặc từ chối sẽ được ghi nhận tại đây.
                 </p>
               </div>
             ) : (
-              <ol className="ds-timeline-rich ds-timeline-rich--compact min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1">
+              <ol className={TL_LIST_CLASS}>
                 {reversedEntries.map((entry, idx) => {
                   const { time, date } = splitTimeParts(entry.createdAt);
                   const step = resolveHistoryStepInfo(entry);
                   const isLatest = idx === 0;
                   return (
-                    <li key={entry.approvalId ?? idx} className="ds-timeline-row">
-                      <time className="ds-timeline-time" dateTime={entry.createdAt ?? undefined}>
+                    <li key={entry.approvalId ?? idx} className={TL_ROW_CLASS}>
+                      <time className={TL_TIME_CLASS} dateTime={entry.createdAt ?? undefined}>
                         <span className="font-semibold text-primary">{time}</span>
                         {date ? <span>{date}</span> : null}
                       </time>
 
-                      <span className="ds-timeline-node" data-tone={step.tone} aria-hidden="true">
+                      <span
+                        className={`${TL_NODE_BASE_CLASS} ${TL_NODE_TONE_CLASS[step.tone]}`}
+                        aria-hidden="true"
+                      >
                         {step.tone === "danger" ? (
                           <X className="h-3 w-3" />
                         ) : step.tone === "waiting" ? (
@@ -473,7 +527,7 @@ export function EvaluationApproversDialog({
                         )}
                       </span>
 
-                      <div className="ds-timeline-card" data-latest={isLatest ? "true" : "false"}>
+                      <div className={TL_CARD_CLASS} data-latest={isLatest ? "true" : "false"}>
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                           <div className="flex min-w-0 items-center gap-2">
                             <span className="ds-identity-tile h-7 w-7 shrink-0" aria-hidden="true">
@@ -491,19 +545,25 @@ export function EvaluationApproversDialog({
 
                           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1">
                             {entry.approvalLevel ? (
-                              <span className="ds-timeline-pill">{entry.approvalLevel}</span>
+                              <span className={`${TL_PILL_BASE_CLASS} ${TL_PILL_TONE_CLASS.default}`}>
+                                {entry.approvalLevel}
+                              </span>
                             ) : null}
-                            <span className="ds-timeline-pill" data-tone={step.tone}>
+                            <span
+                              className={`${TL_PILL_BASE_CLASS} ${TL_PILL_TONE_CLASS[step.tone]}`}
+                            >
                               {step.label}
                             </span>
                             {isLatest ? (
-                              <span className="ds-timeline-latestTag">Mới nhất</span>
+                              <span className="inline-flex h-5 items-center rounded-full border border-[var(--ribbon-blue-border)] bg-card px-[7px] text-[11px] font-bold text-[var(--ribbon-blue-ink)]">
+                                Mới nhất
+                              </span>
                             ) : null}
                           </div>
                         </div>
 
                         {entry.comment?.trim() ? (
-                          <blockquote className="ds-timeline-quote">{entry.comment}</blockquote>
+                          <blockquote className={TL_QUOTE_CLASS}>{entry.comment}</blockquote>
                         ) : null}
                       </div>
                     </li>
@@ -647,18 +707,21 @@ export function ChangeEvaluationStatusDialog({
           {/* LEFT EXECUTIVE CONTEXT COLUMN */}
           <aside className="ds-dialog-hero flex min-w-0 flex-col justify-between gap-4">
             <div className="relative z-10 flex flex-col gap-4">
-              <span className="ds-dialog-hero-muted inline-flex items-center gap-1.5 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--shell-brand-subtitle)]">
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 Hồ sơ #{evaluation.id}
               </span>
 
               <div className="flex items-center gap-3 min-w-0">
-                <span className="ds-dialog-hero-avatar" aria-hidden="true">
+                <span
+                  className="inline-grid h-11 w-11 shrink-0 place-items-center rounded-[12px] border border-[var(--surface-sheen-24)] bg-[var(--surface-sheen-14)] text-[14.5px] font-extrabold text-[var(--shell-on-wedge)]"
+                  aria-hidden="true"
+                >
                   {getInitials(evaluation.name || "NV")}
                 </span>
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold">{evaluation.name || "—"}</div>
-                  <div className="ds-dialog-hero-muted truncate text-xs tabular-nums">
+                  <div className="truncate text-xs tabular-nums text-[var(--shell-brand-subtitle)]">
                     {[evaluation.systemCode, evaluation.companyCode].filter(Boolean).join(" · ") ||
                       "—"}
                   </div>
@@ -666,21 +729,21 @@ export function ChangeEvaluationStatusDialog({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="ds-dialog-hero-muted text-xs font-medium">
+                <span className="text-xs font-medium text-[var(--shell-brand-subtitle)]">
                   Trạng thái hiện tại
                 </span>
                 <EvaluationStatusBadge status={evaluation.status} />
               </div>
 
-              <dl className="ds-dialog-hero-divider flex flex-col gap-2.5 border-t pt-3">
+              <dl className="flex flex-col gap-2.5 border-t border-[var(--surface-sheen-14)] pt-3">
                 <div>
-                  <dt className="ds-dialog-hero-muted text-xs">Kỳ đánh giá</dt>
+                  <dt className="text-xs text-[var(--shell-brand-subtitle)]">Kỳ đánh giá</dt>
                   <dd className="mt-0.5 text-sm font-bold">
                     {evaluation.period || "Chưa có kỳ đánh giá"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="ds-dialog-hero-muted text-xs">Phòng ban</dt>
+                  <dt className="text-xs text-[var(--shell-brand-subtitle)]">Phòng ban</dt>
                   <dd className="mt-0.5 text-sm font-bold">
                     {evaluation.departmentName || "Chưa có phòng ban"}
                   </dd>
@@ -689,10 +752,10 @@ export function ChangeEvaluationStatusDialog({
             </div>
 
             <div
-              className="ds-dialog-hero-dest relative z-10 flex flex-col gap-1"
+              className="relative z-10 flex flex-col gap-1 rounded-[12px] border border-[var(--surface-sheen-18)] bg-[var(--surface-sheen-08)] px-[13px] py-[11px] transition-[background-color,border-color] duration-[180ms] data-[selected=true]:border-[var(--surface-sheen-42)] data-[selected=true]:bg-[var(--surface-sheen-16)]"
               data-selected={selectedOption ? "true" : "false"}
             >
-              <span className="ds-dialog-hero-muted inline-flex items-center gap-1 text-xs font-medium">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--shell-brand-subtitle)]">
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 Chuyển đến
               </span>
@@ -755,7 +818,7 @@ export function ChangeEvaluationStatusDialog({
                         return (
                           <label
                             key={valueStr}
-                            className="ds-status-option"
+                            className="group/opt relative flex cursor-pointer items-start gap-2.5 rounded-[12px] border border-border bg-card px-3 py-[11px] transition-[border-color,background-color,box-shadow,transform] duration-150 hover:border-[var(--ribbon-blue-border)] hover:bg-[color-mix(in_srgb,var(--ribbon-blue-bg)_32%,var(--color-background-surface))] data-[current=true]:data-[selected=false]:border-dashed data-[current=true]:data-[selected=false]:border-[color-mix(in_srgb,var(--deoca-blue)_42%,var(--color-border))] data-[current=true]:data-[selected=false]:bg-[color-mix(in_srgb,var(--ribbon-blue-bg)_22%,var(--color-background-surface))] data-[selected=true]:border-[var(--deoca-blue)] data-[selected=true]:bg-[color-mix(in_srgb,var(--ribbon-blue-bg)_55%,var(--color-background-surface))] data-[selected=true]:shadow-[0_0_0_2px_color-mix(in_srgb,var(--deoca-blue)_18%,transparent)] data-[selected=true]:data-[tone=danger]:border-[var(--deoca-red)] data-[selected=true]:data-[tone=danger]:bg-[color-mix(in_srgb,var(--ribbon-red-bg)_55%,var(--color-background-surface))] data-[selected=true]:data-[tone=danger]:shadow-[0_0_0_2px_color-mix(in_srgb,var(--deoca-red)_18%,transparent)] data-[selected=true]:data-[tone=success]:border-[var(--ribbon-green-dot)] data-[selected=true]:data-[tone=success]:bg-[color-mix(in_srgb,var(--ribbon-green-bg)_55%,var(--color-background-surface))] data-[selected=true]:data-[tone=success]:shadow-[0_0_0_2px_color-mix(in_srgb,var(--ribbon-green-dot)_18%,transparent)]"
                             data-selected={isSelected ? "true" : "false"}
                             data-current={isCurrent ? "true" : "false"}
                             data-tone={tone}
@@ -765,7 +828,7 @@ export function ChangeEvaluationStatusDialog({
                               name="hr-target-status"
                               value={valueStr}
                               checked={isSelected}
-                              disabled={isCurrent || isSubmitting}
+                              disabled={isSubmitting}
                               onChange={() => {
                                 setTargetStatus(valueStr);
                                 setFormError((e) => ({ ...e, status: undefined }));
@@ -799,7 +862,10 @@ export function ChangeEvaluationStatusDialog({
                               />
                               <span className="text-xs text-secondary">{hint}</span>
                             </div>
-                            <span className="ds-status-radio" aria-hidden="true">
+                            <span
+                              className="mt-0.5 inline-grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-[var(--color-border-emphasized)] bg-card text-[var(--shell-on-wedge)] transition-[background-color,border-color] duration-150 group-data-[selected=true]/opt:border-[var(--deoca-blue)] group-data-[selected=true]/opt:bg-[var(--deoca-blue)] group-data-[selected=true]/opt:group-data-[tone=danger]/opt:border-[var(--deoca-red)] group-data-[selected=true]/opt:group-data-[tone=danger]/opt:bg-[var(--deoca-red)] group-data-[selected=true]/opt:group-data-[tone=success]/opt:border-[var(--ribbon-green-dot)] group-data-[selected=true]/opt:group-data-[tone=success]/opt:bg-[var(--ribbon-green-dot)]"
+                              aria-hidden="true"
+                            >
                               {isSelected ? <Check className="h-3 w-3" /> : null}
                             </span>
                           </label>

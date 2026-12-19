@@ -374,7 +374,6 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
     <PageFrame>
       <PageHeader
         artwork="summary"
-        contextDomain={isHrSummary ? "TỔNG HỢP KPI · HR" : "TỔNG HỢP KPI · CẤP CAO"}
         extra={
           <HeaderRouteSwitch
             ariaLabel="Chuyển chế độ tổng hợp KPI"
@@ -394,15 +393,14 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
             ]}
           />
         }
-        icon={<FileSpreadsheet className="h-5 w-5" />}
+        icon={<FileSpreadsheet className="h-6 w-6" />}
         title={isHrSummary ? "Tổng hợp đánh giá (HR)" : "Tổng hợp đánh giá (Cấp cao)"}
-        description="Tổng hợp bản đánh giá KPI theo kỳ, biểu mẫu, nhóm chức danh và công ty thành viên."
         actions={
           <>
             <AppButton
               label="Excel tổng hợp"
               variant="primary"
-              size="sm"
+              size="md"
               icon={<Download className="h-4 w-4" />}
               isLoading={exportState.active}
               isDisabled={isLoading || Boolean(error) || total === 0 || exportState.active}
@@ -411,7 +409,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
@@ -499,8 +497,8 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
         isUnauthorized={isUnauthorized}
         loginNextPath={routePath}
         onRetry={() => setReloadTick((t) => t + 1)}
-        headerSlot={
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+        toolbar={
+          <>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold text-primary">Nhóm tổng hợp</span>
               <TagBadge tone="blue" label={`${total.toLocaleString("vi-VN")} nhóm`} />
@@ -520,7 +518,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
                 Kỳ mới nhất: <strong className="font-semibold text-primary">{latestPeriod}</strong>
               </span>
             </div>
-          </div>
+          </>
         }
         emptyTitle="Chưa có kết quả tổng hợp"
         emptyDescription="Thử thay đổi bộ lọc công ty, kỳ đánh giá hoặc vị trí công việc."

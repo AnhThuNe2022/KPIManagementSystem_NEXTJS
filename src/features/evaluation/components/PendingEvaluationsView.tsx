@@ -488,7 +488,6 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="evaluation"
-        contextDomain="PHÊ DUYỆT KPI"
         extra={
           <HeaderRouteSwitch
             ariaLabel="Chuyển danh sách phê duyệt"
@@ -509,18 +508,13 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
             ]}
           />
         }
-        icon={<ClipboardList className="h-5 w-5" />}
+        icon={<ClipboardList className="h-6 w-6" />}
         title={hr ? "Danh sách chờ nhận xét" : "Danh sách NS chờ đánh giá"}
-        description={
-          hr
-            ? "Rà soát hồ sơ KPI nhân sự chờ phòng Nhân sự kiểm tra hoặc yêu cầu bổ sung."
-            : "Theo dõi và xử lý hồ sơ KPI chờ quản lý đánh giá hoặc trả lại chỉnh sửa."
-        }
         actions={
           <AppButton
             label="Làm mới"
             variant="secondary"
-            size="sm"
+            size="md"
             icon={<RefreshCw className="h-4 w-4" />}
             isLoading={loading && snapshot !== null}
             onClick={() => setRevision((v) => v + 1)}
@@ -562,7 +556,11 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
                 label="Công ty"
                 options={companies.map((c) => ({ value: c.id, label: c.name }))}
                 value={filters.companyId}
-                onChange={(v) => setFilters((p) => ({ ...p, companyId: v, departmentId: "" }))}
+                onChange={(companyId) => {
+                  setFilters((p) => ({ ...p, companyId, departmentId: "" }));
+                  setApplied((p) => ({ ...p, companyId, departmentId: "" }));
+                  setPage(1);
+                }}
                 placeholder="Tất cả công ty"
               />
             </div>

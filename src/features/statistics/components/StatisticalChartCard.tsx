@@ -257,7 +257,7 @@ const ChartStage = React.memo(function ChartStage({
   );
 
   return (
-    <div className="ds-stats-chart-stage relative" onMouseLeave={() => setHoveredIndex(null)}>
+    <div className="relative w-full overflow-visible" onMouseLeave={() => setHoveredIndex(null)}>
       <svg
         viewBox={`0 0 ${SVG_W} ${SVG_H}`}
         className="block h-auto w-full select-none"
@@ -457,7 +457,7 @@ const ChartStage = React.memo(function ChartStage({
       {/* Floating hover tooltip */}
       {hoveredCat && tooltipMeta && hoveredIndex != null ? (
         <div
-          className="ds-stats-tooltip pointer-events-none"
+          className="pointer-events-none absolute top-2 z-20 min-w-[196px] max-w-[min(268px,calc(100%-16px))] rounded-[12px] border border-[var(--color-border-emphasized)] bg-card px-3 py-2.5 shadow-[0_14px_28px_-12px_var(--shell-shadow-strong),0_4px_10px_-4px_var(--shell-shadow-soft)] data-[align=center]:-translate-x-1/2 data-[align=left]:right-auto data-[align=left]:left-2 data-[align=left]:translate-x-0 data-[align=right]:right-2 data-[align=right]:left-auto data-[align=right]:translate-x-0"
           data-align={tooltipAlign}
           style={
             tooltipAlign === "center"
@@ -562,31 +562,38 @@ export const StatisticalChartCard = React.memo(function StatisticalChartCard({
 
   return (
     <section className="ds-stats-card flex min-w-0 flex-col gap-3.5 p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span className="ds-section-icon shrink-0" data-tone={accent}>
             {headerIcon}
           </span>
-          <div className="min-w-0">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <h2 className="text-sm font-bold text-primary">{title}</h2>
-            <p className="mt-0.5 text-xs text-secondary">{subtitle}</p>
+            {subtitle ? (
+              <span className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-secondary">
+                {subtitle}
+              </span>
+            ) : null}
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="ds-stats-mode-tabs"
+            className="group/mode relative inline-grid shrink-0 grid-cols-2 rounded-[10px] border border-border bg-[var(--color-background-muted)] p-[3px]"
             data-active-index={chartMode === "primary" ? 0 : 1}
             role="group"
             aria-label={modeAriaLabel}
           >
-            <span className="ds-stats-mode-thumb" aria-hidden="true" />
+            <span
+              className="pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-[7px] border border-border bg-card shadow-[0_1px_3px_-1px_var(--shell-shadow-soft)] transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-data-[active-index=1]/mode:translate-x-full"
+              aria-hidden="true"
+            />
             <button
               type="button"
               aria-pressed={chartMode === "primary"}
               data-active={chartMode === "primary" ? "true" : "false"}
               onClick={() => setChartMode("primary")}
-              className="ds-stats-mode-btn"
+              className="relative z-[1] inline-flex cursor-pointer items-center justify-center gap-[5px] whitespace-nowrap rounded-[7px] border-0 bg-transparent px-2.5 py-[5px] text-xs font-semibold leading-[1.25] text-secondary transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)] data-[active=true]:text-primary"
             >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Cột</span>
@@ -596,7 +603,7 @@ export const StatisticalChartCard = React.memo(function StatisticalChartCard({
               aria-pressed={chartMode === "secondary"}
               data-active={chartMode === "secondary" ? "true" : "false"}
               onClick={() => setChartMode("secondary")}
-              className="ds-stats-mode-btn"
+              className="relative z-[1] inline-flex cursor-pointer items-center justify-center gap-[5px] whitespace-nowrap rounded-[7px] border-0 bg-transparent px-2.5 py-[5px] text-xs font-semibold leading-[1.25] text-secondary transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)] data-[active=true]:text-primary"
             >
               {secondaryModeIcon}
               <span>{secondaryModeLabel}</span>

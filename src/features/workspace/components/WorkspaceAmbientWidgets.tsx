@@ -202,43 +202,53 @@ export function WorkspaceAmbientWidget() {
     }
   };
 
-  if (!now) return <div className="ds-wp-ambientSlot" aria-hidden="true" />;
+  if (!now) return <div className="min-w-px" aria-hidden="true" />;
 
   const weatherInfo = weather ? weatherDescription(weather.code) : null;
 
   return (
-    <div ref={rootRef} className="ds-wp-ambientCard">
-      <div className="ds-wp-ambientPrimary">
-        <time className="ds-wp-ambientTime" dateTime={now.toISOString()}>
+    <div
+      ref={rootRef}
+      className="ds-wp-ambientCard pointer-events-auto relative inline-flex flex-col gap-[5px] rounded-[18px] bg-[var(--wp-glass)] px-5 pb-[13px] pt-3"
+    >
+      <div className="inline-flex items-center gap-[9px]">
+        <time
+          className="text-[28px] font-light leading-none tracking-[-0.025em] tabular-nums"
+          dateTime={now.toISOString()}
+        >
           {clockFormatter.format(now)}
         </time>
 
         {weather && weatherInfo ? (
           <>
-            <span className="ds-wp-ambientDot" aria-hidden="true">
+            <span className="select-none text-[16px] leading-none text-[var(--wp-fg-meta)] opacity-[0.72]" aria-hidden="true">
               ·
             </span>
-            <span className="ds-wp-weatherIcon">
+            <span className="grid h-[26px] w-[26px] place-items-center text-[var(--color-text-accent)] [&_svg]:h-6 [&_svg]:w-6">
               <WeatherGlyph kind={weatherInfo.kind} />
             </span>
-            <span className="ds-wp-ambientTemp">{weather.temp}°</span>
-            <span className="ds-wp-ambientCond">{weatherInfo.label}</span>
+            <span className="text-[28px] font-light leading-none tracking-[-0.025em] tabular-nums">
+              {weather.temp}°
+            </span>
+            <span className="self-end whitespace-nowrap pb-0.5 text-[13.5px] font-medium leading-[1.2] text-[var(--wp-fg-soft)]">
+              {weatherInfo.label}
+            </span>
           </>
         ) : null}
       </div>
 
-      <div className="ds-wp-ambientMeta">
-        <span className="ds-wp-ambientDate">{dateFormatter.format(now)}</span>
+      <div className="inline-flex items-center gap-2 text-[12.5px] leading-[1.3] text-[var(--wp-fg-meta)]">
+        <span className="whitespace-nowrap capitalize tabular-nums">{dateFormatter.format(now)}</span>
 
         {weather ? (
           <>
-            <span className="ds-wp-ambientDot" aria-hidden="true">
+            <span className="select-none text-[16px] leading-none text-[var(--wp-fg-meta)] opacity-[0.72]" aria-hidden="true">
               ·
             </span>
-            <div className="ds-wp-cityWrap">
+            <div className="relative">
               <button
                 type="button"
-                className="ds-wp-cityBtn"
+                className="ds-wp-cityBtn -mx-[5px] -my-0.5 cursor-pointer whitespace-nowrap rounded-[6px] border-0 bg-transparent px-[5px] py-0.5 text-inherit"
                 aria-expanded={menuOpen}
                 aria-haspopup="listbox"
                 title="Đổi khu vực thời tiết"
@@ -248,14 +258,18 @@ export function WorkspaceAmbientWidget() {
               </button>
 
               {menuOpen ? (
-                <ul className="ds-wp-cityMenu" role="listbox" aria-label="Chọn khu vực">
+                <ul
+                  className="ds-wp-cityMenu absolute bottom-[calc(100%+10px)] left-0 z-20 m-0 min-w-[176px] list-none rounded-xl bg-[var(--wp-menu-bg)] p-[5px] text-[var(--wp-fg)]"
+                  role="listbox"
+                  aria-label="Chọn khu vực"
+                >
                   {CITIES.map((option) => (
                     <li key={option.id}>
                       <button
                         type="button"
                         role="option"
                         aria-selected={option.id === city.id}
-                        className="ds-wp-cityOption"
+                        className="ds-wp-cityOption w-full cursor-pointer rounded-lg border-0 bg-transparent px-2.5 py-[7px] text-left text-[12.5px] font-medium text-inherit data-[active=true]:bg-[var(--color-background-blue)] data-[active=true]:font-[650] data-[active=true]:text-[var(--color-text-accent)]"
                         data-active={option.id === city.id ? "true" : undefined}
                         onClick={() => selectCity(option.id)}
                       >

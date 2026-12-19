@@ -19,7 +19,6 @@ import {
 
 interface ScoreRankCardProps {
   loading: boolean;
-  scopeSummary: string;
   overallTotal: number;
   rankedTotal: number;
   categories: ScoreChartCategory[];
@@ -37,7 +36,6 @@ const SKELETON_HEIGHTS = [35, 58, 74, 92, 46];
 
 export function ScoreRankCard({
   loading,
-  scopeSummary,
   overallTotal,
   rankedTotal,
   categories,
@@ -133,10 +131,10 @@ export function ScoreRankCard({
       headerIcon={<Award className="h-4 w-4" aria-hidden="true" />}
       subtitle={
         loading
-          ? "Đang tải phân bố xếp loại…"
+          ? "Đang tải…"
           : hasData
-            ? `Tổng số bản đánh giá (${scopeSummary}): ${formatStatNumber(overallTotal)} · Đã chấm: ${formatStatNumber(rankedTotal)}`
-            : "Chưa có dữ liệu xếp loại cho bộ lọc hiện tại"
+            ? `${formatStatNumber(overallTotal)} phiếu · ${formatStatNumber(rankedTotal)} đã chấm`
+            : "0 phiếu"
       }
       emptyText="Chưa có dữ liệu xếp loại điểm cho phạm vi đã chọn."
       svgAriaLabel="Biểu đồ phân bố xếp loại theo Total Score"

@@ -1,5 +1,10 @@
 import { request } from "@/lib/http/request";
-import { unwrapApiData, type ApiResponse, type PagedResult } from "@/server/api/types";
+import {
+  unwrapApiData,
+  unwrapPagedResult,
+  type ApiResponse,
+  type PagedResult,
+} from "@/server/api/types";
 
 interface EmailAlertEnvelope<T> {
   success?: boolean;
@@ -111,15 +116,14 @@ export const emailAlertApi = {
       },
     );
     const data = unwrapEnvelope(response, "Không tải được danh sách bản đánh giá.");
-    const items = Array.isArray(data.items)
-      ? data.items.map((item) => ({
-          ...item,
-          emailRecipients: Array.isArray(item.emailRecipients) ? item.emailRecipients : [],
-        }))
-      : [];
+    const paged = unwrapPagedResult<EmailAlertItem>(data);
+    const items = paged.items.map((item) => ({
+      ...item,
+      emailRecipients: Array.isArray(item.emailRecipients) ? item.emailRecipients : [],
+    }));
     return {
       items,
-      total: Number(data.total ?? items.length),
+      total: data.total != null ? paged.total : items.length,
       page: data.page,
       pageSize: data.pageSize,
     };

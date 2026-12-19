@@ -43,7 +43,7 @@ function StepIcon({ step, state }: { step: EvaluationTimelineStepDto; state: Ste
 
   return (
     <span
-      className="ds-eval-tl-icon"
+      className="ds-eval-tl-icon relative z-[1] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-card"
       data-state={state}
       data-approved={state === "past" ? (step.isApprove ? "true" : "false") : undefined}
       aria-label={ariaLabel}
@@ -79,7 +79,10 @@ export function KpiEvaluationTimeline({
   const steps = summary?.evaluationTimelineDTOs ?? [];
 
   return (
-    <aside aria-label="Tiến trình phê duyệt" className="ds-eval-card ds-eval-tl-panel">
+    <aside
+      aria-label="Tiến trình phê duyệt"
+      className="ds-eval-card flex max-h-[min(560px,75dvh)] flex-col overflow-hidden lg:max-h-[calc(100dvh-var(--shell-header-height,76px)-2rem)]"
+    >
       {loading ? (
         <div className="flex flex-col items-center gap-4 p-5">
           <Skeleton width={128} height={128} index={0} />
@@ -158,7 +161,11 @@ export function KpiEvaluationTimeline({
                       <div className="flex w-5 shrink-0 flex-col items-center">
                         <StepIcon step={step} state={state} />
                         {index < steps.length - 1 ? (
-                          <span className="ds-eval-tl-line" data-state={state} aria-hidden="true" />
+                          <span
+                            className="my-1 w-0.5 flex-1 rounded-full bg-border data-[state=past]:bg-[color-mix(in_srgb,var(--color-accent)_58%,transparent)]"
+                            data-state={state}
+                            aria-hidden="true"
+                          />
                         ) : null}
                       </div>
 
@@ -187,7 +194,7 @@ export function KpiEvaluationTimeline({
 
                         {statusLabel ? (
                           <p
-                            className="ds-eval-tl-status mt-1 text-xs font-bold tracking-wide"
+                            className="mt-1 text-xs font-bold tracking-wide data-[state=current]:text-accent data-[state=future]:text-secondary data-[state=past]:data-[approved=false]:text-error data-[state=past]:data-[approved=true]:text-accent"
                             data-state={state}
                             data-approved={
                               state === "past" ? (step.isApprove ? "true" : "false") : undefined

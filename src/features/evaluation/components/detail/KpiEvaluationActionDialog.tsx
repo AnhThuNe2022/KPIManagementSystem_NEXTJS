@@ -35,11 +35,11 @@ export function KpiEvaluationActionDialog({
           if (!open && !busy) onClose();
         }}
         title="Trả bản đánh giá về?"
-        subtitle="Vui lòng nhập lý do trả bản đánh giá."
         width={460}
         isSubmitting={busy}
         submitLabel="Trả về"
         cancelLabel="Quay lại"
+        isDirty={Boolean(comment.trim())}
         submitDisabled={busy || !comment.trim()}
         onSubmit={() => {
           if (busy) return;

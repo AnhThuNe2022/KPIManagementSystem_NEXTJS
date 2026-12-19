@@ -107,8 +107,10 @@ export function AssignmentFormDialog({
   const selectedManagerItem = useMemo<SearchableItem<ManagerAux> | null>(() => {
     if (!form?.managerID) return null;
     return {
-      id: form.managerID,
-      label: form.managerName || form.managerID,
+      id: String(form.managerOrganizationId ?? form.managerID),
+      label: [form.managerName || form.managerID, form.managerDepartmentName]
+        .filter(Boolean)
+        .join(" · "),
       auxiliaryData: {
         userId: form.managerID,
         fullName: form.managerName || form.managerID,
@@ -136,7 +138,7 @@ export function AssignmentFormDialog({
           const uid = String(item.userId);
           const name = item.userName?.trim() || uid;
           return {
-            id: uid,
+            id: String(item.id ?? uid),
             label: name,
             auxiliaryData: {
               userId: uid,

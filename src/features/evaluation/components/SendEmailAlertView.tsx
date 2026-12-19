@@ -9,6 +9,7 @@ import {
   AppEmptyState,
   AppSelect,
   CompanyChip,
+  ConfirmDialog,
   DataTable,
   EvaluationStatusBadge,
   FilterBar,
@@ -103,6 +104,7 @@ export function SendEmailAlertView() {
 
   // Cross-page selection keyed by String(row.id)
   const [selectedMap, setSelectedMap] = useState<Map<string, EmailAlertItem>>(() => new Map());
+  const [confirmSendOpen, setConfirmSendOpen] = useState(false);
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
@@ -412,6 +414,7 @@ export function SendEmailAlertView() {
       );
     } finally {
       setSending(false);
+      setConfirmSendOpen(false);
     }
   };
 
@@ -489,8 +492,8 @@ export function SendEmailAlertView() {
       ? "Vui lòng chọn trạng thái"
       : undefined;
 
-  const listHeaderSlot = applied ? (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+  const listToolbar = applied ? (
+    <>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="text-sm font-semibold text-primary">Danh sách bản đánh giá</span>
         {result ? (
@@ -521,17 +524,15 @@ export function SendEmailAlertView() {
           />
         ) : null}
       </div>
-    </div>
+    </>
   ) : null;
 
   return (
     <PageFrame>
       <PageHeader
         artwork="evaluation"
-        contextDomain="THÔNG BÁO ĐÁNH GIÁ"
-        icon={<Mail className="h-5 w-5" />}
+        icon={<Mail className="h-6 w-6" />}
         title="Gửi email thông báo"
-        description="Chọn kỳ duyệt và trạng thái hồ sơ để gửi email nhắc nhở tới đúng người nhận."
         badge={
           applied && result ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-subtle px-2.5 py-0.5 text-xs font-semibold text-blue-vivid">
@@ -545,7 +546,7 @@ export function SendEmailAlertView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               isDisabled={typesLoading || listLoading || sending}
               onClick={() => {
@@ -559,11 +560,11 @@ export function SendEmailAlertView() {
             <AppButton
               label={sendLabel}
               variant="primary"
-              size="sm"
+              size="md"
               icon={<Send className="h-4 w-4" />}
               isLoading={sending}
               isDisabled={sending || selectedCount === 0}
-              onClick={() => void handleSendEmails()}
+              onClick={() => setConfirmSendOpen(true)}
             />
           </>
         }
@@ -672,7 +673,7 @@ export function SendEmailAlertView() {
           onRetry={() => setListRevision((v) => v + 1)}
           emptyTitle="Chưa có bản đánh giá phù hợp"
           emptyDescription="Không tìm thấy bản đánh giá cần gửi email thông báo ở trạng thái đã chọn."
-          headerSlot={listHeaderSlot}
+          toolbar={listToolbar}
           renderCard={(row) => {
             const checked = selectedMap.has(String(row.id));
             const employeeName = row.userFullName || "—";
@@ -746,7 +747,7 @@ export function SendEmailAlertView() {
                   icon={<Send className="h-3.5 w-3.5" />}
                   isLoading={sending}
                   isDisabled={sending || selectedCount === 0}
-                  onClick={() => void handleSendEmails()}
+                  onClick={() => setConfirmSendOpen(true)}
                 />
               </>
             ),
@@ -765,6 +766,24 @@ export function SendEmailAlertView() {
           }}
         />
       )}
+      <ConfirmDialog
+        isOpen={confirmSendOpen}
+        onOpenChange={setConfirmSendOpen}
+        title="Xác nhận gửi email"
+        description={
+          <>
+            Bạn có muốn gửi email thông báo cho {numberFormat.format(selectedCount)} bản đánh giá đã chọn?
+            {selectedItems[0]?.period && (
+              <p className="mt-2 font-medium text-primary">{selectedItems[0].period}</p>
+            )}
+          </>
+        }
+        confirmLabel="Gửi email"
+        confirmVariant="primary"
+        icon={<Send className="h-5 w-5" />}
+        isLoading={sending}
+        onConfirm={handleSendEmails}
+      />
     </PageFrame>
   );
 }

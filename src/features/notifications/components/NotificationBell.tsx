@@ -8,6 +8,7 @@ import {
   AppButton,
   AppIconButton,
   AppTextInput,
+  ConfirmDialog,
   InlineErrorBanner,
   StatusFilterTabs,
   useAppToast,
@@ -34,6 +35,30 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
   const [query, setQuery] = useState("");
   const [revision, setRevision] = useState(0);
   const [activeComplaint, setActiveComplaint] = useState<NotificationItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<NotificationItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleMarkRead = async (id: number) => {
+    try {
+      await notificationApi.markRead(id);
+    } catch (cause) {
+      showToast("error", getErrorMessage(cause, "Không thể đánh dấu đã đọc."));
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await notificationApi.deleteOne(deleteTarget.id);
+      setDeleteTarget(null);
+      showToast("success", "Đã xóa thông báo.");
+    } catch (cause) {
+      showToast("error", getErrorMessage(cause, "Không thể xóa thông báo."));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const loadRecent = useCallback((signal?: AbortSignal) => {
     setLoading(true);
@@ -218,13 +243,13 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
                         <AppIconButton
                           label="Đánh dấu đã đọc"
                           icon={<Check className="h-3.5 w-3.5" />}
-                          onClick={() => void notificationApi.markRead(item.id)}
+                          onClick={() => void handleMarkRead(item.id)}
                         />
                       ) : null}
                       <AppIconButton
                         label="Xóa thông báo"
                         icon={<Trash2 className="h-3.5 w-3.5 text-error" />}
-                        onClick={() => void notificationApi.deleteOne(item.id)}
+                        onClick={() => setDeleteTarget(item)}
                       />
                     </div>
                   </li>
@@ -277,6 +302,20 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
         onClose={() => setActiveComplaint(null)}
       />
     ) : null}
+
+    <ConfirmDialog
+      isOpen={Boolean(deleteTarget)}
+      onOpenChange={(open) => {
+        if (!open && !deleting) setDeleteTarget(null);
+      }}
+      title="Xóa thông báo?"
+      description="Thông báo này sẽ bị xóa khỏi danh sách của bạn."
+      confirmLabel="Xóa"
+      cancelLabel="Hủy"
+      confirmVariant="destructive"
+      isLoading={deleting}
+      onConfirm={handleConfirmDelete}
+    />
     </>
   );
 }

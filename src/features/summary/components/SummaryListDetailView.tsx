@@ -44,6 +44,7 @@ import {
   EVALUATION_STATUS_REGISTRY,
   EvaluationStatus,
   resolveBandSpec,
+  resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
 import { UserRoleSystem } from "@/features/auth/types";
 import { companyApi } from "@/features/company/services/companyApi";
@@ -79,11 +80,6 @@ type BatchTaskKind =
   | "export-all"
   | "export-detail-selected"
   | "export-detail-all";
-
-function toCompletionPercent(value: number | null): number {
-  if (value === null || value === undefined || Number.isNaN(value)) return 0;
-  return Math.max(0, Math.min(200, value));
-}
 
 function asGeneralHrStub(row: SummaryDetail): GeneralHrEvaluationDto {
   return {
@@ -311,7 +307,7 @@ export function SummaryListDetailView({
         selfCount += 1;
       }
       if (row.rPercent !== null && row.rPercent !== undefined && !Number.isNaN(row.rPercent)) {
-        rSum += toCompletionPercent(row.rPercent);
+        rSum += row.rPercent;
         rCount += 1;
       }
       if (row.isCanApprove) canApproveCount += 1;
@@ -326,7 +322,7 @@ export function SummaryListDetailView({
     const avgSelf = selfCount > 0 ? selfSum / selfCount : null;
     const delta =
       avgMgr !== null && avgSelf !== null ? Math.round((avgMgr - avgSelf) * 10) / 10 : null;
-    const avgR = rCount > 0 ? Math.round(rSum / rCount) : null;
+    const avgR = rCount > 0 ? rSum / rCount : null;
 
     const totalLoaded = items.length;
     const bands: BandBucket[] = Array.from(bandCounts.entries())
@@ -598,7 +594,7 @@ export function SummaryListDetailView({
     return chips;
   }, [activeBand, departments, filters]);
 
-  // Streamlined 7-column comparison table (merges R% + Band cleanly, removes noisy per-row bars)
+  // Hiển thị xếp loại và tỷ lệ chi trong cùng một cột.
   const columns = useMemo<TableColumn<SummaryDetail>[]>(
     () => [
       {
@@ -636,24 +632,18 @@ export function SummaryListDetailView({
       },
       {
         key: "result",
-        header: "Xếp loại & R%",
+        header: "Xếp loại & R",
         headerIcon: false,
-        width: pixel(114),
+        width: pixel(152),
         align: "center",
-        renderCell: (row) => {
-          const pct =
-            row.rPercent !== null && row.rPercent !== undefined
-              ? Math.round(toCompletionPercent(row.rPercent))
-              : null;
-          return (
-            <div className="inline-flex flex-col items-center gap-0.5">
-              <BandBadge band={row.band} />
-              <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
-                {pct !== null ? `R = ${pct}%` : "R = —"}
-              </span>
-            </div>
-          );
-        },
+        renderCell: (row) => (
+          <div className="inline-flex flex-col items-center gap-0.5">
+            <BandBadge band={row.band} />
+            <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
+              R = {formatScore(row.rPercent)}
+            </span>
+          </div>
+        ),
       },
       {
         key: "status",
@@ -742,12 +732,12 @@ export function SummaryListDetailView({
                 icon: <History className="h-4 w-4" />,
                 onClick: () => setHistoryRow(row),
               },
-              {
+              ...(resolveEvaluationStatusGroup(row.status) === "done" ? [] : [{
                 id: "approvers",
                 label: "Người đang duyệt",
                 icon: <UserCheck className="h-4 w-4" />,
                 onClick: () => setApproversRow(row),
-              },
+              }]),
             ]}
           />
         ),
@@ -763,10 +753,9 @@ export function SummaryListDetailView({
       {/* Compact PageHeader with inline Back action + Refresh + Approve All */}
       <PageHeader
         artwork="summary"
-        contextDomain={isHrSummary ? "CHI TIẾT TỔNG HỢP · HR" : "CHI TIẾT TỔNG HỢP · CẤP CAO"}
-        icon={<FileSpreadsheet className="h-5 w-5" />}
+        icon={<FileSpreadsheet className="h-6 w-6" />}
         title={contextRow?.periodName || `Tổng hợp kỳ đánh giá #${periodId}`}
-        description={
+        contextMeta={
           contextRow
             ? `${companyDisplayName} · ${formatDate(contextRow.startDate)} — ${formatDate(contextRow.endDate)}`
             : companyDisplayName
@@ -777,14 +766,14 @@ export function SummaryListDetailView({
             <AppButton
               label="Quay lại"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<ArrowLeft className="h-4 w-4" />}
               href={`/summary/summary-list/${mode}`}
             />
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               isLoading={isLoading}
               onClick={() => {
@@ -795,7 +784,7 @@ export function SummaryListDetailView({
             <AppButton
               label={approveAllLabel}
               variant="primary"
-              size="sm"
+              size="md"
               icon={<Send className="h-4 w-4" />}
               isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
               onClick={() => void runBatchTask("approve-all")}
@@ -904,10 +893,10 @@ export function SummaryListDetailView({
         isUnauthorized={isUnauthorized}
         loginNextPath={routePath}
         onRetry={() => setReloadTick((t) => t + 1)}
-        headerSlot={
+        toolbar={
           activeBand ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-xs text-secondary">
-              <span>
+            <>
+              <span className="text-xs text-secondary">
                 Đang lọc theo xếp loại <strong className="font-semibold text-primary">{activeBand}</strong>:{" "}
                 hiển thị <strong className="font-semibold tabular-nums text-primary">{displayedItems.length}</strong> /{" "}
                 <strong className="font-semibold tabular-nums text-primary">{items.length}</strong> hồ sơ trên trang {page}
@@ -919,7 +908,7 @@ export function SummaryListDetailView({
                 size="sm"
                 onClick={() => setActiveBand(null)}
               />
-            </div>
+            </>
           ) : undefined
         }
         emptyTitle={

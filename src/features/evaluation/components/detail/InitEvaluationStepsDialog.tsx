@@ -27,6 +27,15 @@ import {
   resolveConditionTone,
   resolveRoleDisplayLabel,
   resolveStepDisplayLabel,
+  STEP_ADD_TAG_CLASS,
+  STEP_APPROVED_TAG_CLASS,
+  STEP_GROUP_CARD_CLASS,
+  STEP_GROUP_HEAD_CLASS,
+  STEP_REQUIRED_PILL_CLASS,
+  STEP_ROLE_PILL_CLASS,
+  STEP_TABLE_HEAD_CLASS,
+  STEP_TABLE_ROW_CLASS,
+  STEP_TONE_VARS,
 } from "../../utils/evaluationStepLabels";
 import { StepUserSearchDialog } from "../StepUserSearchDialog";
 
@@ -361,7 +370,6 @@ export function InitEvaluationStepsDialog({
             <span>Chọn người đánh giá để tạo phiếu</span>
           </div>
         }
-        subtitle="Bản đánh giá này yêu cầu chọn người thực hiện các bước duyệt trước khi khởi tạo."
         cancelLabel="Đóng"
         submitLabel="Xác nhận & Tạo phiếu"
         isDirty={selectedRows.length > 0}
@@ -418,14 +426,13 @@ export function InitEvaluationStepsDialog({
                 return (
                   <section
                     key={levelId || `init-lvl-${lvlIndex}`}
-                    className="ds-step-group"
+                    className={STEP_GROUP_CARD_CLASS}
                     aria-label={groupTitle}
                   >
-                    <div className="ds-step-group-head">
+                    <div className={STEP_GROUP_HEAD_CLASS}>
                       <div className="flex min-w-0 flex-1 basis-[200px] items-center gap-3">
                         <span
-                          className="ds-step-group-icon"
-                          data-tone={conditionTone}
+                          className={`inline-grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full border ${STEP_TONE_VARS[conditionTone]}`}
                           aria-hidden="true"
                         >
                           <UserCheck className="h-4 w-4" />
@@ -438,7 +445,7 @@ export function InitEvaluationStepsDialog({
                               </h3>
                             ) : null}
                             {isRequired ? (
-                              <span className="ds-step-requiredPill">Bắt buộc</span>
+                              <span className={STEP_REQUIRED_PILL_CLASS}>Bắt buộc</span>
                             ) : null}
                           </div>
                           <div
@@ -465,13 +472,13 @@ export function InitEvaluationStepsDialog({
                     </div>
 
                     {rows.length === 0 ? (
-                      <div className="ds-step-empty">
+                      <div className="px-4 py-3.5 text-[13px] text-secondary">
                         Chưa có người thực hiện ở bước này. Nhấn &ldquo;Thêm người thực hiện&rdquo;
                         để chọn nhân sự.
                       </div>
                     ) : (
-                      <div className="ds-step-table">
-                        <div className="ds-step-table-head" aria-hidden="true">
+                      <div>
+                        <div className={STEP_TABLE_HEAD_CLASS} aria-hidden="true">
                           <span>Bước thực hiện</span>
                           <span>Vai trò</span>
                           <span>Người thực hiện</span>
@@ -481,7 +488,7 @@ export function InitEvaluationStepsDialog({
                           {rows.map((row) => (
                             <li
                               key={row.rowKey}
-                              className="ds-step-table-row"
+                              className={STEP_TABLE_ROW_CLASS}
                               data-pending={row.suggested ? "false" : "true"}
                             >
                               <div className="flex min-w-0 flex-col items-start gap-1">
@@ -492,19 +499,19 @@ export function InitEvaluationStepsDialog({
                                 ) : null}
                                 <div className="flex flex-wrap items-center gap-1">
                                   {isRequired ? (
-                                    <span className="ds-step-requiredPill">Bắt buộc</span>
+                                    <span className={STEP_REQUIRED_PILL_CLASS}>Bắt buộc</span>
                                   ) : null}
                                   {row.suggested ? (
-                                    <span className="ds-step-approvedTag">Gợi ý</span>
+                                    <span className={STEP_APPROVED_TAG_CLASS}>Gợi ý</span>
                                   ) : (
-                                    <span className="ds-step-addTag">Đã chọn</span>
+                                    <span className={STEP_ADD_TAG_CLASS}>Đã chọn</span>
                                   )}
                                 </div>
                               </div>
 
                               <div className="min-w-0">
                                 {roleLabel ? (
-                                  <span className="ds-step-rolePill">{roleLabel}</span>
+                                  <span className={STEP_ROLE_PILL_CLASS}>{roleLabel}</span>
                                 ) : null}
                               </div>
 
