@@ -4,7 +4,7 @@ import { PermissionsView } from "@/features/permissions/components/PermissionsVi
 
 export default function AdminPermissionPage() {
   return (
-    <Suspense fallback={<LoadingOverlay label="Đang tải quản lý phân quyền..." />}>
+    <Suspense fallback={<LoadingOverlay page label="Đang tải quản lý phân quyền..." />}>
       <PermissionsView />
     </Suspense>
   );

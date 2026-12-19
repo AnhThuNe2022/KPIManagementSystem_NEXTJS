@@ -2336,6 +2336,7 @@
    * ========================================================================= */
   .dcg-shell {
     --shell-header-height: 60px;
+    --shell-content-height: calc(100dvh - var(--shell-header-height) - 8px);
     min-height: 100vh;
     display: flow-root;
     background-color: var(--color-background-body);
@@ -3564,6 +3565,10 @@
   }
 
   @media (max-width: 700px) {
+    .dcg-shell {
+      --shell-content-height: calc(100dvh - 54px - 6px);
+    }
+
     .dcg-header {
       --brand-width: 118px;
       --brand-slant: 20px;
@@ -5415,14 +5420,96 @@
     opacity: 0.7;
   }
 
+  /* Căn giữa cả khi nội dung trang đã có tiêu đề và bộ lọc phía trên. */
+  .dcg-shell main > .ds-loading-page,
+  .dcg-shell main > :has(> .ds-loading-page) {
+    min-height: var(--shell-content-height);
+  }
+
+  /* Chỉ trì hoãn hiệu ứng. Dữ liệu sẵn sàng thì hiển thị ngay. */
+  .ds-loading-feedback {
+    --loader-delay: 240ms;
+    animation: dsLoadingReveal 160ms ease-out var(--loader-delay) backwards;
+  }
+
+  /* Làm mờ các hàng skeleton ngay sau cảnh, giữ hai bên bảng. */
+  .ds-loading-table-scene::before {
+    content: "";
+    position: absolute;
+    inset: -16px -36px;
+    background: var(--color-background-surface);
+    mask-image:
+      linear-gradient(to right, transparent, var(--shell-on-wedge) 11% 89%, transparent),
+      linear-gradient(transparent, var(--shell-on-wedge) 16px calc(100% - 16px), transparent);
+    mask-composite: intersect;
+  }
+
+  /* Sprite 224 × 168 gồm ba dải 224 × 56. Lớp cửa hầm nằm trước xe. */
+  .ds-tunnel-loader {
+    --tunnel-scene: url("/images/journey/tunnel-day.webp");
+    background-image: var(--tunnel-scene);
+    background-size: 100% 300%;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+  }
+
+  html.dark .ds-tunnel-loader,
+  html[data-theme="dark"] .ds-tunnel-loader {
+    --tunnel-scene: url("/images/journey/tunnel-night.webp");
+  }
+
+  .ds-tunnel-loader::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--tunnel-scene) no-repeat center / 100% 300%;
+  }
+
+  .ds-tunnel-drive {
+    transform: translateX(24%);
+    animation: dsTunnelDrive 2.4s linear calc(var(--loader-delay, 0ms) - 540ms) infinite;
+  }
+
+  /* Vạch chạy theo tâm xe. */
+  .ds-tunnel-drive::before {
+    content: "";
+    position: absolute;
+    right: 89.286%;
+    top: 89.286%;
+    width: 101%;
+    height: 8.929%;
+    background: linear-gradient(var(--color-border-cyan) 30%, var(--color-icon-cyan) 30%);
+    border-right: 4px solid var(--shell-on-wedge);
+  }
+
+  /* Xe 48 × 24 ở góc dưới trái của sprite. */
+  .ds-tunnel-truck {
+    background: var(--tunnel-scene) no-repeat left bottom / 466.667% 700%;
+    animation: dsTunnelBounce 240ms steps(2) infinite alternate;
+  }
+
   /* Màn chuyển cảnh kính mờ thương hiệu Đèo Cả khi đăng nhập vào không gian làm việc */
   .ds-login-curtain {
+    --loader-delay: 0ms;
     background: radial-gradient(
       120% 90% at 50% 0%,
       color-mix(in srgb, var(--deoca-sky) 14%, var(--color-background-body)) 0%,
       color-mix(in srgb, var(--color-background-body) 94%, transparent) 64%,
       color-mix(in srgb, var(--deoca-navy) 10%, var(--color-background-body)) 100%
     );
+  }
+
+  /* Một lượt xe vào hầm trong 1,55 giây, song song với điều hướng. */
+  .ds-login-curtain .ds-tunnel-drive {
+    animation-duration: 2s;
+    animation-delay: -450ms;
+    animation-iteration-count: 1;
+    animation-fill-mode: forwards;
+  }
+
+  .ds-login-curtain[data-leaving="true"] {
+    pointer-events: none;
+    animation: dsLoginFadeOut 180ms ease-out forwards;
   }
 
   html.dark .ds-login-curtain,
@@ -5435,15 +5522,6 @@
     );
   }
 
-  .ds-login-curtain[data-phase="entering"] {
-    animation: dsLoginCurtainIn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
-  }
-
-  .ds-login-curtain[data-phase="exiting"] {
-    pointer-events: none;
-    animation: dsLoginCurtainOut 360ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
-  }
-
   .ds-login-curtain-glow {
     background: radial-gradient(
       circle,
@@ -5451,43 +5529,6 @@
       color-mix(in srgb, var(--deoca-blue) 10%, transparent) 42%,
       transparent 72%
     );
-    animation: dsLoginGlowIn 380ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
-  }
-
-  .ds-login-curtain[data-phase="exiting"] .ds-login-curtain-stage {
-    animation: dsLoginStageOut 300ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
-  }
-
-  .ds-login-curtain-emblem {
-    box-shadow:
-      0 20px 44px -14px var(--shell-shadow-strong),
-      0 6px 16px -6px color-mix(in srgb, var(--deoca-blue) 28%, transparent),
-      inset 0 1px 0 var(--shell-bevel-light);
-    animation: dsLoginItemIn 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
-  }
-
-  .ds-login-curtain-check {
-    box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--ribbon-green-dot) 65%, transparent);
-    animation: dsLoginCheckIn 240ms cubic-bezier(0.23, 1, 0.32, 1) 90ms backwards;
-  }
-
-  .ds-login-curtain-copy {
-    animation: dsLoginItemIn 280ms cubic-bezier(0.23, 1, 0.32, 1) 55ms backwards;
-  }
-
-  .ds-login-curtain-track {
-    animation: dsLoginItemIn 260ms cubic-bezier(0.23, 1, 0.32, 1) 110ms backwards;
-  }
-
-  .ds-login-curtain-bar {
-    background-image: linear-gradient(
-      90deg,
-      var(--deoca-navy) 0%,
-      var(--deoca-blue) 52%,
-      var(--deoca-sky) 84%,
-      var(--deoca-red) 100%
-    );
-    animation: dsLoginBarFill 480ms cubic-bezier(0.23, 1, 0.32, 1) 90ms both;
   }
 
   /* ---------------------------------------------------------------------------
@@ -6782,86 +6823,28 @@
   }
 }
 
-@keyframes dsLoginCurtainIn {
+@keyframes dsLoadingReveal {
   from {
+    visibility: hidden;
     opacity: 0;
   }
   to {
+    visibility: visible;
     opacity: 1;
   }
 }
 
-@keyframes dsLoginCurtainOut {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.025);
-  }
+@keyframes dsLoginFadeOut {
+  to { opacity: 0; }
 }
 
-@keyframes dsLoginCurtainFadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+@keyframes dsTunnelDrive {
+  from { transform: translateX(-22%); }
+  to { transform: translateX(90%); }
 }
 
-@keyframes dsLoginGlowIn {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes dsLoginItemIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes dsLoginCheckIn {
-  from {
-    opacity: 0;
-    transform: scale(0.86);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes dsLoginStageOut {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes dsLoginBarFill {
-  from {
-    transform: scaleX(0.14);
-  }
-  to {
-    transform: scaleX(1);
-  }
+@keyframes dsTunnelBounce {
+  to { transform: translateY(-1px); }
 }
 
 @keyframes dsHeaderStatusPulse {
@@ -7055,19 +7038,12 @@
   .ds-eval-empty-stage {
     animation: dsEvalStageFade 160ms ease both;
   }
-  .ds-login-curtain[data-phase="entering"],
-  .ds-login-curtain-glow,
-  .ds-login-curtain-emblem,
-  .ds-login-curtain-check,
-  .ds-login-curtain-copy,
-  .ds-login-curtain-track {
-    animation: dsEvalStageFade 180ms ease backwards;
+  .ds-loading-feedback,
+  .ds-login-curtain[data-leaving="true"] {
+    animation-duration: 1ms;
   }
-  .ds-login-curtain[data-phase="exiting"],
-  .ds-login-curtain[data-phase="exiting"] .ds-login-curtain-stage {
-    animation: dsLoginCurtainFadeOut 180ms ease forwards;
-  }
-  .ds-login-curtain-bar {
+  .ds-tunnel-drive,
+  .ds-tunnel-truck {
     animation: none;
   }
   .ds-panel-transition,

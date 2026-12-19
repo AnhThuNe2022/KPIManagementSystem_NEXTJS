@@ -80,7 +80,6 @@ export function LoginView() {
         isReturnToPage: targetPath !== "/dashboard",
         targetPath,
       });
-      await new Promise((resolve) => window.setTimeout(resolve, 160));
       router.replace(targetPath);
       router.refresh();
     } catch {

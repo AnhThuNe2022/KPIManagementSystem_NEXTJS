@@ -316,7 +316,7 @@ export function NotificationsPageView() {
           onRetry={() => setReloadTick((t) => t + 1)}
         />
       ) : isLoading ? (
-        <LoadingOverlay label="Đang tải thông báo..." />
+        <LoadingOverlay page label="Đang tải thông báo..." />
       ) : visibleItems.length === 0 ? (
         <Card padding={6} elevation="low">
           <AppEmptyState

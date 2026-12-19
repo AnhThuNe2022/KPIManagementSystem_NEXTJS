@@ -344,7 +344,7 @@ export function UserInformationView() {
   if (authLoading || (isLoading && !employee)) {
     return (
       <PageFrame maxWidth="full">
-        <LoadingOverlay label="Đang tải hồ sơ cá nhân..." />
+        <LoadingOverlay page label="Đang tải hồ sơ cá nhân..." />
       </PageFrame>
     );
   }

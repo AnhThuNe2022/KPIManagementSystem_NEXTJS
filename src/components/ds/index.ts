@@ -33,6 +33,7 @@ export {
   InlineErrorBanner,
   AppEmptyState,
   TableSkeleton,
+  TunnelLoader,
   LoadingOverlay,
   ExportProgressBar,
   type AppToastTone,

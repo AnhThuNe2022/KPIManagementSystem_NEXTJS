@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useCallback, type ReactNode } from "react";
+import Image from "next/image";
 import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { useToast } from "@astryxdesign/core/Toast";
 import { CheckCircle2, AlertTriangle, Info, XCircle, X } from "lucide-react";
 import { AppButton } from "./Buttons";
@@ -116,9 +116,31 @@ export function AppEmptyState({
   );
 }
 
+export function TunnelLoader() {
+  return (
+    <div
+      aria-hidden="true"
+      className="ds-tunnel-loader relative aspect-[4/1] w-full overflow-hidden rounded-b-lg"
+    >
+      <div className="ds-tunnel-drive absolute inset-0">
+        <div className="ds-tunnel-truck absolute bottom-[17.857%] left-0 aspect-[2/1] w-[21.429%]">
+          <Image
+            src="/brand/deoca-icon.svg"
+            alt=""
+            width={12}
+            height={12}
+            loading="eager"
+            className="absolute top-[37.5%] left-[34.375%] h-auto w-1/4 -translate-x-1/2 -translate-y-1/2 [image-rendering:auto]"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TableSkeleton({ rows = 6, columns = 5 }: { rows?: number; columns?: number }) {
   return (
-    <div className="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Đang tải dữ liệu">
+    <div className="relative flex flex-col gap-3 p-4" role="status" aria-busy="true" aria-label="Đang tải dữ liệu">
       {Array.from({ length: rows }).map((_, rIdx) => (
         <div
           key={rIdx}
@@ -130,15 +152,27 @@ export function TableSkeleton({ rows = 6, columns = 5 }: { rows?: number; column
           ))}
         </div>
       ))}
+      {rows >= 4 && (
+        <div className="ds-loading-feedback pointer-events-none absolute inset-0 grid grid-cols-1 place-items-center px-3">
+          <div className="ds-loading-table-scene relative w-full max-w-[264px]">
+            <TunnelLoader />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-export function LoadingOverlay({ label = "Đang tải..." }: { label?: string }) {
+export function LoadingOverlay({ label = "Đang tải...", page = false }: { label?: string; page?: boolean }) {
   return (
-    <div className="flex min-h-48 flex-col items-center justify-center gap-3 p-8 text-secondary">
-      <Spinner size="md" aria-label={label} />
-      <span className="text-sm">{label}</span>
+    <div
+      className={`ds-loading-feedback flex min-w-0 flex-col items-center justify-center px-3 text-center text-secondary ${page ? "ds-loading-page flex-1 gap-2 py-1" : "min-h-48 gap-3 py-5"}`}
+      role="status"
+    >
+      <div className={page ? "w-full max-w-[min(384px,60dvh)]" : "w-full max-w-[288px]"}>
+        <TunnelLoader />
+      </div>
+      <span className="text-sm [overflow-wrap:anywhere]">{label}</span>
     </div>
   );
 }
