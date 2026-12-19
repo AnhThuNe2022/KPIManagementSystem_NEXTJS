@@ -8,6 +8,7 @@ import { useMyMenus } from "@/features/menus/components/MenuAccessGuard";
 import { findMenuBreadcrumbTrail, normalizeMenuHref } from "@/features/menus/menuTree";
 import { ExecutiveHeader, type HeaderBreadcrumb } from "./ExecutiveHeader";
 import { ExecutiveSidebar } from "./ExecutiveSidebar";
+import { QaAssistantWidget } from "./QaAssistantWidget";
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = "dcg-sidebar-collapsed";
 
@@ -29,7 +30,7 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   ],
   "/admin/evaluationlist": [{ label: "Nhân sự" }, { label: "Danh sách đánh giá toàn hệ thống" }],
   "/admin/sendemailalert": [{ label: "Quản trị" }, { label: "Gửi email thông báo" }],
-  "/admin/background-jobs": [{ label: "Quản trị" }, { label: "Background Job Monitor" }],
+  "/admin/background-jobs": [{ label: "Quản trị" }, { label: "Giám sát tác vụ nền" }],
   "/b2-salary-evaluation": [{ label: "Đánh giá P2" }],
   "/manager/pending": [{ label: "Quản lý" }, { label: "Chờ quản lý duyệt" }],
   "/manager/reviewed": [{ label: "Quản lý" }, { label: "Quản lý đã duyệt" }],
@@ -205,6 +206,7 @@ export function AppShellFrame({
           onMobileClose={() => setMobileOpen(false)}
         />
       </NavigationDrawer>
+      <QaAssistantWidget />
     </div>
   );
 }
