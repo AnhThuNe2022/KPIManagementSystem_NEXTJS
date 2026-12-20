@@ -504,6 +504,12 @@
     --podium-bronze-bg: light-dark(#FFEDD5, rgba(234, 88, 12, 0.22));
     --podium-bronze-border: light-dark(#FDBA74, rgba(251, 146, 60, 0.46));
     --podium-bronze-ink: light-dark(#C2410C, #FDBA74);
+    --dash-jade: light-dark(#318578, #72C5B2);
+    --dash-denim: light-dark(#516EB0, #94B1E7);
+    --dash-ochre: light-dark(#B57A38, #E8B879);
+    --dash-rose: light-dark(#B65465, #E599A4);
+    --dash-plum: light-dark(#80659B, #C0A9DC);
+    --dash-slate: light-dark(#78869D, #9EAEC5);
     --dash-gold-top: light-dark(#E5A50A, #F5C451);
     --dash-gold-bg: light-dark(rgba(254, 243, 199, 0.56), rgba(180, 126, 18, 0.18));
     --dash-gold-bg-end: light-dark(rgba(255, 253, 245, 0.96), rgba(26, 23, 16, 0.52));

@@ -284,6 +284,14 @@ const deocaLocalTokens: Record<string, TokenValue> = {
   "--podium-bronze-border": ["#FDBA74", "rgba(251, 146, 60, 0.46)"],
   "--podium-bronze-ink": ["#C2410C", "#FDBA74"],
 
+  // Dashboard tiêu chuẩn (5I) — màu dữ liệu và trạng thái
+  "--dash-jade": ["#318578", "#72C5B2"],
+  "--dash-denim": ["#516EB0", "#94B1E7"],
+  "--dash-ochre": ["#B57A38", "#E8B879"],
+  "--dash-rose": ["#B65465", "#E599A4"],
+  "--dash-plum": ["#80659B", "#C0A9DC"],
+  "--dash-slate": ["#78869D", "#9EAEC5"],
+
   // Dashboard Bảng xếp hạng KPI (5I) — thẻ kim loại Top 1–2–3
   "--dash-gold-top": ["#E5A50A", "#F5C451"],
   "--dash-gold-bg": ["rgba(254, 243, 199, 0.56)", "rgba(180, 126, 18, 0.18)"],

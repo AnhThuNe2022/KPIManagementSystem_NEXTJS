@@ -43,14 +43,14 @@ export function DashboardNotificationsCard({
       className="ds-dash-card flex min-w-0 flex-col gap-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span
             className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--ribbon-orange-border)] bg-[color-mix(in_srgb,var(--ribbon-orange-dot)_14%,var(--color-background-surface))] text-[var(--ribbon-orange-ink)]"
             aria-hidden="true"
           >
             <Bell className="h-3.5 w-3.5" />
           </span>
-          <h2 className="truncate text-sm font-bold text-primary">Thông báo gần đây</h2>
+          <h2 className="text-base font-bold tracking-tight text-[var(--shell-sidebar-strong)]">Thông báo gần đây</h2>
           {!loading && unreadCount > 0 ? (
             <TagBadge label={`${unreadCount} mới`} tone="orange" />
           ) : null}
