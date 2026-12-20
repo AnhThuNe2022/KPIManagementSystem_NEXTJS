@@ -5420,6 +5420,79 @@
     opacity: 0.7;
   }
 
+  /* Astryx định vị theo cạnh. Giữ vùng an toàn và căn giữa các thẻ KPI. */
+  [data-astryx-layer-root]:has(> [data-toast-id] .ds-toast) {
+    align-items: center;
+  }
+
+  [data-toast-id]:only-child:has(.ds-toast[data-compact="true"]) {
+    width: fit-content;
+    max-width: min(400px, 100%);
+  }
+
+  .astryx-toast:has(.ds-toast) {
+    width: auto;
+    padding: 0;
+    background: var(--color-background-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    box-shadow: 0 10px 26px -8px var(--shell-shadow-strong), 0 2px 6px var(--shell-shadow-soft);
+  }
+
+  .astryx-toast:has(.ds-toast[data-compact="true"]) {
+    border-radius: 26px;
+  }
+
+  .ds-toast {
+    color: var(--shell-sidebar-strong);
+    --toast-tone: var(--color-text-info);
+    animation: dsToastIn 200ms ease-out;
+  }
+
+  .ds-toast[data-tone="error"] { --toast-tone: var(--color-text-error); }
+  .ds-toast[data-tone="warning"] { --toast-tone: var(--color-text-warning); }
+
+  .ds-toast-icon {
+    color: var(--toast-tone);
+    background: color-mix(in srgb, var(--toast-tone) 11%, transparent);
+  }
+
+  .ds-toast[data-tone="success"] .ds-toast-icon {
+    color: var(--color-background-surface);
+    background: var(--ribbon-green-ink);
+  }
+
+  .ds-toast[data-tone="success"] .ds-toast-icon path {
+    stroke-dasharray: 26;
+    animation: dsToastCheck 300ms ease-out;
+  }
+
+  /* Thẻ mới nhất đứng cuối DOM. Mở cả chồng khi rê chuột hoặc dùng bàn phím. */
+  @media (hover: hover) and (pointer: fine) {
+    [data-toast-id]:has(.ds-toast):not(:last-child) {
+      max-height: 100dvh;
+      transition-property: grid-template-rows, padding, max-height, scale;
+    }
+
+    [data-astryx-layer-root]:not(:hover, :focus-within) > [data-toast-id]:has(.ds-toast):not(:last-child) {
+      max-height: 9px;
+      overflow: clip;
+      scale: 0.94;
+      background: var(--color-background-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 0 0 14px 14px;
+    }
+
+    [data-astryx-layer-root]:not(:hover, :focus-within) > [data-toast-id]:has(.ds-toast):nth-last-child(3) {
+      scale: 0.88;
+    }
+
+    [data-astryx-layer-root]:not(:hover, :focus-within) > [data-toast-id]:has(.ds-toast):not(:last-child) > div {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
   /* Căn giữa cả khi nội dung trang đã có tiêu đề và bộ lọc phía trên. */
   .dcg-shell main > .ds-loading-page,
   .dcg-shell main > :has(> .ds-loading-page) {
@@ -6823,6 +6896,15 @@
   }
 }
 
+@keyframes dsToastIn {
+  from { opacity: 0; transform: scale(0.98); }
+}
+
+@keyframes dsToastCheck {
+  from { stroke-dashoffset: 26; }
+  to { stroke-dashoffset: 0; }
+}
+
 @keyframes dsLoadingReveal {
   from {
     visibility: hidden;
@@ -6984,6 +7066,10 @@
 
 /* Tự động tắt toàn bộ hoạt ảnh và chuyển động khi người dùng bật Reduce Motion trên hệ điều hành */
 @media (prefers-reduced-motion: reduce) {
+  .ds-toast,
+  .ds-toast[data-tone="success"] .ds-toast-icon path {
+    animation: none;
+  }
   .ds-fade-in,
   .ds-selection-pill,
   .ds-eval-dock-bar,

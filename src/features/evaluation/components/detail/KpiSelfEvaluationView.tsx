@@ -117,12 +117,12 @@ export function KpiSelfEvaluationView({
     try {
       await evaluationFormApi.reviewAction(evaluation.id, buildSelfPayload(evaluation, true));
       onDirtyChange?.(false);
-      showToast("success", "Đã lưu bản nháp đánh giá KPI.", "kpi-eval-draft-ok");
+      showToast("success", "Đã lưu bản nháp KPI", "kpi-eval-draft");
     } catch (cause: unknown) {
       showToast(
         "error",
-        getErrorMessage(cause, "Chưa lưu được bản nháp. Vui lòng thử lại."),
-        "kpi-eval-draft-err",
+        getErrorMessage(cause, "Vui lòng thử lưu lại."),
+        { title: "Chưa lưu được bản nháp", uniqueID: "kpi-eval-draft" },
       );
     } finally {
       setSavingDraft(false);

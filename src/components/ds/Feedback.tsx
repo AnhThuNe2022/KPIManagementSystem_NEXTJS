@@ -7,41 +7,74 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useToast } from "@astryxdesign/core/Toast";
-import { CheckCircle2, AlertTriangle, Info, XCircle, X } from "lucide-react";
+import { AlertTriangle, Check, CircleAlert, Info, RotateCw, X } from "lucide-react";
 import { AppButton } from "./Buttons";
 
 export type AppToastTone = "success" | "error" | "warning" | "info";
+
+const toastStyles = {
+  success: { icon: Check, title: "", duration: 2400 },
+  info: { icon: Info, title: "", duration: 4000 },
+  warning: { icon: AlertTriangle, title: "Cần kiểm tra", duration: 4800 },
+  error: { icon: CircleAlert, title: "Thao tác chưa hoàn tất", duration: 0 },
+};
+
+type AppToastOptions = {
+  uniqueID?: string;
+  title?: string;
+  onRetry?: () => void;
+};
 
 export function useAppToast() {
   const showToast = useToast();
 
   return useCallback(
-    (tone: AppToastTone, message: string, uniqueID?: string) => {
-      const iconMap: Record<AppToastTone, ReactNode> = {
-        success: <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />,
-        error: <XCircle className="h-4 w-4 shrink-0 text-error" />,
-        warning: <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />,
-        info: <Info className="h-4 w-4 shrink-0 text-info" />,
-      };
+    (tone: AppToastTone, message: string, options?: string | AppToastOptions) => {
+      const { icon: Icon, title: defaultTitle, duration } = toastStyles[tone];
+      const { uniqueID, title = defaultTitle, onRetry } =
+        typeof options === "string" ? { uniqueID: options } : options ?? {};
+      const compact = !title && !onRetry;
 
-      showToast({
+      return showToast({
         body: message,
         type: tone === "error" ? "error" : "info",
-        isAutoHide: true,
-        autoHideDuration: tone === "error" ? 6000 : 4000,
-        uniqueID,
+        isAutoHide: tone !== "error",
+        autoHideDuration: duration,
+        uniqueID: uniqueID ?? `${tone}:${message}`,
         collisionBehavior: "overwrite",
         renderContent: ({ body, dismiss }) => (
-          <div className="flex items-center gap-3 px-3.5 py-2.5 text-sm">
-            {iconMap[tone]}
-            <span className="flex-1 leading-snug">{body}</span>
+          <div
+            data-tone={tone}
+            data-compact={compact}
+            className={`ds-toast flex text-sm ${compact ? "items-center gap-2.5 px-2.5 py-2" : "items-start gap-3 p-4"}`}
+          >
+            <span className={`ds-toast-icon grid shrink-0 place-items-center ${compact ? "size-8 rounded-full" : "size-9 rounded-xl"}`}>
+              <Icon aria-hidden="true" className="size-5" strokeWidth={tone === "success" ? 3 : 2.2} />
+            </span>
+            <div className="max-h-[40dvh] min-w-0 flex-1 overflow-y-auto [overflow-wrap:anywhere]">
+              <div className="text-[15px] font-extrabold leading-snug">{title || body}</div>
+              {title && <div className="mt-1 text-[13px] font-medium leading-5 text-secondary">{body}</div>}
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismiss();
+                    onRetry();
+                  }}
+                  className="ds-interactive mt-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-md text-[13px] font-bold text-accent hover:underline focus-visible:outline-offset-[-2px]"
+                >
+                  <RotateCw aria-hidden="true" className="size-3.5" />
+                  Thử lại
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={dismiss}
               aria-label="Đóng thông báo"
-              className="rounded-sm p-1 opacity-75 ds-interactive hover:opacity-100"
+              className={`ds-interactive grid size-8 shrink-0 place-items-center rounded-full text-secondary hover:bg-muted ${compact ? "" : "-mt-1 -mr-1"}`}
             >
-              <X className="h-3.5 w-3.5" />
+              <X aria-hidden="true" className="size-4" />
             </button>
           </div>
         ),

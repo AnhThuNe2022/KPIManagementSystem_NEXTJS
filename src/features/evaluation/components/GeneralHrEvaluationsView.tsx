@@ -156,8 +156,16 @@ export function GeneralHrEvaluationsView() {
     label: "",
   });
   const exportCtrlRef = useRef<AbortController | null>(null);
+  const dismissExportError = useRef<(() => void) | null>(null);
   const exportResetTimerRef = useRef<number | null>(null);
   const fetchCtrlRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      dismissExportError.current?.();
+      dismissExportError.current = null;
+    };
+  }, [applied]);
 
   useEffect(() => {
     return () => {
@@ -305,6 +313,8 @@ export function GeneralHrEvaluationsView() {
 
   const handleExportExcel = async () => {
     if (exportState.active) return;
+    dismissExportError.current?.();
+    dismissExportError.current = null;
     const ctrl = new AbortController();
     exportCtrlRef.current = ctrl;
     setExportState({
@@ -363,7 +373,9 @@ export function GeneralHrEvaluationsView() {
 
       if (ctrl.signal.aborted) return;
       if (allItems.length === 0) {
-        showToast("warning", "Không có bản đánh giá nào để xuất Excel.");
+        showToast("warning", "Thử đổi kỳ đánh giá hoặc công ty.", {
+          title: "Không có bản đánh giá để xuất Excel",
+        });
         setExportState({ active: false, progress: 0, label: "" });
         return;
       }
@@ -377,7 +389,7 @@ export function GeneralHrEvaluationsView() {
       if (ctrl.signal.aborted) return;
 
       setExportState({ active: true, progress: 100, label: `Đã tải xuống ${filename}` });
-      showToast("success", `Đã xuất tệp Excel: ${filename}`);
+      showToast("success", filename, { title: "Đã xuất tệp Excel" });
       if (exportResetTimerRef.current !== null) {
         window.clearTimeout(exportResetTimerRef.current);
       }
@@ -389,7 +401,13 @@ export function GeneralHrEvaluationsView() {
       if (isAbortError(err)) {
         showToast("info", "Đã hủy xuất tệp Excel.");
       } else {
-        showToast("error", getErrorMessage(err, "Xuất tệp Excel thất bại."));
+        dismissExportError.current = showToast("error", getErrorMessage(err, "Vui lòng thử lại sau."), {
+          title: "Chưa xuất được tệp Excel",
+          uniqueID: "hr-evaluations-export-error",
+          onRetry: () => {
+            if (!ctrl.signal.aborted && exportCtrlRef.current === ctrl) void handleExportExcel();
+          },
+        });
       }
       setExportState({ active: false, progress: 0, label: "" });
     }
