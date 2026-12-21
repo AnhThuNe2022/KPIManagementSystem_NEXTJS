@@ -474,7 +474,10 @@ export function EmployeeManagementView() {
         renderCell: (row) => {
           const code = row.systemCode?.trim() ?? "";
           return code ? (
-            <span className="ds-profile-code-pill max-w-full truncate" title={code}>
+            <span
+              className="inline-block max-w-full truncate rounded-[6px] border border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] px-2.5 py-0.5 align-middle font-mono text-[0.84375rem] font-bold leading-[1.4] tabular-nums text-[var(--ribbon-cyan-ink)]"
+              title={code}
+            >
               {code}
             </span>
           ) : (
