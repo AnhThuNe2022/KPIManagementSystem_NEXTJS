@@ -546,7 +546,20 @@ export const deocaTheme = {
     "--yeti-blush": "#ff8ca8",
     "--yeti-accent-orange": "#ff6b35",
     "--yeti-accent-gold": "#fbbf24",
-    "--yeti-accent-navy": "#1b365d"
+    "--yeti-accent-navy": "#1b365d",
+    "--eval-section-badge-bg": "light-dark(#2563EB, #60A5FA)",
+    "--eval-section-badge-ink": "light-dark(#FFFFFF, #0B1120)",
+    "--eval-section-title": "light-dark(#1D4ED8, #7DD3FC)",
+    "--eval-group-bg": "light-dark(#262262, #2E3B8E)",
+    "--eval-group-ink": "light-dark(#FFFFFF, #FFFFFF)",
+    "--eval-group-border": "light-dark(rgba(255, 255, 255, 0.22), rgba(191, 219, 254, 0.36))",
+    "--eval-field-title": "light-dark(#585AA8, #A5C4FF)",
+    "--eval-field-border": "light-dark(#B9C6DF, #4A5985)",
+    "--eval-table-head-bg": "light-dark(#F7F9FE, #1E2642)",
+    "--eval-total-bg": "light-dark(#EAF0FF, #1D2E5E)",
+    "--eval-readonly-bg": "light-dark(#F7F9FE, #1F2847)",
+    "--eval-error-border": "light-dark(#F4777C, #F4777C)",
+    "--eval-error-ink": "light-dark(#DC4C52, #F8A4A7)"
   },
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral",
@@ -876,7 +889,20 @@ export const deocaTheme = {
     "--yeti-blush": "deoca",
     "--yeti-accent-orange": "deoca",
     "--yeti-accent-gold": "deoca",
-    "--yeti-accent-navy": "deoca"
+    "--yeti-accent-navy": "deoca",
+    "--eval-section-badge-bg": "deoca",
+    "--eval-section-badge-ink": "deoca",
+    "--eval-section-title": "deoca",
+    "--eval-group-bg": "deoca",
+    "--eval-group-ink": "deoca",
+    "--eval-group-border": "deoca",
+    "--eval-field-title": "deoca",
+    "--eval-field-border": "deoca",
+    "--eval-table-head-bg": "deoca",
+    "--eval-total-bg": "deoca",
+    "--eval-readonly-bg": "deoca",
+    "--eval-error-border": "deoca",
+    "--eval-error-ink": "deoca"
   },
   __localTokenLineage: ["neutral","deoca"],
   components: {

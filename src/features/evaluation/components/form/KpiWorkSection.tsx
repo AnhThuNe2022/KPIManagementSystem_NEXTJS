@@ -200,11 +200,11 @@ export function KpiWorkSection({
               key={`m-${block.groupKey || `${block.kpiGroupName}-${blockIndex}`}`}
               className={blockIndex > 0 ? "border-t border-border" : undefined}
             >
-              <div className="ds-eval-group-row flex items-center justify-between gap-2 px-3 py-2.5 text-sm">
-                <span className="min-w-0 flex-1 break-words font-bold text-primary">
+              <div className="flex items-center justify-between gap-2 bg-[var(--eval-group-bg)] px-3.5 py-2.5 text-sm text-[var(--eval-group-ink)]">
+                <span className="min-w-0 flex-1 break-words font-bold text-[var(--eval-group-ink)]">
                   {block.kpiGroupName}
                 </span>
-                <span className="shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-xs font-bold tabular-nums text-primary">
+                <span className="shrink-0 rounded-full border border-[var(--eval-group-border)] bg-[var(--eval-group-border)] px-2.5 py-0.5 text-xs font-bold tabular-nums text-[var(--eval-group-ink)]">
                   {evalNumberFmt.format(Number(block.groupWeight ?? 0))}%
                 </span>
               </div>
@@ -348,16 +348,16 @@ export function KpiWorkSection({
           );
         })}
 
-        <div className="ds-eval-total-row flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--eval-field-border)] bg-[var(--eval-total-bg)] px-3.5 py-3 text-sm font-bold">
           <span className="text-primary">Tổng điểm</span>
           <div className="flex flex-wrap items-center gap-3 tabular-nums">
-            <span className="text-primary">
-              <span className="text-xs font-medium text-secondary">NLĐ: </span>
+            <span className="text-[var(--eval-section-title)]">
+              <span className="text-xs font-semibold text-secondary">NLĐ: </span>
               {evalNumberFmt.format(employeeTotalScore)}
             </span>
             {managerColumnCount > 0 ? (
-              <span className="text-accent">
-                <span className="text-xs font-medium text-secondary">QL: </span>
+              <span className="text-[var(--eval-section-title)]">
+                <span className="text-xs font-semibold text-secondary">QL: </span>
                 {evalNumberFmt.format(managerTotalScore)}
               </span>
             ) : null}
@@ -377,7 +377,7 @@ export function KpiWorkSection({
         <div role="rowgroup">
           <div
             role="row"
-            className="ds-eval-matrix-head grid items-stretch border-b border-border text-xs font-semibold uppercase tracking-wide"
+            className="grid items-stretch border-b-2 border-[var(--eval-field-border)] bg-[var(--eval-table-head-bg)] text-xs font-bold uppercase tracking-wide text-primary"
             style={{ gridTemplateColumns: gridCols }}
           >
             <div role="columnheader" className="px-4 py-3 text-left">
@@ -392,7 +392,7 @@ export function KpiWorkSection({
             {managerColumnCount > 0 ? (
               <div
                 role="columnheader"
-                className="border-l border-border px-3 py-3 text-center text-accent"
+                className="border-l border-border px-3 py-3 text-center text-[var(--eval-section-title)]"
                 style={{ gridColumn: `span ${managerColumnCount} / span ${managerColumnCount}` }}
               >
                 Quản lý
@@ -412,29 +412,29 @@ export function KpiWorkSection({
                 {/* Group header row */}
                 <div
                   role="row"
-                  className="ds-eval-group-row grid items-stretch border-t border-border"
+                  className="grid items-stretch border-t border-[var(--eval-group-border)] bg-[var(--eval-group-bg)] text-[var(--eval-group-ink)]"
                   style={{ gridTemplateColumns: gridCols }}
                 >
-                  <div role="cell" className="px-4 py-2.5 font-bold text-primary">
+                  <div role="cell" className="flex items-center px-4 py-3 font-bold text-[var(--eval-group-ink)]">
                     {block.kpiGroupName}
                   </div>
                   <div
                     role="cell"
-                    className="flex items-center justify-end px-3 py-2.5 text-right font-bold tabular-nums text-primary"
+                    className="flex items-center justify-end px-3 py-3 text-right font-bold tabular-nums text-[var(--eval-group-ink)]"
                   >
                     {evalNumberFmt.format(Number(block.groupWeight ?? 0))}%
                   </div>
-                  <div role="cell" className="border-l border-border" />
+                  <div role="cell" className="border-l border-[var(--eval-group-border)]" />
                   {managers.map((mgr, mIdx) => (
                     <div
                       key={`${mgr.userOrganizationId ?? mIdx}-${mIdx}`}
                       role="cell"
-                      className={`flex items-center justify-center px-3 py-2.5 text-center font-semibold text-accent ${
-                        mIdx === 0 ? "border-l border-border" : ""
+                      className={`flex items-center justify-center px-3 py-2.5 text-center text-xs font-semibold leading-snug text-[var(--eval-group-ink)] sm:text-sm ${
+                        mIdx === 0 ? "border-l border-[var(--eval-group-border)]" : ""
                       }`}
                       title={mgr.name || undefined}
                     >
-                      <span className="truncate">{mgr.name || ""}</span>
+                      <span className="break-words">{mgr.name || ""}</span>
                     </div>
                   ))}
                   {Array.from({ length: padCount }).map((_, pIdx) => (
@@ -442,7 +442,9 @@ export function KpiWorkSection({
                       key={`pad-${pIdx}`}
                       role="cell"
                       className={
-                        managers.length === 0 && pIdx === 0 ? "border-l border-border" : ""
+                        managers.length === 0 && pIdx === 0
+                          ? "border-l border-[var(--eval-group-border)]"
+                          : ""
                       }
                     />
                   ))}
@@ -469,7 +471,7 @@ export function KpiWorkSection({
                     <div
                       key={`${block.groupKey}-${rIdx}-${first.id}`}
                       role="row"
-                      className="grid items-stretch border-t border-border"
+                      className="grid items-stretch border-t border-border transition-colors hover:bg-[var(--shell-hover-wash)]"
                       style={{ gridTemplateColumns: gridCols }}
                     >
                       <div role="cell" className="px-4 py-3">
@@ -483,7 +485,7 @@ export function KpiWorkSection({
 
                       <div
                         role="cell"
-                        className="flex items-center justify-end px-3 py-3 text-right tabular-nums text-primary"
+                        className="flex items-center justify-end px-3 py-3 text-right font-semibold tabular-nums text-primary"
                       >
                         {first.weight == null
                           ? "—"
@@ -506,7 +508,7 @@ export function KpiWorkSection({
                             onUpdate={(value) => onUpdateItem(employeeItem.id, value)}
                           />
                         ) : (
-                          <span className="text-primary">
+                          <span className="font-semibold text-primary">
                             {employeeItem?.actualValue != null
                               ? evalNumberFmt.format(employeeItem.actualValue)
                               : ""}
@@ -550,7 +552,7 @@ export function KpiWorkSection({
                                 onUpdate={(value) => onUpdateManagerItem(managerItem.id, value)}
                               />
                             ) : (
-                              <span className="text-primary">
+                              <span className="font-semibold text-primary">
                                 {managerItem?.managerActualValue != null
                                   ? evalNumberFmt.format(managerItem.managerActualValue)
                                   : ""}
@@ -581,7 +583,7 @@ export function KpiWorkSection({
           {/* Footer Total Row */}
           <div
             role="row"
-            className="ds-eval-total-row grid items-stretch"
+            className="grid items-stretch border-t-2 border-[var(--eval-field-border)] bg-[var(--eval-total-bg)] font-bold"
             style={{ gridTemplateColumns: gridCols }}
           >
             <div role="cell" className="px-4 py-3 text-primary">
@@ -590,7 +592,7 @@ export function KpiWorkSection({
             <div role="cell" />
             <div
               role="cell"
-              className="flex items-center justify-end border-l border-border px-3 py-3 text-right tabular-nums text-primary"
+              className="flex items-center justify-end border-l border-border px-3 py-3 text-right text-base font-bold tabular-nums text-[var(--eval-section-title)]"
             >
               {evalNumberFmt.format(employeeTotalScore)}
             </div>
@@ -598,7 +600,7 @@ export function KpiWorkSection({
               <div
                 key={`mgr-total-${idx}`}
                 role="cell"
-                className="flex items-center justify-end border-l border-border px-3 py-3 text-right tabular-nums text-primary"
+                className="flex items-center justify-end border-l border-border px-3 py-3 text-right text-base font-bold tabular-nums text-[var(--eval-section-title)]"
               >
                 {idx === managerColumnCount - 1 ? evalNumberFmt.format(managerTotalScore) : ""}
               </div>

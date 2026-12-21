@@ -452,6 +452,21 @@ const deocaLocalTokens: Record<string, TokenValue> = {
   "--yeti-accent-orange": "#ff6b35",
   "--yeti-accent-gold": "#fbbf24",
   "--yeti-accent-navy": "#1b365d",
+
+  // Phiếu đánh giá KPI (/kpievaluation, /evaluationDetail, /manager/review, /hr/review)
+  "--eval-section-badge-bg": ["#2563EB", "#60A5FA"],
+  "--eval-section-badge-ink": ["#FFFFFF", "#0B1120"],
+  "--eval-section-title": ["#1D4ED8", "#7DD3FC"],
+  "--eval-group-bg": [DEOCA_PALETTE.blue.navy, "#2E3B8E"],
+  "--eval-group-ink": ["#FFFFFF", "#FFFFFF"],
+  "--eval-group-border": ["rgba(255, 255, 255, 0.22)", "rgba(191, 219, 254, 0.36)"],
+  "--eval-field-title": [DEOCA_PALETTE.blue.tint80, "#A5C4FF"],
+  "--eval-field-border": ["#B9C6DF", "#4A5985"],
+  "--eval-table-head-bg": ["#F7F9FE", "#1E2642"],
+  "--eval-total-bg": ["#EAF0FF", "#1D2E5E"],
+  "--eval-readonly-bg": ["#F7F9FE", "#1F2847"],
+  "--eval-error-border": [DEOCA_PALETTE.red.tint60, DEOCA_PALETTE.red.tint60],
+  "--eval-error-ink": ["#DC4C52", DEOCA_PALETTE.red.tint40],
 };
 
 export const deocaTheme = defineTheme({

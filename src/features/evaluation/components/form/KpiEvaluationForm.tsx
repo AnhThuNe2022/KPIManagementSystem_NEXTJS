@@ -175,9 +175,13 @@ export function KpiEvaluationForm({
 
         return (
           <section key={`${section.id}-${idx}`} className="ds-eval-card p-4 sm:p-5">
-            <div className="mb-4 flex items-start gap-3">
-              <span className="ds-eval-step-badge h-8 w-8 text-sm">{idx + 1}</span>
-              <h2 className="pt-1 text-base font-semibold text-primary">{section.title}</h2>
+            <div className="mb-4 flex items-start gap-3 border-b border-border pb-3">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--eval-section-badge-bg)] text-sm font-bold tabular-nums text-[var(--eval-section-badge-ink)] shadow-xs">
+                {idx + 1}
+              </span>
+              <h2 className="pt-1 text-base font-bold uppercase tracking-wide text-[var(--eval-section-title)]">
+                {section.title}
+              </h2>
             </div>
 
             {kind === "work" ? (

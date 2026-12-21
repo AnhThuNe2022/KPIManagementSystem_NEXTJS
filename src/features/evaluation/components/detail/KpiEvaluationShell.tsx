@@ -108,14 +108,18 @@ export function KpiEvaluationShell({
 
       {showEmployeeHeader ? <KpiEmployeeHeader evaluation={evaluation} /> : null}
 
-      <section className="ds-eval-card p-4 sm:p-7">
+      <section className="ds-eval-card border-t-4 border-t-[var(--eval-group-bg)] p-4 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1 basis-[240px]">
-            <span className="text-sm font-semibold text-accent">{eyebrow}</span>
-            <h1 className="mt-2 break-words text-xl font-bold tracking-tight text-primary sm:text-2xl">
+            <span className="inline-flex items-center rounded-md bg-[var(--eval-total-bg)] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[var(--eval-section-title)]">
+              {eyebrow}
+            </span>
+            <h1 className="mt-2 break-words text-xl font-bold tracking-tight text-[var(--color-text-accent)] sm:text-2xl">
               {title}
             </h1>
-            {subtitle ? <p className="mt-2 break-words text-sm text-secondary">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-1.5 break-words text-sm font-medium text-secondary">{subtitle}</p>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
