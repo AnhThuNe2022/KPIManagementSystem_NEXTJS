@@ -89,11 +89,11 @@ function resolveRowVisual(status: string): {
 function EvaluationListSkeleton({ count = 5 }: { count?: number }) {
   return (
     <div
-      className="ds-eval-list-shell overflow-hidden"
+      className="overflow-hidden rounded-[18px] border border-border bg-card shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]"
       aria-busy="true"
       aria-label="Đang tải danh sách bản đánh giá"
     >
-      <div className="ds-eval-list-head flex items-center justify-between px-4 py-2">
+      <div className="flex items-center justify-between border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--shell-well)_65%,var(--color-background-surface))_0%,var(--color-background-surface)_100%)] px-4 py-2">
         <Skeleton width={160} height={16} index={0} />
         <Skeleton width={96} height={14} index={1} />
       </div>
