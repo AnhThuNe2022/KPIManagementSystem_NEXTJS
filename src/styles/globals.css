@@ -4169,7 +4169,43 @@
    * ========================================================================= */
   .ds-wp-root {
     --wp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --wp-canvas-bg: var(--wp-canvas-bg-light);
+    --wp-pearl-bg: var(--wp-pearl-bg-light);
+    --wp-aura-kpi: var(--wp-aura-kpi-light);
+    --wp-aura-p2: var(--wp-aura-p2-light);
+    --wp-aura-upcoming: var(--wp-aura-upcoming-light);
+    --wp-glass-shadow: var(--wp-glass-shadow-light);
+    --wp-btn-ring: var(--wp-btn-ring-light);
+    --wp-btn-hover-shadow: var(--wp-btn-hover-shadow-light);
+    --wp-card-shadow: var(--wp-card-shadow-light);
+    --wp-card-active-shadow: var(--wp-card-active-shadow-light);
+    --wp-dock-btn-shadow: var(--wp-dock-btn-shadow-light);
+    --wp-dock-active-shadow: var(--wp-dock-active-shadow-light);
+    --wp-menu-shadow: var(--wp-menu-shadow-light);
+    --wp-brand-logo-shadow: var(--wp-brand-logo-shadow-light);
+    background: var(--wp-canvas-bg);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark .ds-wp-root {
+    --wp-canvas-bg: var(--wp-canvas-bg-dark);
+    --wp-pearl-bg: var(--wp-pearl-bg-dark);
+    --wp-aura-kpi: var(--wp-aura-kpi-dark);
+    --wp-aura-p2: var(--wp-aura-p2-dark);
+    --wp-aura-upcoming: var(--wp-aura-upcoming-dark);
+    --wp-glass-shadow: var(--wp-glass-shadow-dark);
+    --wp-btn-ring: var(--wp-btn-ring-dark);
+    --wp-btn-hover-shadow: var(--wp-btn-hover-shadow-dark);
+    --wp-card-shadow: var(--wp-card-shadow-dark);
+    --wp-card-active-shadow: var(--wp-card-active-shadow-dark);
+    --wp-dock-btn-shadow: var(--wp-dock-btn-shadow-dark);
+    --wp-dock-active-shadow: var(--wp-dock-active-shadow-dark);
+    --wp-menu-shadow: var(--wp-menu-shadow-dark);
+    --wp-brand-logo-shadow: var(--wp-brand-logo-shadow-dark);
+  }
+
+  .ds-wp-pearl {
+    background: var(--wp-pearl-bg);
   }
 
   .ds-wp-horizon {

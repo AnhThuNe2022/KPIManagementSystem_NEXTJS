@@ -596,14 +596,14 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="ds-wp-root fixed inset-0 z-[100] flex min-h-[100svh] flex-col overflow-hidden bg-[var(--wp-canvas-bg)] font-[var(--font-family-body)] text-[var(--wp-fg)]"
+      className="ds-wp-root fixed inset-0 z-[100] flex min-h-[100svh] flex-col overflow-hidden font-[family-name:var(--font-family-body)] text-[var(--wp-fg)]"
       data-workspace={activeAura}
       role="dialog"
       aria-modal="true"
       aria-label="Chuyển đổi không gian làm việc"
     >
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute inset-0 bg-[var(--wp-pearl-bg)]" />
+        <div className="ds-wp-pearl absolute inset-0" />
         <div className="ds-wp-horizon absolute inset-x-0 bottom-0 h-[clamp(240px,44vh,430px)]">
           <Image
             src="/images/deoca-coast.webp"
@@ -655,7 +655,7 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            className="ds-wp-backBtn inline-flex h-10 cursor-pointer select-none items-center gap-[7px] rounded-[11px] border-0 bg-[var(--wp-btn-glass)] px-3.5 text-[var(--font-size-sm)] font-semibold text-[var(--wp-fg)] max-[601px]:w-10 max-[601px]:justify-center max-[601px]:px-0"
+            className="ds-wp-backBtn inline-flex h-10 cursor-pointer select-none items-center gap-[7px] rounded-[11px] border-0 bg-[var(--wp-btn-glass)] px-3.5 text-[length:var(--font-size-sm)] font-semibold text-[var(--wp-fg)] max-[601px]:w-10 max-[601px]:justify-center max-[601px]:px-0"
             onClick={onClose}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -749,7 +749,7 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
                 <div className="pt-1">
                   <button
                     type="button"
-                    className="ds-wp-enterBtn inline-flex min-h-11 w-full cursor-pointer select-none items-center justify-center gap-2 rounded-[11px] border-0 bg-[var(--wp-enter-bg)] px-4 text-[var(--font-size-sm)] font-[650] text-[var(--color-on-accent)] disabled:cursor-not-allowed disabled:bg-[var(--color-background-muted)] disabled:text-[var(--wp-fg-meta)]"
+                    className="ds-wp-enterBtn inline-flex min-h-11 w-full cursor-pointer select-none items-center justify-center gap-2 rounded-[11px] border-0 bg-[var(--wp-enter-bg)] px-4 text-[length:var(--font-size-sm)] font-[650] text-[var(--color-on-accent)] disabled:cursor-not-allowed disabled:bg-[var(--color-background-muted)] disabled:text-[var(--wp-fg-meta)]"
                     disabled={!workspace.available}
                     tabIndex={isCenter ? 0 : -1}
                     onPointerDown={(event) => event.stopPropagation()}
