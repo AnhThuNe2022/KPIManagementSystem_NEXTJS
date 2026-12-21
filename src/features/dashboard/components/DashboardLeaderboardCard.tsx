@@ -772,7 +772,15 @@ export function DashboardLeaderboardCard({
               >
                 <div className="flex items-center justify-center">
                   {medal ? (
-                    <span className="ds-stats-podium" data-podium={medal}>
+                    <span
+                      className={`inline-flex h-6 min-w-8 items-center justify-center rounded-full border px-[7px] text-xs font-extrabold tabular-nums ${
+                        medal === "gold"
+                          ? "border-[var(--podium-gold-border)] bg-[var(--podium-gold-bg)] text-[var(--podium-gold-ink)]"
+                          : medal === "silver"
+                            ? "border-[var(--podium-silver-border)] bg-[var(--podium-silver-bg)] text-[var(--podium-silver-ink)]"
+                            : "border-[var(--podium-bronze-border)] bg-[var(--podium-bronze-bg)] text-[var(--podium-bronze-ink)]"
+                      }`}
+                    >
                       #{idx + 1}
                     </span>
                   ) : (
