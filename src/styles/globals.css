@@ -6771,10 +6771,6 @@
     transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), filter 180ms ease;
   }
 
-  .ds-qa-robotIframe {
-    color-scheme: light;
-  }
-
   .ds-qa-robotBtn:hover {
     transform: translateY(-3px) scale(1.04);
     filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--deoca-blue) 36%, transparent));
@@ -6789,19 +6785,8 @@
     outline-offset: 2px;
   }
 
-  .ds-qa-tooltip {
-    transform: translateY(-50%) translateX(4px);
-    box-shadow: 0 8px 20px -8px var(--shell-shadow-strong);
-    transition: opacity 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .ds-qa-launcherWrap:hover .ds-qa-tooltip,
-  .ds-qa-launcherWrap:focus-within .ds-qa-tooltip {
-    opacity: 1;
-    transform: translateY(-50%) translateX(0);
-  }
-
   .ds-qa-dismissBtn {
+    opacity: 0;
     transform: scale(0.88);
     box-shadow: 0 3px 10px -2px var(--shell-shadow-strong);
     transition: opacity 150ms ease, transform 150ms ease, color 140ms ease, border-color 140ms ease, background-color 140ms ease;
@@ -6826,21 +6811,6 @@
     }
   }
 
-  .ds-qa-miniPill {
-    box-shadow:
-      0 12px 28px -10px var(--shell-shadow-strong),
-      0 2px 8px -2px var(--shell-shadow-soft);
-    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms ease, box-shadow 150ms ease;
-  }
-
-  .ds-qa-miniPill:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--deoca-blue) 42%, var(--color-border));
-  }
-
-  .ds-qa-miniPill:active {
-    transform: scale(0.96);
-  }
 }
 
 /* =============================================================================
@@ -7272,9 +7242,7 @@
   .ds-qa-root,
   .ds-qa-robotBtn,
   .ds-qa-qBtn,
-  .ds-qa-tooltip,
   .ds-qa-dismissBtn,
-  .ds-qa-miniPill,
   .dcg-sidebar,
   .dcg-sidebar *,
   .dcg-sidebar *::before,

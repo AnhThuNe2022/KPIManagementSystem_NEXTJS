@@ -1,5 +1,5 @@
 export const QA_ROBOT_LOTTIE_URL =
-  "https://lottie.host/embed/484d033a-8b3c-46a3-8342-a77c7a65f53b/iTKZAwrXEg.lottie";
+  "https://lottie.host/484d033a-8b3c-46a3-8342-a77c7a65f53b/iTKZAwrXEg.lottie";
 
 export type QaCategory = "general" | "hr";
 

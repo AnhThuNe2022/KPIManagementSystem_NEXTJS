@@ -11,6 +11,7 @@ import { ExecutiveSidebar } from "./ExecutiveSidebar";
 import { QaAssistantWidget } from "./QaAssistantWidget";
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = "dcg-sidebar-collapsed";
+const QA_HIDDEN_STORAGE_KEY = "dcg-qa-assistant-hidden";
 
 const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/dashboard": [{ label: "Tổng quan" }],
@@ -60,19 +61,28 @@ export function AppShellFrame({
   const [collapsed, setCollapsed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [qaHidden, setQaHidden] = useState(true);
 
-  // Restore saved collapse preference safely
   useEffect(() => {
     try {
-      if (typeof window !== "undefined" && typeof window.localStorage?.getItem === "function") {
-        if (window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true") {
-          setCollapsed(true);
-        }
-      }
+      setCollapsed(window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true");
+      setQaHidden(window.localStorage.getItem(QA_HIDDEN_STORAGE_KEY) === "true");
     } catch {
-      // Ignore storage error
+      setQaHidden(false);
     }
   }, []);
+
+  const toggleQa = () => {
+    setQaHidden((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(QA_HIDDEN_STORAGE_KEY, String(next));
+      } catch {
+        // Vẫn cho phép bật/tắt khi trình duyệt chặn lưu tùy chọn.
+      }
+      return next;
+    });
+  };
 
   const handleToggleCollapse = () => {
     setCollapsed((prev) => {
@@ -158,6 +168,8 @@ export function AppShellFrame({
         isFullscreen={fullscreen}
         onToggleFullscreen={handleToggleFullscreen}
         onOpenMobileNav={() => setMobileOpen(true)}
+        qaHidden={qaHidden}
+        onToggleQa={toggleQa}
         onLogout={() => void handleLogout()}
       />
 
@@ -205,7 +217,7 @@ export function AppShellFrame({
           onMobileClose={() => setMobileOpen(false)}
         />
       </NavigationDrawer>
-      <QaAssistantWidget />
+      {!qaHidden && <QaAssistantWidget onDismiss={toggleQa} />}
     </div>
   );
 }

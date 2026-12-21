@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import type { DotLottie } from "@lottiefiles/dotlottie-web";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -36,8 +37,6 @@ import {
   type QaIconName,
   type QaItem,
 } from "../data/qaAssistantData";
-
-const QA_MINIMIZED_STORAGE_KEY = "dcg-qa-assistant-minimized";
 
 interface ChatEntry {
   uid: string;
@@ -263,28 +262,46 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
   );
 }
 
-export function QaAssistantWidget() {
+export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [robotReady, setRobotReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [history, setHistory] = useState<ChatEntry[]>([]);
   const [pickerExpanded, setPickerExpanded] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
   const launcherBtnRef = useRef<HTMLButtonElement | null>(null);
-  const miniPillRef = useRef<HTMLButtonElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const seqRef = useRef(0);
   const wasOpenRef = useRef(false);
 
-  // Restore minimized state safely from localStorage
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem(QA_MINIMIZED_STORAGE_KEY) === "true") {
-        setIsMinimized(true);
-      }
-    } catch {
-      // Ignore storage errors
+    const controller = new AbortController();
+    let player: DotLottie | undefined;
+
+    async function loadRobot() {
+      const response = await fetch(QA_ROBOT_LOTTIE_URL, { signal: controller.signal });
+      if (!response.ok) return;
+      const data = await response.arrayBuffer();
+      const { DotLottie } = await import("@lottiefiles/dotlottie-web");
+      if (controller.signal.aborted || !canvasRef.current) return;
+
+      DotLottie.setWasmUrl(new URL("@lottiefiles/dotlottie-web/dotlottie-player.wasm", import.meta.url).href);
+      player = new DotLottie({
+        canvas: canvasRef.current,
+        data,
+        autoplay: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        loop: true,
+      });
+      player.addEventListener("load", () => setRobotReady(true));
+      player.addEventListener("renderError", () => setRobotReady(false));
     }
+
+    void loadRobot().catch(() => {});
+    return () => {
+      controller.abort();
+      player?.destroy();
+    };
   }, []);
 
   // Focus dialog on open, trap Tab inside, close on Escape, and restore focus
@@ -292,8 +309,7 @@ export function QaAssistantWidget() {
     if (!isOpen) {
       if (wasOpenRef.current) {
         wasOpenRef.current = false;
-        const target = isMinimized ? miniPillRef.current : launcherBtnRef.current;
-        target?.focus();
+        launcherBtnRef.current?.focus();
       }
       return;
     }
@@ -331,7 +347,7 @@ export function QaAssistantWidget() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMinimized, isOpen]);
+  }, [isOpen]);
 
   // Smoothly scroll conversation to latest entry or expanded picker
   useEffect(() => {
@@ -342,16 +358,6 @@ export function QaAssistantWidget() {
       el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
     });
   }, [history, isOpen, pickerExpanded]);
-
-  const setMinimizedPersisted = (next: boolean) => {
-    setIsMinimized(next);
-    if (next) setIsOpen(false);
-    try {
-      window.localStorage.setItem(QA_MINIMIZED_STORAGE_KEY, String(next));
-    } catch {
-      // Ignore storage errors
-    }
-  };
 
   const filteredItems = useMemo(() => {
     const q = normalizeVietnamese(searchQuery);
@@ -588,71 +594,36 @@ export function QaAssistantWidget() {
         </section>
       ) : null}
 
-      {isMinimized ? (
+      <div className="ds-qa-launcherWrap pointer-events-auto relative inline-flex">
         <button
-          ref={miniPillRef}
+          ref={launcherBtnRef}
           type="button"
-          onClick={() => {
-            setMinimizedPersisted(false);
-            setIsOpen(true);
-          }}
-          title="Mở Trợ lý Q&A"
-          aria-label="Mở Trợ lý Q&A"
-          className="ds-qa-miniPill pointer-events-auto inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 text-xs font-bold text-primary"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-expanded={isOpen}
+          aria-label={isOpen ? "Đóng Trợ lý Q&A" : "Mở Trợ lý Q&A"}
+          className={`ds-qa-robotBtn relative grid cursor-pointer place-items-center rounded-full border-0 p-0 ${
+            robotReady
+              ? "size-[108px] bg-transparent max-[640px]:size-[88px]"
+              : "size-12 bg-[var(--deoca-navy)] text-[var(--shell-on-wedge)] shadow-sm"
+          }`}
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--deoca-navy)] text-[var(--shell-on-wedge)]">
-            <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-          <span>Trợ lý Q&amp;A</span>
+          {!robotReady && <Bot className="size-6" aria-hidden="true" />}
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 size-full ${robotReady ? "" : "opacity-0"}`}
+          />
         </button>
-      ) : (
-        <div className="ds-qa-launcherWrap group pointer-events-auto relative inline-flex items-center justify-center">
-          {!isOpen ? (
-            <span
-              className="ds-qa-tooltip pointer-events-none absolute right-[calc(100%+8px)] top-1/2 whitespace-nowrap rounded-[9px] border border-border bg-surface px-2.5 py-[5px] text-xs font-bold text-primary opacity-0"
-              role="tooltip"
-            >
-              Trợ lý Q&amp;A
-            </span>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={() => setMinimizedPersisted(true)}
-            title="Thu gọn trợ lý"
-            aria-label="Thu gọn trợ lý Q&A"
-            className="ds-qa-dismissBtn absolute -top-1.5 -right-1.5 z-[2] inline-flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-secondary opacity-0"
-          >
-            <X className="h-3 w-3" aria-hidden="true" />
-          </button>
-
-          <button
-            ref={launcherBtnRef}
-            type="button"
-            onClick={() => setIsOpen((v) => !v)}
-            aria-expanded={isOpen}
-            aria-label={isOpen ? "Đóng Trợ lý Q&A" : "Mở Trợ lý Q&A"}
-            className="ds-qa-robotBtn relative grid h-[108px] w-[108px] cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 max-[640px]:h-[88px] max-[640px]:w-[88px]"
-          >
-            <span
-              className="pointer-events-none flex h-12 w-12 items-center justify-center rounded-full bg-[var(--deoca-navy)] text-[var(--shell-on-wedge)] shadow-sm"
-              aria-hidden="true"
-            >
-              <Bot className="h-6 w-6" />
-            </span>
-            <iframe
-              src={QA_ROBOT_LOTTIE_URL}
-              title="Trợ lý Q&A"
-              tabIndex={-1}
-              aria-hidden="true"
-              sandbox="allow-scripts"
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              className="ds-qa-robotIframe pointer-events-none absolute inset-0 h-[108px] w-[108px] overflow-hidden border-0 bg-transparent max-[640px]:h-[88px] max-[640px]:w-[88px]"
-            />
-          </button>
-        </div>
-      )}
+        <button
+          type="button"
+          onClick={onDismiss}
+          title="Ẩn Trợ lý Q&A"
+          aria-label="Ẩn Trợ lý Q&A"
+          className="ds-qa-dismissBtn absolute -top-1.5 -right-1.5 z-[2] inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-secondary"
+        >
+          <X className="size-3.5" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }
