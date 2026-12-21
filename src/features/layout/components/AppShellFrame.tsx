@@ -55,7 +55,7 @@ export function AppShellFrame({
   const normalizedPathname = (pathname.replace(/\/+$/, "") || "/").toLowerCase();
   const router = useRouter();
   const { logout } = useAuth();
-  const { navigation, allMenus, activeWorkspaceName, isLoading, error, reload } = useMyMenus();
+  const { navigation, activeWorkspaceName, isLoading, error, reload } = useMyMenus();
 
   const [collapsed, setCollapsed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -98,8 +98,7 @@ export function AppShellFrame({
   };
 
   const breadcrumbs = useMemo<HeaderBreadcrumb[]>(() => {
-    const activeTrail = findMenuBreadcrumbTrail(navigation, pathname);
-    const trail = activeTrail.length > 0 ? activeTrail : findMenuBreadcrumbTrail(allMenus, pathname);
+    const trail = findMenuBreadcrumbTrail(navigation, pathname);
     if (trail.length > 0) {
       return trail.map((node) => ({
         label: node.title,
@@ -143,7 +142,7 @@ export function AppShellFrame({
       ];
     }
     return FALLBACK_BREADCRUMBS[normalizedPathname] ?? [];
-  }, [allMenus, navigation, normalizedPathname, pathname]);
+  }, [navigation, normalizedPathname, pathname]);
 
   const handleLogout = async () => {
     await logout();

@@ -9,6 +9,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/AuthProvider";
 import {
   extractWorkspaces,
@@ -20,7 +21,7 @@ import {
 } from "@/features/workspace/workspaces";
 import { MENUS_CHANGED_EVENT, subscribeAppEvent } from "@/lib/events/appEvents";
 import { getErrorMessage, isAbortError } from "@/lib/http/request";
-import { sortMenuTree } from "../menuTree";
+import { flattenMenuTree, normalizeMenuHref, sortMenuTree } from "../menuTree";
 import { menuApi } from "../services/menuApi";
 import type { MenuDto } from "../types";
 
@@ -38,6 +39,7 @@ interface MenuContextValue {
 const MenuContext = createContext<MenuContextValue | null>(null);
 
 export function MenuProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
   const [allMenus, setAllMenus] = useState<MenuDto[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<number | null>(null);
@@ -123,11 +125,21 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
   const activeWorkspaceName =
     workspaces.find((ws) => ws.id === resolvedWorkspaceId)?.name ?? "";
 
-  // Switch workspace in localStorage + sidebar state while keeping the current page open.
-  const switchWorkspace = useCallback((workspaceId: number) => {
-    writeActiveWorkspaceId(workspaceId);
-    setActiveWorkspaceId(workspaceId);
-  }, []);
+  const switchWorkspace = useCallback(
+    (workspaceId: number) => {
+      const menus = filterMenusByWorkspace(allMenus, workspaceId);
+      const firstPage = flattenMenuTree(menus).find(
+        ({ hasChildren, item }) => !hasChildren && normalizeMenuHref(item.url) !== "#",
+      );
+      writeActiveWorkspaceId(workspaceId);
+      setActiveWorkspaceId(workspaceId);
+      const targetHref = normalizeMenuHref(firstPage?.item.url);
+      if (targetHref !== "#") {
+        router.replace(targetHref);
+      }
+    },
+    [allMenus, router],
+  );
 
   const value = useMemo<MenuContextValue>(
     () => ({
