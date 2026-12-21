@@ -139,6 +139,7 @@ export function DetailDialog({
   headerEndContent,
   footer,
   width = 640,
+  purpose = "info",
   bodyScrollable = true,
   children,
 }: {
@@ -149,11 +150,12 @@ export function DetailDialog({
   headerEndContent?: ReactNode;
   footer?: ReactNode;
   width?: number | string;
+  purpose?: "info" | "form";
   bodyScrollable?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose="info" width={width} maxHeight="88dvh">
+    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose={purpose} width={width} maxHeight="88dvh">
       <div className="flex min-h-0 flex-1 flex-col gap-3 sm:gap-4 overflow-hidden">
         <ResponsiveDialogHeader
           title={title}

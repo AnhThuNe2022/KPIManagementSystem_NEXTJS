@@ -127,6 +127,18 @@ export const BACKEND_PATHS = {
   backgroundJobsStatistics: "/backgroundjobs/statistics",
   backgroundJobById: (id: string) => `/backgroundjobs/${encodeURIComponent(id)}`,
   backgroundJobAttempts: (id: string) => `/backgroundjobs/${encodeURIComponent(id)}/attempts`,
+
+  // B2 / P2 Salary Evaluation
+  b2SalaryEvaluation: "/b2-salary-evaluation",
+  b2SalaryEvaluationDefByIds: "/b2-salary-evaluation/GetListEvalautionAndDefByIds",
+  b2SalaryEvaluationScore: "/b2-salary-evaluation/score",
+  b2SalaryEvaluationExport: "/b2-salary-evaluation/export",
+  b2SalaryEvaluationSummaryExport: "/b2-salary-evaluation/summary/export",
+  b2SalaryEvaluationImportPreview: "/b2-salary-evaluation/import/preview",
+  b2SalaryEvaluationImportPreviewSession: (sessionId: string) =>
+    `/b2-salary-evaluation/import/preview/${encodeURIComponent(sessionId)}`,
+  b2SalaryEvaluationImportPreviewExport: "/b2-salary-evaluation/import/preview/export",
+  b2SalaryEvaluationImportConfirm: "/b2-salary-evaluation/import/confirm",
 } as const;
 
 export const POSITIVE_INT_ID_RE = /^[1-9]\d*$/;
