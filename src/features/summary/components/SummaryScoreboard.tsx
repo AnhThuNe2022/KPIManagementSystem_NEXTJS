@@ -4,8 +4,8 @@ import React from "react";
 import { Card } from "@astryxdesign/core/Card";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
-import { Award, CheckSquare, Download, FileArchive, X } from "lucide-react";
-import { AppButton } from "@/components/ds";
+import { Award, CheckSquare, Download, FileArchive, FileSpreadsheet, X } from "lucide-react";
+import { AppButton, AppDropdownButton } from "@/components/ds";
 import { formatScore } from "@/lib/format/formatters";
 
 export interface BandBucket {
@@ -132,37 +132,49 @@ export function SummaryScoreboard({
                   isDisabled={total === 0 || isTaskBusy}
                   onClick={onSelectAll}
                 />
-                <AppButton
-                  label={`Excel tổng hợp (${selectedCount})`}
-                  variant="secondary"
-                  size="sm"
-                  icon={<Download className="h-3.5 w-3.5" />}
-                  isDisabled={selectedCount === 0 || isTaskBusy}
-                  onClick={onExportSummarySelected}
-                />
-                <AppButton
-                  label="Excel tổng hợp (tất cả)"
-                  variant="secondary"
-                  size="sm"
-                  icon={<Download className="h-3.5 w-3.5" />}
+                <AppDropdownButton
+                  label="Xuất tổng hợp"
+                  icon={<FileSpreadsheet className="h-3.5 w-3.5" />}
+                  tone="green"
                   isDisabled={total === 0 || isTaskBusy}
-                  onClick={onExportSummaryAll}
+                  items={[
+                    {
+                      id: "export-summary-selected",
+                      label: `Xuất đã chọn (${selectedCount})`,
+                      icon: <CheckSquare className="h-4 w-4" />,
+                      isDisabled: selectedCount === 0 || isTaskBusy,
+                      onClick: onExportSummarySelected,
+                    },
+                    {
+                      id: "export-summary-all",
+                      label: `Xuất tất cả (${total})`,
+                      icon: <Download className="h-4 w-4" />,
+                      isDisabled: total === 0 || isTaskBusy,
+                      onClick: onExportSummaryAll,
+                    },
+                  ]}
                 />
-                <AppButton
-                  label={`Excel chi tiết (${selectedCount})`}
-                  variant="secondary"
-                  size="sm"
+                <AppDropdownButton
+                  label="Xuất chi tiết (ZIP)"
                   icon={<FileArchive className="h-3.5 w-3.5" />}
-                  isDisabled={selectedCount === 0 || isTaskBusy}
-                  onClick={onExportDetailSelected}
-                />
-                <AppButton
-                  label="Excel chi tiết ZIP (tất cả)"
-                  variant="secondary"
-                  size="sm"
-                  icon={<FileArchive className="h-3.5 w-3.5" />}
+                  tone="green"
                   isDisabled={total === 0 || isTaskBusy}
-                  onClick={onExportDetailAll}
+                  items={[
+                    {
+                      id: "export-detail-selected",
+                      label: `Xuất đã chọn (${selectedCount})`,
+                      icon: <CheckSquare className="h-4 w-4" />,
+                      isDisabled: selectedCount === 0 || isTaskBusy,
+                      onClick: onExportDetailSelected,
+                    },
+                    {
+                      id: "export-detail-all",
+                      label: `Xuất tất cả (${total})`,
+                      icon: <FileArchive className="h-4 w-4" />,
+                      isDisabled: total === 0 || isTaskBusy,
+                      onClick: onExportDetailAll,
+                    },
+                  ]}
                 />
               </div>
             </div>

@@ -467,6 +467,11 @@ const deocaLocalTokens: Record<string, TokenValue> = {
   "--eval-readonly-bg": ["#F7F9FE", "#1F2847"],
   "--eval-error-border": [DEOCA_PALETTE.red.tint60, DEOCA_PALETTE.red.tint60],
   "--eval-error-ink": ["#DC4C52", DEOCA_PALETTE.red.tint40],
+
+  // Nút xuất Excel xanh lá cây fade đồng bộ phong cách gradient DCG (Light / Dark)
+  "--excel-green-deep": ["#065F46", "#065F46"],
+  "--excel-green-mid": ["#047857", "#059669"],
+  "--excel-green-light": ["#10B981", "#10B981"],
 };
 
 export const deocaTheme = defineTheme({

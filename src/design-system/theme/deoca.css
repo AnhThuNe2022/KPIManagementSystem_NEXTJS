@@ -646,6 +646,9 @@
     --eval-readonly-bg: light-dark(#F7F9FE, #1F2847);
     --eval-error-border: light-dark(#F4777C, #F4777C);
     --eval-error-ink: light-dark(#DC4C52, #F8A4A7);
+    --excel-green-deep: light-dark(#065F46, #065F46);
+    --excel-green-mid: light-dark(#047857, #059669);
+    --excel-green-light: light-dark(#10B981, #10B981);
   }
 
   :scope {

@@ -559,7 +559,10 @@ export const deocaTheme = {
     "--eval-total-bg": "light-dark(#EAF0FF, #1D2E5E)",
     "--eval-readonly-bg": "light-dark(#F7F9FE, #1F2847)",
     "--eval-error-border": "light-dark(#F4777C, #F4777C)",
-    "--eval-error-ink": "light-dark(#DC4C52, #F8A4A7)"
+    "--eval-error-ink": "light-dark(#DC4C52, #F8A4A7)",
+    "--excel-green-deep": "light-dark(#065F46, #065F46)",
+    "--excel-green-mid": "light-dark(#047857, #059669)",
+    "--excel-green-light": "light-dark(#10B981, #10B981)"
   },
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral",
@@ -902,7 +905,10 @@ export const deocaTheme = {
     "--eval-total-bg": "deoca",
     "--eval-readonly-bg": "deoca",
     "--eval-error-border": "deoca",
-    "--eval-error-ink": "deoca"
+    "--eval-error-ink": "deoca",
+    "--excel-green-deep": "deoca",
+    "--excel-green-mid": "deoca",
+    "--excel-green-light": "deoca"
   },
   __localTokenLineage: ["neutral","deoca"],
   components: {

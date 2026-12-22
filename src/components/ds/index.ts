@@ -20,10 +20,12 @@ export {
 } from "./DomainBadges";
 export {
   AppButton,
+  AppDropdownButton,
   AppIconButton,
   AppToggleButton,
   RowActionMenu,
   type AppButtonProps,
+  type AppDropdownButtonProps,
   type AppIconButtonProps,
   type AppToggleButtonProps,
   type RowActionItem,
