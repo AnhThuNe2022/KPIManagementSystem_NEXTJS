@@ -27,6 +27,17 @@ export interface SummaryRow {
   totalEval: number;
 }
 
+export interface SummaryEvaluationColumn {
+  key: string;
+  title: string;
+  value?: string | number | null;
+}
+
+export interface SummaryEvaluationInfo {
+  isDisplay: boolean;
+  columns: SummaryEvaluationColumn[];
+}
+
 export interface SummaryDetail {
   evalId: number;
   userId: string;
@@ -48,6 +59,7 @@ export interface SummaryDetail {
   managerSocre: number | null;
   rPercent: number | null;
   band: string | null;
+  evaluationSummary?: SummaryEvaluationInfo | null;
   startDate: string;
   endDate: string;
 }

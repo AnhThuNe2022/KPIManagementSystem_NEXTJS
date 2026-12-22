@@ -61,6 +61,7 @@ import { summaryApi } from "../services/summaryApi";
 import type {
   SummaryDetail,
   SummaryDetailFilters,
+  SummaryEvaluationColumn,
   SummaryMode,
   SummaryNoteField,
   SummaryScreenType,
@@ -79,6 +80,7 @@ const ALL_STATUS_OPTIONS: SelectOption[] = Object.values(EvaluationStatus).map((
 
 const BAND_ORDER = ["A+", "A", "B+", "B", "C+", "C", "D", "—"] as const;
 const BATCH_FETCH_PAGE_SIZE = 100;
+const SINGLE_FETCH_MAX_ROWS = 500;
 
 type BatchTaskKind =
   | "select-all"
@@ -462,33 +464,17 @@ export function SummaryListDetailView({
     });
 
     const collectFilteredDetails = async (): Promise<SummaryDetail[]> => {
-      const hasExtraFilters =
-        Boolean(filters.status) ||
-        Boolean(filters.keyword.trim()) ||
-        filters.departmentId !== "-1";
-
-      // Fast path when only periodId/companyId scope is active — reuses summaryApi.collectAllDetailsForExport
-      if (!hasExtraFilters && filters.companyId !== "-1") {
-        const res = await summaryApi.collectAllDetailsForExport(
-          mode,
-          [periodId],
-          [filters.companyId],
-          BATCH_FETCH_PAGE_SIZE,
-          ctrl.signal,
-          { typeScreen },
-        );
-        return res.items;
-      }
-
       const collected = new Map<number, SummaryDetail>();
       let expectedTotal = total;
+      const requestPageSize =
+        total > 0 && total <= SINGLE_FETCH_MAX_ROWS ? total : BATCH_FETCH_PAGE_SIZE;
 
       for (let chunkPage = 1; chunkPage === 1 || collected.size < expectedTotal; chunkPage += 1) {
         const res = await summaryApi.getDetails(
           mode,
           periodId,
           chunkPage,
-          BATCH_FETCH_PAGE_SIZE,
+          requestPageSize,
           filters,
           ctrl.signal,
           typeScreen,
@@ -640,7 +626,23 @@ export function SummaryListDetailView({
     return chips;
   }, [activeBand, departments, filters]);
 
-  // Hiển thị xếp loại và tỷ lệ chi trong cùng một cột.
+  const summaryColumns = useMemo<SummaryEvaluationColumn[]>(() => {
+    const seen = new Map<string, SummaryEvaluationColumn>();
+    for (const row of items) {
+      const summary = row.evaluationSummary;
+      if (!summary?.isDisplay || summary.columns.length === 0) continue;
+      for (const col of summary.columns) {
+        if (col.key && !seen.has(col.key)) {
+          seen.set(col.key, { key: col.key, title: col.title || col.key });
+        }
+      }
+    }
+    return Array.from(seen.values());
+  }, [items]);
+
+  const showEvaluationSummaryColumns = summaryColumns.length > 0;
+
+  // Khi EvaluationSummary.isDisplay = true, thay cụm điểm mặc định bằng cột động từ BE.
   const columns = useMemo<TableColumn<SummaryDetail>[]>(
     () => [
       {
@@ -662,35 +664,75 @@ export function SummaryListDetailView({
           </div>
         ),
       },
-      {
-        key: "scores",
-        header: "Điểm ĐG",
-        width: pixel(134),
-        align: "center",
-        renderCell: (row) => (
-          <ScorePairCell
-            primary={formatScore(row.score)}
-            primaryLabel="Tự ĐG"
-            secondary={formatScore(row.managerSocre)}
-            secondaryLabel="Quản lý"
-          />
-        ),
-      },
-      {
-        key: "result",
-        header: "Xếp loại & R",
-        headerIcon: false,
-        width: pixel(152),
-        align: "center",
-        renderCell: (row) => (
-          <div className="inline-flex flex-col items-center gap-0.5">
-            <BandBadge band={row.band} />
-            <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
-              R = {formatScore(row.rPercent)}
-            </span>
-          </div>
-        ),
-      },
+      ...(showEvaluationSummaryColumns
+        ? [
+            {
+              key: "selfScore",
+              header: "Điểm tự ĐG",
+              headerIcon: false,
+              width: pixel(108),
+              align: "center" as const,
+              renderCell: (row: SummaryDetail) => (
+                <span className="font-semibold tabular-nums text-primary">
+                  {formatScore(row.score)}
+                </span>
+              ),
+            },
+            ...summaryColumns.map<TableColumn<SummaryDetail>>((col) => ({
+              key: `eval-summary-${col.key}`,
+              header: col.title,
+              headerIcon: false,
+              width: pixel(Math.min(188, Math.max(116, col.title.length * 7 + 36))),
+              align: "center",
+              renderCell: (row) => {
+                const summary = row.evaluationSummary;
+                if (!summary?.isDisplay) {
+                  return <span className="text-secondary">—</span>;
+                }
+                const match = summary.columns.find((item) => item.key === col.key);
+                const rawVal = match?.value;
+                if (rawVal === null || rawVal === undefined || String(rawVal).trim() === "") {
+                  return <span className="text-secondary">—</span>;
+                }
+                return (
+                  <span className="font-semibold tabular-nums text-primary">
+                    {typeof rawVal === "number" ? formatScore(rawVal) : String(rawVal)}
+                  </span>
+                );
+              },
+            })),
+          ]
+        : [
+            {
+              key: "scores",
+              header: "Điểm ĐG",
+              width: pixel(134),
+              align: "center" as const,
+              renderCell: (row: SummaryDetail) => (
+                <ScorePairCell
+                  primary={formatScore(row.score)}
+                  primaryLabel="Tự ĐG"
+                  secondary={formatScore(row.managerSocre)}
+                  secondaryLabel="Quản lý"
+                />
+              ),
+            },
+            {
+              key: "result",
+              header: "Xếp loại & R",
+              headerIcon: false,
+              width: pixel(152),
+              align: "center" as const,
+              renderCell: (row: SummaryDetail) => (
+                <div className="inline-flex flex-col items-center gap-0.5">
+                  <BandBadge band={row.band} />
+                  <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
+                    R = {formatScore(row.rPercent)}
+                  </span>
+                </div>
+              ),
+            },
+          ]),
       {
         key: "status",
         header: "Trạng thái",
@@ -856,7 +898,15 @@ export function SummaryListDetailView({
         },
       },
     ],
-    [approveActionLabel, canEditBoardNote, canEditVerticalNote, isHistory, openNoteDialog],
+    [
+      approveActionLabel,
+      canEditBoardNote,
+      canEditVerticalNote,
+      isHistory,
+      openNoteDialog,
+      showEvaluationSummaryColumns,
+      summaryColumns,
+    ],
   );
 
   const isPartialScope = total > pageSize;

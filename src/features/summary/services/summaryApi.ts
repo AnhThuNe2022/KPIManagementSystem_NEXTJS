@@ -5,6 +5,8 @@ import type {
   ReviewCustomUser,
   SummaryDetail,
   SummaryDetailFilters,
+  SummaryEvaluationColumn,
+  SummaryEvaluationInfo,
   SummaryFilters,
   SummaryMode,
   SummaryNoteField,
@@ -12,17 +14,49 @@ import type {
   SummaryScreenType,
 } from "../types";
 
+function normalizeEvaluationSummary(raw: unknown): SummaryEvaluationInfo | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const isDisplay = Boolean(obj.isDisplay ?? obj.IsDisplay);
+  const rawCols = obj.columns ?? obj.Columns;
+  const columns: SummaryEvaluationColumn[] = Array.isArray(rawCols)
+    ? rawCols
+        .filter((col): col is Record<string, unknown> => Boolean(col && typeof col === "object"))
+        .map((col) => {
+          const key = String(col.key ?? col.Key ?? "").trim();
+          const title = String(col.title ?? col.Title ?? key).trim();
+          const rawVal = col.value ?? col.Value;
+          const value =
+            rawVal === null || rawVal === undefined
+              ? null
+              : typeof rawVal === "number" || typeof rawVal === "string"
+                ? rawVal
+                : String(rawVal);
+          return { key, title, value };
+        })
+        .filter((col) => Boolean(col.key))
+    : [];
+  return { isDisplay, columns };
+}
+
 function normalizeSummaryDetail(row: SummaryDetail): SummaryDetail {
-  const raw = row as SummaryDetail & { NoteVerticalManager?: string | null };
+  const raw = row as SummaryDetail & {
+    NoteVerticalManager?: string | null;
+    EvaluationSummary?: unknown;
+  };
   const noteVerticalManager =
     typeof raw.noteVerticalManager === "string"
       ? raw.noteVerticalManager
       : typeof raw.NoteVerticalManager === "string"
         ? raw.NoteVerticalManager
         : null;
+  const evaluationSummary = normalizeEvaluationSummary(
+    raw.evaluationSummary ?? raw.EvaluationSummary,
+  );
   return {
     ...row,
     noteVerticalManager,
+    evaluationSummary,
   };
 }
 
@@ -145,7 +179,8 @@ export const summaryApi = {
       const pageData = unwrapPagedResult(result);
       const items = new Map<number, SummaryDetail>();
       for (const row of pageData.items) {
-        items.set(row.evalId, row);
+        const normalized = normalizeSummaryDetail(row);
+        items.set(normalized.evalId, normalized);
       }
       return {
         items: Array.from(items.values()),
@@ -179,7 +214,8 @@ export const summaryApi = {
       if (page === 1) total = pageData.total;
       const before = items.size;
       for (const row of pageData.items) {
-        items.set(row.evalId, row);
+        const normalized = normalizeSummaryDetail(row);
+        items.set(normalized.evalId, normalized);
       }
       if (
         pageData.total !== total ||
