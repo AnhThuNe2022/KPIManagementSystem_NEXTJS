@@ -62,6 +62,7 @@ import type {
   SummaryDetail,
   SummaryDetailFilters,
   SummaryMode,
+  SummaryNoteField,
   SummaryScreenType,
 } from "../types";
 import { SummaryReviewDialog, type SummaryReviewTarget } from "./SummaryReviewDialog";
@@ -165,7 +166,10 @@ export function SummaryListDetailView({
   const [reviewTarget, setReviewTarget] = useState<SummaryReviewTarget | null>(null);
   const [historyRow, setHistoryRow] = useState<SummaryDetail | null>(null);
   const [approversRow, setApproversRow] = useState<SummaryDetail | null>(null);
-  const [noteTarget, setNoteTarget] = useState<SummaryDetail | null>(null);
+  const [noteTarget, setNoteTarget] = useState<{
+    row: SummaryDetail;
+    field: SummaryNoteField;
+  } | null>(null);
   const [noteValue, setNoteValue] = useState("");
   const [isSavingNote, setIsSavingNote] = useState(false);
 
@@ -389,12 +393,21 @@ export function SummaryListDetailView({
     [items],
   );
 
+  const openNoteDialog = useCallback((row: SummaryDetail, field: SummaryNoteField) => {
+    setNoteTarget({ row, field });
+    setNoteValue((field === "noteVerticalManager" ? row.noteVerticalManager : row.note) ?? "");
+  }, []);
+
   const handleSaveNote = async () => {
     if (!noteTarget) return;
+    const { row, field } = noteTarget;
+    const isVerticalNote = field === "noteVerticalManager";
     setIsSavingNote(true);
     try {
-      await summaryApi.updateNote(noteTarget, noteValue);
-      const updated: SummaryDetail = { ...noteTarget, note: noteValue };
+      await summaryApi.updateNote(row, noteValue, field);
+      const updated: SummaryDetail = isVerticalNote
+        ? { ...row, noteVerticalManager: noteValue }
+        : { ...row, note: noteValue };
       setItems((prev) => prev.map((r) => (r.evalId === updated.evalId ? updated : r)));
       setSelectedMap((prev) => {
         const key = String(updated.evalId);
@@ -404,9 +417,22 @@ export function SummaryListDetailView({
         return next;
       });
       setNoteTarget(null);
-      showToast("success", "Đã lưu ý kiến Ban điều hành.");
+      showToast(
+        "success",
+        isVerticalNote
+          ? "Đã lưu nhận xét Quản lý ngành dọc."
+          : "Đã lưu ý kiến Ban điều hành.",
+      );
     } catch (err) {
-      showToast("error", getErrorMessage(err, "Chưa lưu được ý kiến Ban điều hành."));
+      showToast(
+        "error",
+        getErrorMessage(
+          err,
+          isVerticalNote
+            ? "Chưa lưu được nhận xét Quản lý ngành dọc."
+            : "Chưa lưu được ý kiến Ban điều hành.",
+        ),
+      );
     } finally {
       setIsSavingNote(false);
     }
@@ -697,16 +723,33 @@ export function SummaryListDetailView({
         renderCell: (row) => (
           <button
             type="button"
-            onClick={() => {
-              setNoteTarget(row);
-              setNoteValue(row.note ?? "");
-            }}
+            onClick={() => openNoteDialog(row, "note")}
             className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
             title={row.note || "Nhấn để thêm ý kiến Ban điều hành"}
           >
             <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
             <span className="line-clamp-2 min-w-0">
               {row.note?.trim() || <span className="text-secondary">Thêm ý kiến...</span>}
+            </span>
+          </button>
+        ),
+      },
+      {
+        key: "noteVerticalManager",
+        header: "QL ngành dọc nhận xét",
+        width: proportional(1.15, { minWidth: 132 }),
+        renderCell: (row) => (
+          <button
+            type="button"
+            onClick={() => openNoteDialog(row, "noteVerticalManager")}
+            className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
+            title={row.noteVerticalManager || "Nhấn để thêm nhận xét Quản lý ngành dọc"}
+          >
+            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
+            <span className="line-clamp-2 min-w-0">
+              {row.noteVerticalManager?.trim() || (
+                <span className="text-secondary">Thêm nhận xét...</span>
+              )}
             </span>
           </button>
         ),
@@ -757,10 +800,13 @@ export function SummaryListDetailView({
                   id: "note",
                   label: "Ý kiến BĐH",
                   icon: <MessageSquare className="h-4 w-4" />,
-                  onClick: () => {
-                    setNoteTarget(row);
-                    setNoteValue(row.note ?? "");
-                  },
+                  onClick: () => openNoteDialog(row, "note"),
+                },
+                {
+                  id: "note-vertical",
+                  label: "QL ngành dọc nhận xét",
+                  icon: <MessageSquare className="h-4 w-4" />,
+                  onClick: () => openNoteDialog(row, "noteVerticalManager"),
                 },
                 ...(resolveEvaluationStatusGroup(row.status) === "done"
                   ? []
@@ -778,7 +824,7 @@ export function SummaryListDetailView({
         ),
       },
     ],
-    [approveActionLabel, isHistory],
+    [approveActionLabel, isHistory, openNoteDialog],
   );
 
   const isPartialScope = total > pageSize;
@@ -1055,23 +1101,43 @@ export function SummaryListDetailView({
         onOpenChange={(open) => {
           if (!open) setNoteTarget(null);
         }}
-        title="Ý kiến Ban điều hành"
+        title={
+          noteTarget?.field === "noteVerticalManager"
+            ? "Nhận xét Quản lý ngành dọc"
+            : "Ý kiến Ban điều hành"
+        }
         subtitle={
           noteTarget
-            ? `${noteTarget.userName} (${noteTarget.userId}) · ${noteTarget.companyCode}`
+            ? `${noteTarget.row.userName} (${noteTarget.row.userId}) · ${noteTarget.row.companyCode}`
             : undefined
         }
-        isDirty={Boolean(noteTarget && noteValue !== (noteTarget.note ?? ""))}
+        isDirty={Boolean(
+          noteTarget &&
+            noteValue !==
+              ((noteTarget.field === "noteVerticalManager"
+                ? noteTarget.row.noteVerticalManager
+                : noteTarget.row.note) ?? ""),
+        )}
         isSubmitting={isSavingNote}
-        submitLabel="Lưu ý kiến"
+        submitLabel={
+          noteTarget?.field === "noteVerticalManager" ? "Lưu nhận xét" : "Lưu ý kiến"
+        }
         onSubmit={handleSaveNote}
       >
         <AppForm>
           <AppTextArea
-            label="Nội dung ý kiến"
+            label={
+              noteTarget?.field === "noteVerticalManager"
+                ? "Nội dung nhận xét"
+                : "Nội dung ý kiến"
+            }
             value={noteValue}
             onChange={setNoteValue}
-            placeholder="Nhập ghi chú, ý kiến nhận xét của Ban điều hành..."
+            placeholder={
+              noteTarget?.field === "noteVerticalManager"
+                ? "Nhập nhận xét của Quản lý ngành dọc..."
+                : "Nhập ghi chú, ý kiến nhận xét của Ban điều hành..."
+            }
             rows={5}
             isDisabled={isSavingNote}
           />

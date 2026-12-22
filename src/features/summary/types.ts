@@ -39,6 +39,7 @@ export interface SummaryDetail {
   isReject: boolean;
   userDoing: string;
   note: string | null;
+  noteVerticalManager?: string | null;
   score: number | null;
   managerSocre: number | null;
   rPercent: number | null;
@@ -53,6 +54,8 @@ export interface SummaryDetailFilters {
   companyId: string;
   departmentId: string;
 }
+
+export type SummaryNoteField = "note" | "noteVerticalManager";
 
 export const REVIEW_CUSTOM_STATUS = {
   ManagerSeniorReviewing: 6,

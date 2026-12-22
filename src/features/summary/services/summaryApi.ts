@@ -7,9 +7,24 @@ import type {
   SummaryDetailFilters,
   SummaryFilters,
   SummaryMode,
+  SummaryNoteField,
   SummaryRow,
   SummaryScreenType,
 } from "../types";
+
+function normalizeSummaryDetail(row: SummaryDetail): SummaryDetail {
+  const raw = row as SummaryDetail & { NoteVerticalManager?: string | null };
+  const noteVerticalManager =
+    typeof raw.noteVerticalManager === "string"
+      ? raw.noteVerticalManager
+      : typeof raw.NoteVerticalManager === "string"
+        ? raw.NoteVerticalManager
+        : null;
+  return {
+    ...row,
+    noteVerticalManager,
+  };
+}
 
 export interface SummaryListOptions {
   typeScreen?: SummaryScreenType;
@@ -84,7 +99,11 @@ export const summaryApi = {
       }),
       signal,
     });
-    return unwrapPagedResult(res);
+    const paged = unwrapPagedResult(res);
+    return {
+      ...paged,
+      items: paged.items.map(normalizeSummaryDetail),
+    };
   },
 
   async collectAllDetailsForExport(
@@ -174,10 +193,23 @@ export const summaryApi = {
     return { items: Array.from(items.values()), total };
   },
 
-  async updateNote(row: SummaryDetail, note: string): Promise<void> {
+  async updateNote(
+    row: SummaryDetail,
+    value: string,
+    field: SummaryNoteField = "note",
+  ): Promise<void> {
+    if (field === "noteVerticalManager") {
+      const { noteVerticalManager: _removed, ...rest } = row;
+      void _removed;
+      await request(`/evaluation/${row.evalId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ ...rest, NoteVerticalManager: value }),
+      });
+      return;
+    }
     await request(`/evaluation/${row.evalId}`, {
       method: "PATCH",
-      body: JSON.stringify({ ...row, note }),
+      body: JSON.stringify({ ...row, note: value }),
     });
   },
 
