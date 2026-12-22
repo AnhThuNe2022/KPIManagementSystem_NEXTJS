@@ -537,12 +537,28 @@ export function NotificationConversationDialog({
                               </div>
                             ) : null}
 
-                            <div className="ds-conv-bubble flex max-w-full flex-wrap items-end gap-x-2.5 gap-y-1.5 border border-border bg-surface px-[13px] py-2.5 text-primary">
-                              <p className="ds-conv-text m-0 min-w-0 flex-1 whitespace-pre-wrap text-[14px] leading-[1.52] text-primary [overflow-wrap:anywhere]">
+                            <div
+                              className={`ds-conv-bubble flex max-w-full flex-wrap items-end gap-x-2.5 gap-y-1.5 border px-[13px] py-2.5 ${
+                                isMine
+                                  ? "border-transparent text-[var(--shell-on-wedge)]"
+                                  : "border-border bg-surface text-primary"
+                              }`}
+                            >
+                              <p
+                                className={`ds-conv-text m-0 min-w-0 flex-1 whitespace-pre-wrap text-[14px] leading-[1.52] [overflow-wrap:anywhere] ${
+                                  isMine ? "text-[var(--shell-on-wedge)]" : "text-primary"
+                                }`}
+                              >
                                 {entry.message}
                               </p>
                               {time ? (
-                                <span className="ds-conv-meta ml-auto inline-flex shrink-0 items-center gap-[3px] text-[11px] leading-[1.2] tabular-nums text-secondary">
+                                <span
+                                  className={`ds-conv-meta ml-auto inline-flex shrink-0 items-center gap-[3px] text-[11px] leading-[1.2] tabular-nums ${
+                                    isMine
+                                      ? "text-[color-mix(in_srgb,var(--shell-on-wedge)_82%,transparent)]"
+                                      : "text-secondary"
+                                  }`}
+                                >
                                   <time dateTime={entry.createdAt ?? undefined}>{time}</time>
                                   {isMine ? (
                                     <CheckCheck className="h-3 w-3 opacity-80" aria-hidden="true" />

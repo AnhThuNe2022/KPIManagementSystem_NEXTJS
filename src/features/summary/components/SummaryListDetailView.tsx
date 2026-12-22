@@ -5,6 +5,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import {
   ArrowLeft,
   Download,
+  Eye,
   FileArchive,
   FileSpreadsheet,
   History,
@@ -714,56 +715,66 @@ export function SummaryListDetailView({
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(92),
+        width: pixel(264),
         align: "end",
         renderCell: (row) => (
-          <RowActionMenu
-            label={`Thao tác hồ sơ ${row.userName}`}
-            items={[
-              ...(isHistory
-                ? []
-                : [
-                    {
-                      id: "approve",
-                      label: approveActionLabel,
-                      icon: <Send className="h-4 w-4" />,
-                      onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
-                    },
-                    {
-                      id: "reject",
-                      label: "Trả về",
-                      icon: <RotateCcw className="h-4 w-4" />,
-                      variant: "destructive" as const,
-                      onClick: () => setReviewTarget({ kind: "reject", rows: [row] }),
-                    },
-                  ]),
-              {
-                id: "note",
-                label: "Ý kiến BĐH",
-                icon: <MessageSquare className="h-4 w-4" />,
-                onClick: () => {
-                  setNoteTarget(row);
-                  setNoteValue(row.note ?? "");
+          <div className="flex shrink-0 items-center justify-end gap-1">
+            <AppButton
+              label="Quá trình"
+              variant="secondary"
+              size="sm"
+              icon={<History className="h-3.5 w-3.5" />}
+              onClick={() => setHistoryRow(row)}
+            />
+            <AppButton
+              label="Chi tiết"
+              variant="secondary"
+              size="sm"
+              icon={<Eye className="h-3.5 w-3.5" />}
+              href={`/evaluationDetail/${row.evalId}`}
+            />
+            <RowActionMenu
+              label={`Thao tác hồ sơ ${row.userName}`}
+              items={[
+                ...(isHistory
+                  ? []
+                  : [
+                      {
+                        id: "approve",
+                        label: approveActionLabel,
+                        icon: <Send className="h-4 w-4" />,
+                        onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
+                      },
+                      {
+                        id: "reject",
+                        label: "Trả về",
+                        icon: <RotateCcw className="h-4 w-4" />,
+                        variant: "destructive" as const,
+                        onClick: () => setReviewTarget({ kind: "reject", rows: [row] }),
+                      },
+                    ]),
+                {
+                  id: "note",
+                  label: "Ý kiến BĐH",
+                  icon: <MessageSquare className="h-4 w-4" />,
+                  onClick: () => {
+                    setNoteTarget(row);
+                    setNoteValue(row.note ?? "");
+                  },
                 },
-              },
-              {
-                id: "history",
-                label: "Quá trình phê duyệt",
-                icon: <History className="h-4 w-4" />,
-                onClick: () => setHistoryRow(row),
-              },
-              ...(resolveEvaluationStatusGroup(row.status) === "done"
-                ? []
-                : [
-                    {
-                      id: "approvers",
-                      label: "Người đang duyệt",
-                      icon: <UserCheck className="h-4 w-4" />,
-                      onClick: () => setApproversRow(row),
-                    },
-                  ]),
-            ]}
-          />
+                ...(resolveEvaluationStatusGroup(row.status) === "done"
+                  ? []
+                  : [
+                      {
+                        id: "approvers",
+                        label: "Người đang duyệt",
+                        icon: <UserCheck className="h-4 w-4" />,
+                        onClick: () => setApproversRow(row),
+                      },
+                    ]),
+              ]}
+            />
+          </div>
         ),
       },
     ],
