@@ -43,6 +43,8 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/kpievaluation": [{ label: "Tự đánh giá KPI" }],
   "/summary/summary-list/hrsummary": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp HR" }],
   "/summary/summary-list/summarydirector": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp Giám đốc" }],
+  "/summary/summary-list-history/hrsummary": [{ label: "Tổng hợp KPI" }, { label: "Lịch sử tổng hợp HR" }],
+  "/summary/summary-list-history/summarydirector": [{ label: "Tổng hợp KPI" }, { label: "Lịch sử tổng hợp Giám đốc" }],
 };
 
 export function AppShellFrame({
@@ -125,6 +127,21 @@ export function AppShellFrame({
       return [
         { label: "Tổng hợp cấp cao", href: "/summary/summary-list/SummaryDirector" },
         { label: "Chi tiết tổng hợp" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/summary/summary-list-detail-history/hrsummary")) {
+      return [
+        { label: "Lịch sử tổng hợp HR", href: "/summary/summary-list-history/HrSummary" },
+        { label: "Chi tiết lịch sử tổng hợp" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/summary/summary-list-detail-history/summarydirector")) {
+      return [
+        {
+          label: "Lịch sử tổng hợp cấp cao",
+          href: "/summary/summary-list-history/SummaryDirector",
+        },
+        { label: "Chi tiết lịch sử tổng hợp" },
       ];
     }
     if (normalizedPathname.startsWith("/kpievaluation/")) {

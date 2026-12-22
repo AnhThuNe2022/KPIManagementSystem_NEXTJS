@@ -1,5 +1,7 @@
 export type SummaryMode = "HrSummary" | "SummaryDirector";
 
+export type SummaryScreenType = "Summary" | "HistorySummary";
+
 export function isValidSummaryMode(value: string): value is SummaryMode {
   return value === "HrSummary" || value === "SummaryDirector";
 }

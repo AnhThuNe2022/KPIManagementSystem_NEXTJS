@@ -8,7 +8,13 @@ import type {
   SummaryFilters,
   SummaryMode,
   SummaryRow,
+  SummaryScreenType,
 } from "../types";
+
+export interface SummaryListOptions {
+  typeScreen?: SummaryScreenType;
+  listPeriodTemplateIds?: string[];
+}
 
 export const summaryApi = {
   async list(
@@ -17,20 +23,34 @@ export const summaryApi = {
     pageSize: number,
     filters: SummaryFilters,
     signal?: AbortSignal,
+    options?: SummaryListOptions,
   ): Promise<PagedResult<SummaryRow>> {
+    const typeScreen: SummaryScreenType = options?.typeScreen ?? "Summary";
+    const requestFilters =
+      typeScreen === "HistorySummary"
+        ? {
+            listperiodtemplateid: Array.from(
+              new Set((options?.listPeriodTemplateIds ?? []).filter(Boolean)),
+            ).join(";"),
+            typeScreenRole: mode,
+            typeScreen: "HistorySummary",
+            companyids: filters.companyIds.join(";"),
+          }
+        : {
+            typeScreen: "Summary",
+            typeScreenRole: mode,
+            companyids: filters.companyIds.join(";"),
+            jobpositionid: filters.jobPositionId,
+            kpievaluationtypeid: filters.typeId || null,
+            periodid: filters.periodId || null,
+          };
+
     const res = await request<PagedResult<SummaryRow>>("/summary/compile", {
       method: "POST",
       body: JSON.stringify({
         Page: page,
         PageSize: pageSize,
-        Filters: {
-          typeScreen: "Summary",
-          typeScreenRole: mode,
-          companyids: filters.companyIds.join(";"),
-          jobpositionid: filters.jobPositionId,
-          kpievaluationtypeid: filters.typeId || null,
-          periodid: filters.periodId || null,
-        },
+        Filters: requestFilters,
       }),
       signal,
     });
@@ -44,6 +64,7 @@ export const summaryApi = {
     pageSize: number,
     filters: SummaryDetailFilters,
     signal?: AbortSignal,
+    typeScreen: SummaryScreenType = "Summary",
   ): Promise<PagedResult<SummaryDetail>> {
     const res = await request<PagedResult<SummaryDetail>>("/summary/detail", {
       method: "POST",
@@ -54,7 +75,7 @@ export const summaryApi = {
           periodId: String(periodId),
           status: filters.status,
           typeScreenRole: mode,
-          typeScreen: "Summary",
+          typeScreen,
           keyword: filters.keyword.trim(),
           departmentId: filters.departmentId === "-1" ? "" : filters.departmentId,
           companyid:
@@ -72,14 +93,53 @@ export const summaryApi = {
     companyIds: string[],
     pageSize: number,
     signal?: AbortSignal,
-    extraFilters?: { jobPositionId?: string; typeId?: string },
+    extraFilters?: {
+      jobPositionId?: string;
+      typeId?: string;
+      typeScreen?: SummaryScreenType;
+      listPeriodTemplateIds?: string[];
+    },
   ): Promise<PagedResult<SummaryDetail>> {
+    const typeScreen: SummaryScreenType = extraFilters?.typeScreen ?? "Summary";
+    const normalizedCompanyIds = Array.from(new Set(companyIds.filter(Boolean))).join(";");
+
+    if (typeScreen === "HistorySummary") {
+      const effectivePeriodIds =
+        extraFilters?.listPeriodTemplateIds !== undefined
+          ? Array.from(new Set(extraFilters.listPeriodTemplateIds.filter(Boolean)))
+          : Array.from(new Set(periodIds.map(String)));
+      const result = await request<PagedResult<SummaryDetail>>("/summary/detail", {
+        method: "POST",
+        body: JSON.stringify({
+          Page: 1,
+          PageSize: 0,
+          Filters: {
+            listperiodtemplateid: effectivePeriodIds.join(";"),
+            typeScreenRole: mode,
+            typeScreen: "HistorySummary",
+            companyids: normalizedCompanyIds,
+          },
+        }),
+        signal,
+      });
+      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+      const pageData = unwrapPagedResult(result);
+      const items = new Map<number, SummaryDetail>();
+      for (const row of pageData.items) {
+        items.set(row.evalId, row);
+      }
+      return {
+        items: Array.from(items.values()),
+        total: pageData.total || items.size,
+      };
+    }
+
     const safePageSize = Math.min(Math.max(pageSize, 100), 500);
     const body = {
       PageSize: safePageSize,
       Filters: {
         listperiodtemplateid: Array.from(new Set(periodIds)).join(";"),
-        companyids: Array.from(new Set(companyIds.filter(Boolean))).join(";"),
+        companyids: normalizedCompanyIds,
         jobpositionid: extraFilters?.jobPositionId ?? "",
         kpievaluationtypeid: extraFilters?.typeId || null,
         typeScreenRole: mode,

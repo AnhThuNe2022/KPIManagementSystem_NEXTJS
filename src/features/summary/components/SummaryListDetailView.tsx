@@ -57,7 +57,12 @@ import type { GeneralHrEvaluationDto, LookupOption } from "@/features/evaluation
 import { formatDate, formatScore } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { summaryApi } from "../services/summaryApi";
-import type { SummaryDetail, SummaryDetailFilters, SummaryMode } from "../types";
+import type {
+  SummaryDetail,
+  SummaryDetailFilters,
+  SummaryMode,
+  SummaryScreenType,
+} from "../types";
 import { SummaryReviewDialog, type SummaryReviewTarget } from "./SummaryReviewDialog";
 import {
   SummaryScoreboard,
@@ -103,17 +108,25 @@ export function SummaryListDetailView({
   mode,
   periodId,
   companyId,
+  typeScreen = "Summary",
 }: {
   mode: SummaryMode;
   periodId: number;
   companyId: number;
+  typeScreen?: SummaryScreenType;
 }) {
   const showToast = useAppToast();
   const isHrSummary = mode === "HrSummary";
+  const isHistory = typeScreen === "HistorySummary";
+  const backListPath = isHistory
+    ? `/summary/summary-list-history/${mode}`
+    : `/summary/summary-list/${mode}`;
   const approveActionLabel = isHrSummary ? "Gửi duyệt" : "Duyệt";
   const approveAllLabel = isHrSummary ? "Gửi duyệt tất cả" : "Duyệt tất cả";
   const reviewLevel = isHrSummary ? UserRoleSystem.HRSummary : UserRoleSystem.ManagerSenior;
-  const routePath = `/summary/summary-list-detail/${mode}/${periodId}/${companyId}`;
+  const routePath = isHistory
+    ? `/summary/summary-list-detail-history/${mode}/${periodId}/${companyId}`
+    : `/summary/summary-list-detail/${mode}/${periodId}/${companyId}`;
 
   const initialFilters = useMemo<SummaryDetailFilters>(
     () => ({
@@ -242,6 +255,7 @@ export function SummaryListDetailView({
         pageSize,
         filters,
         ctrl.signal,
+        typeScreen,
       );
       if (ctrl.signal.aborted) return;
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
@@ -269,7 +283,7 @@ export function SummaryListDetailView({
     } finally {
       if (!ctrl.signal.aborted) setIsLoading(false);
     }
-  }, [filters, mode, page, pageSize, periodId]);
+  }, [filters, mode, page, pageSize, periodId, typeScreen]);
 
   useEffect(() => {
     void loadDetails();
@@ -431,6 +445,7 @@ export function SummaryListDetailView({
           [filters.companyId],
           BATCH_FETCH_PAGE_SIZE,
           ctrl.signal,
+          { typeScreen },
         );
         return res.items;
       }
@@ -446,6 +461,7 @@ export function SummaryListDetailView({
           BATCH_FETCH_PAGE_SIZE,
           filters,
           ctrl.signal,
+          typeScreen,
         );
         if (ctrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
         if (chunkPage === 1) expectedTotal = res.total;
@@ -704,19 +720,23 @@ export function SummaryListDetailView({
           <RowActionMenu
             label={`Thao tác hồ sơ ${row.userName}`}
             items={[
-              {
-                id: "approve",
-                label: approveActionLabel,
-                icon: <Send className="h-4 w-4" />,
-                onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
-              },
-              {
-                id: "reject",
-                label: "Trả về",
-                icon: <RotateCcw className="h-4 w-4" />,
-                variant: "destructive" as const,
-                onClick: () => setReviewTarget({ kind: "reject", rows: [row] }),
-              },
+              ...(isHistory
+                ? []
+                : [
+                    {
+                      id: "approve",
+                      label: approveActionLabel,
+                      icon: <Send className="h-4 w-4" />,
+                      onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
+                    },
+                    {
+                      id: "reject",
+                      label: "Trả về",
+                      icon: <RotateCcw className="h-4 w-4" />,
+                      variant: "destructive" as const,
+                      onClick: () => setReviewTarget({ kind: "reject", rows: [row] }),
+                    },
+                  ]),
               {
                 id: "note",
                 label: "Ý kiến BĐH",
@@ -732,18 +752,22 @@ export function SummaryListDetailView({
                 icon: <History className="h-4 w-4" />,
                 onClick: () => setHistoryRow(row),
               },
-              ...(resolveEvaluationStatusGroup(row.status) === "done" ? [] : [{
-                id: "approvers",
-                label: "Người đang duyệt",
-                icon: <UserCheck className="h-4 w-4" />,
-                onClick: () => setApproversRow(row),
-              }]),
+              ...(resolveEvaluationStatusGroup(row.status) === "done"
+                ? []
+                : [
+                    {
+                      id: "approvers",
+                      label: "Người đang duyệt",
+                      icon: <UserCheck className="h-4 w-4" />,
+                      onClick: () => setApproversRow(row),
+                    },
+                  ]),
             ]}
           />
         ),
       },
     ],
-    [approveActionLabel],
+    [approveActionLabel, isHistory],
   );
 
   const isPartialScope = total > pageSize;
@@ -768,7 +792,7 @@ export function SummaryListDetailView({
               variant="secondary"
               size="md"
               icon={<ArrowLeft className="h-4 w-4" />}
-              href={`/summary/summary-list/${mode}`}
+              href={backListPath}
             />
             <AppButton
               label="Làm mới"
@@ -781,14 +805,16 @@ export function SummaryListDetailView({
                 setReloadTick((t) => t + 1);
               }}
             />
-            <AppButton
-              label={approveAllLabel}
-              variant="primary"
-              size="md"
-              icon={<Send className="h-4 w-4" />}
-              isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
-              onClick={() => void runBatchTask("approve-all")}
-            />
+            {!isHistory ? (
+              <AppButton
+                label={approveAllLabel}
+                variant="primary"
+                size="md"
+                icon={<Send className="h-4 w-4" />}
+                isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
+                onClick={() => void runBatchTask("approve-all")}
+              />
+            ) : null}
           </>
         }
       />
@@ -936,22 +962,26 @@ export function SummaryListDetailView({
           onSelectedKeysChange: handleSelectedKeysChange,
           actions: (
             <>
-              <AppButton
-                label={`${approveActionLabel} (${selectedRows.length})`}
-                variant="primary"
-                size="sm"
-                icon={<Send className="h-3.5 w-3.5" />}
-                isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
-                onClick={() => setReviewTarget({ kind: "approve", rows: selectedRows })}
-              />
-              <AppButton
-                label={`Trả về (${selectedRows.length})`}
-                variant="destructive"
-                size="sm"
-                icon={<RotateCcw className="h-3.5 w-3.5" />}
-                isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
-                onClick={() => setReviewTarget({ kind: "reject", rows: selectedRows })}
-              />
+              {!isHistory ? (
+                <>
+                  <AppButton
+                    label={`${approveActionLabel} (${selectedRows.length})`}
+                    variant="primary"
+                    size="sm"
+                    icon={<Send className="h-3.5 w-3.5" />}
+                    isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
+                    onClick={() => setReviewTarget({ kind: "approve", rows: selectedRows })}
+                  />
+                  <AppButton
+                    label={`Trả về (${selectedRows.length})`}
+                    variant="destructive"
+                    size="sm"
+                    icon={<RotateCcw className="h-3.5 w-3.5" />}
+                    isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
+                    onClick={() => setReviewTarget({ kind: "reject", rows: selectedRows })}
+                  />
+                </>
+              ) : null}
               <AppButton
                 label="Excel tổng hợp"
                 variant="secondary"
@@ -989,21 +1019,23 @@ export function SummaryListDetailView({
         }
       />
 
-      <SummaryReviewDialog
-        target={reviewTarget}
-        mode={mode}
-        level={reviewLevel}
-        onClose={() => setReviewTarget(null)}
-        onProcessed={(processedIds) => {
-          const doneSet = new Set(processedIds.map(String));
-          setSelectedMap((prev) => {
-            const next = new Map(prev);
-            for (const key of doneSet) next.delete(key);
-            return next;
-          });
-          setReloadTick((t) => t + 1);
-        }}
-      />
+      {!isHistory ? (
+        <SummaryReviewDialog
+          target={reviewTarget}
+          mode={mode}
+          level={reviewLevel}
+          onClose={() => setReviewTarget(null)}
+          onProcessed={(processedIds) => {
+            const doneSet = new Set(processedIds.map(String));
+            setSelectedMap((prev) => {
+              const next = new Map(prev);
+              for (const key of doneSet) next.delete(key);
+              return next;
+            });
+            setReloadTick((t) => t + 1);
+          }}
+        />
+      ) : null}
 
       <FormDialog
         isOpen={Boolean(noteTarget)}

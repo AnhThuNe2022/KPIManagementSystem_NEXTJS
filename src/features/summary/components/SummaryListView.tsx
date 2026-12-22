@@ -33,7 +33,7 @@ import { evaluationLookupApi } from "@/features/evaluation/services/evaluationLo
 import type { EvaluationTypeOption, LookupOption } from "@/features/evaluation/types";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { summaryApi } from "../services/summaryApi";
-import type { SummaryFilters, SummaryMode, SummaryRow } from "../types";
+import type { SummaryFilters, SummaryMode, SummaryRow, SummaryScreenType } from "../types";
 
 const EMPTY_FILTERS: SummaryFilters = {
   companyIds: [],
@@ -42,10 +42,18 @@ const EMPTY_FILTERS: SummaryFilters = {
   jobPositionId: "",
 };
 
-export function SummaryListView({ mode }: { mode: SummaryMode }) {
+export function SummaryListView({
+  mode,
+  typeScreen = "Summary",
+}: {
+  mode: SummaryMode;
+  typeScreen?: SummaryScreenType;
+}) {
   const showToast = useAppToast();
   const isHrSummary = mode === "HrSummary";
-  const routePath = `/summary/summary-list/${mode}`;
+  const isHistory = typeScreen === "HistorySummary";
+  const baseListPath = isHistory ? "/summary/summary-list-history" : "/summary/summary-list";
+  const routePath = `${baseListPath}/${mode}`;
 
   const [filters, setFilters] = useState<SummaryFilters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
@@ -95,6 +103,23 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
     return () => ctrl.abort();
   }, [isHrSummary, reloadTick]);
 
+  const periodOptions = useMemo<SelectOption[]>(() => {
+    const matched = types.find((t) => t.id === filters.typeId);
+    return (matched?.periods ?? []).map((p) => ({ value: p.id, label: p.name }));
+  }, [filters.typeId, types]);
+
+  const listPeriodTemplateIds = useMemo<string[]>(() => {
+    if (!isHistory) return [];
+    if (filters.periodId) return [filters.periodId];
+    if (filters.typeId) {
+      const matched = types.find((t) => t.id === filters.typeId);
+      return (matched?.periods ?? []).map((p) => p.id).filter(Boolean);
+    }
+    return [];
+  }, [filters.periodId, filters.typeId, isHistory, types]);
+
+  const listPeriodTemplateKey = listPeriodTemplateIds.join(";");
+
   const loadList = useCallback(async () => {
     fetchCtrlRef.current?.abort();
     const ctrl = new AbortController();
@@ -104,7 +129,10 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
     setIsUnauthorized(false);
 
     try {
-      const res = await summaryApi.list(mode, page, pageSize, filters, ctrl.signal);
+      const res = await summaryApi.list(mode, page, pageSize, filters, ctrl.signal, {
+        typeScreen,
+        listPeriodTemplateIds: listPeriodTemplateKey ? listPeriodTemplateKey.split(";") : [],
+      });
       if (ctrl.signal.aborted) return;
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
       if (page > lastPage && res.total > 0) {
@@ -120,7 +148,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
     } finally {
       if (!ctrl.signal.aborted) setIsLoading(false);
     }
-  }, [filters, mode, page, pageSize]);
+  }, [filters, listPeriodTemplateKey, mode, page, pageSize, typeScreen]);
 
   useEffect(() => {
     void loadList();
@@ -128,11 +156,6 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
   }, [loadList, reloadTick]);
 
   useEffect(() => () => exportCtrlRef.current?.abort(), []);
-
-  const periodOptions = useMemo<SelectOption[]>(() => {
-    const matched = types.find((t) => t.id === filters.typeId);
-    return (matched?.periods ?? []).map((p) => ({ value: p.id, label: p.name }));
-  }, [filters.typeId, types]);
 
   const pageTotalEval = useMemo(
     () => items.reduce((sum, row) => sum + (row.totalEval ?? 0), 0),
@@ -167,7 +190,10 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       const groups =
         items.length === total
           ? { items, total }
-          : await summaryApi.list(mode, 1, total, filters, ctrl.signal);
+          : await summaryApi.list(mode, 1, total, filters, ctrl.signal, {
+              typeScreen,
+              listPeriodTemplateIds,
+            });
       if (ctrl.signal.aborted) return;
       if (!groups.items.length || groups.items.length !== groups.total) {
         throw new Error("Chưa lấy đủ nhóm tổng hợp. Vui lòng làm mới và xuất lại.");
@@ -200,10 +226,16 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
         effectiveCompanyIds,
         totalEvalCount,
         ctrl.signal,
-        {
-          jobPositionId: filters.jobPositionId,
-          typeId: filters.typeId,
-        },
+        isHistory
+          ? {
+              typeScreen,
+              listPeriodTemplateIds,
+            }
+          : {
+              jobPositionId: filters.jobPositionId,
+              typeId: filters.typeId,
+              typeScreen,
+            },
       );
       if (ctrl.signal.aborted) return;
       if (!details.total) {
@@ -267,7 +299,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
         },
       });
     }
-    if (filters.jobPositionId) {
+    if (!isHistory && filters.jobPositionId) {
       const name =
         SUMMARY_JOB_POSITION_OPTIONS.find((o) => o.value === filters.jobPositionId)?.label ??
         filters.jobPositionId;
@@ -281,7 +313,7 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
       });
     }
     return chips;
-  }, [filters, periodOptions, types]);
+  }, [filters, isHistory, periodOptions, types]);
 
   const columns = useMemo<TableColumn<SummaryRow>[]>(
     () => [
@@ -362,12 +394,16 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
             label="Xem"
             variant="secondary"
             size="sm"
-            href={`/summary/summary-list-detail/${mode}/${row.periodId}/${row.companyId}`}
+            href={
+              isHistory
+                ? `/summary/summary-list-detail-history/${mode}/${row.periodId}/${row.companyId}`
+                : `/summary/summary-list-detail/${mode}/${row.periodId}/${row.companyId}`
+            }
           />
         ),
       },
     ],
-    [latestPeriod, maxTotal, mode, pageTotalEval],
+    [isHistory, latestPeriod, maxTotal, mode, pageTotalEval],
   );
 
   return (
@@ -381,20 +417,28 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
               {
                 id: "HrSummary",
                 label: "Tổng hợp HR",
-                href: "/summary/summary-list/HrSummary",
+                href: `${baseListPath}/HrSummary`,
                 active: isHrSummary,
               },
               {
                 id: "SummaryDirector",
                 label: "Giám đốc duyệt",
-                href: "/summary/summary-list/SummaryDirector",
+                href: `${baseListPath}/SummaryDirector`,
                 active: !isHrSummary,
               },
             ]}
           />
         }
         icon={<FileSpreadsheet className="h-6 w-6" />}
-        title={isHrSummary ? "Tổng hợp đánh giá (HR)" : "Tổng hợp đánh giá (Cấp cao)"}
+        title={
+          isHistory
+            ? isHrSummary
+              ? "Lịch sử tổng hợp (HR)"
+              : "Lịch sử tổng hợp (Cấp cao)"
+            : isHrSummary
+              ? "Tổng hợp đánh giá (HR)"
+              : "Tổng hợp đánh giá (Cấp cao)"
+        }
         actions={
           <>
             <AppButton
@@ -469,19 +513,21 @@ export function SummaryListView({ mode }: { mode: SummaryMode }) {
                 isDisabled={lookupLoading || !filters.typeId}
               />
             </div>
-            <div className="w-full sm:w-[155px]">
-              <AppSelect
-                label="Vị trí công việc"
-                value={filters.jobPositionId}
-                onChange={(jobPositionId) => {
-                  setFilters((p) => ({ ...p, jobPositionId }));
-                  setPage(1);
-                }}
-                options={[...SUMMARY_JOB_POSITION_OPTIONS]}
-                placeholder="Tất cả vị trí"
-                hasSearch={false}
-              />
-            </div>
+            {!isHistory ? (
+              <div className="w-full sm:w-[155px]">
+                <AppSelect
+                  label="Vị trí công việc"
+                  value={filters.jobPositionId}
+                  onChange={(jobPositionId) => {
+                    setFilters((p) => ({ ...p, jobPositionId }));
+                    setPage(1);
+                  }}
+                  options={[...SUMMARY_JOB_POSITION_OPTIONS]}
+                  placeholder="Tất cả vị trí"
+                  hasSearch={false}
+                />
+              </div>
+            ) : null}
           </>
         }
         chips={activeChips}
