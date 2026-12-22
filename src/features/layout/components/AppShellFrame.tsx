@@ -43,8 +43,10 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/kpievaluation": [{ label: "Tự đánh giá KPI" }],
   "/summary/summary-list/hrsummary": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp HR" }],
   "/summary/summary-list/summarydirector": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp Giám đốc" }],
+  "/summary/summary-list/summaryverticalmanager": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp QL ngành dọc" }],
   "/summary/summary-list-history/hrsummary": [{ label: "Tổng hợp KPI" }, { label: "Lịch sử tổng hợp HR" }],
   "/summary/summary-list-history/summarydirector": [{ label: "Tổng hợp KPI" }, { label: "Lịch sử tổng hợp Giám đốc" }],
+  "/summary/summary-list-history/summaryverticalmanager": [{ label: "Tổng hợp KPI" }, { label: "Lịch sử tổng hợp QL ngành dọc" }],
 };
 
 export function AppShellFrame({
@@ -129,6 +131,12 @@ export function AppShellFrame({
         { label: "Chi tiết tổng hợp" },
       ];
     }
+    if (normalizedPathname.startsWith("/summary/summary-list-detail/summaryverticalmanager")) {
+      return [
+        { label: "Tổng hợp QL ngành dọc", href: "/summary/summary-list/SummaryVerticalManager" },
+        { label: "Chi tiết tổng hợp" },
+      ];
+    }
     if (normalizedPathname.startsWith("/summary/summary-list-detail-history/hrsummary")) {
       return [
         { label: "Lịch sử tổng hợp HR", href: "/summary/summary-list-history/HrSummary" },
@@ -140,6 +148,19 @@ export function AppShellFrame({
         {
           label: "Lịch sử tổng hợp cấp cao",
           href: "/summary/summary-list-history/SummaryDirector",
+        },
+        { label: "Chi tiết lịch sử tổng hợp" },
+      ];
+    }
+    if (
+      normalizedPathname.startsWith(
+        "/summary/summary-list-detail-history/summaryverticalmanager",
+      )
+    ) {
+      return [
+        {
+          label: "Lịch sử tổng hợp QL ngành dọc",
+          href: "/summary/summary-list-history/SummaryVerticalManager",
         },
         { label: "Chi tiết lịch sử tổng hợp" },
       ];

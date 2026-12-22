@@ -1,9 +1,13 @@
-export type SummaryMode = "HrSummary" | "SummaryDirector";
+export type SummaryMode = "HrSummary" | "SummaryDirector" | "SummaryVerticalManager";
 
 export type SummaryScreenType = "Summary" | "HistorySummary";
 
 export function isValidSummaryMode(value: string): value is SummaryMode {
-  return value === "HrSummary" || value === "SummaryDirector";
+  return (
+    value === "HrSummary" ||
+    value === "SummaryDirector" ||
+    value === "SummaryVerticalManager"
+  );
 }
 
 export interface SummaryFilters {

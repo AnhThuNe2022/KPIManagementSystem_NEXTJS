@@ -119,7 +119,10 @@ export function SummaryListDetailView({
 }) {
   const showToast = useAppToast();
   const isHrSummary = mode === "HrSummary";
+  const isVerticalManager = mode === "SummaryVerticalManager";
   const isHistory = typeScreen === "HistorySummary";
+  const canEditBoardNote = !isHistory && !isVerticalManager;
+  const canEditVerticalNote = !isHistory && isVerticalManager;
   const backListPath = isHistory
     ? `/summary/summary-list-history/${mode}`
     : `/summary/summary-list/${mode}`;
@@ -720,39 +723,55 @@ export function SummaryListDetailView({
         key: "note",
         header: "Ý kiến BĐH",
         width: proportional(1.1, { minWidth: 118 }),
-        renderCell: (row) => (
-          <button
-            type="button"
-            onClick={() => openNoteDialog(row, "note")}
-            className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
-            title={row.note || "Nhấn để thêm ý kiến Ban điều hành"}
-          >
-            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
-            <span className="line-clamp-2 min-w-0">
-              {row.note?.trim() || <span className="text-secondary">Thêm ý kiến...</span>}
+        renderCell: (row) =>
+          canEditBoardNote ? (
+            <button
+              type="button"
+              onClick={() => openNoteDialog(row, "note")}
+              className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
+              title={row.note || "Nhấn để thêm ý kiến Ban điều hành"}
+            >
+              <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
+              <span className="line-clamp-2 min-w-0">
+                {row.note?.trim() || <span className="text-secondary">Thêm ý kiến...</span>}
+              </span>
+            </button>
+          ) : (
+            <span
+              className="line-clamp-2 block min-w-0 text-xs text-primary"
+              title={row.note?.trim() || undefined}
+            >
+              {row.note?.trim() || <span className="text-secondary">—</span>}
             </span>
-          </button>
-        ),
+          ),
       },
       {
         key: "noteVerticalManager",
         header: "QL ngành dọc nhận xét",
         width: proportional(1.15, { minWidth: 132 }),
-        renderCell: (row) => (
-          <button
-            type="button"
-            onClick={() => openNoteDialog(row, "noteVerticalManager")}
-            className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
-            title={row.noteVerticalManager || "Nhấn để thêm nhận xét Quản lý ngành dọc"}
-          >
-            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
-            <span className="line-clamp-2 min-w-0">
-              {row.noteVerticalManager?.trim() || (
-                <span className="text-secondary">Thêm nhận xét...</span>
-              )}
+        renderCell: (row) =>
+          canEditVerticalNote ? (
+            <button
+              type="button"
+              onClick={() => openNoteDialog(row, "noteVerticalManager")}
+              className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
+              title={row.noteVerticalManager || "Nhấn để thêm nhận xét Quản lý ngành dọc"}
+            >
+              <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
+              <span className="line-clamp-2 min-w-0">
+                {row.noteVerticalManager?.trim() || (
+                  <span className="text-secondary">Thêm nhận xét...</span>
+                )}
+              </span>
+            </button>
+          ) : (
+            <span
+              className="line-clamp-2 block min-w-0 text-xs text-primary"
+              title={row.noteVerticalManager?.trim() || undefined}
+            >
+              {row.noteVerticalManager?.trim() || <span className="text-secondary">—</span>}
             </span>
-          </button>
-        ),
+          ),
       },
       {
         key: "actions",
@@ -760,71 +779,84 @@ export function SummaryListDetailView({
         headerIcon: false,
         width: pixel(264),
         align: "end",
-        renderCell: (row) => (
-          <div className="flex shrink-0 items-center justify-end gap-1">
-            <AppButton
-              label="Quá trình"
-              variant="secondary"
-              size="sm"
-              icon={<History className="h-3.5 w-3.5" />}
-              onClick={() => setHistoryRow(row)}
-            />
-            <AppButton
-              label="Chi tiết"
-              variant="secondary"
-              size="sm"
-              icon={<Eye className="h-3.5 w-3.5" />}
-              href={`/evaluationDetail/${row.evalId}`}
-            />
-            <RowActionMenu
-              label={`Thao tác hồ sơ ${row.userName}`}
-              items={[
-                ...(isHistory
-                  ? []
-                  : [
-                      {
-                        id: "approve",
-                        label: approveActionLabel,
-                        icon: <Send className="h-4 w-4" />,
-                        onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
-                      },
-                      {
-                        id: "reject",
-                        label: "Trả về",
-                        icon: <RotateCcw className="h-4 w-4" />,
-                        variant: "destructive" as const,
-                        onClick: () => setReviewTarget({ kind: "reject", rows: [row] }),
-                      },
-                    ]),
-                {
-                  id: "note",
-                  label: "Ý kiến BĐH",
-                  icon: <MessageSquare className="h-4 w-4" />,
-                  onClick: () => openNoteDialog(row, "note"),
-                },
-                {
-                  id: "note-vertical",
-                  label: "QL ngành dọc nhận xét",
-                  icon: <MessageSquare className="h-4 w-4" />,
-                  onClick: () => openNoteDialog(row, "noteVerticalManager"),
-                },
-                ...(resolveEvaluationStatusGroup(row.status) === "done"
-                  ? []
-                  : [
-                      {
-                        id: "approvers",
-                        label: "Người đang duyệt",
-                        icon: <UserCheck className="h-4 w-4" />,
-                        onClick: () => setApproversRow(row),
-                      },
-                    ]),
-              ]}
-            />
-          </div>
-        ),
+        renderCell: (row) => {
+          const menuItems = [
+            ...(isHistory
+              ? []
+              : [
+                  {
+                    id: "approve",
+                    label: approveActionLabel,
+                    icon: <Send className="h-4 w-4" />,
+                    onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
+                  },
+                  {
+                    id: "reject",
+                    label: "Trả về",
+                    icon: <RotateCcw className="h-4 w-4" />,
+                    variant: "destructive" as const,
+                    onClick: () => setReviewTarget({ kind: "reject", rows: [row] }),
+                  },
+                ]),
+            ...(canEditBoardNote
+              ? [
+                  {
+                    id: "note",
+                    label: "Ý kiến BĐH",
+                    icon: <MessageSquare className="h-4 w-4" />,
+                    onClick: () => openNoteDialog(row, "note"),
+                  },
+                ]
+              : []),
+            ...(canEditVerticalNote
+              ? [
+                  {
+                    id: "note-vertical",
+                    label: "QL ngành dọc nhận xét",
+                    icon: <MessageSquare className="h-4 w-4" />,
+                    onClick: () => openNoteDialog(row, "noteVerticalManager"),
+                  },
+                ]
+              : []),
+            ...(resolveEvaluationStatusGroup(row.status) === "done"
+              ? []
+              : [
+                  {
+                    id: "approvers",
+                    label: "Người đang duyệt",
+                    icon: <UserCheck className="h-4 w-4" />,
+                    onClick: () => setApproversRow(row),
+                  },
+                ]),
+          ];
+          return (
+            <div className="flex shrink-0 items-center justify-end gap-1">
+              <AppButton
+                label="Quá trình"
+                variant="secondary"
+                size="sm"
+                icon={<History className="h-3.5 w-3.5" />}
+                onClick={() => setHistoryRow(row)}
+              />
+              <AppButton
+                label="Chi tiết"
+                variant="secondary"
+                size="sm"
+                icon={<Eye className="h-3.5 w-3.5" />}
+                href={`/evaluationDetail/${row.evalId}`}
+              />
+              {menuItems.length > 0 ? (
+                <RowActionMenu
+                  label={`Thao tác hồ sơ ${row.userName}`}
+                  items={menuItems}
+                />
+              ) : null}
+            </div>
+          );
+        },
       },
     ],
-    [approveActionLabel, isHistory, openNoteDialog],
+    [approveActionLabel, canEditBoardNote, canEditVerticalNote, isHistory, openNoteDialog],
   );
 
   const isPartialScope = total > pageSize;

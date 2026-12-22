@@ -51,6 +51,7 @@ export function SummaryListView({
 }) {
   const showToast = useAppToast();
   const isHrSummary = mode === "HrSummary";
+  const isVerticalManager = mode === "SummaryVerticalManager";
   const isHistory = typeScreen === "HistorySummary";
   const baseListPath = isHistory ? "/summary/summary-list-history" : "/summary/summary-list";
   const routePath = `${baseListPath}/${mode}`;
@@ -424,7 +425,13 @@ export function SummaryListView({
                 id: "SummaryDirector",
                 label: "Giám đốc duyệt",
                 href: `${baseListPath}/SummaryDirector`,
-                active: !isHrSummary,
+                active: mode === "SummaryDirector",
+              },
+              {
+                id: "SummaryVerticalManager",
+                label: "QL ngành dọc",
+                href: `${baseListPath}/SummaryVerticalManager`,
+                active: isVerticalManager,
               },
             ]}
           />
@@ -434,10 +441,14 @@ export function SummaryListView({
           isHistory
             ? isHrSummary
               ? "Lịch sử tổng hợp (HR)"
-              : "Lịch sử tổng hợp (Cấp cao)"
+              : isVerticalManager
+                ? "Lịch sử tổng hợp (QL ngành dọc)"
+                : "Lịch sử tổng hợp (Cấp cao)"
             : isHrSummary
               ? "Tổng hợp đánh giá (HR)"
-              : "Tổng hợp đánh giá (Cấp cao)"
+              : isVerticalManager
+                ? "Tổng hợp đánh giá (QL ngành dọc)"
+                : "Tổng hợp đánh giá (Cấp cao)"
         }
         actions={
           <>
