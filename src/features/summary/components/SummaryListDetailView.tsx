@@ -123,7 +123,7 @@ export function SummaryListDetailView({
   const isHrSummary = mode === "HrSummary";
   const isVerticalManager = mode === "SummaryVerticalManager";
   const isHistory = typeScreen === "HistorySummary";
-  const canEditBoardNote = !isHistory && !isVerticalManager;
+  const canEditBoardNote = !isHistory;
   const canEditVerticalNote = !isHistory && isVerticalManager;
   const backListPath = isHistory
     ? `/summary/summary-list-history/${mode}`

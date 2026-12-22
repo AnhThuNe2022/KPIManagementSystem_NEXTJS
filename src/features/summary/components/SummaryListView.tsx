@@ -14,7 +14,6 @@ import {
   DataTable,
   ExportProgressBar,
   FilterBar,
-  HeaderRouteSwitch,
   InlineErrorBanner,
   PageFrame,
   PageHeader,
@@ -53,8 +52,9 @@ export function SummaryListView({
   const isHrSummary = mode === "HrSummary";
   const isVerticalManager = mode === "SummaryVerticalManager";
   const isHistory = typeScreen === "HistorySummary";
-  const baseListPath = isHistory ? "/summary/summary-list-history" : "/summary/summary-list";
-  const routePath = `${baseListPath}/${mode}`;
+  const routePath = isHistory
+    ? `/summary/summary-list-history/${mode}`
+    : `/summary/summary-list/${mode}`;
 
   const [filters, setFilters] = useState<SummaryFilters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
@@ -411,31 +411,6 @@ export function SummaryListView({
     <PageFrame>
       <PageHeader
         artwork="summary"
-        extra={
-          <HeaderRouteSwitch
-            ariaLabel="Chuyển chế độ tổng hợp KPI"
-            items={[
-              {
-                id: "HrSummary",
-                label: "Tổng hợp HR",
-                href: `${baseListPath}/HrSummary`,
-                active: isHrSummary,
-              },
-              {
-                id: "SummaryDirector",
-                label: "Giám đốc duyệt",
-                href: `${baseListPath}/SummaryDirector`,
-                active: mode === "SummaryDirector",
-              },
-              {
-                id: "SummaryVerticalManager",
-                label: "QL ngành dọc",
-                href: `${baseListPath}/SummaryVerticalManager`,
-                active: isVerticalManager,
-              },
-            ]}
-          />
-        }
         icon={<FileSpreadsheet className="h-6 w-6" />}
         title={
           isHistory

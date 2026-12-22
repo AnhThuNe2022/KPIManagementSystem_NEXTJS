@@ -416,7 +416,7 @@
     }
   }
 
-  /* Vùng tiện ích chuyên biệt bên phải-giữa của PageHeader (HeaderRouteSwitch / HeaderProgressPill / HeaderStatusPill) */
+  /* Vùng tiện ích chuyên biệt bên phải-giữa của PageHeader (HeaderProgressPill / HeaderStatusPill) */
   .ds-ph-extraWrap {
     order: 3;
     flex: 1 0 100%;
@@ -425,84 +425,7 @@
     align-items: center;
   }
 
-  /* 1. HeaderRouteSwitch — Bộ chuyển route dạng segmented lõm (--shell-well), tab active xanh Đèo Cả + vạch nhấn đỏ */
-  .ds-ph-routeSwitch {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    max-width: 100%;
-    padding: 3px;
-    border-radius: 11px;
-    border: 1px solid var(--color-border);
-    background-color: var(--shell-well);
-    box-shadow:
-      inset 1.5px 1.5px 4px var(--shell-bevel-shadow),
-      inset -1.5px -1.5px 4px var(--shell-bevel-light);
-  }
-
-  .ds-ph-routeSwitch-item {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 0 13px;
-    border-radius: 8px;
-    color: var(--color-text-secondary);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
-  }
-
-  .ds-ph-routeSwitch-item:hover:not([data-active="true"]) {
-    background-color: var(--shell-hover-wash);
-    color: var(--color-text-primary);
-  }
-
-  .ds-ph-routeSwitch-item:focus-visible {
-    outline: 2px solid var(--shell-stripe-red);
-    outline-offset: 2px;
-  }
-
-  .ds-ph-routeSwitch-item[data-active="true"] {
-    background: linear-gradient(135deg, var(--shell-wedge-start) 0%, var(--shell-wedge-mid) 100%);
-    color: var(--shell-on-wedge);
-    font-weight: 700;
-    box-shadow:
-      0 3px 8px -3px var(--shell-shadow-strong),
-      inset 0 -2px 0 var(--shell-stripe-red);
-  }
-
-  .ds-ph-routeSwitch-label {
-    min-width: 0;
-  }
-
-  .ds-ph-routeSwitch-count {
-    display: inline-grid;
-    place-items: center;
-    min-width: 20px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-background-surface);
-    color: var(--color-text-primary);
-    font-size: 0.75rem;
-    font-weight: 800;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ds-ph-routeSwitch-item[data-active="true"] .ds-ph-routeSwitch-count {
-    border-color: color-mix(in srgb, var(--shell-on-wedge) 24%, transparent);
-    background-color: color-mix(in srgb, var(--shell-on-wedge) 18%, transparent);
-    color: var(--shell-on-wedge);
-  }
-
-  /* 2. HeaderProgressPill — Viên tiến độ gọn kèm thanh tiến trình 2 màu Xanh → Đỏ Đèo Cả */
+  /* 1. HeaderProgressPill — Viên tiến độ gọn kèm thanh tiến trình 2 màu Xanh → Đỏ Đèo Cả */
   .ds-ph-progressPill {
     display: inline-flex;
     flex-direction: column;
@@ -683,15 +606,6 @@
   }
 
   @container page-header (max-width: 560px) {
-    .ds-ph-routeSwitch {
-      width: 100%;
-    }
-
-    .ds-ph-routeSwitch-item {
-      flex: 1 1 0;
-      padding: 0 8px;
-    }
-
     .ds-ph-progressPill {
       width: 100%;
       max-width: none;
@@ -7259,7 +7173,6 @@
   .ds-eval-filter-card,
   .ds-eval-filter-collapse,
   .ds-ph-tel-icon,
-  .ds-ph-routeSwitch-item,
   .ds-ph-progressPill-fill,
   .ds-qa-root,
   .ds-qa-robotBtn,

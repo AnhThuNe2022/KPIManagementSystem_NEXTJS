@@ -71,7 +71,6 @@ export {
 export {
   PageFrame,
   PageHeader,
-  HeaderRouteSwitch,
   HeaderProgressPill,
   HeaderStatusPill,
   MetricStrip,
@@ -79,8 +78,6 @@ export {
   ApprovalTimeline,
   type PageHeaderArtwork,
   type PageHeaderProps,
-  type HeaderRouteSwitchItem,
-  type HeaderRouteSwitchProps,
   type HeaderProgressPillProps,
   type HeaderStatusTone,
   type HeaderStatusPillProps,

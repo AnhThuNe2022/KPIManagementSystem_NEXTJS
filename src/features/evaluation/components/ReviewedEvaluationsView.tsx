@@ -12,7 +12,6 @@ import {
   DataTable,
   EvaluationStatusBadge,
   FilterBar,
-  HeaderRouteSwitch,
   PageFrame,
   PageHeader,
   PeriodBadgeCell,
@@ -401,26 +400,6 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
     <PageFrame>
       <PageHeader
         artwork="evaluation"
-        extra={
-          <HeaderRouteSwitch
-            ariaLabel="Chuyển danh sách phê duyệt"
-            items={[
-              {
-                id: "pending",
-                label: "Chờ duyệt",
-                href: isHr ? "/hr/pending" : "/manager/pending",
-                active: false,
-              },
-              {
-                id: "reviewed",
-                label: "Đã duyệt",
-                href: routePath,
-                active: true,
-                count: total > 0 ? total : undefined,
-              },
-            ]}
-          />
-        }
         icon={<FileCheck2 className="h-6 w-6" />}
         title={isHr ? "Hồ sơ HR đã xử lý" : "Hồ sơ quản lý đã xử lý"}
         actions={

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { type ReactNode } from "react";
-import Link from "next/link";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Check, Clock, XCircle } from "lucide-react";
@@ -32,45 +31,6 @@ export type PageHeaderArtwork =
   | "organization"
   | "admin"
   | "personal";
-
-export interface HeaderRouteSwitchItem {
-  id: string;
-  label: string;
-  href: string;
-  active: boolean;
-  count?: number;
-}
-
-export interface HeaderRouteSwitchProps {
-  items: HeaderRouteSwitchItem[];
-  ariaLabel?: string;
-}
-
-export function HeaderRouteSwitch({
-  items,
-  ariaLabel = "Chuyển chế độ xem",
-}: HeaderRouteSwitchProps) {
-  if (items.length === 0) return null;
-
-  return (
-    <nav aria-label={ariaLabel} className="ds-ph-routeSwitch">
-      {items.map((item) => (
-        <Link
-          key={item.id}
-          href={item.href}
-          className="ds-ph-routeSwitch-item"
-          data-active={item.active ? "true" : "false"}
-          aria-current={item.active ? "page" : undefined}
-        >
-          <span className="ds-ph-routeSwitch-label">{item.label}</span>
-          {typeof item.count === "number" ? (
-            <span className="ds-ph-routeSwitch-count">{item.count}</span>
-          ) : null}
-        </Link>
-      ))}
-    </nav>
-  );
-}
 
 export interface HeaderProgressPillProps {
   label: string;
