@@ -35,6 +35,8 @@ export interface SummaryScoreboardProps {
   isTaskBusy: boolean;
   onActiveBandChange: (band: string | null) => void;
   onSelectAll: () => void;
+  onExportSummarySelected: () => void;
+  onExportDetailSelected: () => void;
   onExportSummaryAll: () => void;
   onExportDetailAll: () => void;
 }
@@ -49,6 +51,8 @@ export function SummaryScoreboard({
   isTaskBusy,
   onActiveBandChange,
   onSelectAll,
+  onExportSummarySelected,
+  onExportDetailSelected,
   onExportSummaryAll,
   onExportDetailAll,
 }: SummaryScoreboardProps) {
@@ -129,7 +133,15 @@ export function SummaryScoreboard({
                   onClick={onSelectAll}
                 />
                 <AppButton
-                  label="Excel tổng hợp"
+                  label={`Excel tổng hợp (${selectedCount})`}
+                  variant="secondary"
+                  size="sm"
+                  icon={<Download className="h-3.5 w-3.5" />}
+                  isDisabled={selectedCount === 0 || isTaskBusy}
+                  onClick={onExportSummarySelected}
+                />
+                <AppButton
+                  label="Excel tổng hợp (tất cả)"
                   variant="secondary"
                   size="sm"
                   icon={<Download className="h-3.5 w-3.5" />}
@@ -137,7 +149,15 @@ export function SummaryScoreboard({
                   onClick={onExportSummaryAll}
                 />
                 <AppButton
-                  label="Excel chi tiết (ZIP)"
+                  label={`Excel chi tiết (${selectedCount})`}
+                  variant="secondary"
+                  size="sm"
+                  icon={<FileArchive className="h-3.5 w-3.5" />}
+                  isDisabled={selectedCount === 0 || isTaskBusy}
+                  onClick={onExportDetailSelected}
+                />
+                <AppButton
+                  label="Excel chi tiết ZIP (tất cả)"
                   variant="secondary"
                   size="sm"
                   icon={<FileArchive className="h-3.5 w-3.5" />}

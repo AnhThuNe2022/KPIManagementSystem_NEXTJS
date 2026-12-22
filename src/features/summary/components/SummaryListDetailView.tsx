@@ -848,6 +848,8 @@ export function SummaryListDetailView({
         isTaskBusy={isLoading || Boolean(taskState.kind)}
         onActiveBandChange={setActiveBand}
         onSelectAll={() => void runBatchTask("select-all")}
+        onExportSummarySelected={() => void runBatchTask("export-selected")}
+        onExportDetailSelected={() => void runBatchTask("export-detail-selected")}
         onExportSummaryAll={() => void runBatchTask("export-all")}
         onExportDetailAll={() => void runBatchTask("export-detail-all")}
       />
