@@ -54,11 +54,16 @@ export interface SummaryDetailFilters {
   departmentId: string;
 }
 
+export const REVIEW_CUSTOM_STATUS = {
+  ManagerSeniorReviewing: 6,
+  VerticalManagerReviewing: 22,
+} as const;
+
+export type ReviewCustomStatusValue =
+  (typeof REVIEW_CUSTOM_STATUS)[keyof typeof REVIEW_CUSTOM_STATUS];
+
 export interface ReviewCustomUser {
-  Id: number;
+  Id: number | null;
   UserId: string;
-  SystemCode: string;
-  JobTitle: string;
-  CompanyId: number | null;
-  DepartmentId: number | null;
+  StatusCustom: ReviewCustomStatusValue;
 }

@@ -1,24 +1,40 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Info } from "lucide-react";
 import {
+  AppAsyncCombobox,
+  AppCheckbox,
   AppForm,
-  AppMultiSelect,
   AppTextArea,
   FormDialog,
   InlineErrorBanner,
   useAppToast,
+  type SearchableItem,
 } from "@/components/ds";
 import { userOrganizationApi } from "@/features/user/services/userOrganizationApi";
-import type { AvailableManager } from "@/features/user/types";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { summaryApi } from "../services/summaryApi";
-import type { ReviewCustomUser, SummaryDetail, SummaryMode } from "../types";
+import {
+  REVIEW_CUSTOM_STATUS,
+  type ReviewCustomUser,
+  type SummaryDetail,
+  type SummaryMode,
+} from "../types";
 
 export interface SummaryReviewTarget {
   kind: "approve" | "reject";
   rows: SummaryDetail[];
   all?: boolean;
+}
+
+interface DirectorAux {
+  id: number | null;
+  userId: string;
+  systemCode?: string | null;
+  jobTitle?: string | null;
+  departmentName?: string | null;
+  companyName?: string | null;
 }
 
 export function SummaryReviewDialog({
@@ -40,11 +56,10 @@ export function SummaryReviewDialog({
   const requiresManagers = isApproving && isHrSummary;
 
   const [remaining, setRemaining] = useState<SummaryDetail[]>([]);
-  const [managers, setManagers] = useState<AvailableManager[]>([]);
-  const [managerIds, setManagerIds] = useState<string[]>([]);
-  const [loadingManagers, setLoadingManagers] = useState(false);
+  const [seniorManager, setSeniorManager] = useState<SearchableItem<DirectorAux> | null>(null);
+  const [includeVerticalManager, setIncludeVerticalManager] = useState(false);
+  const [verticalManager, setVerticalManager] = useState<SearchableItem<DirectorAux> | null>(null);
   const [managerError, setManagerError] = useState<string | null>(null);
-  const [managerReloadTick, setManagerReloadTick] = useState(0);
 
   const [comment, setComment] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -53,37 +68,71 @@ export function SummaryReviewDialog({
   useEffect(() => {
     if (!target) return;
     setRemaining(target.rows);
-    setManagerIds([]);
+    setSeniorManager(null);
+    setIncludeVerticalManager(false);
+    setVerticalManager(null);
     setComment("");
     setSubmitError(null);
     setManagerError(null);
   }, [target]);
 
-  useEffect(() => {
-    if (!requiresManagers) return;
-    const ctrl = new AbortController();
-    setLoadingManagers(true);
-    setManagerError(null);
-    userOrganizationApi
-      .getAvailableManagers(ctrl.signal)
-      .then((list) => {
-        if (!ctrl.signal.aborted) setManagers(list);
-      })
-      .catch((err) => {
-        if (!isAbortError(err) && !ctrl.signal.aborted) {
+  const handleDirectorSearch = useCallback(
+    async (query: string, signal: AbortSignal): Promise<SearchableItem<DirectorAux>[]> => {
+      try {
+        setManagerError(null);
+        const list = await userOrganizationApi.searchAvailableDirectors(query, signal);
+        if (signal.aborted) return [];
+        return list.map((m) => {
+          const numericId = Number(m.id);
+          const parsedId =
+            m.id !== "" && Number.isFinite(numericId) && numericId > 0 ? numericId : null;
+          const uid = m.userId ?? "";
+          const code = m.systemCode ?? m.employeeCode;
+          const label = code ? `${m.userName} (${code})` : m.userName;
+          return {
+            id: String(parsedId ?? uid),
+            label,
+            auxiliaryData: {
+              id: parsedId,
+              userId: uid,
+              systemCode: code,
+              jobTitle: m.jobTitle ?? m.jobPositionName,
+              departmentName: m.departmentName,
+              companyName: m.companyName,
+            },
+          };
+        });
+      } catch (err) {
+        if (!isAbortError(err) && !signal.aborted) {
           setManagerError(getErrorMessage(err, "Chưa tải được danh sách người duyệt."));
         }
-      })
-      .finally(() => {
-        if (!ctrl.signal.aborted) setLoadingManagers(false);
-      });
-    return () => ctrl.abort();
-  }, [managerReloadTick, requiresManagers]);
+        return [];
+      }
+    },
+    [],
+  );
+
+  const renderDirectorItem = useCallback((item: SearchableItem<DirectorAux>) => {
+    const aux = item.auxiliaryData;
+    const sub = [aux?.jobTitle, aux?.departmentName, aux?.companyName]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      <div className="flex min-w-0 flex-col">
+        <span className="truncate text-sm font-medium text-primary">{item.label}</span>
+        {sub ? <span className="truncate text-xs text-secondary">{sub}</span> : null}
+      </div>
+    );
+  }, []);
 
   const handleSubmit = async () => {
     if (!target || isSubmitting || remaining.length === 0) return;
-    if (requiresManagers && managerIds.length === 0) {
-      setSubmitError("Vui lòng chọn ít nhất một người duyệt.");
+    if (requiresManagers && !seniorManager?.auxiliaryData) {
+      setSubmitError("Vui lòng chọn QLCC nhận duyệt.");
+      return;
+    }
+    if (requiresManagers && includeVerticalManager && !verticalManager?.auxiliaryData) {
+      setSubmitError("Vui lòng chọn Quản lý ngành dọc.");
       return;
     }
     if (!isApproving && !comment.trim()) {
@@ -99,20 +148,24 @@ export function SummaryReviewDialog({
 
     try {
       if (isApproving) {
-        const selectedManagers: ReviewCustomUser[] = requiresManagers
-          ? managers
-              .filter((m) => managerIds.includes(String(m.id)))
-              .map((m) => ({
-                Id: Number(m.id),
-                UserId: m.userId ?? "",
-                SystemCode: m.systemCode ?? m.employeeCode ?? "",
-                JobTitle: m.jobTitle ?? m.jobPositionName ?? "",
-                CompanyId: m.companyId ?? null,
-                DepartmentId: m.departmentId ?? null,
-              }))
-          : [];
+        const selectedManagers: ReviewCustomUser[] = [];
+        if (requiresManagers && seniorManager?.auxiliaryData) {
+          selectedManagers.push({
+            Id: seniorManager.auxiliaryData.id,
+            UserId: seniorManager.auxiliaryData.userId,
+            StatusCustom: REVIEW_CUSTOM_STATUS.ManagerSeniorReviewing,
+          });
+
+          if (includeVerticalManager && verticalManager?.auxiliaryData) {
+            selectedManagers.push({
+              Id: verticalManager.auxiliaryData.id,
+              UserId: verticalManager.auxiliaryData.userId,
+              StatusCustom: REVIEW_CUSTOM_STATUS.VerticalManagerReviewing,
+            });
+          }
+        }
         const ids = remaining.map((r) => r.evalId);
-        await summaryApi.approve(ids, level, selectedManagers);
+        await summaryApi.approve(ids, selectedManagers);
         processed.push(...ids);
       } else {
         // Sequential reject with partial-failure recovery
@@ -167,30 +220,34 @@ export function SummaryReviewDialog({
       title={
         isApproving
           ? isHrSummary
-            ? "Gửi duyệt hồ sơ tổng hợp"
+            ? "Chọn người nhận duyệt tiếp theo"
             : "Duyệt hồ sơ tổng hợp"
           : "Trả về hồ sơ tổng hợp"
       }
       subtitle={
         isApproving
           ? isHrSummary
-            ? "Chọn quản lý cấp cao nhận duyệt và xác nhận chuyển bước."
+            ? undefined
             : "Xác nhận phê duyệt các hồ sơ tổng hợp đã chọn."
           : "Ghi rõ nội dung cần điều chỉnh hoặc bổ sung."
       }
-      isDirty={Boolean(comment.trim() || managerIds.length > 0)}
+      isDirty={Boolean(
+        comment.trim() || seniorManager || includeVerticalManager || verticalManager,
+      )}
       isSubmitting={isSubmitting}
       submitLabel={
         isApproving
           ? isHrSummary
-            ? "Xác nhận gửi duyệt"
+            ? "Tiếp tục duyệt"
             : "Xác nhận duyệt"
           : "Xác nhận trả về"
       }
       submitDisabled={
         remaining.length === 0 ||
         (isApproving
-          ? requiresManagers && (loadingManagers || managerIds.length === 0)
+          ? requiresManagers &&
+            (!seniorManager?.auxiliaryData ||
+              (includeVerticalManager && !verticalManager?.auxiliaryData))
           : !comment.trim())
       }
       onSubmit={handleSubmit}
@@ -212,35 +269,66 @@ export function SummaryReviewDialog({
             </div>
           </div>
 
-          {requiresManagers && managerError ? (
-            <InlineErrorBanner
-              message={managerError}
-              onRetry={() => setManagerReloadTick((t) => t + 1)}
-            />
+          {requiresManagers ? (
+            <div className="flex items-start gap-2.5 rounded-lg border border-blue-ring bg-blue-subtle px-3.5 py-2.5 text-xs font-medium text-blue-vivid">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Chọn QLCC bắt buộc. Bạn có thể gửi kèm hồ sơ đến quản lý ngành dọc.</span>
+            </div>
           ) : null}
+
+          {requiresManagers && managerError ? <InlineErrorBanner message={managerError} /> : null}
 
           {submitError ? <InlineErrorBanner title="Thao tác chưa hoàn tất" message={submitError} /> : null}
 
           {requiresManagers || !isApproving ? (
             <AppForm>
               {requiresManagers ? (
-                <AppMultiSelect
-                  label="Quản lý cấp cao nhận duyệt"
-                  value={managerIds}
-                  onChange={(vals) => {
-                    setManagerIds(vals);
-                    if (submitError) setSubmitError(null);
-                  }}
-                  options={managers.map((m) => ({
-                    value: String(m.id),
-                    label: m.departmentName ? `${m.userName} · ${m.departmentName}` : m.userName,
-                  }))}
-                  placeholder="Chọn người duyệt tiếp theo..."
-                  isRequired
-                  isLoading={loadingManagers}
-                  isDisabled={isSubmitting || loadingManagers}
-                  description="Bắt buộc chọn ít nhất một người duyệt (có thể chọn nhiều)."
-                />
+                <div className="flex flex-col gap-3.5">
+                  <AppAsyncCombobox<DirectorAux>
+                    label="QLCC nhận duyệt"
+                    value={seniorManager}
+                    onChange={(item) => {
+                      setSeniorManager(item);
+                      if (submitError) setSubmitError(null);
+                    }}
+                    onSearch={handleDirectorSearch}
+                    renderItem={renderDirectorItem}
+                    placeholder="Nhập tên hoặc mã để tìm QLCC..."
+                    minQueryLength={0}
+                    debounceMs={300}
+                    isRequired
+                    isDisabled={isSubmitting}
+                  />
+
+                  <AppCheckbox
+                    label="Gửi kèm quản lý ngành dọc"
+                    value={includeVerticalManager}
+                    isDisabled={isSubmitting}
+                    onChange={(checked) => {
+                      setIncludeVerticalManager(checked);
+                      if (!checked) setVerticalManager(null);
+                      if (submitError) setSubmitError(null);
+                    }}
+                  />
+
+                  {includeVerticalManager ? (
+                    <AppAsyncCombobox<DirectorAux>
+                      label="Quản lý ngành dọc"
+                      value={verticalManager}
+                      onChange={(item) => {
+                        setVerticalManager(item);
+                        if (submitError) setSubmitError(null);
+                      }}
+                      onSearch={handleDirectorSearch}
+                      renderItem={renderDirectorItem}
+                      placeholder="Nhập tên hoặc mã để tìm quản lý ngành dọc..."
+                      minQueryLength={0}
+                      debounceMs={300}
+                      isRequired
+                      isDisabled={isSubmitting}
+                    />
+                  ) : null}
+                </div>
               ) : (
                 <AppTextArea
                   label="Lý do trả về"

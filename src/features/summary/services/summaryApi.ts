@@ -181,12 +181,12 @@ export const summaryApi = {
     });
   },
 
-  async approve(ids: number[], level: number, managers: ReviewCustomUser[]): Promise<void> {
+  async approve(ids: number[], managers: ReviewCustomUser[]): Promise<void> {
     await request("/evaluation/review-action-many", {
       method: "POST",
       body: JSON.stringify({
         Ids: ids,
-        ReviewRequest: { Action: 1, Level: level, ListUserCustom: managers },
+        ReviewRequest: { Action: 1, ListUserCustom: managers },
       }),
     });
   },
