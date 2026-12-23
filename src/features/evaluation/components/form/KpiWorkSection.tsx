@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Bell, Info } from "lucide-react";
-import { AppButton, DetailDialog, InlineErrorBanner } from "@/components/ds";
+import { AppButton, DetailDialog, DragScrollArea, InlineErrorBanner } from "@/components/ds";
 import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { evaluationFormApi } from "../../services/evaluationFormApi";
 import type {
@@ -496,7 +496,7 @@ export function KpiWorkSection({
       </div>
 
       {/* Desktop matrix table */}
-      <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
+      <DragScrollArea className="hidden overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-surface md:block">
         <div
           role="table"
           aria-label="Bảng đánh giá tiêu chí KPI"
@@ -740,7 +740,7 @@ export function KpiWorkSection({
           </div>
         </div>
       </div>
-    </div>
+    </DragScrollArea>
 
     <DetailDialog
       isOpen={Boolean(activeGuide)}

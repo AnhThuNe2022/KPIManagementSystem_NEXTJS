@@ -16,6 +16,7 @@ import {
 import { X } from "lucide-react";
 import { resolveTableHeaderIcon } from "@/design-system/registries";
 import { AppEmptyState, InlineErrorBanner, TableSkeleton } from "./Feedback";
+import { useDragScrollX } from "./useDragScrollX";
 
 export { pixel, proportional };
 
@@ -92,6 +93,23 @@ export function DataTable<T extends object>({
   toolbar?: ReactNode;
 }) {
   const [fallbackKeys, setFallbackKeys] = React.useState<Set<string>>(() => new Set());
+  const [isDesktop, setIsDesktop] = React.useState(true);
+  const tableScrollHostRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useDragScrollX(tableScrollHostRef, {
+    selector: ".astryx-table-scroll-wrapper",
+    rebindKey: `${data.length}-${isLoading}-${viewMode}-${Boolean(error)}`,
+  });
+
   const selectionEnabled = Boolean(selection);
   const tableData = data as unknown as Record<string, unknown>[];
   const tableColumns = React.useMemo<AstryxTableColumn<Record<string, unknown>>[]>(
@@ -186,9 +204,10 @@ export function DataTable<T extends object>({
   const plugins = React.useMemo<Record<string, TablePlugin<Record<string, unknown>>> | undefined>(() => {
     const map: Record<string, TablePlugin<Record<string, unknown>>> = {};
     if (selectionEnabled) map.selection = selectionPlugin;
-    if (hasTrailingActions) map.stickyColumns = stickyColumnsPlugin;
+    // Chỉ ghim cột thao tác từ tablet/desktop (>= 768px) để mobile không bị che nội dung giữa.
+    if (hasTrailingActions && isDesktop) map.stickyColumns = stickyColumnsPlugin;
     return Object.keys(map).length > 0 ? map : undefined;
-  }, [hasTrailingActions, selectionEnabled, selectionPlugin, stickyColumnsPlugin]);
+  }, [hasTrailingActions, isDesktop, selectionEnabled, selectionPlugin, stickyColumnsPlugin]);
 
   const rowIndexStart = pagination
     ? (pagination.page - 1) * pagination.pageSize + 1
@@ -228,7 +247,7 @@ export function DataTable<T extends object>({
             ))}
           </div>
         ) : (
-          <div className="ds-table-shell-scroll w-full ds-fade-in">
+          <div ref={tableScrollHostRef} className="ds-table-shell-scroll w-full ds-fade-in">
             <Table
               data={tableData}
               columns={tableColumns}

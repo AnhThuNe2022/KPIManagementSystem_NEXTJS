@@ -10,6 +10,7 @@ import {
   InlineErrorBanner,
   TableSkeleton,
   UserIdentityCell,
+  useDragScrollX,
   type DataTablePaginationConfig,
 } from "@/components/ds";
 import type { B2MonthScore, B2SalaryEvaluationRow } from "../types";
@@ -181,6 +182,10 @@ export function B2HorizontalMatrixView({
     return tracks.join(" ");
   }, [jobColPx, monthGroupWidthPx, orgColPx, showJobTitle, showOrg, visibleMetricCols.length]);
 
+  useDragScrollX(bodyScrollRef, {
+    rebindKey: `${rows.length}-${totalMinWidthPx}-${isLoading}-${Boolean(error)}`,
+  });
+
   useEffect(() => {
     const bodyEl = bodyScrollRef.current;
     if (!bodyEl) {
@@ -274,7 +279,7 @@ export function B2HorizontalMatrixView({
           <div
             ref={bodyScrollRef}
             onScroll={handleBodyScroll}
-            className="w-full overflow-x-auto [contain:layout_style]"
+            className="w-full overflow-x-auto overscroll-x-contain [contain:layout_style]"
           >
             <div
               role="table"
@@ -292,7 +297,7 @@ export function B2HorizontalMatrixView({
                 >
                   <div
                     role="columnheader"
-                    className="sticky left-0 z-20 flex items-center border-r border-border bg-muted px-3 py-2 text-[11px] uppercase tracking-wide text-secondary"
+                    className="flex items-center border-r border-border bg-muted px-3 py-2 text-[11px] uppercase tracking-wide text-secondary md:sticky md:left-0 md:z-20"
                   >
                     Nhân sự
                   </div>
@@ -327,7 +332,7 @@ export function B2HorizontalMatrixView({
                   ))}
                   <div
                     role="columnheader"
-                    className="sticky right-0 z-20 flex items-center justify-center border-l border-border bg-muted px-2 py-2 text-[11px] uppercase tracking-wide text-secondary"
+                    className="flex items-center justify-center border-l border-border bg-muted px-2 py-2 text-[11px] uppercase tracking-wide text-secondary md:sticky md:right-0 md:z-20"
                   >
                     Thao tác
                   </div>
@@ -342,7 +347,7 @@ export function B2HorizontalMatrixView({
               >
                 <div
                   role="columnheader"
-                  className="sticky left-0 z-20 flex items-center border-r border-border bg-muted px-3 py-2"
+                  className="flex items-center border-r border-border bg-muted px-3 py-2 md:sticky md:left-0 md:z-20"
                 >
                   {visibleMetricCols.length === 0 ? "Nhân sự" : "Họ tên · Mã NV"}
                 </div>
@@ -385,7 +390,7 @@ export function B2HorizontalMatrixView({
 
                 <div
                   role="columnheader"
-                  className="sticky right-0 z-20 flex items-center justify-center border-l border-border bg-muted px-2 py-2"
+                  className="flex items-center justify-center border-l border-border bg-muted px-2 py-2 md:sticky md:right-0 md:z-20"
                 >
                   {visibleMetricCols.length === 0 ? "Thao tác" : ""}
                 </div>
@@ -408,7 +413,7 @@ export function B2HorizontalMatrixView({
                     {/* Sticky left employee cell */}
                     <div
                       role="cell"
-                      className="sticky left-0 z-10 flex h-full items-center border-r border-border bg-surface px-3 py-2.5 group-hover:bg-muted/35"
+                      className="flex h-full items-center border-r border-border bg-surface px-3 py-2.5 group-hover:bg-muted/35 md:sticky md:left-0 md:z-10"
                     >
                       <UserIdentityCell name={row.employeeName} code={row.systemCode || "—"} />
                     </div>
@@ -469,7 +474,7 @@ export function B2HorizontalMatrixView({
                     {/* Sticky right actions cell */}
                     <div
                       role="cell"
-                      className="sticky right-0 z-10 flex h-full items-center justify-center border-l border-border bg-surface px-2 py-2 group-hover:bg-muted/35"
+                      className="flex h-full items-center justify-center border-l border-border bg-surface px-2 py-2 group-hover:bg-muted/35 md:sticky md:right-0 md:z-10"
                     >
                       <AppButton
                         label="Sửa"

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useId, useMemo, useRef } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { AppButton, AppIconButton } from "@/components/ds";
+import { AppButton, AppIconButton, DragScrollArea } from "@/components/ds";
 import type { FormFieldDto } from "../../types";
 import {
   findTableCell,
@@ -484,7 +484,7 @@ export function KpiDynamicTable({
       </div>
 
       {/* Desktop horizontal matrix table */}
-      <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface md:block">
+      <DragScrollArea className="hidden overflow-x-auto overscroll-x-contain rounded-lg border border-border bg-surface md:block">
         <div role="table" className="text-sm" style={{ minWidth: `${minTableWidth}px` }}>
           <div role="rowgroup">
             <div
@@ -554,7 +554,7 @@ export function KpiDynamicTable({
             })}
           </div>
         </div>
-      </div>
+      </DragScrollArea>
 
       {isRepeating ? (
         <div className="flex justify-start">

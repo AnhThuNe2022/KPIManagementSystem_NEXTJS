@@ -9,6 +9,7 @@ import {
   AppPagination,
   AppSwitch,
   CompanyChip,
+  DragScrollArea,
   InlineErrorBanner,
   TableSkeleton,
   TagBadge,
@@ -230,7 +231,7 @@ export function B2VerticalListView({
                         />
                       </div>
                     ) : (
-                      <div className="overflow-x-auto">
+                      <DragScrollArea className="overflow-x-auto overscroll-x-contain">
                         <div
                           className="divide-y divide-border text-xs"
                           style={{ minWidth: `${verticalMinWidthPx}px` }}
@@ -369,7 +370,7 @@ export function B2VerticalListView({
                           );
                         })}
                       </div>
-                    </div>
+                    </DragScrollArea>
                   )
                 ) : null}
               </Card>

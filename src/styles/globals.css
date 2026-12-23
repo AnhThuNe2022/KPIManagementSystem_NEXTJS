@@ -1443,7 +1443,7 @@
     background: var(--color-background-muted);
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 768px) {
     .b2-import-preview tr > :nth-child(2) {
       position: sticky;
       left: 0;
@@ -1455,6 +1455,28 @@
     .b2-import-preview tr:has(input:checked) td:nth-child(2) {
       background: linear-gradient(var(--vibrant-row-selected-bg), var(--vibrant-row-selected-bg)),
         var(--color-background-surface);
+    }
+  }
+
+  /* Kéo ngang bằng chuột trái cho laptop/desktop (không ảnh hưởng cảm ứng mobile) */
+  @media (hover: hover) and (pointer: fine) {
+    [data-drag-scrollable="true"] {
+      cursor: grab;
+    }
+
+    [data-drag-scrollable="true"] :is(button, a, [role="button"], [role="checkbox"], [role="switch"]) {
+      cursor: pointer;
+    }
+
+    [data-drag-scrollable="true"] :is(input, textarea) {
+      cursor: text;
+    }
+
+    [data-dragging-scroll="true"],
+    [data-dragging-scroll="true"] * {
+      cursor: grabbing;
+      user-select: none;
+      -webkit-user-select: none;
     }
   }
 

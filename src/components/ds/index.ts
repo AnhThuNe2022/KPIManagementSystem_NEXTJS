@@ -86,3 +86,4 @@ export {
   type MetricCardItem,
   type TimelineEntry,
 } from "./PageLayout";
+export { DragScrollArea, useDragScrollX } from "./useDragScrollX";

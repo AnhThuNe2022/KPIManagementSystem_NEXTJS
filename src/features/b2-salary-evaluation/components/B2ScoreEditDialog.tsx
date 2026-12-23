@@ -12,6 +12,7 @@ import {
   TagBadge,
   UserIdentityCell,
   useAppToast,
+  useDragScrollX,
   type SelectOption,
 } from "@/components/ds";
 import { getErrorMessage, isAbortError } from "@/lib/http/request";
@@ -143,6 +144,11 @@ export function B2ScoreEditDialog({
 }) {
   const showToast = useAppToast();
   const rowRefs = useRef<Partial<Record<number, HTMLDivElement | null>>>({});
+  const tableScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useDragScrollX(tableScrollRef, {
+    rebindKey: isOpen ? (row?.userOrganizationId ?? 0) : 0,
+  });
 
   const [activeMonth, setActiveMonth] = useState(initialMonth);
   const [baseline, setBaseline] = useState<MonthDraftMap>({});
@@ -530,7 +536,10 @@ export function B2ScoreEditDialog({
             {saveBannerError ? <InlineErrorBanner message={saveBannerError} /> : null}
 
             {/* Bảng nhập 12 tháng dạng CSS Grid có thanh tiêu đề dính cố định */}
-            <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-border bg-surface">
+            <div
+              ref={tableScrollRef}
+              className="min-h-0 flex-1 overflow-auto overscroll-x-contain rounded-xl border border-border bg-surface"
+            >
               <div role="table" aria-label={`Bảng chỉnh sửa 12 tháng năm ${year}`} className="min-w-[1162px]">
                 <div
                   role="rowgroup"

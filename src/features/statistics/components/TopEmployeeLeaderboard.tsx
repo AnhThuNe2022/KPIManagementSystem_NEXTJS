@@ -7,6 +7,7 @@ import {
   AppIconButton,
   AppSearchInput,
   CompanyChip,
+  DragScrollArea,
   TagBadge,
   UserIdentityCell,
 } from "@/components/ds";
@@ -289,7 +290,7 @@ export function TopEmployeeLeaderboard({
           Không tìm thấy nhân viên phù hợp trong Top 10 với điều kiện lọc hiện tại.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+        <DragScrollArea className="overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-surface">
           <div role="table" aria-label="Top 10 nhân viên" className="min-w-[650px]">
             {/* Header rowgroup */}
             <div role="rowgroup">
@@ -496,7 +497,7 @@ export function TopEmployeeLeaderboard({
               })}
             </div>
           </div>
-        </div>
+        </DragScrollArea>
       )}
     </section>
   );
