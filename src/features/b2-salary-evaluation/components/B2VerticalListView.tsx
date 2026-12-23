@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Card } from "@astryxdesign/core/Card";
-import { ChevronDown, ChevronRight, Pencil } from "lucide-react";
+import { ChevronDown, ChevronRight, Eye, Pencil } from "lucide-react";
 import {
   AppButton,
   AppEmptyState,
@@ -274,6 +274,34 @@ export function B2VerticalListView({
 
                                 {visibleMetricCols.map((col) => {
                                   switch (col.key) {
+                                    case "view": {
+                                      const hasEvalLink =
+                                        typeof entry.evaluationId === "number" &&
+                                        entry.evaluationId > 0;
+                                      return (
+                                        <div key={col.key} className="flex justify-center">
+                                          {hasEvalLink ? (
+                                            <a
+                                              href={`/p2EvaluationDetail/${entry.evaluationId}`}
+                                              target="_blank"
+                                              rel="noreferrer"
+                                              title={`Xem chi tiết phiếu P2 Tháng ${entry.month} (#${entry.evaluationId})`}
+                                              aria-label={`Xem chi tiết phiếu P2 Tháng ${entry.month}`}
+                                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-blue-vivid transition-colors hover:bg-blue-subtle"
+                                            >
+                                              <Eye className="h-4 w-4" aria-hidden="true" />
+                                            </a>
+                                          ) : (
+                                            <span
+                                              title="Chưa có phiếu đánh giá liên kết"
+                                              className="inline-flex h-7 w-7 items-center justify-center text-secondary/35"
+                                            >
+                                              <Eye className="h-4 w-4" aria-hidden="true" />
+                                            </span>
+                                          )}
+                                        </div>
+                                      );
+                                    }
                                     case "contractIncome":
                                       return (
                                         <span

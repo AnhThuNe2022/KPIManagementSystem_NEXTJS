@@ -1,3 +1,4 @@
+import type { FormDefinitionDto, KPIEvaluationDto } from "@/features/evaluation/types";
 import { downloadFile, request } from "@/lib/http/request";
 import {
   unwrapApiData,
@@ -122,6 +123,43 @@ function normalizePreviewRow(row: Partial<B2ImportPreviewRow>): B2ImportPreviewR
 }
 
 export const b2SalaryApi = {
+  async getP2EvaluationDetail(
+    id: number,
+    signal?: AbortSignal,
+  ): Promise<KPIEvaluationDto> {
+    const raw = await request<ApiResponse<KPIEvaluationDto> | KPIEvaluationDto>(
+      `/b2-salary-evaluation/p2/${encodeURIComponent(String(id))}`,
+      { signal },
+    );
+    const data = unwrapApiData(raw);
+    if (!data || typeof data !== "object") {
+      throw new Error("Không tìm thấy bản đánh giá lương P2.");
+    }
+    return {
+      ...data,
+      items: Array.isArray(data.items) ? data.items : [],
+      extraData:
+        data.extraData && typeof data.extraData === "object" && !Array.isArray(data.extraData)
+          ? data.extraData
+          : {},
+    };
+  },
+
+  async getP2FormDefinitions(
+    id: number,
+    signal?: AbortSignal,
+  ): Promise<FormDefinitionDto[]> {
+    const raw = await request<
+      | FormDefinitionDto[]
+      | FormDefinitionDto
+      | ApiResponse<FormDefinitionDto[] | FormDefinitionDto>
+    >(`/b2-salary-evaluation/${encodeURIComponent(String(id))}/definition`, { signal });
+    const data = unwrapApiData(raw);
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === "object") return [data as FormDefinitionDto];
+    return [];
+  },
+
   async list(
     filters: B2SalaryFilters,
     page: number,
