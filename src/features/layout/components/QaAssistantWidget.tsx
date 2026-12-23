@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DotLottie } from "@lottiefiles/dotlottie-web";
 import Link from "next/link";
 import {
@@ -272,6 +272,7 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
   const panelRef = useRef<HTMLElement | null>(null);
   const launcherBtnRef = useRef<HTMLButtonElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const playerRef = useRef<DotLottie | null>(null);
   const seqRef = useRef(0);
   const wasOpenRef = useRef(false);
 
@@ -292,7 +293,16 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
         data,
         autoplay: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         loop: true,
+        renderConfig: {
+          autoResize: true,
+          devicePixelRatio: Math.min(3, Math.max(2, window.devicePixelRatio || 1)),
+        },
+        layout: {
+          fit: "contain",
+          align: [0.5, 0.5],
+        },
       });
+      playerRef.current = player;
       player.addEventListener("load", () => setRobotReady(true));
       player.addEventListener("renderError", () => setRobotReady(false));
     }
@@ -300,9 +310,16 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
     void loadRobot().catch(() => {});
     return () => {
       controller.abort();
+      playerRef.current = null;
       player?.destroy();
     };
   }, []);
+
+  // Resize canvas ngay sau khi nút phóng từ 48px lên 108px/88px để render vector sắc nét
+  useLayoutEffect(() => {
+    if (!robotReady) return;
+    playerRef.current?.resize();
+  }, [robotReady]);
 
   // Focus dialog on open, trap Tab inside, close on Escape, and restore focus
   useEffect(() => {
@@ -447,7 +464,7 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
 
   return (
     <div
-      className="ds-qa-root fixed right-[18px] bottom-[18px] z-[44] flex flex-col items-end gap-2.5 pointer-events-none data-[open=true]:z-[48] max-[640px]:right-3 max-[640px]:bottom-3"
+      className="ds-qa-root fixed right-[18px] bottom-[18px] z-[44] isolate flex flex-col items-end gap-2.5 pointer-events-none data-[open=true]:z-[48] max-[640px]:right-3 max-[640px]:bottom-3"
       data-open={isOpen ? "true" : "false"}
     >
       {/* Panel Trợ lý Q&A — luôn mở PHÍA TRÊN con robot, không bao giờ bị che chữ */}
@@ -603,7 +620,7 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
           aria-label={isOpen ? "Đóng Trợ lý Q&A" : "Mở Trợ lý Q&A"}
           className={`ds-qa-robotBtn relative grid cursor-pointer place-items-center rounded-full border-0 p-0 ${
             robotReady
-              ? "size-[108px] bg-transparent max-[640px]:size-[88px]"
+              ? "size-[120px] bg-transparent max-[640px]:size-[96px]"
               : "size-12 bg-[var(--deoca-navy)] text-[var(--shell-on-wedge)] shadow-sm"
           }`}
         >
@@ -619,7 +636,7 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
           onClick={onDismiss}
           title="Ẩn Trợ lý Q&A"
           aria-label="Ẩn Trợ lý Q&A"
-          className="ds-qa-dismissBtn absolute -top-1.5 -right-1.5 z-[2] inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-secondary"
+          className="ds-qa-dismissBtn absolute top-0 right-0 z-[2] inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-secondary"
         >
           <X className="size-3.5" aria-hidden="true" />
         </button>

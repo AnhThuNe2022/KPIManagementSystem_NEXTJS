@@ -35,6 +35,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!(?:api|login|reset-password)(?:/|$)|_next/static|_next/image|favicon\\.ico$|.*\\.(?:png|jpg|jpeg|svg|webp|gif|ico|css|js|woff2?|ttf|map)$).*)",
+    "/((?!(?:api|login|reset-password)(?:/|$)|_next/static|_next/image|favicon\\.ico$|.*\\.(?:png|jpg|jpeg|svg|webp|gif|lottie|ico|css|js|woff2?|ttf|map)$).*)",
   ],
 };
