@@ -28,6 +28,9 @@ interface KpiEvaluationShellProps {
   errorBackHref?: string;
   onErrorBack?: () => void;
   showEmployeeHeader?: boolean;
+  enableTimeline?: boolean;
+  defaultShowTimeline?: boolean;
+  headerBadges?: ReactNode;
   eyebrow: string;
   title: string;
   subtitle?: string | null;
@@ -54,6 +57,9 @@ export function KpiEvaluationShell({
   errorBackHref,
   onErrorBack,
   showEmployeeHeader = false,
+  enableTimeline = true,
+  defaultShowTimeline = true,
+  headerBadges,
   eyebrow,
   title,
   subtitle,
@@ -64,7 +70,8 @@ export function KpiEvaluationShell({
   embedded = false,
   children,
 }: KpiEvaluationShellProps) {
-  const [showTimeline, setShowTimeline] = useState(true);
+  const [showTimeline, setShowTimeline] = useState(defaultShowTimeline);
+  const timelineVisible = enableTimeline && showTimeline;
 
   const content = loading ? (
     <div className="w-full space-y-5" role="status" aria-busy="true">
@@ -123,20 +130,23 @@ export function KpiEvaluationShell({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            {headerBadges}
             {evaluation.status ? <EvaluationStatusBadge status={evaluation.status} /> : null}
-            <AppButton
-              label={showTimeline ? "Ẩn tiến trình" : "Hiện tiến trình"}
-              variant="secondary"
-              size="sm"
-              icon={
-                showTimeline ? (
-                  <PanelRightClose className="h-4 w-4" />
-                ) : (
-                  <PanelRightOpen className="h-4 w-4" />
-                )
-              }
-              onClick={() => setShowTimeline((prev) => !prev)}
-            />
+            {enableTimeline ? (
+              <AppButton
+                label={showTimeline ? "Ẩn tiến trình" : "Hiện tiến trình"}
+                variant="secondary"
+                size="sm"
+                icon={
+                  showTimeline ? (
+                    <PanelRightClose className="h-4 w-4" />
+                  ) : (
+                    <PanelRightOpen className="h-4 w-4" />
+                  )
+                }
+                onClick={() => setShowTimeline((prev) => !prev)}
+              />
+            ) : null}
           </div>
         </div>
 
@@ -151,11 +161,11 @@ export function KpiEvaluationShell({
       </section>
 
       <div className="grid items-start gap-5 lg:grid-cols-12">
-        <div className={showTimeline ? "min-w-0 lg:col-span-9" : "min-w-0 lg:col-span-12"}>
+        <div className={timelineVisible ? "min-w-0 lg:col-span-9" : "min-w-0 lg:col-span-12"}>
           {children}
         </div>
 
-        {showTimeline ? (
+        {timelineVisible ? (
           <div className="min-w-0 lg:sticky lg:top-[calc(var(--shell-header-height,76px)+1rem)] lg:col-span-3">
             <KpiEvaluationTimeline summary={timeline} error={timelineError} />
           </div>

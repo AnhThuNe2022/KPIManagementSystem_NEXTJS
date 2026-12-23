@@ -635,11 +635,11 @@ export function B2ScoreEditDialog({
                             </span>
                             {hasEvalLink ? (
                               <a
-                                href={`/evaluationDetail/${entry.evaluationId}`}
+                                href={`/p2EvaluationDetail/${entry.evaluationId}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                title={`Xem chi tiết phiếu #${entry.evaluationId}`}
+                                title={`Xem chi tiết phiếu P2 #${entry.evaluationId}`}
                                 className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-blue-vivid transition-colors hover:bg-blue-subtle"
                               >
                                 <Eye className="h-3.5 w-3.5" />

@@ -11,6 +11,7 @@ import {
   CalendarClock,
   ChevronLeft,
   Columns3,
+  Eye,
   Percent,
   StickyNote,
   Target,
@@ -20,6 +21,7 @@ import {
 export type B2OrgColumnKey = "org" | "jobTitle";
 
 export type B2MonthlyMetricColumnKey =
+  | "view"
   | "contractIncome"
   | "baseBonus"
   | "score"
@@ -62,11 +64,20 @@ export const B2_TOGGLEABLE_COLUMNS: readonly B2ColumnOption[] = [
     icon: Briefcase,
   },
   {
+    key: "view",
+    label: "Xem chi tiết phiếu P2",
+    shortLabel: "Xem",
+    group: "month",
+    groupStart: true,
+    widthPx: 60,
+    align: "center",
+    icon: Eye,
+  },
+  {
     key: "contractIncome",
     label: "Tổng thu nhập HĐLĐ",
     shortLabel: "Thu nhập HĐLĐ",
     group: "month",
-    groupStart: true,
     widthPx: 118,
     align: "right",
     icon: Wallet,

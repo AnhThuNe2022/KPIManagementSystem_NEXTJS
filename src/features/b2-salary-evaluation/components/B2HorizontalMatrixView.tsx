@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Pencil } from "lucide-react";
+import { Eye, Pencil } from "lucide-react";
 import {
   AppButton,
   AppEmptyState,
@@ -41,6 +41,33 @@ function renderMetricCellValue(
   onEdit: (row: B2SalaryEvaluationRow, month: number) => void,
 ) {
   switch (key) {
+    case "view": {
+      const hasEvalLink = typeof entry.evaluationId === "number" && entry.evaluationId > 0;
+      if (!hasEvalLink) {
+        return (
+          <span
+            title="Chưa có phiếu đánh giá liên kết"
+            className="inline-flex h-7 w-7 items-center justify-center text-secondary/35"
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          </span>
+        );
+      }
+      return (
+        <a
+          href={`/p2EvaluationDetail/${entry.evaluationId}`}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          title={`Xem chi tiết phiếu P2 Tháng ${month} (#${entry.evaluationId})`}
+          aria-label={`Xem chi tiết phiếu P2 Tháng ${month}`}
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-blue-vivid transition-colors hover:bg-blue-subtle"
+        >
+          <Eye className="h-4 w-4" aria-hidden="true" />
+        </a>
+      );
+    }
     case "contractIncome": {
       const v = readNumericExtra(entry.extraData, "total_contract_income");
       return <span className="text-xs tabular-nums text-secondary">{formatVnd(v)}</span>;

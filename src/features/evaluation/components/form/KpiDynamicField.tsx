@@ -14,6 +14,8 @@ import type { FormFieldDto, FormFieldOption } from "../../types";
 import { isFieldRequired } from "../../utils/kpiFormParsers";
 import { KpiDynamicTable } from "./KpiDynamicTable";
 
+const currencyFmt = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+
 export function KpiDynamicField({
   field,
   value,
@@ -267,7 +269,12 @@ export function KpiDynamicField({
         >
           {renderFieldHeading(showError || outOfRange)}
           {!editable ? (
-            renderReadOnlyBox(displayValue, true)
+            renderReadOnlyBox(
+              fieldType === "currency" && numValue != null
+                ? `${currencyFmt.format(numValue)} VNĐ`
+                : displayValue,
+              true,
+            )
           ) : (
             <AppNumberInput
               label={labelText || "Giá trị"}

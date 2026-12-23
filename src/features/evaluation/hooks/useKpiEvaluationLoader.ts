@@ -16,7 +16,9 @@ export interface UseKpiEvaluationLoaderOptions {
   loadKey: string;
   definitionStepId?: number;
   isMyEval: boolean;
+  enableTimeline?: boolean;
   fetchEvaluation: (signal: AbortSignal) => Promise<KPIEvaluationDto>;
+  fetchDefinition?: (evalData: KPIEvaluationDto, signal: AbortSignal) => Promise<FormDefinitionDto[]>;
 }
 
 export function useKpiEvaluationLoader({
@@ -26,7 +28,9 @@ export function useKpiEvaluationLoader({
   loadKey,
   definitionStepId,
   isMyEval,
+  enableTimeline = true,
   fetchEvaluation,
+  fetchDefinition,
 }: UseKpiEvaluationLoaderOptions) {
   const [evaluation, setEvaluation] = useState<KPIEvaluationDto | null>(null);
   const [definitions, setDefinitions] = useState<FormDefinitionDto[]>([]);
@@ -38,10 +42,14 @@ export function useKpiEvaluationLoader({
   const [reloadKey, setReloadKey] = useState(0);
 
   const fetchRef = useRef(fetchEvaluation);
+  const fetchDefRef = useRef(fetchDefinition);
   const hydrateCtrlRef = useRef<AbortController | null>(null);
   useEffect(() => {
     fetchRef.current = fetchEvaluation;
   }, [fetchEvaluation]);
+  useEffect(() => {
+    fetchDefRef.current = fetchDefinition;
+  }, [fetchDefinition]);
 
   const reload = useCallback(() => {
     setReloadKey((v) => v + 1);
@@ -49,8 +57,28 @@ export function useKpiEvaluationLoader({
 
   const loadAuxData = useCallback(
     async (evalData: KPIEvaluationDto, signal: AbortSignal) => {
+      const defPromise = fetchDefRef.current
+        ? fetchDefRef.current(evalData, signal)
+        : evaluationFormApi.getDefinition(evalData.id, signal, definitionStepId, isMyEval);
+
+      if (!enableTimeline) {
+        try {
+          const defs = await defPromise;
+          if (!signal.aborted) {
+            setDefinitions(defs);
+            setTimeline(null);
+            setTimelineError(null);
+          }
+        } catch (reason: unknown) {
+          if (!signal.aborted && !isAbortError(reason)) {
+            setError(getErrorMessage(reason, "Không tải được cấu hình biểu mẫu KPI."));
+          }
+        }
+        return;
+      }
+
       const [defResult, timelineResult] = await Promise.allSettled([
-        evaluationFormApi.getDefinition(evalData.id, signal, definitionStepId, isMyEval),
+        defPromise,
         evaluationFormApi.getTimeline(evalData.id, signal),
       ]);
       if (signal.aborted) return;
@@ -69,7 +97,7 @@ export function useKpiEvaluationLoader({
         );
       }
     },
-    [definitionStepId, isMyEval],
+    [definitionStepId, enableTimeline, isMyEval],
   );
 
   const hydrateEvaluation = useCallback(

@@ -177,6 +177,12 @@ export function AppShellFrame({
         { label: "Chi tiết đánh giá KPI" },
       ];
     }
+    if (normalizedPathname.startsWith("/p2evaluationdetail/")) {
+      return [
+        { label: "Đánh giá P2", href: "/b2-salary-evaluation" },
+        { label: "Chi tiết đánh giá P2" },
+      ];
+    }
     if (normalizedPathname.startsWith("/manager/review/")) {
       return [
         { label: "Chờ quản lý duyệt", href: "/manager/pending" },
