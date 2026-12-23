@@ -1,7 +1,13 @@
-export type SummaryMode = "HrSummary" | "SummaryDirector";
+export type SummaryMode = "HrSummary" | "SummaryDirector" | "SummaryVerticalManager";
+
+export type SummaryScreenType = "Summary" | "HistorySummary";
 
 export function isValidSummaryMode(value: string): value is SummaryMode {
-  return value === "HrSummary" || value === "SummaryDirector";
+  return (
+    value === "HrSummary" ||
+    value === "SummaryDirector" ||
+    value === "SummaryVerticalManager"
+  );
 }
 
 export interface SummaryFilters {
@@ -21,6 +27,17 @@ export interface SummaryRow {
   totalEval: number;
 }
 
+export interface SummaryEvaluationColumn {
+  key: string;
+  title: string;
+  value?: string | number | null;
+}
+
+export interface SummaryEvaluationInfo {
+  isDisplay: boolean;
+  columns: SummaryEvaluationColumn[];
+}
+
 export interface SummaryDetail {
   evalId: number;
   userId: string;
@@ -37,10 +54,12 @@ export interface SummaryDetail {
   isReject: boolean;
   userDoing: string;
   note: string | null;
+  noteVerticalManager?: string | null;
   score: number | null;
   managerSocre: number | null;
   rPercent: number | null;
   band: string | null;
+  evaluationSummary?: SummaryEvaluationInfo | null;
   startDate: string;
   endDate: string;
 }
@@ -52,11 +71,18 @@ export interface SummaryDetailFilters {
   departmentId: string;
 }
 
+export type SummaryNoteField = "note" | "noteVerticalManager";
+
+export const REVIEW_CUSTOM_STATUS = {
+  ManagerSeniorReviewing: 6,
+  VerticalManagerReviewing: 22,
+} as const;
+
+export type ReviewCustomStatusValue =
+  (typeof REVIEW_CUSTOM_STATUS)[keyof typeof REVIEW_CUSTOM_STATUS];
+
 export interface ReviewCustomUser {
-  Id: number;
+  Id: number | null;
   UserId: string;
-  SystemCode: string;
-  JobTitle: string;
-  CompanyId: number | null;
-  DepartmentId: number | null;
+  StatusCustom: ReviewCustomStatusValue;
 }

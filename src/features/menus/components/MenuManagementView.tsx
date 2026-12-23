@@ -45,6 +45,7 @@ import {
   resolveMenuIcon,
 } from "@/design-system/registries";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { resolveInternalLink } from "@/lib/security/redirect";
 import {
   collectDescendantIds,
   flattenMenuTree,
@@ -286,11 +287,18 @@ export function MenuManagementView() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving || isLoading || !isDirty) return;
-    const nextErrors: { code?: string; title?: string } = {};
+    const nextErrors: { code?: string; title?: string; url?: string } = {};
     if (!draft.code.trim()) nextErrors.code = "Vui lòng nhập mã menu.";
     if (!draft.title.trim()) nextErrors.title = "Vui lòng nhập tên hiển thị.";
+    const trimmedUrl = draft.url.trim();
+    if (trimmedUrl && !resolveInternalLink(trimmedUrl)) {
+      nextErrors.url = "Đường dẫn phải để trống hoặc bắt đầu bằng một dấu / nội bộ.";
+    }
     if (Object.keys(nextErrors).length > 0) {
       setFormErrors(nextErrors);
+      if (nextErrors.url) {
+        showToast("warning", nextErrors.url);
+      }
       return;
     }
 
@@ -359,23 +367,21 @@ export function MenuManagementView() {
     <PageFrame>
       <PageHeader
         artwork="admin"
-        contextDomain="QUẢN TRỊ HỆ THỐNG · ĐIỀU HƯỚNG"
-        icon={<FolderTree className="h-5 w-5" />}
+        icon={<FolderTree className="h-6 w-6" />}
         title="Quản lý cây menu điều hướng"
-        description="Cấu hình cấu trúc thanh điều hướng, đường dẫn, biểu tượng và thứ tự hiển thị."
         actions={
           <>
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Thêm menu mới"
               variant="primary"
-              size="sm"
+              size="md"
               icon={<Plus className="h-4 w-4" />}
               onClick={startCreateRoot}
             />

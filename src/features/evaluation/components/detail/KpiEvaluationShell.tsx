@@ -89,7 +89,10 @@ export function KpiEvaluationShell({
       </div>
     </section>
   ) : (
-    <div className="ds-eval-shell" data-has-dock={hasDock ? "true" : undefined}>
+    <div
+      className="flex w-full max-w-none flex-col gap-5 data-[has-dock=true]:pb-[5.75rem] max-[768px]:data-[has-dock=true]:pb-[7.25rem]"
+      data-has-dock={hasDock ? "true" : undefined}
+    >
       {!embedded ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <AppButton
@@ -105,14 +108,18 @@ export function KpiEvaluationShell({
 
       {showEmployeeHeader ? <KpiEmployeeHeader evaluation={evaluation} /> : null}
 
-      <section className="ds-eval-card p-4 sm:p-7">
+      <section className="ds-eval-card border-t-4 border-t-[var(--eval-group-bg)] p-4 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1 basis-[240px]">
-            <span className="text-sm font-semibold text-accent">{eyebrow}</span>
-            <h1 className="mt-2 break-words text-xl font-bold tracking-tight text-primary sm:text-2xl">
+            <span className="inline-flex items-center rounded-md bg-[var(--eval-total-bg)] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[var(--eval-section-title)]">
+              {eyebrow}
+            </span>
+            <h1 className="mt-2 break-words text-xl font-bold tracking-tight text-[var(--color-text-accent)] sm:text-2xl">
               {title}
             </h1>
-            {subtitle ? <p className="mt-2 break-words text-sm text-secondary">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-1.5 break-words text-sm font-medium text-secondary">{subtitle}</p>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -134,7 +141,10 @@ export function KpiEvaluationShell({
         </div>
 
         {evaluation.rejectedReason?.trim() ? (
-          <p role="alert" className="ds-eval-reject-note">
+          <p
+            role="alert"
+            className="mt-4 rounded-[12px] border border-[color-mix(in_srgb,var(--color-border-error)_42%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_10%,transparent)] px-4 py-3 text-sm text-primary"
+          >
             <strong>{rejectedLabel}:</strong> {evaluation.rejectedReason.trim()}
           </p>
         ) : null}
@@ -146,7 +156,7 @@ export function KpiEvaluationShell({
         </div>
 
         {showTimeline ? (
-          <div className="ds-eval-tl-sticky min-w-0 lg:col-span-3">
+          <div className="min-w-0 lg:sticky lg:top-[calc(var(--shell-header-height,76px)+1rem)] lg:col-span-3">
             <KpiEvaluationTimeline summary={timeline} error={timelineError} />
           </div>
         ) : null}

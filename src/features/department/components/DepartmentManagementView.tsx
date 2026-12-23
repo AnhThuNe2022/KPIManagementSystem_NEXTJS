@@ -436,23 +436,21 @@ export function DepartmentManagementView() {
     <PageFrame>
       <PageHeader
         artwork="organization"
-        contextDomain="CƠ CẤU TỔ CHỨC · ĐƠN VỊ THÀNH VIÊN"
-        icon={<Building2 className="h-5 w-5" />}
+        icon={<Building2 className="h-6 w-6" />}
         title="Quản lý phòng ban"
-        description="Danh mục phòng ban trực thuộc các đơn vị thành viên Tập đoàn Đèo Cả."
         actions={
           <>
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Thêm phòng ban"
               variant="primary"
-              size="sm"
+              size="md"
               icon={<Plus className="h-4 w-4" />}
               onClick={openCreate}
             />
@@ -617,11 +615,7 @@ export function DepartmentManagementView() {
           return <DrawerIcon className="h-5 w-5" />;
         })()}
         title={draft.id > 0 ? "Chỉnh sửa phòng ban" : "Thêm phòng ban mới"}
-        subtitle={
-          draft.id > 0
-            ? editingDept?.name || "Cập nhật thông tin phòng ban"
-            : "Thiết lập thông tin đơn vị trong hệ thống KPI"
-        }
+        subtitle={draft.id > 0 ? editingDept?.name || undefined : undefined}
         isDirty={isDrawerDirty}
         isSubmitting={isSaving}
         submitLabel={draft.id > 0 ? "Lưu thay đổi" : "Thêm phòng ban"}

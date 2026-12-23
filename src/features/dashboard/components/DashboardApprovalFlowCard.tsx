@@ -157,7 +157,7 @@ export function DashboardApprovalFlowCard({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-sm font-bold text-primary">
+              <h2 className="text-base font-bold tracking-tight text-[var(--shell-sidebar-strong)]">
                 Hành trình phê duyệt
               </h2>
               {flow ? <EvaluationStatusBadge status={flow.status} compact /> : null}

@@ -35,30 +35,26 @@ export function isJwtUnexpired(token: string | null | undefined, nowSeconds = Ma
 }
 
 /**
- * Xác định cờ `Secure` cho auth cookie theo cấu hình hoặc giao thức thực tế của request.
- * - Ưu tiên biến môi trường `AUTH_COOKIE_SECURE` ("true" / "false") nếu được khai báo.
- * - Nếu không khai báo: tự nhận diện HTTPS qua `x-forwarded-proto` hoặc `request.url`
- *   (cho phép chạy bản build production trên HTTP LAN nội bộ mà không bị trình duyệt chặn cookie,
- *   nhưng vẫn tự bật `Secure` khi chạy sau HTTPS).
+ * Xác định cờ `Secure` cho auth cookie theo cấu hình rõ ràng:
+ * - Ưu tiên `AUTH_COOKIE_SECURE` ("true" / "false") để chủ động hỗ trợ bản build HTTP LAN nội bộ.
+ * - Khi bật tường minh `TRUST_PROXY=true`, mới đọc `x-forwarded-proto` từ proxy tin cậy.
+ * - Mặc định an toàn: `process.env.NODE_ENV === "production"` (không tự hạ cờ qua header chưa tin cậy).
  */
 export function shouldUseSecureCookie(request?: Request): boolean {
   const override = process.env.AUTH_COOKIE_SECURE?.trim().toLowerCase();
   if (override === "true") return true;
   if (override === "false") return false;
 
-  if (request) {
+  const trustProxy = process.env.TRUST_PROXY?.trim().toLowerCase() === "true";
+  if (trustProxy && request) {
     const forwardedProto = request.headers
       .get("x-forwarded-proto")
-      ?.split(",")[0]
+      ?.split(",")
+      .at(-1)
       ?.trim()
       .toLowerCase();
     if (forwardedProto === "https" || forwardedProto === "http") {
       return forwardedProto === "https";
-    }
-    try {
-      return new URL(request.url).protocol === "https:";
-    } catch {
-      // fallback below
     }
   }
 

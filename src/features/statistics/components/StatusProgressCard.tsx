@@ -19,7 +19,6 @@ import {
 
 interface StatusProgressCardProps {
   loading: boolean;
-  scopeSummary: string;
   totalCount: number;
   categories: StatusChartCategory[];
   companySeries: ChartCompanySeries[];
@@ -36,7 +35,6 @@ const SKELETON_HEIGHTS = [62, 88, 44, 76, 52];
 
 export function StatusProgressCard({
   loading,
-  scopeSummary,
   totalCount,
   categories,
   companySeries,
@@ -112,10 +110,10 @@ export function StatusProgressCard({
       headerIcon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
       subtitle={
         loading
-          ? "Đang tải phân bố trạng thái…"
+          ? "Đang tải…"
           : hasData
-            ? `Tổng số bản đánh giá (${scopeSummary}): ${formatStatNumber(totalCount)}`
-            : "Chưa có bản đánh giá cho bộ lọc hiện tại"
+            ? `${formatStatNumber(totalCount)} phiếu`
+            : "0 phiếu"
       }
       emptyText="Chưa có dữ liệu trạng thái đánh giá cho phạm vi đã chọn."
       svgAriaLabel="Biểu đồ thống kê bản đánh giá theo trạng thái"

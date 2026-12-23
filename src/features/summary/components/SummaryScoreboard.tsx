@@ -4,8 +4,8 @@ import React from "react";
 import { Card } from "@astryxdesign/core/Card";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
-import { Award, CheckSquare, Download, FileArchive, X } from "lucide-react";
-import { AppButton } from "@/components/ds";
+import { Award, CheckSquare, Download, FileArchive, FileSpreadsheet, X } from "lucide-react";
+import { AppButton, AppDropdownButton } from "@/components/ds";
 import { formatScore } from "@/lib/format/formatters";
 
 export interface BandBucket {
@@ -35,6 +35,8 @@ export interface SummaryScoreboardProps {
   isTaskBusy: boolean;
   onActiveBandChange: (band: string | null) => void;
   onSelectAll: () => void;
+  onExportSummarySelected: () => void;
+  onExportDetailSelected: () => void;
   onExportSummaryAll: () => void;
   onExportDetailAll: () => void;
 }
@@ -49,12 +51,14 @@ export function SummaryScoreboard({
   isTaskBusy,
   onActiveBandChange,
   onSelectAll,
+  onExportSummarySelected,
+  onExportDetailSelected,
   onExportSummaryAll,
   onExportDetailAll,
 }: SummaryScoreboardProps) {
   return (
     <section aria-label="Tổng quan chất lượng KPI">
-      <Card padding={3} className="ds-summary-board">
+      <Card padding={3} className="ds-summary-board relative overflow-hidden rounded-[18px] border border-border">
         {isLoading ? (
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -128,21 +132,49 @@ export function SummaryScoreboard({
                   isDisabled={total === 0 || isTaskBusy}
                   onClick={onSelectAll}
                 />
-                <AppButton
-                  label="Excel tổng hợp"
-                  variant="secondary"
-                  size="sm"
-                  icon={<Download className="h-3.5 w-3.5" />}
+                <AppDropdownButton
+                  label="Xuất tổng hợp"
+                  icon={<FileSpreadsheet className="h-3.5 w-3.5" />}
+                  tone="green"
                   isDisabled={total === 0 || isTaskBusy}
-                  onClick={onExportSummaryAll}
+                  items={[
+                    {
+                      id: "export-summary-selected",
+                      label: `Xuất đã chọn (${selectedCount})`,
+                      icon: <CheckSquare className="h-4 w-4" />,
+                      isDisabled: selectedCount === 0 || isTaskBusy,
+                      onClick: onExportSummarySelected,
+                    },
+                    {
+                      id: "export-summary-all",
+                      label: `Xuất tất cả (${total})`,
+                      icon: <Download className="h-4 w-4" />,
+                      isDisabled: total === 0 || isTaskBusy,
+                      onClick: onExportSummaryAll,
+                    },
+                  ]}
                 />
-                <AppButton
-                  label="Excel chi tiết (ZIP)"
-                  variant="secondary"
-                  size="sm"
+                <AppDropdownButton
+                  label="Xuất chi tiết (ZIP)"
                   icon={<FileArchive className="h-3.5 w-3.5" />}
+                  tone="green"
                   isDisabled={total === 0 || isTaskBusy}
-                  onClick={onExportDetailAll}
+                  items={[
+                    {
+                      id: "export-detail-selected",
+                      label: `Xuất đã chọn (${selectedCount})`,
+                      icon: <CheckSquare className="h-4 w-4" />,
+                      isDisabled: selectedCount === 0 || isTaskBusy,
+                      onClick: onExportDetailSelected,
+                    },
+                    {
+                      id: "export-detail-all",
+                      label: `Xuất tất cả (${total})`,
+                      icon: <FileArchive className="h-4 w-4" />,
+                      isDisabled: total === 0 || isTaskBusy,
+                      onClick: onExportDetailAll,
+                    },
+                  ]}
                 />
               </div>
             </div>
@@ -157,7 +189,7 @@ export function SummaryScoreboard({
               {scoreboard.bands.length > 0 ? (
                 <>
                   <div
-                    className="ds-band-bar w-28 shrink-0 sm:w-40"
+                    className="flex h-3 w-28 shrink-0 gap-[3px] overflow-hidden rounded-full bg-[var(--color-background-muted)] p-0.5 sm:w-40"
                     role="group"
                     aria-label="Thanh phân bố xếp loại KPI"
                   >
@@ -179,7 +211,7 @@ export function SummaryScoreboard({
                               onActiveBandChange(isSelected ? null : bucket.label)
                             }
                             aria-label={`Lọc xếp loại ${bucket.label} (${bucket.count} hồ sơ)`}
-                            className="ds-band-seg border-0 p-0"
+                            className="ds-band-seg h-full min-w-2.5 cursor-pointer rounded-full border-0 p-0 data-[dimmed=true]:opacity-[0.28]"
                           />
                         </Tooltip>
                       );
@@ -199,9 +231,9 @@ export function SummaryScoreboard({
                           onClick={() =>
                             onActiveBandChange(isSelected ? null : bucket.label)
                           }
-                          className="ds-band-legend-btn"
+                          className="ds-band-legend-btn inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-primary hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] data-[active=true]:border-[var(--ribbon-blue-border)] data-[active=true]:bg-[var(--ribbon-blue-bg)] data-[active=true]:text-[var(--ribbon-blue-ink)] data-[dimmed=true]:opacity-[0.52]"
                         >
-                          <span className="ds-band-dot" data-tier={bucket.tier} aria-hidden="true" />
+                          <span className="ds-band-dot h-2 w-2 shrink-0 rounded-full" data-tier={bucket.tier} aria-hidden="true" />
                           <span>{bucket.label === "—" ? "Chưa xếp" : bucket.label}</span>
                           <span className="text-secondary">({bucket.count})</span>
                         </button>

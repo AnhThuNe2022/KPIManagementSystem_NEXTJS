@@ -344,7 +344,7 @@ export function UserInformationView() {
   if (authLoading || (isLoading && !employee)) {
     return (
       <PageFrame maxWidth="full">
-        <LoadingOverlay label="Đang tải hồ sơ cá nhân..." />
+        <LoadingOverlay page label="Đang tải hồ sơ cá nhân..." />
       </PageFrame>
     );
   }
@@ -353,24 +353,22 @@ export function UserInformationView() {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="personal"
-        contextDomain="HỒ SƠ CÁ NHÂN · TÀI KHOẢN & ĐƠN VỊ"
-        icon={<UserCircle2 className="h-5 w-5" />}
+        icon={<UserCircle2 className="h-6 w-6" />}
         title="Thông tin tài khoản & Đơn vị công tác"
-        description="Quản lý đơn vị công tác chính, kiêm nhiệm, quản lý trực tiếp và mật khẩu."
         extra={<HeaderStatusPill label={readinessStatus.label} tone={readinessStatus.tone} />}
         actions={
           <>
             <AppButton
               label="Báo sai thông tin"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<AlertTriangle className="h-4 w-4" />}
               onClick={() => setComplaintOpen(true)}
             />
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
@@ -406,10 +404,10 @@ export function UserInformationView() {
       ) : activeTab === "general" ? (
         <div className="flex flex-col gap-3 ds-fade-in">
           {/* Employee Identity & Key Profile Facts */}
-          <section className="ds-profile-card" aria-label="Thông tin định danh nhân sự">
+          <section className="ds-profile-card relative overflow-hidden rounded-[20px] border border-border" aria-label="Thông tin định danh nhân sự">
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-5 py-4">
               <div className="flex min-w-0 flex-1 items-center gap-4">
-                <div className="ds-profile-avatar" aria-hidden="true">
+                <div className="ds-profile-avatar relative inline-grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-[20px] font-extrabold leading-none tracking-[-0.02em] text-[var(--shell-on-wedge)]" aria-hidden="true">
                   {displayInitials}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -422,7 +420,7 @@ export function UserInformationView() {
                   {primaryAssignment ? (
                     <div className="mt-1.5 flex min-w-0 items-center">
                       <span
-                        className="ds-profile-meta-pill max-w-full"
+                        className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-[11px] py-1 text-[13.5px] font-semibold text-[var(--ribbon-blue-ink)]"
                         title={[primaryAssignment.companyName, primaryAssignment.departmentName]
                           .filter(Boolean)
                           .join(" · ")}
@@ -446,7 +444,7 @@ export function UserInformationView() {
 
             <div className="relative z-10 grid grid-cols-1 divide-y divide-border border-t border-border bg-surface/85 md:grid-cols-3 md:divide-x md:divide-y-0">
               <div className="flex min-w-0 items-center gap-3 px-5 py-3">
-                <span className="ds-profile-fact-icon shrink-0" aria-hidden="true">
+                <span className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-[11px] border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] text-[var(--ribbon-blue-ink)]" aria-hidden="true">
                   <Mail className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -461,14 +459,14 @@ export function UserInformationView() {
               </div>
 
               <div className="flex min-w-0 items-center gap-3 px-5 py-3">
-                <span className="ds-profile-fact-icon shrink-0" data-tone="cyan" aria-hidden="true">
+                <span className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-[11px] border border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] text-[var(--ribbon-cyan-ink)]" aria-hidden="true">
                   <IdCard className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-medium text-secondary">Mã hệ thống</div>
                   <div className="mt-1">
                     <span
-                      className="ds-profile-code-pill max-w-full truncate font-mono"
+                      className="inline-block max-w-full truncate rounded-[6px] border border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] px-2.5 py-0.5 align-middle font-mono text-[0.84375rem] font-bold leading-[1.4] tabular-nums text-[var(--ribbon-cyan-ink)]"
                       title={employee?.systemCode || undefined}
                     >
                       {employee?.systemCode || "—"}
@@ -478,7 +476,7 @@ export function UserInformationView() {
               </div>
 
               <div className="flex min-w-0 items-center gap-3 px-5 py-3">
-                <span className="ds-profile-fact-icon shrink-0" data-tone="orange" aria-hidden="true">
+                <span className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-[11px] border border-[var(--ribbon-orange-border)] bg-[var(--ribbon-orange-bg)] text-[var(--ribbon-orange-ink)]" aria-hidden="true">
                   <Briefcase className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -525,8 +523,8 @@ export function UserInformationView() {
             columns={columns}
             idKey={(row) => getAssignmentKey(row)}
             isLoading={isLoading}
-            headerSlot={
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2">
+            toolbar={
+              <>
                 <div className="flex min-w-0 items-center gap-2">
                   <Building2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                   <Heading level={4}>Danh sách đơn vị công tác</Heading>
@@ -550,7 +548,7 @@ export function UserInformationView() {
                     onClick={handleSaveAssignments}
                   />
                 </div>
-              </div>
+              </>
             }
             emptyTitle="Chưa có đơn vị công tác nào"
             emptyDescription="Thêm đơn vị công tác chính để hệ thống xác định quản lý trực tiếp và luồng duyệt KPI."

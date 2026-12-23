@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
   AlertCircle,
@@ -89,11 +89,11 @@ function resolveRowVisual(status: string): {
 function EvaluationListSkeleton({ count = 5 }: { count?: number }) {
   return (
     <div
-      className="ds-eval-list-shell overflow-hidden"
+      className="overflow-hidden rounded-[18px] border border-border bg-card shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]"
       aria-busy="true"
       aria-label="Đang tải danh sách bản đánh giá"
     >
-      <div className="ds-eval-list-head flex items-center justify-between px-4 py-2">
+      <div className="flex items-center justify-between border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--shell-well)_65%,var(--color-background-surface))_0%,var(--color-background-surface)_100%)] px-4 py-2">
         <Skeleton width={160} height={16} index={0} />
         <Skeleton width={96} height={14} index={1} />
       </div>
@@ -139,7 +139,6 @@ function parseInitialStatusParam(raw: string | null): {
 }
 
 export function MyEvaluationListView() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const statusParam = searchParams.get("status");
   const initialStatus = useMemo(() => parseInitialStatusParam(statusParam), [statusParam]);
@@ -221,9 +220,13 @@ export function MyEvaluationListView() {
       const group = resolveEvaluationStatusGroup(item.status);
       if (statusGroup === "waiting" && group !== "waiting") return false;
       if (statusGroup === "done" && group !== "done") return false;
-      if (statusGroup === "other" && !canUpdateEvaluation(item)) return false;
-      if (subStatusFilter === "rejected" && group !== "rejected") return false;
-      if (subStatusFilter === "draft" && group === "rejected") return false;
+      if (subStatusFilter === "rejected") {
+        if (group !== "rejected") return false;
+      } else if (subStatusFilter === "draft") {
+        if (!isEditableEvaluationStatus(item.status) || group === "rejected") return false;
+      } else if (statusGroup === "other" && !canUpdateEvaluation(item)) {
+        return false;
+      }
       if (needle) {
         const statusLabel = formatEvaluationStatusLabel(item.status, " và ");
         const hay = [
@@ -261,10 +264,8 @@ export function MyEvaluationListView() {
           >
             <PageHeader
               artwork="personal"
-              contextDomain="HỒ SƠ CÁ NHÂN"
               title="Đánh giá của tôi"
-              description="Theo dõi tiến trình tự đánh giá KPI và trạng thái phê duyệt các kỳ."
-              icon={<ClipboardCheck className="h-5 w-5" />}
+              icon={<ClipboardCheck className="h-6 w-6" />}
               actions={
                 <div
                   onMouseEnter={() => setMascotMood("refresh")}
@@ -273,7 +274,7 @@ export function MyEvaluationListView() {
                   <AppButton
                     label="Làm mới"
                     variant="secondary"
-                    size="sm"
+                    size="md"
                     icon={<RefreshCw className="h-4 w-4" />}
                     isLoading={loading && snapshot !== null}
                     onClick={() => setRevision((v) => v + 1)}
@@ -282,7 +283,7 @@ export function MyEvaluationListView() {
               }
             />
 
-            <div className="ds-eval-toolbar flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 @[640px]/list:flex-nowrap">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-border bg-card px-2.5 py-2 shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)] @[640px]/list:flex-nowrap">
               <div className="min-w-0 shrink-0">
                 <StatusFilterTabs
                   label="Nhóm trạng thái"
@@ -346,7 +347,7 @@ export function MyEvaluationListView() {
             ) : null}
 
             {error ? (
-              <div className="ds-eval-list-shell p-4">
+              <div className="rounded-[18px] border border-border bg-card p-4 shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]">
                 <InlineErrorBanner
                   message={error}
                   isUnauthorized={unauthorized}
@@ -357,7 +358,7 @@ export function MyEvaluationListView() {
             ) : isInitialLoading ? (
               <EvaluationListSkeleton count={Math.min(pageSize, 5)} />
             ) : filteredItems.length === 0 ? (
-              <div className="ds-eval-list-shell flex flex-1 items-center justify-center px-4 py-10">
+              <div className="flex flex-1 items-center justify-center rounded-[18px] border border-border bg-card px-4 py-10 shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]">
                 <AppEmptyState
                   icon={<ClipboardCheck className="h-6 w-6 text-accent" />}
                   title={
@@ -395,10 +396,10 @@ export function MyEvaluationListView() {
                 />
               </div>
             ) : (
-              <div className="ds-eval-list-shell flex flex-col overflow-hidden ds-fade-in">
+              <div className="ds-fade-in flex flex-col overflow-hidden rounded-[18px] border border-border bg-card shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]">
                 {/* Subtle unified 3-column list header bar matching desktop row grid */}
                 <div
-                  className={`ds-eval-list-head flex items-center justify-between gap-3 px-4 py-2.5 text-xs font-semibold text-secondary @[720px]/list:grid @[720px]/list:gap-4 ${
+                  className={`flex items-center justify-between gap-3 border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--shell-well)_65%,var(--color-background-surface))_0%,var(--color-background-surface)_100%)] px-4 py-2.5 text-xs font-semibold text-secondary @[720px]/list:grid @[720px]/list:gap-4 ${
                     hasEditableRow
                       ? "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_214px]"
                       : "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_96px]"
@@ -408,6 +409,11 @@ export function MyEvaluationListView() {
                     <ClipboardCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                     <span className="truncate text-primary">Bản đánh giá cá nhân</span>
                     <TagBadge label={String(filteredItems.length)} tone="neutral" />
+                    {hasActiveFilter && totalItems > pageSize ? (
+                      <span className="hidden text-[11px] font-medium text-secondary sm:inline">
+                        (đang lọc trong trang hiện tại)
+                      </span>
+                    ) : null}
                   </span>
                   <span className="hidden @[720px]/list:block">Trạng thái</span>
                   <span className="hidden text-right @[720px]/list:block">Thao tác</span>
@@ -418,7 +424,7 @@ export function MyEvaluationListView() {
                 <ul className="divide-y divide-border">
                   {filteredItems.map((row) => {
                     const title = row.templateName?.trim() || `Phiếu đánh giá #${row.id}`;
-                      const editable = canUpdateEvaluation(row);
+                    const editable = canUpdateEvaluation(row);
                     const submittedText = formatDate(row.submitDate);
                     const visual = resolveRowVisual(row.status);
                     const rowGroup = resolveEvaluationStatusGroup(row.status);
@@ -434,7 +440,7 @@ export function MyEvaluationListView() {
                         key={row.id}
                         onMouseEnter={() => setMascotMood(rowHoverMood)}
                         onMouseLeave={() => setMascotMood("idle")}
-                        className={`ds-eval-list-row flex flex-col gap-3 px-4 py-3.5 @[720px]/list:grid @[720px]/list:items-center @[720px]/list:gap-4 ${
+                        className={`flex flex-col gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--shell-hover-wash)_52%,var(--color-background-surface))] @[720px]/list:grid @[720px]/list:items-center @[720px]/list:gap-4 ${
                           hasEditableRow
                             ? "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_214px]"
                             : "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_96px]"
@@ -442,8 +448,15 @@ export function MyEvaluationListView() {
                       >
                         <div className="flex min-w-0 items-start gap-3.5 @[720px]/list:items-center">
                           <span
-                            className="ds-eval-row-icon"
-                            data-tone={visual.tone}
+                            className={`inline-grid h-10 w-10 shrink-0 place-items-center rounded-[12px] border ${
+                              visual.tone === "orange"
+                                ? "border-[var(--ribbon-orange-border)] bg-[var(--ribbon-orange-bg)] text-[var(--ribbon-orange-ink)]"
+                                : visual.tone === "green"
+                                  ? "border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] text-[var(--ribbon-green-ink)]"
+                                  : visual.tone === "red"
+                                    ? "border-[var(--ribbon-red-border)] bg-[var(--ribbon-red-bg)] text-[var(--ribbon-red-ink)]"
+                                    : "border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] text-[var(--ribbon-blue-ink)]"
+                            }`}
                             aria-hidden="true"
                           >
                             {visual.icon}
@@ -461,7 +474,10 @@ export function MyEvaluationListView() {
                                 {title}
                               </Link>
                               {row.period?.trim() ? (
-                                <span className="ds-eval-period-chip" title={row.period.trim()}>
+                                <span
+                                  className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-[7px] border border-[var(--ribbon-purple-border)] bg-[var(--ribbon-purple-bg)] px-2.5 py-[3px] text-xs font-semibold leading-[1.45] text-[var(--ribbon-purple-ink)]"
+                                  title={row.period.trim()}
+                                >
                                   <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                   <span className="truncate">{row.period.trim()}</span>
                                 </span>
@@ -522,9 +538,7 @@ export function MyEvaluationListView() {
                                   variant="primary"
                                   size="sm"
                                   icon={<Pencil className="h-3.5 w-3.5" />}
-                                  onClick={() =>
-                                    router.push(`/kpievaluation/${row.evalPeriodTemplateId}`)
-                                  }
+                                  href={`/kpievaluation/${row.evalPeriodTemplateId}`}
                                 />
                               </div>
                             ) : null}
@@ -537,7 +551,7 @@ export function MyEvaluationListView() {
                                 variant="secondary"
                                 size="sm"
                                 icon={<Eye className="h-3.5 w-3.5" />}
-                                onClick={() => router.push(`/evaluationDetail/${row.id}`)}
+                                href={`/evaluationDetail/${row.id}`}
                               />
                             </div>
                           </div>
@@ -553,7 +567,7 @@ export function MyEvaluationListView() {
               <AppPagination
                 page={page}
                 pageSize={pageSize}
-                totalItems={totalItems > pageSize ? totalItems : filteredItems.length}
+                totalItems={totalItems}
                 pageSizeOptions={[10, 20, 50]}
                 onPageChange={setPage}
                 onPageSizeChange={(next) => {

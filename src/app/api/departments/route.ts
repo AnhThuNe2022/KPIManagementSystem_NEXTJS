@@ -1,11 +1,31 @@
+import { NextResponse } from "next/server";
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
-import { parsePositiveIntId, proxyApiRequest, proxyJsonRequest } from "@/server/api/proxy";
+import {
+  assertProtectedMutation,
+  parsePositiveIntId,
+  proxyApiRequest,
+  proxyJsonRequest,
+  withNoStoreHeaders,
+} from "@/server/api/proxy";
+
+const SIGNED_INT_ID_RE = /^(?:0|-?[1-9]\d{0,11})$/;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const companyId = searchParams.get("companyid")?.trim() ?? "";
   const name = searchParams.get("name")?.trim() ?? "";
   const byUnitHrCompile = searchParams.get("byunithrcompile");
+
+  if (companyId && !SIGNED_INT_ID_RE.test(companyId)) {
+    return withNoStoreHeaders(
+      NextResponse.json({ message: "Invalid companyid" }, { status: 400 }),
+    );
+  }
+  if (name.length > 200) {
+    return withNoStoreHeaders(
+      NextResponse.json({ message: "Filter value is too long" }, { status: 400 }),
+    );
+  }
 
   const query = new URLSearchParams();
   if (byUnitHrCompile !== "false") {
@@ -27,12 +47,15 @@ export function PUT(request: Request) {
   return proxyJsonRequest(request, BACKEND_PATHS.departmentUpdate, { method: "PUT" });
 }
 
-export function DELETE(request: Request) {
+export async function DELETE(request: Request) {
+  const denied = await assertProtectedMutation(request, { methodOverride: "DELETE" });
+  if (denied) return denied;
+
   const parsed = parsePositiveIntId(
     new URL(request.url).searchParams.get("id"),
     "Invalid department id",
   );
-  if (!parsed.ok) return parsed.response;
+  if (!parsed.ok) return withNoStoreHeaders(parsed.response);
   return proxyApiRequest(request, BACKEND_PATHS.departmentDelete(parsed.id), {
     method: "DELETE",
   });

@@ -530,6 +530,7 @@ export function AppMultiSelect({
   options,
   value,
   onChange,
+  selectAllLabel,
   error,
   statusVariant = "detached",
   placeholder = "Chọn nhiều...",
@@ -546,6 +547,7 @@ export function AppMultiSelect({
   options: SelectOption[];
   value: string[];
   onChange: (value: string[]) => void;
+  selectAllLabel?: string;
   error?: string;
   statusVariant?: FieldStatusVariant;
   placeholder?: string;
@@ -574,6 +576,8 @@ export function AppMultiSelect({
     <MultiSelector
       label={label}
       options={mapped}
+      hasSelectAll={Boolean(selectAllLabel)}
+      selectAllLabel={selectAllLabel}
       value={value}
       onChange={(next) => onChange(next)}
       placeholder={placeholder}

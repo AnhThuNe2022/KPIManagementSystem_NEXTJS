@@ -160,7 +160,7 @@ export function BackgroundJobDashboardDeck({
       className="grid grid-cols-1 gap-3.5 lg:grid-cols-12"
     >
       {/* Left Card: Pure-Real SVG Donut + 6 Clickable Horizontal Status Bars */}
-      <div className="ds-jobs-card flex min-w-0 flex-col gap-3 p-4 lg:col-span-7">
+      <div className="relative flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-[0_8px_24px_-20px_var(--shell-shadow-strong),0_1px_4px_-2px_var(--shell-shadow-soft)] lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <PieChart className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
@@ -172,7 +172,7 @@ export function BackgroundJobDashboardDeck({
             <button
               type="button"
               onClick={() => onSelectStatus("")}
-              className="ds-jobs-stat-chip"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-secondary transition-colors duration-150 hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] hover:text-primary"
             >
               <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Hiện tất cả ({numberFormat.format(totalCount)})</span>
@@ -283,7 +283,7 @@ export function BackgroundJobDashboardDeck({
                     onMouseEnter={() => setHoveredStatus(slice.statusId)}
                     onMouseLeave={() => setHoveredStatus(null)}
                     onClick={() => onSelectStatus(slice.statusId)}
-                    className="ds-jobs-bar-row"
+                    className="ds-jobs-bar-row grid w-full cursor-pointer grid-cols-[minmax(96px,114px)_minmax(56px,1fr)_auto] items-center gap-2.5 rounded-[9px] px-2 py-[4.5px] text-left"
                   >
                     <span className="inline-flex min-w-0 items-center gap-2">
                       <span
@@ -297,9 +297,12 @@ export function BackgroundJobDashboardDeck({
                       </span>
                     </span>
 
-                    <span className="ds-jobs-bar-track" aria-hidden="true">
+                    <span
+                      className="h-1.5 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-border-emphasized)_32%,var(--color-background-muted))]"
+                      aria-hidden="true"
+                    >
                       <span
-                        className="ds-jobs-bar-fill block"
+                        className="ds-jobs-bar-fill block h-full rounded-full transition-[width] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         data-tone={slice.tone}
                         style={{
                           width: slice.value > 0 ? `${Math.max(slice.pct, 3)}%` : "0%",
@@ -328,7 +331,7 @@ export function BackgroundJobDashboardDeck({
       </div>
 
       {/* Right Card: Real-Data Attention Feed (Latest Failed / Retry / Calm Healthy State) */}
-      <div className="ds-jobs-card flex min-w-0 flex-col gap-2.5 p-4 lg:col-span-5">
+      <div className="relative flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border bg-card p-4 shadow-[0_8px_24px_-20px_var(--shell-shadow-strong),0_1px_4px_-2px_var(--shell-shadow-soft)] lg:col-span-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             {attentionMode === "failed" ? (
@@ -375,7 +378,7 @@ export function BackgroundJobDashboardDeck({
             ))}
           </div>
         ) : attentionMode === "healthy" ? (
-          <div className="ds-jobs-healthy-card flex flex-1 flex-col justify-between gap-3 p-3.5">
+          <div className="ds-jobs-healthy-card flex flex-1 flex-col justify-between gap-3 rounded-[12px] border border-[var(--ribbon-green-border)] p-3.5">
             <div className="flex items-start gap-2.5">
               <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-green-ring bg-green-subtle text-green-vivid">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -394,7 +397,7 @@ export function BackgroundJobDashboardDeck({
               <button
                 type="button"
                 onClick={() => onSelectStatus(String(BackgroundJobStatus.Processing))}
-                className="ds-jobs-stat-chip"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-secondary transition-colors duration-150 hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] hover:text-primary"
               >
                 <span className="ds-ops-dot h-2 w-2 rounded-full" data-tone="blue" aria-hidden="true" />
                 <span>Đang xử lý</span>
@@ -405,7 +408,7 @@ export function BackgroundJobDashboardDeck({
               <button
                 type="button"
                 onClick={() => onSelectStatus(String(BackgroundJobStatus.Pending))}
-                className="ds-jobs-stat-chip"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-secondary transition-colors duration-150 hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] hover:text-primary"
               >
                 <span className="ds-ops-dot h-2 w-2 rounded-full" data-tone="orange" aria-hidden="true" />
                 <span>Chờ xử lý</span>
@@ -416,7 +419,7 @@ export function BackgroundJobDashboardDeck({
               <button
                 type="button"
                 onClick={() => onSelectStatus(String(BackgroundJobStatus.Success))}
-                className="ds-jobs-stat-chip"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-secondary transition-colors duration-150 hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] hover:text-primary"
               >
                 <span className="ds-ops-dot h-2 w-2 rounded-full" data-tone="green" aria-hidden="true" />
                 <span>Thành công</span>
@@ -459,10 +462,10 @@ export function BackgroundJobDashboardDeck({
                     key={job.id}
                     type="button"
                     onClick={() => onOpenJob(job)}
-                    className="ds-jobs-feed-item group"
+                    className="ds-jobs-feed-item group relative flex w-full cursor-pointer flex-col gap-[3px] rounded-[10px] py-2 pr-2.5 pl-[13px] text-left"
                   >
                     <span
-                      className="ds-jobs-feed-rail ds-ops-rail"
+                      className="ds-ops-rail absolute top-2 bottom-2 left-[3px] w-[3px] rounded-full"
                       data-tone={tone}
                       aria-hidden="true"
                     />
@@ -509,7 +512,7 @@ export function BackgroundJobDashboardDeck({
                   <button
                     type="button"
                     onClick={() => onSelectStatus(String(BackgroundJobStatus.RetryWaiting))}
-                    className="ds-jobs-stat-chip"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-secondary transition-colors duration-150 hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] hover:text-primary"
                   >
                     <span className="ds-ops-dot h-2 w-2 rounded-full" data-tone="purple" aria-hidden="true" />
                     <span>Chờ thử lại</span>
@@ -521,7 +524,7 @@ export function BackgroundJobDashboardDeck({
                 <button
                   type="button"
                   onClick={() => onSelectStatus(String(BackgroundJobStatus.Processing))}
-                  className="ds-jobs-stat-chip"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-secondary transition-colors duration-150 hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] hover:text-primary"
                 >
                   <span
                     className="ds-ops-dot h-2 w-2 rounded-full"
@@ -537,7 +540,7 @@ export function BackgroundJobDashboardDeck({
                 <button
                   type="button"
                   onClick={() => onSelectStatus(String(BackgroundJobStatus.Pending))}
-                  className="ds-jobs-stat-chip"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-secondary transition-colors duration-150 hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] hover:text-primary"
                 >
                   <span className="ds-ops-dot h-2 w-2 rounded-full" data-tone="orange" aria-hidden="true" />
                   <span>Chờ xử lý</span>

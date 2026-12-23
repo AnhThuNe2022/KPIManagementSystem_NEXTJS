@@ -15,7 +15,6 @@ import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import viVN from "@astryxdesign/core/locales/vi-VN.generated.js";
 import { LayerProvider } from "@astryxdesign/core/Layer";
 import { LinkProvider } from "@astryxdesign/core/Link";
-import { ToastViewport } from "@astryxdesign/core/Toast";
 import { deocaTheme } from "@/design-system/theme/deoca";
 
 const STORAGE_KEY = "dcg-theme";
@@ -139,10 +138,9 @@ export function DesignSystemProvider({ children }: { children: React.ReactNode }
     <ColorModeContext.Provider value={ctxValue}>
       <Theme theme={deocaTheme} mode={resolvedMode}>
         <InternationalizationProvider locale="vi-VN" messages={{ "vi-VN": VI_VN_MESSAGES }}>
-          <LayerProvider>
+          <LayerProvider toast={{ position: "topEnd", maxVisible: 3 }}>
             <LinkProvider component={NextLinkAdapter}>
               {children}
-              <ToastViewport position="topEnd" />
             </LinkProvider>
           </LayerProvider>
         </InternationalizationProvider>

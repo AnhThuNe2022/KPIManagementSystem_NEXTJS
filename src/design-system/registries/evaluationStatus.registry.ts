@@ -61,8 +61,8 @@ export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationS
   },
   [EvaluationStatus.Submitted]: {
     key: EvaluationStatus.Submitted,
-    label: "Đã nộp đánh giá",
-    shortLabel: "Đã nộp",
+    label: "Đã gửi",
+    shortLabel: "Đã gửi",
     badgeVariant: "blue",
     group: "waiting",
     isReviewingStep: false,
@@ -173,8 +173,8 @@ export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationS
   },
   [EvaluationStatus.CompileHRList]: {
     key: EvaluationStatus.CompileHRList,
-    label: "Đã đánh giá xong",
-    shortLabel: "Đã đánh giá xong",
+    label: "HR tổng hợp",
+    shortLabel: "HR tổng hợp",
     badgeVariant: "green",
     group: "done",
     isReviewingStep: false,
@@ -205,16 +205,16 @@ export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationS
   },
   [EvaluationStatus.Imported]: {
     key: EvaluationStatus.Imported,
-    label: "Đã nhập từ file",
-    shortLabel: "Đã nhập",
+    label: "Đã được import",
+    shortLabel: "Đã import",
     badgeVariant: "neutral",
     group: "other",
     isReviewingStep: false,
   },
   [EvaluationStatus.Rejected]: {
     key: EvaluationStatus.Rejected,
-    label: "Bị trả lại",
-    shortLabel: "Từ chối",
+    label: "Bị từ chối",
+    shortLabel: "Bị từ chối",
     badgeVariant: "red",
     group: "rejected",
     isReviewingStep: false,
@@ -312,6 +312,26 @@ export function resolveEvaluationStatus(
     return options?.fallbackLabel
       ? { ...EVALUATION_STATUS_REGISTRY[EvaluationStatus.Unknown], label: options.fallbackLabel, shortLabel: options.fallbackLabel }
       : EVALUATION_STATUS_REGISTRY[EvaluationStatus.Unknown];
+  }
+  if (raw.includes(";")) {
+    const parts = splitEvaluationStatuses(raw);
+    if (parts.length > 0) {
+      const specs = parts.map((part) => resolveEvaluationStatus(part));
+      const first = specs[0];
+      return {
+        ...first,
+        label: specs.map((spec) => spec.label).join(" và "),
+        shortLabel: specs.map((spec) => spec.shortLabel).join(" / "),
+        group: specs.some((spec) => spec.group === "other")
+          ? "other"
+          : specs.some((spec) => spec.group === "rejected")
+            ? "rejected"
+            : specs.every((spec) => spec.group === "done")
+              ? "done"
+              : "waiting",
+        isReviewingStep: specs.some((spec) => spec.isReviewingStep),
+      };
+    }
   }
   const numeric = Number(raw);
   if (Number.isInteger(numeric) && numeric in NUMERIC_EVALUATION_STATUS_MAP) {

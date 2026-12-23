@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { BACKEND_PATHS } from "@/server/adapters/backendContracts";
-import { proxyApiRequest } from "@/server/api/proxy";
+import { isPositiveIntId, proxyApiRequest, withNoStoreHeaders } from "@/server/api/proxy";
 
 const ALLOWED_LEVELS = new Set([2, 5]);
+const ALLOWED_SORT_BY = new Set([
+  "submittedDate_desc",
+  "submittedDate_asc",
+  "employee_asc",
+  "employee_desc",
+]);
+const INT_ID_KEYS = new Set(["companyId", "departmentId", "periodId"]);
 const FILTER_KEYS = ["companyId", "departmentId", "periodId", "keyword", "sortBy"] as const;
 
 export async function GET(request: Request) {
@@ -19,7 +26,9 @@ export async function GET(request: Request) {
     pageSize > 100 ||
     !ALLOWED_LEVELS.has(level)
   ) {
-    return NextResponse.json({ message: "Invalid pagination or review level" }, { status: 400 });
+    return withNoStoreHeaders(
+      NextResponse.json({ message: "Invalid pagination or review level" }, { status: 400 }),
+    );
   }
 
   const query = new URLSearchParams({
@@ -30,10 +39,23 @@ export async function GET(request: Request) {
 
   for (const key of FILTER_KEYS) {
     const value = params.get(key)?.trim();
-    if (value && value.length > 200) {
-      return NextResponse.json({ message: "Filter value is too long" }, { status: 400 });
+    if (!value) continue;
+    if (value.length > 200) {
+      return withNoStoreHeaders(
+        NextResponse.json({ message: "Filter value is too long" }, { status: 400 }),
+      );
     }
-    if (value) query.set(key, value);
+    if (INT_ID_KEYS.has(key) && !isPositiveIntId(value)) {
+      return withNoStoreHeaders(
+        NextResponse.json({ message: `Invalid ${key}` }, { status: 400 }),
+      );
+    }
+    if (key === "sortBy" && !ALLOWED_SORT_BY.has(value)) {
+      return withNoStoreHeaders(
+        NextResponse.json({ message: "Invalid sortBy" }, { status: 400 }),
+      );
+    }
+    query.set(key, value);
   }
 
   return proxyApiRequest(request, `${BACKEND_PATHS.evaluationPending}?${query.toString()}`, {

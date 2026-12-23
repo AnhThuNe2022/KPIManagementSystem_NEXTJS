@@ -38,7 +38,7 @@ export function KpiCompletionSection({
         <div role="rowgroup">
           <div
             role="row"
-            className="ds-eval-matrix-head ds-eval-completion-grid grid items-center border-b border-border text-xs font-semibold uppercase tracking-wide"
+            className="ds-eval-completion-grid grid items-center bg-[var(--eval-group-bg)] text-xs font-bold uppercase tracking-wide text-[var(--eval-group-ink)]"
           >
             <div role="columnheader" className="px-3 py-2.5 text-left sm:py-3">
               Tiêu chí
@@ -58,7 +58,7 @@ export function KpiCompletionSection({
               <div
                 key={`${field.id}-${field.key ?? ""}`}
                 role="row"
-                className="ds-eval-completion-grid grid items-center"
+                className="ds-eval-completion-grid grid items-center transition-colors hover:bg-[var(--shell-hover-wash)]"
               >
                 <div
                   role="cell"
@@ -83,12 +83,15 @@ export function KpiCompletionSection({
           })}
           <div
             role="row"
-            className="ds-eval-total-row ds-eval-completion-grid grid items-center"
+            className="ds-eval-completion-grid grid items-center border-t-2 border-[var(--eval-field-border)] bg-[var(--eval-total-bg)] font-bold"
           >
             <div role="cell" className="px-3 py-2.5 text-primary sm:py-3">
               Tổng điểm
             </div>
-            <div role="cell" className="px-2.5 py-2.5 text-right tabular-nums text-primary sm:px-3 sm:py-3">
+            <div
+              role="cell"
+              className="px-2.5 py-2.5 text-right text-base font-bold tabular-nums text-[var(--eval-section-title)] sm:px-3 sm:py-3"
+            >
               {evalNumberFmt.format(completionTotal)}
             </div>
           </div>

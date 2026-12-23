@@ -96,7 +96,7 @@ export function TopEmployeeLeaderboard({
     <section
       aria-label="Bảng xếp hạng Top 10 nhân viên theo Total Score"
       data-updating={updating ? "true" : "false"}
-      className="ds-stats-card ds-stats-lb flex min-w-0 flex-col gap-3.5 p-4 sm:p-5"
+      className="ds-stats-card flex min-w-0 flex-col gap-3.5 p-4 transition-opacity duration-[180ms] sm:p-5 data-[updating=true]:opacity-[0.68]"
     >
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -296,7 +296,7 @@ export function TopEmployeeLeaderboard({
               <div
                 role="row"
                 data-has-plot={analytics.showDotPlot ? "true" : "false"}
-                className="ds-stats-lb-grid ds-stats-lb-head"
+                className="grid items-center gap-3 border-b border-border bg-[var(--color-background-muted)] px-3.5 py-2.5 text-xs font-bold uppercase tracking-[0.04em] text-secondary data-[has-plot=false]:grid-cols-[56px_minmax(200px,1.55fr)_minmax(160px,1.2fr)_96px] data-[has-plot=true]:grid-cols-[52px_minmax(170px,1.45fr)_minmax(132px,1.1fr)_minmax(128px,1fr)_86px]"
               >
                 <div role="columnheader" className="text-center">
                   Hạng
@@ -385,7 +385,7 @@ export function TopEmployeeLeaderboard({
                     data-leader-end={isLeaderEnd ? "true" : "false"}
                     data-tie-rail={tieRail}
                     data-dimmed={isDimmed ? "true" : "false"}
-                    className="ds-stats-lb-grid ds-stats-lb-row"
+                    className="ds-stats-lb-row grid items-center gap-3 px-3.5 py-2.5 data-[has-plot=false]:grid-cols-[56px_minmax(200px,1.55fr)_minmax(160px,1.2fr)_96px] data-[has-plot=true]:grid-cols-[52px_minmax(170px,1.45fr)_minmax(132px,1.1fr)_minmax(128px,1fr)_86px]"
                   >
                     {/* Rank */}
                     <div
@@ -394,7 +394,15 @@ export function TopEmployeeLeaderboard({
                       title={rankTitle}
                     >
                       {podium ? (
-                        <span className="ds-stats-podium" data-podium={podium}>
+                        <span
+                          className={`inline-flex h-6 min-w-8 items-center justify-center rounded-full border px-[7px] text-xs font-extrabold tabular-nums ${
+                            podium === "gold"
+                              ? "border-[var(--podium-gold-border)] bg-[var(--podium-gold-bg)] text-[var(--podium-gold-ink)]"
+                              : podium === "silver"
+                                ? "border-[var(--podium-silver-border)] bg-[var(--podium-silver-bg)] text-[var(--podium-silver-ink)]"
+                                : "border-[var(--podium-bronze-border)] bg-[var(--podium-bronze-bg)] text-[var(--podium-bronze-ink)]"
+                          }`}
+                        >
                           {emp.rankLabel}
                         </span>
                       ) : (
@@ -438,14 +446,14 @@ export function TopEmployeeLeaderboard({
                     {/* Zoomed Dot-Plot */}
                     {analytics.showDotPlot ? (
                       <div role="cell" className="flex items-center px-1">
-                        <div className="ds-stats-dotplot" aria-hidden="true">
-                          <span className="ds-stats-dotplot-track" />
+                        <div className="relative h-5 w-full" aria-hidden="true">
+                          <span className="absolute top-1/2 right-0 left-0 h-[3px] -translate-y-1/2 rounded-full bg-border" />
                           <span
-                            className="ds-stats-dotplot-avg"
+                            className="absolute top-0.5 bottom-0.5 w-[1.5px] -translate-x-1/2 bg-[var(--color-text-disabled)]"
                             style={{ left: `${analytics.avgPosPct}%` }}
                           />
                           <span
-                            className="ds-stats-dotplot-stem"
+                            className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[var(--color-text-disabled)] data-[above=true]:bg-[var(--chart-series-0)]"
                             data-above={isAboveAvg ? "true" : "false"}
                             style={{
                               left: `${Math.min(dotPct, analytics.avgPosPct)}%`,
@@ -453,8 +461,13 @@ export function TopEmployeeLeaderboard({
                             }}
                           />
                           <span
-                            className="ds-stats-dotplot-node"
-                            data-tier={dotTier}
+                            className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--color-background-surface)] shadow-[0_1px_3px_var(--shell-shadow-soft)] ${
+                              dotTier === "leader"
+                                ? "h-3 w-3 bg-[var(--podium-gold-ink)]"
+                                : dotTier === "above"
+                                  ? "h-2.5 w-2.5 bg-[var(--chart-series-0)]"
+                                  : "h-2.5 w-2.5 bg-[var(--color-text-secondary)]"
+                            }`}
                             style={{ left: `${dotPct}%` }}
                           />
                         </div>

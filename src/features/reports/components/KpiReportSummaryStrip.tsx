@@ -28,7 +28,7 @@ export function KpiReportSummaryStrip({
   scopeSummary,
 }: KpiReportSummaryStripProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-sm">
+    <>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <div className="flex shrink-0 items-center gap-2">
           <BarChart3 className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -69,6 +69,6 @@ export function KpiReportSummaryStrip({
       <span className="max-w-full truncate text-xs text-secondary" title={scopeSummary}>
         {hasPendingChanges ? "Bộ lọc đã thay đổi — bấm Lọc để cập nhật." : scopeSummary}
       </span>
-    </div>
+    </>
   );
 }

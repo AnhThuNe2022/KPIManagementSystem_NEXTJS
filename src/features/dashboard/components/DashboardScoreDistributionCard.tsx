@@ -149,7 +149,7 @@ export function DashboardScoreDistributionCard({
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-bold text-primary">Toàn cảnh kỳ đánh giá</h2>
+          <h2 className="text-base font-bold tracking-tight text-[var(--shell-sidebar-strong)]">Toàn cảnh kỳ đánh giá</h2>
           {!loading && !restricted && hasAnyData ? (
             <p className="mt-0.5 text-xs text-secondary">
               {STATS_NUMBER_FORMATTER.format(Math.round(kpiSummary.totalReviews * barProgress))}{" "}
@@ -162,11 +162,17 @@ export function DashboardScoreDistributionCard({
         </div>
 
         {!loading && !restricted && orgTotal > 0 ? (
-          <div className="text-right">
-            <span className="text-lg font-extrabold leading-none tracking-tight tabular-nums text-primary">
-              {formatPercent(orgDonePct * barProgress)}
-            </span>
-            <div className="mt-0.5 text-[11px] font-medium text-secondary">hoàn thành</div>
+          <div className="flex shrink-0 items-center gap-2">
+            <svg aria-hidden="true" className="size-10 -rotate-90 text-[var(--ribbon-green-dot)] max-[390px]:hidden" viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="4">
+              <circle cx="22" cy="22" r="19" opacity=".12" />
+              <circle cx="22" cy="22" r="19" pathLength="100" strokeLinecap="round" strokeDasharray="100" strokeDashoffset={100 - orgDonePct * barProgress} />
+            </svg>
+            <div className="text-right">
+              <span className="text-lg font-extrabold leading-none tracking-tight tabular-nums text-[var(--shell-sidebar-strong)]">
+                {formatPercent(orgDonePct * barProgress)}
+              </span>
+              <div className="mt-0.5 text-[11px] font-medium text-secondary">hoàn thành</div>
+            </div>
           </div>
         ) : null}
       </div>

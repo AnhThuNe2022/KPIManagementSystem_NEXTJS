@@ -592,23 +592,21 @@ export function PermissionsView() {
     <PageFrame>
       <PageHeader
         artwork="admin"
-        contextDomain="QUẢN TRỊ HỆ THỐNG · PHÂN QUYỀN RBAC"
-        icon={<Shield className="h-5 w-5" />}
+        icon={<Shield className="h-6 w-6" />}
         title="Quản lý phân quyền (RBAC)"
-        description="Quản lý danh mục quyền theo phân hệ và gán trực tiếp cho Màn hình, Vai trò, Người dùng."
         actions={
           <>
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Tạo quyền mới"
               variant="primary"
-              size="sm"
+              size="md"
               icon={<Plus className="h-4 w-4" />}
               onClick={startCreateNew}
             />
@@ -617,15 +615,17 @@ export function PermissionsView() {
       />
 
       <div
-        className="ds-perm-workbench lg:grid-cols-[290px_minmax(0,1fr)] 2xl:grid-cols-[336px_minmax(0,1fr)]"
+        className="ds-perm-workbench grid grid-cols-[336px_minmax(0,1fr)] overflow-clip rounded-[18px] border border-border bg-card max-[1181px]:grid-cols-[292px_minmax(0,1fr)] lg:grid-cols-[290px_minmax(0,1fr)] 2xl:grid-cols-[336px_minmax(0,1fr)] max-[861px]:block"
         data-mobile-view={mobileView}
       >
         {/* CỘT TRÁI: THƯ VIỆN QUYỀN THEO PHÂN HỆ */}
         <section
-          className="ds-perm-library lg:h-[calc(100dvh-196px)] lg:min-h-[440px]"
+          className={`ds-perm-library flex h-[calc(100dvh-252px)] max-h-[820px] min-h-[580px] min-w-0 flex-col border-r border-border lg:h-[calc(100dvh-196px)] lg:min-h-[440px] max-[861px]:h-auto max-[861px]:max-h-none max-[861px]:min-h-[460px] max-[861px]:border-r-0 ${
+            mobileView === "detail" ? "max-[861px]:hidden" : ""
+          }`}
           aria-labelledby="perm-library-heading"
         >
-          <div className="ds-perm-libHead">
+          <div className="flex items-center justify-between gap-2 pt-3.5 pr-3.5 pb-2.5 pl-4">
             <div className="flex items-center gap-2">
               <h2 id="perm-library-heading" className="text-[15px] font-bold text-primary">
                 Thư viện quyền
@@ -638,7 +638,7 @@ export function PermissionsView() {
             </div>
             <button
               type="button"
-              className="ds-perm-pageBtn"
+              className="inline-grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-[8px] border border-border bg-card text-primary transition-colors duration-150 enabled:hover:border-[var(--ribbon-blue-border)] enabled:hover:bg-[var(--shell-hover-wash)] enabled:hover:text-accent disabled:cursor-not-allowed disabled:opacity-[0.42]"
               aria-label="Tải lại thư viện quyền"
               title="Tải lại thư viện quyền"
               disabled={catalogLoading}
@@ -648,7 +648,7 @@ export function PermissionsView() {
             </button>
           </div>
 
-          <div className="ds-perm-libSearch">
+          <div className="px-3.5 pb-3">
             <AppTextInput
               label="Tìm kiếm quyền"
               isLabelHidden
@@ -661,7 +661,7 @@ export function PermissionsView() {
             />
           </div>
 
-          <div className="ds-perm-catalog" aria-busy={catalogLoading}>
+          <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-3.5" aria-busy={catalogLoading}>
             {catalogError ? (
               <div className="p-2">
                 <InlineErrorBanner
@@ -682,8 +682,8 @@ export function PermissionsView() {
             ) : (
               groupedCatalog.map(([moduleName, perms]) => (
                 <div key={moduleName}>
-                  <h3 className="ds-perm-moduleHead">
-                    <span>
+                  <h3 className="mx-1.5 mt-3 mb-1.5 flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.05em] text-accent first:mt-0.5 after:h-px after:flex-1 after:bg-border after:content-['']">
+                    <span className="rounded-[6px] border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-2 py-0.5 text-[var(--ribbon-blue-ink)]">
                       {moduleName} · {perms.length}
                     </span>
                   </h3>
@@ -696,21 +696,23 @@ export function PermissionsView() {
                             type="button"
                             onClick={() => selectPermission(perm.id)}
                             aria-current={isSelected ? "true" : undefined}
-                            className="ds-perm-item"
+                            className="ds-perm-item group relative flex w-full cursor-pointer items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-left outline-none"
                           >
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-[13.5px] font-semibold leading-snug">
                                 {perm.name}
                               </div>
-                              <div className="ds-perm-itemCode truncate">{perm.code}</div>
+                              <div className="truncate font-[family-name:var(--font-family-code)] text-[13px] text-secondary group-aria-[current=true]:text-[var(--shell-brand-subtitle)]">
+                                {perm.code}
+                              </div>
                             </div>
                             <span
-                              className="ds-perm-itemDot"
+                              className="h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--ribbon-green-dot)] data-[active=false]:bg-[var(--ribbon-red-dot)]"
                               data-active={String(Boolean(perm.isActive))}
                               title={perm.isActive ? "Đang hoạt động" : "Tạm ngưng"}
                             />
                             <ChevronRight
-                              className="ds-perm-itemArrow h-4 w-4 shrink-0 text-secondary"
+                              className="h-4 w-4 shrink-0 text-secondary group-aria-[current=true]:text-[var(--shell-brand-subtitle)]"
                               aria-hidden="true"
                             />
                           </button>
@@ -723,12 +725,12 @@ export function PermissionsView() {
             )}
           </div>
 
-          <footer className="ds-perm-libFooter">
+          <footer className="flex items-center gap-1.5 border-t border-border bg-[color-mix(in_srgb,var(--color-background-surface)_82%,transparent)] px-3.5 py-2.5 text-[13.5px] text-secondary">
             <label className="mr-auto flex items-center gap-1.5">
               <span>Hiển thị</span>
               <select
                 aria-label="Số quyền mỗi trang"
-                className="ds-perm-pageSelect"
+                className="h-8 rounded-[8px] border border-[var(--color-border-emphasized)] bg-card px-[7px] text-[13.5px] font-semibold text-primary outline-none focus-visible:border-accent"
                 value={pageSize}
                 disabled={catalogLoading}
                 onChange={(e) => updateUrlParams({ size: e.target.value, page: "1" })}
@@ -745,7 +747,7 @@ export function PermissionsView() {
             </span>
             <button
               type="button"
-              className="ds-perm-pageBtn"
+              className="inline-grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-[8px] border border-border bg-card text-primary transition-colors duration-150 enabled:hover:border-[var(--ribbon-blue-border)] enabled:hover:bg-[var(--shell-hover-wash)] enabled:hover:text-accent disabled:cursor-not-allowed disabled:opacity-[0.42]"
               aria-label="Trang trước"
               disabled={catalogLoading || page <= 1}
               onClick={() => updateUrlParams({ page: String(page - 1) })}
@@ -754,7 +756,7 @@ export function PermissionsView() {
             </button>
             <button
               type="button"
-              className="ds-perm-pageBtn"
+              className="inline-grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-[8px] border border-border bg-card text-primary transition-colors duration-150 enabled:hover:border-[var(--ribbon-blue-border)] enabled:hover:bg-[var(--shell-hover-wash)] enabled:hover:text-accent disabled:cursor-not-allowed disabled:opacity-[0.42]"
               aria-label="Trang sau"
               disabled={catalogLoading || page >= totalCatalogPages}
               onClick={() => updateUrlParams({ page: String(page + 1) })}
@@ -766,12 +768,17 @@ export function PermissionsView() {
 
         {/* CỘT PHẢI: CHI TIẾT & PHÂN BỔ QUYỀN */}
         <section
-          className="ds-perm-inspector lg:h-[calc(100dvh-196px)] lg:min-h-[440px]"
+          className={`flex h-[calc(100dvh-252px)] max-h-[820px] min-h-[580px] min-w-0 flex-col overflow-y-auto lg:h-[calc(100dvh-196px)] lg:min-h-[440px] max-[861px]:h-auto max-[861px]:max-h-none max-[861px]:min-h-[460px] ${
+            mobileView === "catalog" ? "max-[861px]:hidden" : ""
+          }`}
           aria-label="Chi tiết và phân quyền"
         >
           {!selectedParam ? (
-            <div className="ds-perm-welcome px-6 py-6 ds-fade-in">
-              <span className="ds-perm-welcomeIcon mb-3.5" aria-hidden="true">
+            <div className="ds-fade-in mx-auto flex min-h-full max-w-[580px] flex-col items-start justify-center px-6 py-6">
+              <span
+                className="ds-perm-welcomeIcon mb-3.5 inline-grid h-[52px] w-[52px] place-items-center rounded-[15px] text-[var(--shell-on-wedge)]"
+                aria-hidden="true"
+              >
                 <Shield className="h-6 w-6" />
               </span>
               <h2 className="text-2xl font-extrabold leading-[1.2] tracking-[-0.03em] text-primary sm:text-[26px]">
@@ -784,8 +791,8 @@ export function PermissionsView() {
                 trực tiếp cho từng màn hình, nhóm vai trò hoặc nhân sự cụ thể.
               </p>
 
-              <dl className="ds-perm-welcomePaths my-4 gap-2.5">
-                <div className="ds-perm-welcomePath">
+              <dl className="my-4 grid w-full gap-2.5">
+                <div className="grid grid-cols-[132px_minmax(0,1fr)] gap-3 border-t border-border pt-3">
                   <dt className="flex items-center gap-2 text-sm font-bold text-accent">
                     <Monitor className="h-4 w-4" aria-hidden="true" />
                     Màn hình
@@ -794,7 +801,7 @@ export function PermissionsView() {
                     Quy định các trang / menu được phép hiển thị và truy cập.
                   </dd>
                 </div>
-                <div className="ds-perm-welcomePath">
+                <div className="grid grid-cols-[132px_minmax(0,1fr)] gap-3 border-t border-border pt-3">
                   <dt className="flex items-center gap-2 text-sm font-bold text-accent">
                     <Shield className="h-4 w-4" aria-hidden="true" />
                     Vai trò
@@ -803,7 +810,7 @@ export function PermissionsView() {
                     Cấp quyền hàng loạt theo nhóm chức năng của hệ thống.
                   </dd>
                 </div>
-                <div className="ds-perm-welcomePath">
+                <div className="grid grid-cols-[132px_minmax(0,1fr)] gap-3 border-t border-border pt-3">
                   <dt className="flex items-center gap-2 text-sm font-bold text-accent">
                     <Users className="h-4 w-4" aria-hidden="true" />
                     Người dùng
@@ -824,8 +831,8 @@ export function PermissionsView() {
           ) : (
             <>
               {/* Phần đầu ngữ cảnh quyền đang mở */}
-              <div className="ds-perm-context px-3.5 py-3 sm:px-5 sm:py-3.5">
-                <div className="ds-perm-backBtn">
+              <div className="ds-perm-context relative px-3.5 py-3 sm:px-5 sm:py-3.5">
+                <div className="mb-3 hidden max-[861px]:inline-flex">
                   <AppButton
                     label="Thư viện quyền"
                     variant="secondary"
@@ -838,7 +845,7 @@ export function PermissionsView() {
                 {!isCreating ? (
                   <button
                     type="button"
-                    className="ds-perm-closeBtn"
+                    className="absolute top-[18px] right-[18px] inline-grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-[10px] border border-transparent bg-transparent text-secondary transition-colors duration-150 hover:border-border hover:bg-[var(--shell-hover-wash)] hover:text-primary"
                     aria-label="Bỏ chọn quyền"
                     title="Bỏ chọn quyền"
                     onClick={clearSelection}
@@ -848,11 +855,11 @@ export function PermissionsView() {
                 ) : null}
 
                 <div className="flex flex-wrap items-center gap-2 pr-10">
-                  <span className="ds-perm-moduleBadge">
+                  <span className="inline-flex h-6 items-center rounded-[6px] border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-[9px] text-[12.5px] font-bold tracking-[0.03em] text-[var(--ribbon-blue-ink)]">
                     {isCreating ? "Tạo mới" : selectedDetail?.module || "Phân hệ"}
                   </span>
                   <span
-                    className="ds-perm-codeBadge max-w-[240px] truncate"
+                    className="inline-block h-6 max-w-[240px] truncate rounded-[6px] border border-border bg-[color-mix(in_srgb,var(--shell-well)_70%,var(--color-background-surface))] px-[9px] font-[family-name:var(--font-family-code)] text-[13px] font-semibold leading-[22px] text-secondary"
                     title={isCreating ? "NEW_PERMISSION" : selectedDetail?.code || `#${selectedParam}`}
                   >
                     {isCreating ? "NEW_PERMISSION" : selectedDetail?.code || `#${selectedParam}`}
@@ -879,15 +886,15 @@ export function PermissionsView() {
               </div>
 
               {/* Thanh 4 Tab chia đều kiểu Segmented trượt + vạch đỏ thương hiệu Đèo Cả */}
-              <div className="ds-perm-tabSticky px-3.5 pb-2.5 sm:px-5">
+              <div className="sticky top-0 z-[5] bg-card px-3.5 pb-2.5 sm:px-5">
                 <div
-                  className="ds-perm-tabs"
+                  className="ds-perm-tabs relative isolate grid w-full grid-cols-4 rounded-[13px] border border-[var(--shell-sidebar-edge)] bg-[color-mix(in_srgb,var(--shell-well)_72%,var(--color-background-surface))] p-1 max-[640px]:grid-cols-2 max-[640px]:gap-1"
                   role="tablist"
                   aria-label="Các mục quản lý quyền"
                   onKeyDown={handleTabKeyDown}
                 >
                   <span
-                    className="ds-perm-tabMarker"
+                    className="ds-perm-tabMarker pointer-events-none absolute top-1 bottom-1 left-1 z-0 w-[calc((100%-8px)/4)] rounded-[9px] max-[640px]:hidden"
                     aria-hidden="true"
                     style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
                   />
@@ -907,7 +914,7 @@ export function PermissionsView() {
                         aria-selected={selected}
                         tabIndex={selected ? 0 : -1}
                         disabled={disabled}
-                        className="ds-perm-tab"
+                        className="ds-perm-tab group relative z-[1] inline-flex min-h-[42px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] border-0 px-2 py-1.5 text-[14.5px] font-semibold outline-none disabled:cursor-not-allowed disabled:opacity-[0.42] max-[861px]:gap-1 max-[861px]:px-1 max-[861px]:text-[13px] max-[640px]:min-h-[38px] max-[640px]:gap-[5px] max-[640px]:px-2"
                         onClick={() => {
                           if (selected) return;
                           guardDirty(() =>
@@ -922,7 +929,7 @@ export function PermissionsView() {
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="truncate">{tabItem.label}</span>
                         {count !== undefined ? (
-                          <span className="ds-perm-tabCount">
+                          <span className="inline-flex h-[21px] min-w-[22px] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-text-secondary)_12%,transparent)] px-[7px] text-[12.5px] font-bold tabular-nums text-secondary group-aria-selected:bg-[color-mix(in_srgb,var(--shell-on-wedge)_20%,transparent)] group-aria-selected:text-[var(--shell-on-wedge)]">
                             {count.toLocaleString("vi-VN")}
                           </span>
                         ) : null}
@@ -933,7 +940,7 @@ export function PermissionsView() {
               </div>
 
               {/* Nội dung theo từng Tab */}
-              <div className="ds-perm-panelBody gap-3 px-3.5 pb-4 sm:px-5">
+              <div className="flex flex-1 flex-col gap-3 px-3.5 pb-4 sm:px-5">
                 {activeTab === "detail" || isCreating ? (
                   detailLoading ? (
                     <LoadingOverlay label="Đang tải chi tiết quyền..." />
@@ -1019,7 +1026,6 @@ export function PermissionsView() {
                         <div className="ds-status-card" data-active={String(draft.isActive)}>
                           <AppSwitch
                             label="Trạng thái hoạt động"
-                            description="Cho phép hệ thống kiểm tra áp dụng quyền này"
                             value={draft.isActive}
                             onChange={(isActive) => setDraft((p) => ({ ...p, isActive }))}
                           />
@@ -1200,7 +1206,10 @@ export function PermissionsView() {
                           <span>Tự động lưu</span>
                         </div>
 
-                        <div className="ds-perm-assignGrid" data-kind={activeTab}>
+                        <div
+                          className="grid grid-cols-2 gap-2.5 max-[1181px]:grid-cols-1 data-[kind=users]:grid-cols-1 data-[kind=users]:gap-2"
+                          data-kind={activeTab}
+                        >
                           {visibleAssignItems.map((item) => {
                             const lockKey = `${selectedParam}:${activeTab}:${item.id}`;
                             const isBusy = busyTargets.has(lockKey);
@@ -1215,7 +1224,7 @@ export function PermissionsView() {
                                 disabled={isBusy}
                                 data-assigned={String(item.isAssigned)}
                                 data-busy={String(isBusy)}
-                                className="ds-perm-tile"
+                                className="ds-perm-tile relative flex min-h-[58px] w-full cursor-pointer items-center gap-[11px] rounded-[12px] px-3 py-2.5 text-left outline-none"
                                 onClick={() =>
                                   void handleToggleAssignment(activeTab, item, !item.isAssigned)
                                 }
@@ -1234,7 +1243,10 @@ export function PermissionsView() {
                                   </div>
                                 ) : (
                                   <>
-                                    <span className="ds-perm-tileIcon" aria-hidden="true">
+                                    <span
+                                      className="ds-perm-tileIcon inline-grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px]"
+                                      aria-hidden="true"
+                                    >
                                       {activeTab === "menus" ? (
                                         <Monitor className="h-4 w-4" />
                                       ) : (
@@ -1257,7 +1269,7 @@ export function PermissionsView() {
                                 )}
 
                                 {activeTab === "users" ? (
-                                  <span className="ds-perm-stateTag">
+                                  <span className="ds-perm-stateTag shrink-0 rounded-full px-[9px] py-[3px] text-[12.5px] font-semibold">
                                     {isBusy
                                       ? "Đang lưu..."
                                       : item.isAssigned
@@ -1266,7 +1278,10 @@ export function PermissionsView() {
                                   </span>
                                 ) : null}
 
-                                <span className="ds-perm-check" aria-hidden="true">
+                                <span
+                                  className="ds-perm-check inline-grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[7px]"
+                                  aria-hidden="true"
+                                >
                                   {isBusy ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                   ) : item.isAssigned ? (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import {
+  Bot,
   ChevronDown,
   ChevronRight,
   Home,
@@ -32,6 +33,8 @@ export function ExecutiveHeader({
   isFullscreen,
   onToggleFullscreen,
   onOpenMobileNav,
+  qaHidden,
+  onToggleQa,
   onLogout,
 }: {
   userName: string;
@@ -39,6 +42,8 @@ export function ExecutiveHeader({
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
   onOpenMobileNav: () => void;
+  qaHidden: boolean;
+  onToggleQa: () => void;
   onLogout: () => void;
 }) {
   const { resolvedMode, toggleMode } = useColorMode();
@@ -49,6 +54,12 @@ export function ExecutiveHeader({
       label: "Thông tin cá nhân",
       icon: <User className="h-4 w-4" />,
       href: "/user/infor",
+    },
+    {
+      id: "qa-assistant",
+      label: qaHidden ? "Hiện Trợ lý Q&A" : "Ẩn Trợ lý Q&A",
+      icon: <Bot className="h-4 w-4" />,
+      onClick: onToggleQa,
     },
     { type: "divider" as const },
     {

@@ -6,14 +6,10 @@ import React, {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Check } from "lucide-react";
-
-type TransitionPhase = "idle" | "entering" | "exiting";
+import { TunnelLoader } from "@/components/ds";
 
 export interface LoginTransitionPayload {
   userName?: string;
@@ -28,138 +24,73 @@ interface LoginTransitionContextValue {
 
 const LoginTransitionContext = createContext<LoginTransitionContextValue | null>(null);
 
-const MIN_VISIBLE_MS = 460;
-const EXIT_DURATION_MS = 360;
 const MAX_WAIT_MS = 2800;
 
 export function LoginTransitionProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [phase, setPhase] = useState<TransitionPhase>("idle");
-  const [payload, setPayload] = useState<LoginTransitionPayload>({});
-
-  const startedAtRef = useRef<number>(0);
-  const exitTimerRef = useRef<number | null>(null);
-  const cleanupTimerRef = useRef<number | null>(null);
-  const safetyTimerRef = useRef<number | null>(null);
-
-  const clearTimers = useCallback(() => {
-    if (exitTimerRef.current !== null) {
-      window.clearTimeout(exitTimerRef.current);
-      exitTimerRef.current = null;
-    }
-    if (cleanupTimerRef.current !== null) {
-      window.clearTimeout(cleanupTimerRef.current);
-      cleanupTimerRef.current = null;
-    }
-    if (safetyTimerRef.current !== null) {
-      window.clearTimeout(safetyTimerRef.current);
-      safetyTimerRef.current = null;
-    }
+  const [payload, setPayload] = useState<LoginTransitionPayload | null>(null);
+  const [tripComplete, setTripComplete] = useState(false);
+  const leaving = tripComplete && Boolean(pathname) && pathname !== "/login";
+  const startLoginTransition = useCallback((nextPayload: LoginTransitionPayload = {}) => {
+    setTripComplete(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setPayload(nextPayload);
   }, []);
-
-  const beginExit = useCallback(() => {
-    setPhase((current) => {
-      if (current !== "entering") return current;
-      return "exiting";
-    });
-    if (cleanupTimerRef.current !== null) {
-      window.clearTimeout(cleanupTimerRef.current);
-    }
-    cleanupTimerRef.current = window.setTimeout(() => {
-      setPhase("idle");
-      cleanupTimerRef.current = null;
-    }, EXIT_DURATION_MS);
-  }, []);
-
-  const cancelLoginTransition = useCallback(() => {
-    clearTimers();
-    setPhase("idle");
-  }, [clearTimers]);
-
-  const startLoginTransition = useCallback(
-    (nextPayload: LoginTransitionPayload = {}) => {
-      clearTimers();
-      startedAtRef.current = performance.now();
-      setPayload(nextPayload);
-      setPhase("entering");
-
-      // Safeguard: if client router ever stalls on /login, fall back to hard navigation
-      safetyTimerRef.current = window.setTimeout(() => {
-        if (window.location.pathname === "/login" && nextPayload.targetPath) {
-          window.location.assign(nextPayload.targetPath);
-          return;
-        }
-        beginExit();
-      }, MAX_WAIT_MS);
-    },
-    [beginExit, clearTimers],
-  );
+  const cancelLoginTransition = useCallback(() => setPayload(null), []);
 
   useEffect(() => {
-    if (phase !== "entering") return;
-    if (!pathname || pathname === "/login") return;
-
-    const elapsed = performance.now() - startedAtRef.current;
-    const remaining = Math.max(0, MIN_VISIBLE_MS - elapsed);
-
-    if (exitTimerRef.current !== null) {
-      window.clearTimeout(exitTimerRef.current);
-    }
-    exitTimerRef.current = window.setTimeout(() => {
-      requestAnimationFrame(() => {
-        beginExit();
-      });
-    }, remaining);
-  }, [beginExit, pathname, phase]);
-
-  useEffect(() => clearTimers, [clearTimers]);
+    if (!payload) return;
+    // Chỉ điều hướng dự phòng khi router vẫn còn ở trang đăng nhập.
+    const timer = window.setTimeout(() => {
+      if (window.location.pathname === "/login" && payload.targetPath) {
+        window.location.assign(payload.targetPath);
+      } else {
+        setPayload(null);
+      }
+    }, MAX_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [payload]);
 
   const value = useMemo<LoginTransitionContextValue>(
     () => ({ startLoginTransition, cancelLoginTransition }),
     [startLoginTransition, cancelLoginTransition],
   );
 
-  const displayName = payload.userName?.trim();
+  const displayName = payload?.userName?.trim();
 
   return (
     <LoginTransitionContext.Provider value={value}>
       {children}
-      {phase !== "idle" ? (
+      {payload ? (
         <div
-          className="ds-login-curtain"
-          data-phase={phase}
+          className="ds-loading-feedback ds-login-curtain fixed inset-0 z-[9999] grid grid-cols-1 place-items-center overflow-x-hidden overflow-y-auto p-4 backdrop-blur-[22px] backdrop-saturate-[140%]"
+          data-leaving={leaving}
+          onAnimationEnd={(event) => {
+            if (event.animationName === "dsTunnelDrive") setTripComplete(true);
+            if (event.animationName === "dsLoginFadeOut") cancelLoginTransition();
+          }}
           role="status"
           aria-live="polite"
           aria-label="Đang chuyển vào hệ thống KPI"
         >
-          <div className="ds-login-curtain-glow" aria-hidden="true" />
-          <div className="ds-login-curtain-stage">
-            <div className="ds-login-curtain-emblem">
-              <Image
-                src="/brand/deoca-icon.svg"
-                alt=""
-                width={38}
-                height={38}
-                priority
-                aria-hidden="true"
-              />
-              <span className="ds-login-curtain-check" aria-hidden="true">
-                <Check className="h-3.5 w-3.5" strokeWidth={3} />
-              </span>
-            </div>
+          <div
+            className="ds-login-curtain-glow pointer-events-none absolute size-[min(560px,88vw,96svh)] rounded-full"
+            aria-hidden="true"
+          />
+          <div className="relative flex w-full max-w-[min(448px,125svh)] flex-col items-center gap-[18px] text-center">
+            <TunnelLoader />
 
-            <div className="ds-login-curtain-copy">
-              <p className="ds-login-curtain-eyebrow">Đèo Cả Group · KPI Workspace</p>
-              <h2 className="ds-login-curtain-title">
+            <div className="flex max-w-full flex-col items-center gap-1.5">
+              <p className="m-0 text-[0.72rem] font-bold uppercase tracking-[0.12em] text-accent">
+                Đèo Cả Group · KPI Workspace
+              </p>
+              <h2 className="m-0 font-[family-name:var(--font-family-heading,Manrope,system-ui,sans-serif)] text-[1.45rem] font-extrabold leading-[1.2] tracking-[-0.025em] text-[var(--shell-sidebar-strong)]">
                 {payload.isReturnToPage ? "Đang quay lại trang làm việc" : "Chào mừng trở lại"}
               </h2>
               {displayName ? (
-                <p className="ds-login-curtain-user">{displayName}</p>
+                <p className="mt-0.5 mb-0 max-w-full truncate rounded-full border border-[var(--vibrant-company-pill-border)] bg-[var(--vibrant-company-pill-bg)] px-3 py-[3px] text-[0.8rem] font-semibold text-[var(--shell-sidebar-ink)]">
+                  {displayName}
+                </p>
               ) : null}
-            </div>
-
-            <div className="ds-login-curtain-track" aria-hidden="true">
-              <span className="ds-login-curtain-bar" />
             </div>
           </div>
         </div>

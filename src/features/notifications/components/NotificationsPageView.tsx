@@ -235,10 +235,8 @@ export function NotificationsPageView() {
     <PageFrame maxWidth="full">
       <PageHeader
         artwork="personal"
-        contextDomain="HỒ SƠ CÁ NHÂN · TRUNG TÂM THÔNG BÁO"
-        icon={<Bell className="h-5 w-5" />}
+        icon={<Bell className="h-6 w-6" />}
         title="Thông báo của bạn"
-        description="Theo dõi cập nhật phê duyệt KPI, phản hồi nhân sự và thông báo hệ thống."
         extra={
           total > 0 ? (
             <HeaderProgressPill
@@ -253,14 +251,14 @@ export function NotificationsPageView() {
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => setReloadTick((t) => t + 1)}
             />
             <AppButton
               label="Đọc tất cả"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<CheckCheck className="h-4 w-4" />}
               isLoading={isMarkingAll}
               isDisabled={unreadCount === 0 || isMarkingAll}
@@ -269,7 +267,7 @@ export function NotificationsPageView() {
             <AppButton
               label="Xóa tất cả"
               variant="destructive"
-              size="sm"
+              size="md"
               icon={<Trash2 className="h-4 w-4" />}
               isDisabled={total === 0}
               onClick={() => setDeleteAllOpen(true)}
@@ -318,7 +316,7 @@ export function NotificationsPageView() {
           onRetry={() => setReloadTick((t) => t + 1)}
         />
       ) : isLoading ? (
-        <LoadingOverlay label="Đang tải thông báo..." />
+        <LoadingOverlay page label="Đang tải thông báo..." />
       ) : visibleItems.length === 0 ? (
         <Card padding={6} elevation="low">
           <AppEmptyState

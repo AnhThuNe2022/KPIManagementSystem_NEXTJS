@@ -456,12 +456,12 @@ export function DashboardPersonalCard({
       className={
         spatial
           ? "ds-d2-glass relative z-[4] flex min-w-0 flex-col gap-3 overflow-visible px-4 py-[0.9rem]"
-          : "ds-dash-card flex min-w-0 flex-col gap-3 overflow-visible"
+          : "ds-dash-card ds-dash-profile flex min-w-0 flex-col gap-4 overflow-visible"
       }
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
-          <h2 className="truncate text-sm font-bold text-primary">Hồ sơ KPI của tôi</h2>
+          <h2 className={spatial ? "truncate text-sm font-bold text-primary" : "text-base font-bold tracking-tight text-[var(--shell-sidebar-strong)]"}>Hồ sơ KPI của tôi</h2>
           {!loading ? (
             <div className="flex min-w-0 max-w-full [&>span]:h-auto [&>span]:whitespace-normal [&>span]:py-0.5">
               <TagBadge label={pillLabel} tone={pillTone} />
@@ -493,14 +493,14 @@ export function DashboardPersonalCard({
           className={`ds-dash-card-body-enter grid items-center ${
             spatial
               ? "grid-cols-[minmax(0,0.9fr)_minmax(134px,1.1fr)] gap-[0.55rem]"
-              : "grid-cols-[minmax(0,0.92fr)_minmax(150px,1.15fr)] gap-3"
+              : "grid-cols-[minmax(0,0.92fr)_minmax(144px,1.15fr)] gap-3 max-[360px]:grid-cols-1"
           }`}
         >
           <div className="min-w-0 flex flex-col justify-center">
             <div className="flex items-baseline gap-1">
               <span
-                className={`font-extrabold leading-[1.05] tracking-[-0.03em] tabular-nums text-primary ${
-                  spatial ? "text-[1.55rem]" : "text-[1.75rem]"
+                className={`font-extrabold leading-[1.05] tracking-[-0.03em] tabular-nums ${
+                  spatial ? "text-[1.55rem] text-primary" : "text-[clamp(1.875rem,2.4vw,2.5rem)] text-[var(--shell-sidebar-strong)]"
                 }`}
               >
                 {animatedScore !== null
@@ -572,7 +572,7 @@ export function DashboardPersonalCard({
                 }`}
               >
                 <span className="ds-dash-viz-dot" data-tone={seg.tone} aria-hidden="true" />
-                <span className="truncate">{seg.label}</span>
+                <span className={spatial ? "truncate" : "text-center text-balance"}>{seg.label}</span>
                 <strong className="font-extrabold tabular-nums text-primary">
                   {Math.round(seg.count * syncProgress)}
                 </strong>

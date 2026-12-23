@@ -181,7 +181,7 @@ export function BackgroundJobInspectorPane({
 
   if (!current) {
     return (
-      <div className="ds-ops-panel flex h-full min-h-[360px] flex-col items-center justify-center gap-2.5 p-8 text-center">
+      <div className="flex h-full min-h-[360px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-border bg-card p-8 text-center shadow-[0_8px_24px_-20px_var(--shell-shadow-strong),0_1px_4px_-2px_var(--shell-shadow-soft)]">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-muted/60 text-secondary">
           <Cpu className="h-5 w-5" aria-hidden="true" />
         </span>
@@ -222,7 +222,7 @@ export function BackgroundJobInspectorPane({
       className={
         embeddedInDialog
           ? "flex min-w-0 flex-col gap-3.5"
-          : "ds-ops-panel flex min-w-0 flex-col overflow-hidden @[960px]/jobs:h-[min(calc(100dvh-258px),720px)] @[960px]/jobs:min-h-[450px]"
+          : "flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_8px_24px_-20px_var(--shell-shadow-strong),0_1px_4px_-2px_var(--shell-shadow-soft)] @[960px]/jobs:h-[min(calc(100dvh-258px),720px)] @[960px]/jobs:min-h-[450px]"
       }
     >
       {/* Inspector Header (hidden when embedded in DetailDialog which already renders header) */}
@@ -398,14 +398,20 @@ export function BackgroundJobInspectorPane({
                   <Text type="supporting">Chưa có lịch sử thực thi cho tác vụ này.</Text>
                 </div>
               ) : (
-                <ol className="ds-ops-timeline" aria-label="Dòng thời gian thực thi">
+                <ol
+                  className="relative flex flex-col gap-3 pl-5 before:absolute before:top-2.5 before:bottom-2.5 before:left-1.5 before:w-0.5 before:rounded-full before:bg-border before:content-['']"
+                  aria-label="Dòng thời gian thực thi"
+                >
                   {orderedAttempts.map((attempt) => {
                     const info = attemptStatusInfo(attempt.status);
                     const duration = formatAttemptDuration(attempt.startedAt, attempt.finishedAt);
                     return (
-                      <li key={attempt.id} className="ds-ops-step">
+                      <li
+                        key={attempt.id}
+                        className="relative rounded-[12px] border border-border bg-card px-[13px] py-[11px]"
+                      >
                         <span
-                          className="ds-ops-step-node ds-ops-dot"
+                          className="ds-ops-dot absolute top-[14px] -left-[19px] h-3 w-3 rounded-full border-2 border-[var(--color-background-surface)] shadow-[0_0_0_1px_var(--color-border)]"
                           data-tone={info.badgeVariant}
                           aria-hidden="true"
                         />

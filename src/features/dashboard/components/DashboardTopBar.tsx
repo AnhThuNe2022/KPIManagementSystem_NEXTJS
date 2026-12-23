@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarRange, RefreshCw, RotateCcw } from "lucide-react";
-import { AppButton, AppIconButton } from "@/components/ds/Buttons";
-import { InlineErrorBanner } from "@/components/ds/Feedback";
-import { AppSelect } from "@/components/ds/FormControls";
+import { AppButton, AppIconButton, AppSelect, InlineErrorBanner } from "@/components/ds";
+import { resolveCompanyLogo } from "@/design-system/registries";
 import type { useDashboardData } from "../hooks/useDashboardData";
 import { DashboardModeSwitch } from "./DashboardModeSwitch";
 
@@ -49,10 +49,10 @@ export function DashboardTopBar({
   const activeContext = selectedPeriod?.name || selectedType?.name || "Hệ thống đánh giá hiệu suất KPI";
   const typeSelectClassName = spatial
     ? "min-w-[128px] flex-[1_1_130px] min-[761px]:w-[152px] min-[761px]:flex-none"
-    : "min-w-[156px] flex-[1_1_140px] min-[641px]:w-[192px] min-[641px]:flex-none";
+    : "w-full min-w-0 sm:w-52";
   const periodSelectClassName = spatial
     ? "min-w-[128px] flex-[1_1_130px] min-[761px]:w-[176px] min-[761px]:flex-none"
-    : "min-w-[156px] flex-[1_1_140px] min-[641px]:w-[240px] min-[641px]:flex-none";
+    : "min-w-0 flex-1 sm:w-44 sm:flex-none";
   const modeSwitch = <DashboardModeSwitch current={mode} variant={spatial ? "glass" : "standard"} />;
   const openPeriodsLink = !openPeriodsBusy && openPeriodsCount > 0 ? (
     <Link
@@ -81,14 +81,26 @@ export function DashboardTopBar({
         className={
           spatial
             ? "relative z-[5] flex min-h-[36px] flex-wrap items-center justify-between gap-x-4 gap-y-3"
-            : "flex flex-col items-stretch justify-between gap-x-5 gap-y-3 border-b border-[color-mix(in_srgb,var(--color-border)_62%,transparent)] pt-[0.1rem] pb-[0.7rem] min-[1025px]:flex-row min-[1025px]:flex-wrap min-[1025px]:items-end"
+            : "ds-dash-welcome grid grid-cols-1 items-center gap-4 rounded-[22px] p-4 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-6 md:p-6"
         }
       >
+        {!spatial && (
+          <div className="flex flex-wrap items-center justify-between gap-2 md:col-start-2 md:row-span-2 md:row-start-1 md:flex-col md:gap-3">
+            <Image
+              src={resolveCompanyLogo("DCG")}
+              alt="Đèo Cả Group"
+              width={391}
+              height={400}
+              className="ds-dash-logo h-auto w-11 rounded-xl p-1.5 md:w-[4.5rem] md:rounded-[20px] md:p-2.5"
+            />
+            {modeSwitch}
+          </div>
+        )}
         <div
           className={
             spatial
-              ? "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[0.55rem] gap-y-[0.35rem] min-[761px]:flex min-[761px]:flex-[1_1_360px] min-[761px]:gap-[0.65rem] [&>.ds-dash-view-switch]:col-span-full [&>.ds-dash-view-switch]:justify-self-start"
-              : "flex min-w-0 flex-1 basis-[300px] flex-col gap-[0.3rem]"
+              ? "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[0.55rem] gap-y-[0.35rem] min-[761px]:flex min-[761px]:w-auto min-[761px]:flex-[1_1_260px] min-[761px]:gap-[0.65rem] [&>.ds-dash-view-switch]:col-span-full [&>.ds-dash-view-switch]:justify-self-start"
+              : "flex min-w-0 flex-col gap-2"
           }
         >
           {spatial ? modeSwitch : null}
@@ -103,17 +115,26 @@ export function DashboardTopBar({
               className={
                 spatial
                   ? "m-0 text-[1.25rem] font-extrabold leading-[1.4] tracking-[-0.025em] text-primary wrap-anywhere min-[761px]:truncate [&>span]:text-[var(--d2-ember-ink)]"
-                  : "m-0 text-[1.3rem] font-extrabold leading-[1.2] tracking-[-0.025em] text-primary [&>span]:text-accent"
+                  : "ds-dash-greeting m-0 text-[clamp(1.4rem,2.05vw,2.25rem)] leading-[1.26] font-medium tracking-[-0.04em] wrap-anywhere text-[var(--shell-sidebar-strong)]"
               }
             >
-              {greeting}, <span>{displayName}</span>
+              {greeting},{" "}
+              {spatial ? <span>{displayName}</span> : (
+                <span key={displayName} className="font-extrabold max-sm:block">
+                  {displayName.split(/\s+/).map((word, index) => (
+                    <React.Fragment key={index}>
+                      {index > 0 && " "}
+                      <span className="inline-block max-w-full" style={{ animationDelay: `${Math.min(index, 6) * 48}ms` }}>{word}</span>
+                    </React.Fragment>
+                  ))}
+                </span>
+              )}
             </h1>
-            {spatial ? null : openPeriodsLink}
           </div>
           {spatial ? null : (
-            <div className="flex min-w-0 items-center gap-[0.45rem] text-xs leading-[1.35] text-secondary">
-              <CalendarRange className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-              <span className="min-w-0 truncate font-medium" title={activeContext}>
+            <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13px] leading-[1.35] text-secondary">
+              <span className="flex min-w-0 items-center gap-1.5 font-semibold wrap-anywhere" title={activeContext}>
+                <CalendarRange className="size-4 shrink-0 text-accent" aria-hidden="true" />
                 {activeContext}
               </span>
               {countdown ? (
@@ -125,19 +146,26 @@ export function DashboardTopBar({
                   {countdown.label}
                 </span>
               ) : null}
+              {openPeriodsLink}
             </div>
           )}
         </div>
-        {children}
+        {spatial ? (
+          <div className="flex max-w-full shrink-0 flex-wrap items-center justify-center gap-2 max-[760px]:w-full">
+            {openPeriodsLink}
+            {children}
+          </div>
+        ) : (
+          children
+        )}
 
         <div
           className={
             spatial
-              ? "flex min-h-[36px] min-w-0 grow flex-wrap items-center justify-end gap-[0.45rem]"
-              : "flex w-full flex-wrap items-center justify-start gap-2 min-[641px]:w-auto min-[1025px]:justify-end"
+              ? "flex min-h-[36px] min-w-0 flex-[1_1_auto] flex-wrap items-center justify-end gap-[0.45rem]"
+              : "flex w-full flex-wrap items-center gap-2"
           }
         >
-          {spatial ? openPeriodsLink : modeSwitch}
           {!statsRestricted ? (
             <>
               <div className={typeSelectClassName}>
@@ -187,7 +215,7 @@ export function DashboardTopBar({
             label="Làm mới dữ liệu"
             variant="secondary"
             size="sm"
-            icon={<RefreshCw className={`h-4 w-4 ${anyBusy ? "animate-spin" : ""}`} />}
+            icon={<RefreshCw className={`h-4 w-4 ${anyBusy ? "motion-safe:animate-spin" : ""}`} />}
             isDisabled={anyBusy}
             onClick={onRefresh}
           />

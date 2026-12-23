@@ -5,6 +5,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import {
   ArrowLeft,
   Download,
+  Eye,
   FileArchive,
   FileSpreadsheet,
   History,
@@ -57,7 +58,14 @@ import type { GeneralHrEvaluationDto, LookupOption } from "@/features/evaluation
 import { formatDate, formatScore } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { summaryApi } from "../services/summaryApi";
-import type { SummaryDetail, SummaryDetailFilters, SummaryMode } from "../types";
+import type {
+  SummaryDetail,
+  SummaryDetailFilters,
+  SummaryEvaluationColumn,
+  SummaryMode,
+  SummaryNoteField,
+  SummaryScreenType,
+} from "../types";
 import { SummaryReviewDialog, type SummaryReviewTarget } from "./SummaryReviewDialog";
 import {
   SummaryScoreboard,
@@ -72,6 +80,7 @@ const ALL_STATUS_OPTIONS: SelectOption[] = Object.values(EvaluationStatus).map((
 
 const BAND_ORDER = ["A+", "A", "B+", "B", "C+", "C", "D", "—"] as const;
 const BATCH_FETCH_PAGE_SIZE = 100;
+const SINGLE_FETCH_MAX_ROWS = 500;
 
 type BatchTaskKind =
   | "select-all"
@@ -103,17 +112,28 @@ export function SummaryListDetailView({
   mode,
   periodId,
   companyId,
+  typeScreen = "Summary",
 }: {
   mode: SummaryMode;
   periodId: number;
   companyId: number;
+  typeScreen?: SummaryScreenType;
 }) {
   const showToast = useAppToast();
   const isHrSummary = mode === "HrSummary";
+  const isVerticalManager = mode === "SummaryVerticalManager";
+  const isHistory = typeScreen === "HistorySummary";
+  const canEditBoardNote = !isHistory;
+  const canEditVerticalNote = !isHistory && isVerticalManager;
+  const backListPath = isHistory
+    ? `/summary/summary-list-history/${mode}`
+    : `/summary/summary-list/${mode}`;
   const approveActionLabel = isHrSummary ? "Gửi duyệt" : "Duyệt";
   const approveAllLabel = isHrSummary ? "Gửi duyệt tất cả" : "Duyệt tất cả";
   const reviewLevel = isHrSummary ? UserRoleSystem.HRSummary : UserRoleSystem.ManagerSenior;
-  const routePath = `/summary/summary-list-detail/${mode}/${periodId}/${companyId}`;
+  const routePath = isHistory
+    ? `/summary/summary-list-detail-history/${mode}/${periodId}/${companyId}`
+    : `/summary/summary-list-detail/${mode}/${periodId}/${companyId}`;
 
   const initialFilters = useMemo<SummaryDetailFilters>(
     () => ({
@@ -151,7 +171,10 @@ export function SummaryListDetailView({
   const [reviewTarget, setReviewTarget] = useState<SummaryReviewTarget | null>(null);
   const [historyRow, setHistoryRow] = useState<SummaryDetail | null>(null);
   const [approversRow, setApproversRow] = useState<SummaryDetail | null>(null);
-  const [noteTarget, setNoteTarget] = useState<SummaryDetail | null>(null);
+  const [noteTarget, setNoteTarget] = useState<{
+    row: SummaryDetail;
+    field: SummaryNoteField;
+  } | null>(null);
   const [noteValue, setNoteValue] = useState("");
   const [isSavingNote, setIsSavingNote] = useState(false);
 
@@ -242,6 +265,7 @@ export function SummaryListDetailView({
         pageSize,
         filters,
         ctrl.signal,
+        typeScreen,
       );
       if (ctrl.signal.aborted) return;
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
@@ -269,7 +293,7 @@ export function SummaryListDetailView({
     } finally {
       if (!ctrl.signal.aborted) setIsLoading(false);
     }
-  }, [filters, mode, page, pageSize, periodId]);
+  }, [filters, mode, page, pageSize, periodId, typeScreen]);
 
   useEffect(() => {
     void loadDetails();
@@ -374,12 +398,21 @@ export function SummaryListDetailView({
     [items],
   );
 
+  const openNoteDialog = useCallback((row: SummaryDetail, field: SummaryNoteField) => {
+    setNoteTarget({ row, field });
+    setNoteValue((field === "noteVerticalManager" ? row.noteVerticalManager : row.note) ?? "");
+  }, []);
+
   const handleSaveNote = async () => {
     if (!noteTarget) return;
+    const { row, field } = noteTarget;
+    const isVerticalNote = field === "noteVerticalManager";
     setIsSavingNote(true);
     try {
-      await summaryApi.updateNote(noteTarget, noteValue);
-      const updated: SummaryDetail = { ...noteTarget, note: noteValue };
+      await summaryApi.updateNote(row, noteValue, field);
+      const updated: SummaryDetail = isVerticalNote
+        ? { ...row, noteVerticalManager: noteValue }
+        : { ...row, note: noteValue };
       setItems((prev) => prev.map((r) => (r.evalId === updated.evalId ? updated : r)));
       setSelectedMap((prev) => {
         const key = String(updated.evalId);
@@ -389,9 +422,22 @@ export function SummaryListDetailView({
         return next;
       });
       setNoteTarget(null);
-      showToast("success", "Đã lưu ý kiến Ban điều hành.");
+      showToast(
+        "success",
+        isVerticalNote
+          ? "Đã lưu nhận xét Quản lý ngành dọc."
+          : "Đã lưu ý kiến Ban điều hành.",
+      );
     } catch (err) {
-      showToast("error", getErrorMessage(err, "Chưa lưu được ý kiến Ban điều hành."));
+      showToast(
+        "error",
+        getErrorMessage(
+          err,
+          isVerticalNote
+            ? "Chưa lưu được nhận xét Quản lý ngành dọc."
+            : "Chưa lưu được ý kiến Ban điều hành.",
+        ),
+      );
     } finally {
       setIsSavingNote(false);
     }
@@ -418,34 +464,20 @@ export function SummaryListDetailView({
     });
 
     const collectFilteredDetails = async (): Promise<SummaryDetail[]> => {
-      const hasExtraFilters =
-        Boolean(filters.status) ||
-        Boolean(filters.keyword.trim()) ||
-        filters.departmentId !== "-1";
-
-      // Fast path when only periodId/companyId scope is active — reuses summaryApi.collectAllDetailsForExport
-      if (!hasExtraFilters && filters.companyId !== "-1") {
-        const res = await summaryApi.collectAllDetailsForExport(
-          mode,
-          [periodId],
-          [filters.companyId],
-          BATCH_FETCH_PAGE_SIZE,
-          ctrl.signal,
-        );
-        return res.items;
-      }
-
       const collected = new Map<number, SummaryDetail>();
       let expectedTotal = total;
+      const requestPageSize =
+        total > 0 && total <= SINGLE_FETCH_MAX_ROWS ? total : BATCH_FETCH_PAGE_SIZE;
 
       for (let chunkPage = 1; chunkPage === 1 || collected.size < expectedTotal; chunkPage += 1) {
         const res = await summaryApi.getDetails(
           mode,
           periodId,
           chunkPage,
-          BATCH_FETCH_PAGE_SIZE,
+          requestPageSize,
           filters,
           ctrl.signal,
+          typeScreen,
         );
         if (ctrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
         if (chunkPage === 1) expectedTotal = res.total;
@@ -594,7 +626,23 @@ export function SummaryListDetailView({
     return chips;
   }, [activeBand, departments, filters]);
 
-  // Hiển thị xếp loại và tỷ lệ chi trong cùng một cột.
+  const summaryColumns = useMemo<SummaryEvaluationColumn[]>(() => {
+    const seen = new Map<string, SummaryEvaluationColumn>();
+    for (const row of items) {
+      const summary = row.evaluationSummary;
+      if (!summary?.isDisplay || summary.columns.length === 0) continue;
+      for (const col of summary.columns) {
+        if (col.key && !seen.has(col.key)) {
+          seen.set(col.key, { key: col.key, title: col.title || col.key });
+        }
+      }
+    }
+    return Array.from(seen.values());
+  }, [items]);
+
+  const showEvaluationSummaryColumns = summaryColumns.length > 0;
+
+  // Khi EvaluationSummary.isDisplay = true, thay cụm điểm mặc định bằng cột động từ BE.
   const columns = useMemo<TableColumn<SummaryDetail>[]>(
     () => [
       {
@@ -616,35 +664,75 @@ export function SummaryListDetailView({
           </div>
         ),
       },
-      {
-        key: "scores",
-        header: "Điểm ĐG",
-        width: pixel(134),
-        align: "center",
-        renderCell: (row) => (
-          <ScorePairCell
-            primary={formatScore(row.score)}
-            primaryLabel="Tự ĐG"
-            secondary={formatScore(row.managerSocre)}
-            secondaryLabel="Quản lý"
-          />
-        ),
-      },
-      {
-        key: "result",
-        header: "Xếp loại & R",
-        headerIcon: false,
-        width: pixel(114),
-        align: "center",
-        renderCell: (row) => (
-          <div className="inline-flex flex-col items-center gap-0.5">
-            <BandBadge band={row.band} />
-            <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
-              R = {formatScore(row.rPercent)}
-            </span>
-          </div>
-        ),
-      },
+      ...(showEvaluationSummaryColumns
+        ? [
+            {
+              key: "selfScore",
+              header: "Điểm tự ĐG",
+              headerIcon: false,
+              width: pixel(108),
+              align: "center" as const,
+              renderCell: (row: SummaryDetail) => (
+                <span className="font-semibold tabular-nums text-primary">
+                  {formatScore(row.score)}
+                </span>
+              ),
+            },
+            ...summaryColumns.map<TableColumn<SummaryDetail>>((col) => ({
+              key: `eval-summary-${col.key}`,
+              header: col.title,
+              headerIcon: false,
+              width: pixel(Math.min(188, Math.max(116, col.title.length * 7 + 36))),
+              align: "center",
+              renderCell: (row) => {
+                const summary = row.evaluationSummary;
+                if (!summary?.isDisplay) {
+                  return <span className="text-secondary">—</span>;
+                }
+                const match = summary.columns.find((item) => item.key === col.key);
+                const rawVal = match?.value;
+                if (rawVal === null || rawVal === undefined || String(rawVal).trim() === "") {
+                  return <span className="text-secondary">—</span>;
+                }
+                return (
+                  <span className="font-semibold tabular-nums text-primary">
+                    {typeof rawVal === "number" ? formatScore(rawVal) : String(rawVal)}
+                  </span>
+                );
+              },
+            })),
+          ]
+        : [
+            {
+              key: "scores",
+              header: "Điểm ĐG",
+              width: pixel(134),
+              align: "center" as const,
+              renderCell: (row: SummaryDetail) => (
+                <ScorePairCell
+                  primary={formatScore(row.score)}
+                  primaryLabel="Tự ĐG"
+                  secondary={formatScore(row.managerSocre)}
+                  secondaryLabel="Quản lý"
+                />
+              ),
+            },
+            {
+              key: "result",
+              header: "Xếp loại & R",
+              headerIcon: false,
+              width: pixel(152),
+              align: "center" as const,
+              renderCell: (row: SummaryDetail) => (
+                <div className="inline-flex flex-col items-center gap-0.5">
+                  <BandBadge band={row.band} />
+                  <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
+                    R = {formatScore(row.rPercent)}
+                  </span>
+                </div>
+              ),
+            },
+          ]),
       {
         key: "status",
         header: "Trạng thái",
@@ -677,73 +765,148 @@ export function SummaryListDetailView({
         key: "note",
         header: "Ý kiến BĐH",
         width: proportional(1.1, { minWidth: 118 }),
-        renderCell: (row) => (
-          <button
-            type="button"
-            onClick={() => {
-              setNoteTarget(row);
-              setNoteValue(row.note ?? "");
-            }}
-            className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
-            title={row.note || "Nhấn để thêm ý kiến Ban điều hành"}
-          >
-            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
-            <span className="line-clamp-2 min-w-0">
-              {row.note?.trim() || <span className="text-secondary">Thêm ý kiến...</span>}
+        renderCell: (row) =>
+          canEditBoardNote ? (
+            <button
+              type="button"
+              onClick={() => openNoteDialog(row, "note")}
+              className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
+              title={row.note || "Nhấn để thêm ý kiến Ban điều hành"}
+            >
+              <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
+              <span className="line-clamp-2 min-w-0">
+                {row.note?.trim() || <span className="text-secondary">Thêm ý kiến...</span>}
+              </span>
+            </button>
+          ) : (
+            <span
+              className="line-clamp-2 block min-w-0 text-xs text-primary"
+              title={row.note?.trim() || undefined}
+            >
+              {row.note?.trim() || <span className="text-secondary">—</span>}
             </span>
-          </button>
-        ),
+          ),
+      },
+      {
+        key: "noteVerticalManager",
+        header: "QL ngành dọc nhận xét",
+        width: proportional(1.15, { minWidth: 132 }),
+        renderCell: (row) =>
+          canEditVerticalNote ? (
+            <button
+              type="button"
+              onClick={() => openNoteDialog(row, "noteVerticalManager")}
+              className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-left text-xs text-primary ds-interactive hover:border-border hover:bg-muted/60"
+              title={row.noteVerticalManager || "Nhấn để thêm nhận xét Quản lý ngành dọc"}
+            >
+              <MessageSquare className="h-3.5 w-3.5 shrink-0 text-secondary" />
+              <span className="line-clamp-2 min-w-0">
+                {row.noteVerticalManager?.trim() || (
+                  <span className="text-secondary">Thêm nhận xét...</span>
+                )}
+              </span>
+            </button>
+          ) : (
+            <span
+              className="line-clamp-2 block min-w-0 text-xs text-primary"
+              title={row.noteVerticalManager?.trim() || undefined}
+            >
+              {row.noteVerticalManager?.trim() || <span className="text-secondary">—</span>}
+            </span>
+          ),
       },
       {
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(92),
+        width: pixel(264),
         align: "end",
-        renderCell: (row) => (
-          <RowActionMenu
-            label={`Thao tác hồ sơ ${row.userName}`}
-            items={[
-              {
-                id: "approve",
-                label: approveActionLabel,
-                icon: <Send className="h-4 w-4" />,
-                onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
-              },
-              {
-                id: "reject",
-                label: "Trả về",
-                icon: <RotateCcw className="h-4 w-4" />,
-                variant: "destructive" as const,
-                onClick: () => setReviewTarget({ kind: "reject", rows: [row] }),
-              },
-              {
-                id: "note",
-                label: "Ý kiến BĐH",
-                icon: <MessageSquare className="h-4 w-4" />,
-                onClick: () => {
-                  setNoteTarget(row);
-                  setNoteValue(row.note ?? "");
-                },
-              },
-              {
-                id: "history",
-                label: "Quá trình phê duyệt",
-                icon: <History className="h-4 w-4" />,
-                onClick: () => setHistoryRow(row),
-              },
-              ...(resolveEvaluationStatusGroup(row.status) === "done" ? [] : [{
-                id: "approvers",
-                label: "Người đang duyệt",
-                icon: <UserCheck className="h-4 w-4" />,
-                onClick: () => setApproversRow(row),
-              }]),
-            ]}
-          />
-        ),
+        renderCell: (row) => {
+          const menuItems = [
+            ...(isHistory
+              ? []
+              : [
+                  {
+                    id: "approve",
+                    label: approveActionLabel,
+                    icon: <Send className="h-4 w-4" />,
+                    onClick: () => setReviewTarget({ kind: "approve", rows: [row] }),
+                  },
+                  {
+                    id: "reject",
+                    label: "Trả về",
+                    icon: <RotateCcw className="h-4 w-4" />,
+                    variant: "destructive" as const,
+                    onClick: () => setReviewTarget({ kind: "reject", rows: [row] }),
+                  },
+                ]),
+            ...(canEditBoardNote
+              ? [
+                  {
+                    id: "note",
+                    label: "Ý kiến BĐH",
+                    icon: <MessageSquare className="h-4 w-4" />,
+                    onClick: () => openNoteDialog(row, "note"),
+                  },
+                ]
+              : []),
+            ...(canEditVerticalNote
+              ? [
+                  {
+                    id: "note-vertical",
+                    label: "QL ngành dọc nhận xét",
+                    icon: <MessageSquare className="h-4 w-4" />,
+                    onClick: () => openNoteDialog(row, "noteVerticalManager"),
+                  },
+                ]
+              : []),
+            ...(resolveEvaluationStatusGroup(row.status) === "done"
+              ? []
+              : [
+                  {
+                    id: "approvers",
+                    label: "Người đang duyệt",
+                    icon: <UserCheck className="h-4 w-4" />,
+                    onClick: () => setApproversRow(row),
+                  },
+                ]),
+          ];
+          return (
+            <div className="flex shrink-0 items-center justify-end gap-1">
+              <AppButton
+                label="Quá trình"
+                variant="secondary"
+                size="sm"
+                icon={<History className="h-3.5 w-3.5" />}
+                onClick={() => setHistoryRow(row)}
+              />
+              <AppButton
+                label="Chi tiết"
+                variant="secondary"
+                size="sm"
+                icon={<Eye className="h-3.5 w-3.5" />}
+                href={`/evaluationDetail/${row.evalId}`}
+              />
+              {menuItems.length > 0 ? (
+                <RowActionMenu
+                  label={`Thao tác hồ sơ ${row.userName}`}
+                  items={menuItems}
+                />
+              ) : null}
+            </div>
+          );
+        },
       },
     ],
-    [approveActionLabel],
+    [
+      approveActionLabel,
+      canEditBoardNote,
+      canEditVerticalNote,
+      isHistory,
+      openNoteDialog,
+      showEvaluationSummaryColumns,
+      summaryColumns,
+    ],
   );
 
   const isPartialScope = total > pageSize;
@@ -753,10 +916,9 @@ export function SummaryListDetailView({
       {/* Compact PageHeader with inline Back action + Refresh + Approve All */}
       <PageHeader
         artwork="summary"
-        contextDomain={isHrSummary ? "CHI TIẾT TỔNG HỢP · HR" : "CHI TIẾT TỔNG HỢP · CẤP CAO"}
-        icon={<FileSpreadsheet className="h-5 w-5" />}
+        icon={<FileSpreadsheet className="h-6 w-6" />}
         title={contextRow?.periodName || `Tổng hợp kỳ đánh giá #${periodId}`}
-        description={
+        contextMeta={
           contextRow
             ? `${companyDisplayName} · ${formatDate(contextRow.startDate)} — ${formatDate(contextRow.endDate)}`
             : companyDisplayName
@@ -767,14 +929,14 @@ export function SummaryListDetailView({
             <AppButton
               label="Quay lại"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<ArrowLeft className="h-4 w-4" />}
-              href={`/summary/summary-list/${mode}`}
+              href={backListPath}
             />
             <AppButton
               label="Làm mới"
               variant="secondary"
-              size="sm"
+              size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               isLoading={isLoading}
               onClick={() => {
@@ -782,14 +944,16 @@ export function SummaryListDetailView({
                 setReloadTick((t) => t + 1);
               }}
             />
-            <AppButton
-              label={approveAllLabel}
-              variant="primary"
-              size="sm"
-              icon={<Send className="h-4 w-4" />}
-              isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
-              onClick={() => void runBatchTask("approve-all")}
-            />
+            {!isHistory ? (
+              <AppButton
+                label={approveAllLabel}
+                variant="primary"
+                size="md"
+                icon={<Send className="h-4 w-4" />}
+                isDisabled={isLoading || total === 0 || Boolean(taskState.kind)}
+                onClick={() => void runBatchTask("approve-all")}
+              />
+            ) : null}
           </>
         }
       />
@@ -812,6 +976,8 @@ export function SummaryListDetailView({
         isTaskBusy={isLoading || Boolean(taskState.kind)}
         onActiveBandChange={setActiveBand}
         onSelectAll={() => void runBatchTask("select-all")}
+        onExportSummarySelected={() => void runBatchTask("export-selected")}
+        onExportDetailSelected={() => void runBatchTask("export-detail-selected")}
         onExportSummaryAll={() => void runBatchTask("export-all")}
         onExportDetailAll={() => void runBatchTask("export-detail-all")}
       />
@@ -894,10 +1060,10 @@ export function SummaryListDetailView({
         isUnauthorized={isUnauthorized}
         loginNextPath={routePath}
         onRetry={() => setReloadTick((t) => t + 1)}
-        headerSlot={
+        toolbar={
           activeBand ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-xs text-secondary">
-              <span>
+            <>
+              <span className="text-xs text-secondary">
                 Đang lọc theo xếp loại <strong className="font-semibold text-primary">{activeBand}</strong>:{" "}
                 hiển thị <strong className="font-semibold tabular-nums text-primary">{displayedItems.length}</strong> /{" "}
                 <strong className="font-semibold tabular-nums text-primary">{items.length}</strong> hồ sơ trên trang {page}
@@ -909,7 +1075,7 @@ export function SummaryListDetailView({
                 size="sm"
                 onClick={() => setActiveBand(null)}
               />
-            </div>
+            </>
           ) : undefined
         }
         emptyTitle={
@@ -937,22 +1103,26 @@ export function SummaryListDetailView({
           onSelectedKeysChange: handleSelectedKeysChange,
           actions: (
             <>
-              <AppButton
-                label={`${approveActionLabel} (${selectedRows.length})`}
-                variant="primary"
-                size="sm"
-                icon={<Send className="h-3.5 w-3.5" />}
-                isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
-                onClick={() => setReviewTarget({ kind: "approve", rows: selectedRows })}
-              />
-              <AppButton
-                label={`Trả về (${selectedRows.length})`}
-                variant="destructive"
-                size="sm"
-                icon={<RotateCcw className="h-3.5 w-3.5" />}
-                isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
-                onClick={() => setReviewTarget({ kind: "reject", rows: selectedRows })}
-              />
+              {!isHistory ? (
+                <>
+                  <AppButton
+                    label={`${approveActionLabel} (${selectedRows.length})`}
+                    variant="primary"
+                    size="sm"
+                    icon={<Send className="h-3.5 w-3.5" />}
+                    isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
+                    onClick={() => setReviewTarget({ kind: "approve", rows: selectedRows })}
+                  />
+                  <AppButton
+                    label={`Trả về (${selectedRows.length})`}
+                    variant="destructive"
+                    size="sm"
+                    icon={<RotateCcw className="h-3.5 w-3.5" />}
+                    isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
+                    onClick={() => setReviewTarget({ kind: "reject", rows: selectedRows })}
+                  />
+                </>
+              ) : null}
               <AppButton
                 label="Excel tổng hợp"
                 variant="secondary"
@@ -990,44 +1160,66 @@ export function SummaryListDetailView({
         }
       />
 
-      <SummaryReviewDialog
-        target={reviewTarget}
-        mode={mode}
-        level={reviewLevel}
-        onClose={() => setReviewTarget(null)}
-        onProcessed={(processedIds) => {
-          const doneSet = new Set(processedIds.map(String));
-          setSelectedMap((prev) => {
-            const next = new Map(prev);
-            for (const key of doneSet) next.delete(key);
-            return next;
-          });
-          setReloadTick((t) => t + 1);
-        }}
-      />
+      {!isHistory ? (
+        <SummaryReviewDialog
+          target={reviewTarget}
+          mode={mode}
+          level={reviewLevel}
+          onClose={() => setReviewTarget(null)}
+          onProcessed={(processedIds) => {
+            const doneSet = new Set(processedIds.map(String));
+            setSelectedMap((prev) => {
+              const next = new Map(prev);
+              for (const key of doneSet) next.delete(key);
+              return next;
+            });
+            setReloadTick((t) => t + 1);
+          }}
+        />
+      ) : null}
 
       <FormDialog
         isOpen={Boolean(noteTarget)}
         onOpenChange={(open) => {
           if (!open) setNoteTarget(null);
         }}
-        title="Ý kiến Ban điều hành"
+        title={
+          noteTarget?.field === "noteVerticalManager"
+            ? "Nhận xét Quản lý ngành dọc"
+            : "Ý kiến Ban điều hành"
+        }
         subtitle={
           noteTarget
-            ? `${noteTarget.userName} (${noteTarget.userId}) · ${noteTarget.companyCode}`
+            ? `${noteTarget.row.userName} (${noteTarget.row.userId}) · ${noteTarget.row.companyCode}`
             : undefined
         }
-        isDirty={Boolean(noteTarget && noteValue !== (noteTarget.note ?? ""))}
+        isDirty={Boolean(
+          noteTarget &&
+            noteValue !==
+              ((noteTarget.field === "noteVerticalManager"
+                ? noteTarget.row.noteVerticalManager
+                : noteTarget.row.note) ?? ""),
+        )}
         isSubmitting={isSavingNote}
-        submitLabel="Lưu ý kiến"
+        submitLabel={
+          noteTarget?.field === "noteVerticalManager" ? "Lưu nhận xét" : "Lưu ý kiến"
+        }
         onSubmit={handleSaveNote}
       >
         <AppForm>
           <AppTextArea
-            label="Nội dung ý kiến"
+            label={
+              noteTarget?.field === "noteVerticalManager"
+                ? "Nội dung nhận xét"
+                : "Nội dung ý kiến"
+            }
             value={noteValue}
             onChange={setNoteValue}
-            placeholder="Nhập ghi chú, ý kiến nhận xét của Ban điều hành..."
+            placeholder={
+              noteTarget?.field === "noteVerticalManager"
+                ? "Nhập nhận xét của Quản lý ngành dọc..."
+                : "Nhập ghi chú, ý kiến nhận xét của Ban điều hành..."
+            }
             rows={5}
             isDisabled={isSavingNote}
           />

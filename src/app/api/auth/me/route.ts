@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { appConfig } from "@/config/app";
 import { clearAllAuthCookies, isJwtUnexpired } from "@/server/api/cookies";
+import { withNoStoreHeaders } from "@/server/api/proxy";
 
 export async function GET(request: Request) {
   try {
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
     const userName = cookieStore.get(appConfig.userNameCookieName)?.value ?? undefined;
 
     if (!token || !userId || !isJwtUnexpired(token)) {
-      const response = NextResponse.json({ user: null }, { status: 401 });
+      const response = withNoStoreHeaders(NextResponse.json({ user: null }, { status: 401 }));
       if (token && !isJwtUnexpired(token)) {
         clearAllAuthCookies(response, request);
       }
@@ -29,14 +30,16 @@ export async function GET(request: Request) {
       }
     }
 
-    return NextResponse.json({
-      user: {
-        id: userId,
-        roles,
-        username: userName,
-      },
-    });
+    return withNoStoreHeaders(
+      NextResponse.json({
+        user: {
+          id: userId,
+          roles,
+          username: userName,
+        },
+      }),
+    );
   } catch {
-    return NextResponse.json({ user: null }, { status: 500 });
+    return withNoStoreHeaders(NextResponse.json({ user: null }, { status: 500 }));
   }
 }

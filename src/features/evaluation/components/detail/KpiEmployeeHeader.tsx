@@ -34,10 +34,16 @@ export function KpiEmployeeHeader({ evaluation }: { evaluation: KPIEvaluationDto
 
   return (
     <section aria-label="Thông tin nhân viên" className="ds-eval-card overflow-hidden">
-      <div className="ds-eval-emp-stripe" aria-hidden="true" />
+      <div
+        className="h-1 w-full bg-[linear-gradient(90deg,var(--color-accent)_0%,color-mix(in_srgb,var(--color-accent)_55%,transparent)_55%,transparent_100%)]"
+        aria-hidden="true"
+      />
       <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
         <div className="flex min-w-0 items-center gap-4">
-          <div aria-hidden="true" className="ds-eval-emp-avatar">
+          <div
+            aria-hidden="true"
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-accent shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent)_20%,transparent)]"
+          >
             {initials === "NV" ? (
               <User className="h-6 w-6" />
             ) : (

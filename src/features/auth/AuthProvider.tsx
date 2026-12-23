@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { clearEvaluationFormCache } from "@/features/evaluation/services/evaluationFormApi";
 import { clearWorkspaceCache } from "@/features/workspace/workspaces";
 import type { AuthUser } from "./types";
 
@@ -42,6 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (response.status === 401 || response.status === 403) {
           hasLoadedRef.current = true;
           clearWorkspaceCache();
+          clearEvaluationFormCache();
           userRef.current = null;
           setUser(null);
           return null;
@@ -78,6 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       hasLoadedRef.current = false;
       clearWorkspaceCache();
+      clearEvaluationFormCache();
       userRef.current = null;
       setUser(null);
       setIsLoading(false);

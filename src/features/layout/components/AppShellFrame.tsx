@@ -8,8 +8,10 @@ import { useMyMenus } from "@/features/menus/components/MenuAccessGuard";
 import { findMenuBreadcrumbTrail, normalizeMenuHref } from "@/features/menus/menuTree";
 import { ExecutiveHeader, type HeaderBreadcrumb } from "./ExecutiveHeader";
 import { ExecutiveSidebar } from "./ExecutiveSidebar";
+import { QaAssistantWidget } from "./QaAssistantWidget";
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = "dcg-sidebar-collapsed";
+const QA_HIDDEN_STORAGE_KEY = "dcg-qa-assistant-hidden";
 
 const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/dashboard": [{ label: "Tổng quan" }],
@@ -29,7 +31,7 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   ],
   "/admin/evaluationlist": [{ label: "Nhân sự" }, { label: "Danh sách đánh giá toàn hệ thống" }],
   "/admin/sendemailalert": [{ label: "Quản trị" }, { label: "Gửi email thông báo" }],
-  "/admin/background-jobs": [{ label: "Quản trị" }, { label: "Background Job Monitor" }],
+  "/admin/background-jobs": [{ label: "Quản trị" }, { label: "Giám sát tác vụ nền" }],
   "/b2-salary-evaluation": [{ label: "Đánh giá P2" }],
   "/manager/pending": [{ label: "Quản lý" }, { label: "Chờ quản lý duyệt" }],
   "/manager/reviewed": [{ label: "Quản lý" }, { label: "Quản lý đã duyệt" }],
@@ -41,6 +43,10 @@ const FALLBACK_BREADCRUMBS: Record<string, HeaderBreadcrumb[]> = {
   "/kpievaluation": [{ label: "Tự đánh giá KPI" }],
   "/summary/summary-list/hrsummary": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp HR" }],
   "/summary/summary-list/summarydirector": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp Giám đốc" }],
+  "/summary/summary-list/summaryverticalmanager": [{ label: "Tổng hợp KPI" }, { label: "Tổng hợp QL ngành dọc" }],
+  "/summary/summary-list-history/hrsummary": [{ label: "Tổng hợp KPI" }, { label: "Lịch sử tổng hợp HR" }],
+  "/summary/summary-list-history/summarydirector": [{ label: "Tổng hợp KPI" }, { label: "Lịch sử tổng hợp Giám đốc" }],
+  "/summary/summary-list-history/summaryverticalmanager": [{ label: "Tổng hợp KPI" }, { label: "Lịch sử tổng hợp QL ngành dọc" }],
 };
 
 export function AppShellFrame({
@@ -54,24 +60,33 @@ export function AppShellFrame({
   const normalizedPathname = (pathname.replace(/\/+$/, "") || "/").toLowerCase();
   const router = useRouter();
   const { logout } = useAuth();
-  const { navigation, allMenus, activeWorkspaceName, isLoading, error, reload } = useMyMenus();
+  const { navigation, activeWorkspaceName, isLoading, error, reload } = useMyMenus();
 
   const [collapsed, setCollapsed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [qaHidden, setQaHidden] = useState(true);
 
-  // Restore saved collapse preference safely
   useEffect(() => {
     try {
-      if (typeof window !== "undefined" && typeof window.localStorage?.getItem === "function") {
-        if (window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true") {
-          setCollapsed(true);
-        }
-      }
+      setCollapsed(window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true");
+      setQaHidden(window.localStorage.getItem(QA_HIDDEN_STORAGE_KEY) === "true");
     } catch {
-      // Ignore storage error
+      setQaHidden(false);
     }
   }, []);
+
+  const toggleQa = () => {
+    setQaHidden((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(QA_HIDDEN_STORAGE_KEY, String(next));
+      } catch {
+        // Vẫn cho phép bật/tắt khi trình duyệt chặn lưu tùy chọn.
+      }
+      return next;
+    });
+  };
 
   const handleToggleCollapse = () => {
     setCollapsed((prev) => {
@@ -97,8 +112,7 @@ export function AppShellFrame({
   };
 
   const breadcrumbs = useMemo<HeaderBreadcrumb[]>(() => {
-    const activeTrail = findMenuBreadcrumbTrail(navigation, pathname);
-    const trail = activeTrail.length > 0 ? activeTrail : findMenuBreadcrumbTrail(allMenus, pathname);
+    const trail = findMenuBreadcrumbTrail(navigation, pathname);
     if (trail.length > 0) {
       return trail.map((node) => ({
         label: node.title,
@@ -115,6 +129,40 @@ export function AppShellFrame({
       return [
         { label: "Tổng hợp cấp cao", href: "/summary/summary-list/SummaryDirector" },
         { label: "Chi tiết tổng hợp" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/summary/summary-list-detail/summaryverticalmanager")) {
+      return [
+        { label: "Tổng hợp QL ngành dọc", href: "/summary/summary-list/SummaryVerticalManager" },
+        { label: "Chi tiết tổng hợp" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/summary/summary-list-detail-history/hrsummary")) {
+      return [
+        { label: "Lịch sử tổng hợp HR", href: "/summary/summary-list-history/HrSummary" },
+        { label: "Chi tiết lịch sử tổng hợp" },
+      ];
+    }
+    if (normalizedPathname.startsWith("/summary/summary-list-detail-history/summarydirector")) {
+      return [
+        {
+          label: "Lịch sử tổng hợp cấp cao",
+          href: "/summary/summary-list-history/SummaryDirector",
+        },
+        { label: "Chi tiết lịch sử tổng hợp" },
+      ];
+    }
+    if (
+      normalizedPathname.startsWith(
+        "/summary/summary-list-detail-history/summaryverticalmanager",
+      )
+    ) {
+      return [
+        {
+          label: "Lịch sử tổng hợp QL ngành dọc",
+          href: "/summary/summary-list-history/SummaryVerticalManager",
+        },
+        { label: "Chi tiết lịch sử tổng hợp" },
       ];
     }
     if (normalizedPathname.startsWith("/kpievaluation/")) {
@@ -142,7 +190,7 @@ export function AppShellFrame({
       ];
     }
     return FALLBACK_BREADCRUMBS[normalizedPathname] ?? [];
-  }, [allMenus, navigation, normalizedPathname, pathname]);
+  }, [navigation, normalizedPathname, pathname]);
 
   const handleLogout = async () => {
     await logout();
@@ -158,6 +206,8 @@ export function AppShellFrame({
         isFullscreen={fullscreen}
         onToggleFullscreen={handleToggleFullscreen}
         onOpenMobileNav={() => setMobileOpen(true)}
+        qaHidden={qaHidden}
+        onToggleQa={toggleQa}
         onLogout={() => void handleLogout()}
       />
 
@@ -205,6 +255,7 @@ export function AppShellFrame({
           onMobileClose={() => setMobileOpen(false)}
         />
       </NavigationDrawer>
+      {!qaHidden && <QaAssistantWidget onDismiss={toggleQa} />}
     </div>
   );
 }

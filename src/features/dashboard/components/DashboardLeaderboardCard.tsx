@@ -158,30 +158,30 @@ export function DashboardLeaderboardCard({
     setSearchOpen(false);
   };
 
-  // Act 2 overlaps right at halfway through Act 1 (~340ms) for a snappy yet deliberate Top 1-2-3 reveal
+  // Đồng bộ nhịp đếm điểm với thứ tự xuất hiện của ba vị trí.
   const podiumReplayKey = `${periodName}:${selectedCompanyId || "all"}:${hideZeroScores ? "nz" : "all"}:${visibleEntries.length}`;
   const podiumSecondProgress = useAnimatedProgress({
     active: !loading && !restricted && activeTab === "individual" && podiumSlots.length >= 2,
     durationMs: 520,
-    delayMs: 380,
+    delayMs: 150,
     replayKey: podiumReplayKey,
   });
   const podiumThirdProgress = useAnimatedProgress({
     active: !loading && !restricted && activeTab === "individual" && podiumSlots.length >= 3,
     durationMs: 520,
-    delayMs: 560,
+    delayMs: 215,
     replayKey: podiumReplayKey,
   });
   const podiumFirstProgress = useAnimatedProgress({
     active: !loading && !restricted && activeTab === "individual" && podiumSlots.length >= 1,
     durationMs: 560,
-    delayMs: podiumSlots.length === 1 ? 380 : 760,
+    delayMs: podiumSlots.length === 1 ? 120 : 290,
     replayKey: podiumReplayKey,
   });
   const rowsProgress = useAnimatedProgress({
     active: !loading && !restricted && activeTab === "individual" && restEntries.length > 0,
     durationMs: 540,
-    delayMs: isSearching ? 80 : 960,
+    delayMs: isSearching ? 80 : 420,
     replayKey: `${podiumReplayKey}:${normalizedQuery}`,
   });
   const companiesProgress = useAnimatedProgress({
@@ -199,7 +199,7 @@ export function DashboardLeaderboardCard({
   return (
     <section
       aria-label="Bảng xếp hạng KPI"
-      className={`ds-dash-card flex min-w-0 flex-auto flex-col gap-4 transition-opacity duration-150 ${
+      className={`ds-dash-card flex min-w-0 flex-col gap-4 transition-opacity duration-150 ${
         updating ? "opacity-[0.78]" : ""
       }`}
     >
@@ -207,14 +207,14 @@ export function DashboardLeaderboardCard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
-            className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] border border-[var(--dash-gold-border)] bg-[var(--dash-gold-pill)] text-[var(--dash-gold-ink)]"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--shell-wedge-mid)] text-[var(--shell-on-wedge)]"
             aria-hidden="true"
           >
-            <Trophy className="h-4 w-4" />
+            <Trophy className="size-5" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold tracking-tight text-primary">
+              <h2 className="text-lg font-bold tracking-tight text-[var(--shell-sidebar-strong)]">
                 Bảng xếp hạng KPI
               </h2>
               {!loading && activeTab === "individual" && topTieCount > 1 ? (
@@ -227,7 +227,7 @@ export function DashboardLeaderboardCard({
                 </span>
               ) : null}
             </div>
-            <p className="mt-0.5 truncate text-xs text-secondary">
+            <p className="mt-0.5 text-xs text-secondary">
               {activeTab === "individual"
                 ? entries.length > 0
                   ? `Top ${entries.length} nhân sự dẫn đầu điểm KPI trong kỳ`
@@ -423,7 +423,7 @@ export function DashboardLeaderboardCard({
                 className="flex flex-col gap-2.5"
               >
                 <div
-                  className={`grid grid-cols-1 items-end gap-6 pt-3 min-[641px]:gap-3 min-[641px]:pt-[1.35rem] ${
+                  className={`grid grid-cols-1 items-end gap-3 pt-2 min-[641px]:pt-9 ${
                     podiumSlots.length === 1
                       ? "min-[641px]:grid-cols-[minmax(0,320px)] min-[641px]:justify-center"
                       : podiumSlots.length === 2
@@ -442,11 +442,11 @@ export function DashboardLeaderboardCard({
                         data-current-user={entry.isCurrentUser ? "true" : undefined}
                         style={
                           podiumSlots.length === 1 && position === "first"
-                            ? { animationDelay: "340ms" }
+                            ? { animationDelay: "90ms" }
                             : undefined
                         }
                       >
-                        <div className="relative z-[2] -mt-12 mb-[0.55rem] flex flex-col items-center">
+                        <div className="relative z-[2] flex shrink-0 flex-col items-center min-[641px]:-mt-12 min-[641px]:mb-2">
                           {tier === "gold" ? (
                             <span className="ds-dash-podium-crown" aria-hidden="true">
                               <Crown className="h-4 w-4" />
@@ -460,10 +460,10 @@ export function DashboardLeaderboardCard({
                           </span>
                         </div>
 
-                        <div className="relative z-[1] w-full min-w-0">
-                          <div className="flex items-center justify-center gap-1.5 min-w-0">
+                        <div className="relative z-[1] w-full min-w-0 max-[640px]:grid max-[640px]:grid-cols-[1fr_auto] max-[640px]:items-center max-[640px]:gap-x-1">
+                          <div className="flex min-w-0 flex-wrap items-center gap-1.5 min-[641px]:justify-center">
                             <h3
-                              className="truncate text-sm font-bold text-primary"
+                              className="text-sm font-bold text-inherit wrap-anywhere min-[641px]:text-base"
                               title={entry.fullName}
                             >
                               {entry.fullName}
@@ -472,12 +472,12 @@ export function DashboardLeaderboardCard({
                           </div>
 
                           {entry.systemCode ? (
-                            <div className="text-[11px] font-medium tabular-nums text-secondary">
+                            <div className="text-xs font-medium tabular-nums opacity-80">
                               {entry.systemCode}
                             </div>
                           ) : null}
 
-                          <div className="mt-1.5 flex items-center justify-center">
+                          <div className="mt-1.5 flex items-center min-[641px]:justify-center">
                             <button
                               type="button"
                               className="inline-flex max-w-full cursor-pointer items-center rounded-full border border-[color-mix(in_srgb,var(--color-border)_80%,transparent)] bg-[color-mix(in_srgb,var(--color-background-surface)_82%,transparent)] px-2 py-[2px] transition-colors duration-150 hover:border-[var(--color-accent)] hover:bg-surface"
@@ -492,7 +492,7 @@ export function DashboardLeaderboardCard({
                             </button>
                           </div>
 
-                          <div className="mt-2.5 flex items-center justify-center">
+                          <div className="flex items-center justify-center max-[640px]:col-start-2 max-[640px]:row-span-3 max-[640px]:row-start-1 min-[641px]:mt-2">
                             <span className="ds-dash-podium-score" data-tier={tier}>
                               {formatScoreFixed(
                                 entry.totalScore *
@@ -501,8 +501,8 @@ export function DashboardLeaderboardCard({
                                     : position === "second"
                                       ? podiumSecondProgress
                                       : podiumThirdProgress),
-                              )}{" "}
-                              đ
+                              )}
+                              <span className="ml-1 text-xs font-semibold opacity-80">đ</span>
                             </span>
                           </div>
                         </div>
@@ -561,7 +561,7 @@ export function DashboardLeaderboardCard({
                     const aboveAvg = hasScore && emp.totalScore >= analytics.avgScore;
                     const isOddLast =
                       restEntries.length % 2 === 1 && rowIdx === restEntries.length - 1;
-                    const baseDelay = isSearching ? 40 : 920;
+                    const baseDelay = isSearching ? 40 : 380;
                     const rowDelay = `${baseDelay + rowIdx * 45}ms`;
                     const ringOffset =
                       CONTENDER_RING_CIRC * (1 - (barPct / 100) * rowsProgress);
@@ -597,9 +597,9 @@ export function DashboardLeaderboardCard({
                           </span>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 min-w-0">
+                            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                               <span
-                                className="truncate text-[13px] font-bold text-primary"
+                                className="text-[13px] font-bold text-primary wrap-anywhere"
                                 title={emp.fullName}
                               >
                                 {emp.fullName}
@@ -612,7 +612,7 @@ export function DashboardLeaderboardCard({
                               ) : null}
                             </div>
 
-                            <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
+                            <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5">
                               {emp.systemCode ? (
                                 <span className="truncate text-[11px] font-medium tabular-nums text-secondary">
                                   {emp.systemCode}
@@ -772,7 +772,15 @@ export function DashboardLeaderboardCard({
               >
                 <div className="flex items-center justify-center">
                   {medal ? (
-                    <span className="ds-stats-podium" data-podium={medal}>
+                    <span
+                      className={`inline-flex h-6 min-w-8 items-center justify-center rounded-full border px-[7px] text-xs font-extrabold tabular-nums ${
+                        medal === "gold"
+                          ? "border-[var(--podium-gold-border)] bg-[var(--podium-gold-bg)] text-[var(--podium-gold-ink)]"
+                          : medal === "silver"
+                            ? "border-[var(--podium-silver-border)] bg-[var(--podium-silver-bg)] text-[var(--podium-silver-ink)]"
+                            : "border-[var(--podium-bronze-border)] bg-[var(--podium-bronze-bg)] text-[var(--podium-bronze-ink)]"
+                      }`}
+                    >
                       #{idx + 1}
                     </span>
                   ) : (
@@ -788,7 +796,7 @@ export function DashboardLeaderboardCard({
                     companyName={item.company.name}
                     size="sm"
                   />
-                  <span className="truncate text-xs text-secondary" title={item.company.name}>
+                  <span className="text-xs text-secondary wrap-anywhere" title={item.company.name}>
                     {item.company.name}
                   </span>
                 </div>

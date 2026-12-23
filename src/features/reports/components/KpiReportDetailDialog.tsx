@@ -226,7 +226,7 @@ export function KpiReportDetailDialog({
           {types && !scopeSummary.includes(types) && (
             <div className="mb-2 text-sm font-semibold text-primary">{types}</div>
           )}
-          <div className={`[&_.astryx-table-scroll-wrapper]:m-0 ${results.length ? "hidden sm:block" : ""}`}>
+          <div className={`ds-table-flush ${results.length ? "hidden sm:block" : ""}`}>
             <DataTable
               data={results}
               columns={periodColumns}

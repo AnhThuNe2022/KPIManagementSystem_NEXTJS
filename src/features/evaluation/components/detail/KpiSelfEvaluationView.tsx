@@ -117,12 +117,12 @@ export function KpiSelfEvaluationView({
     try {
       await evaluationFormApi.reviewAction(evaluation.id, buildSelfPayload(evaluation, true));
       onDirtyChange?.(false);
-      showToast("success", "Đã lưu bản nháp đánh giá KPI.", "kpi-eval-draft-ok");
+      showToast("success", "Đã lưu bản nháp KPI", "kpi-eval-draft");
     } catch (cause: unknown) {
       showToast(
         "error",
-        getErrorMessage(cause, "Chưa lưu được bản nháp. Vui lòng thử lại."),
-        "kpi-eval-draft-err",
+        getErrorMessage(cause, "Vui lòng thử lưu lại."),
+        { title: "Chưa lưu được bản nháp", uniqueID: "kpi-eval-draft" },
       );
     } finally {
       setSavingDraft(false);
@@ -204,10 +204,13 @@ export function KpiSelfEvaluationView({
     const stage = (
       <>
         <section
-          className="ds-eval-empty-stage"
+          className="ds-eval-empty-stage flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--color-border-emphasized)] bg-[color-mix(in_srgb,var(--color-background-card)_60%,transparent)] px-6 py-12 text-center"
           aria-label="Chọn người đánh giá cho phiếu KPI mới"
         >
-          <span className="ds-eval-empty-icon" aria-hidden="true">
+          <span
+            className="inline-flex h-12 w-12 items-center justify-center rounded-[0.875rem] bg-[color-mix(in_srgb,var(--deoca-blue)_10%,transparent)] text-[var(--deoca-blue)]"
+            aria-hidden="true"
+          >
             <UserCog className="h-6 w-6" />
           </span>
           <div className="space-y-1">

@@ -1,5 +1,5 @@
 import { LoadingOverlay } from "@/components/ds";
 
 export default function MainLoading() {
-  return <LoadingOverlay label="Đang tải dữ liệu..." />;
+  return <LoadingOverlay page label="Đang tải dữ liệu KPI..." />;
 }

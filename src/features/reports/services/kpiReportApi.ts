@@ -3,7 +3,7 @@ import { departmentApi } from "@/features/department/services/departmentApi";
 import { evaluationLookupApi } from "@/features/evaluation/services/evaluationLookupApi";
 import { employeeListApi } from "@/features/user/services/employeeListApi";
 import { downloadFile, request } from "@/lib/http/request";
-import { unwrapApiData, type ApiResponse } from "@/server/api/types";
+import { unwrapApiData, unwrapPagedResult, type ApiResponse } from "@/server/api/types";
 import type {
   KpiReportDetail,
   KpiReportExportPayload,
@@ -60,11 +60,12 @@ export const kpiReportApi = {
       },
     );
     const data = unwrapApiData(raw);
+    const paged = unwrapPagedResult(raw);
     return {
-      total: Number(data?.total ?? 0),
+      total: paged.total,
       page: Number(data?.page ?? body.Page),
       pageSize: Number(data?.pageSize ?? body.PageSize),
-      items: Array.isArray(data?.items) ? data.items : [],
+      items: paged.items,
     };
   },
 

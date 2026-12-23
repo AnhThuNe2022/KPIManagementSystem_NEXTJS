@@ -35,17 +35,51 @@ export const userOrganizationApi = {
     return unwrapPagedResult(data);
   },
 
-  async getAvailableManagers(signal?: AbortSignal): Promise<AvailableManager[]> {
-    const data = await request<PagedResult<AvailableManager>>("/userorganizations/get-page", {
-      method: "POST",
-      body: JSON.stringify({
-        Page: 1,
-        Take: 5000,
-        Filters: { AvailableManager: "1" },
-      }),
-      signal,
+  async searchAvailableDirectors(
+    keyword: string,
+    signal?: AbortSignal,
+  ): Promise<AvailableManager[]> {
+    const data = await request<PagedResult<Record<string, unknown>>>(
+      "/userorganizations/get-page-search",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          Page: 1,
+          Take: 5,
+          Filters: {
+            availabledirector: "1",
+            keyword: keyword.trim(),
+          },
+        }),
+        signal,
+      },
+    );
+    const { items } = unwrapPagedResult<Record<string, unknown>>(data, {
+      fallbackTotalToLength: true,
     });
-    return unwrapPagedResult(data).items;
+    return items.map((raw) => {
+      const rawId = raw.id ?? raw.userOrganizationId;
+      const id = typeof rawId === "number" || typeof rawId === "string" ? rawId : "";
+      const userId = typeof raw.userId === "string" ? raw.userId.trim() : "";
+      const fullName =
+        (typeof raw.fullName === "string" && raw.fullName.trim()) ||
+        (typeof raw.userName === "string" && raw.userName.trim()) ||
+        (typeof raw.systemCode === "string" && raw.systemCode.trim()) ||
+        userId;
+      return {
+        id,
+        userId,
+        userName: fullName,
+        systemCode: typeof raw.systemCode === "string" ? raw.systemCode : null,
+        employeeCode: typeof raw.employeeCode === "string" ? raw.employeeCode : null,
+        jobTitle: typeof raw.jobTitle === "string" ? raw.jobTitle : null,
+        jobPositionName: typeof raw.jobPositionName === "string" ? raw.jobPositionName : null,
+        companyId: typeof raw.companyId === "number" ? raw.companyId : null,
+        departmentId: typeof raw.departmentId === "number" ? raw.departmentId : null,
+        departmentName: typeof raw.departmentName === "string" ? raw.departmentName : null,
+        companyName: typeof raw.companyName === "string" ? raw.companyName : null,
+      };
+    });
   },
 
   async searchManagers(

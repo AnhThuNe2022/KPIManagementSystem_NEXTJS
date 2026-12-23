@@ -24,7 +24,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { InlineErrorBanner, SurfaceDialog } from "@/components/ds";
+import { hashAvatarTone, InlineErrorBanner, SurfaceDialog } from "@/components/ds";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { getInitials } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
@@ -69,14 +69,6 @@ function formatDayLabel(date: Date | null): string {
   return dayFormatter.format(date);
 }
 
-function hashAvatarTone(seed: string): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
-  }
-  return Math.abs(hash) % 6;
-}
-
 function AdminNoticeCard({
   message,
   variant = "dossier",
@@ -92,8 +84,11 @@ function AdminNoticeCard({
   const [headline = message, ...details] = lines;
 
   return (
-    <div className="ds-conv-adminNotice" data-variant={variant}>
-      <div className="ds-conv-dossierHeadline">
+    <div
+      className="ds-conv-adminNotice data-[variant=inline]:rounded-[14px] data-[variant=inline]:border data-[variant=inline]:border-[var(--ribbon-blue-border)] data-[variant=inline]:px-3.5 data-[variant=inline]:py-3"
+      data-variant={variant}
+    >
+      <div className="ds-conv-dossierHeadline relative flex items-start gap-2 rounded-[11px] border border-[var(--ribbon-blue-border)] py-2.5 pl-4 pr-3">
         {variant === "inline" ? (
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
         ) : null}
@@ -122,21 +117,21 @@ function AdminNoticeCard({
 
             if (label.toLocaleLowerCase("vi") === "đã gửi tới" && items.length >= 3) {
               return (
-                <div key={index} className="ds-conv-dossierField">
+                <div key={index} className="rounded-[10px] border border-border bg-surface px-[11px] py-[9px]">
                   <button
                     type="button"
-                    className="ds-conv-recipientToggle"
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-[12.5px] font-semibold text-secondary hover:text-primary"
                     aria-expanded={expanded}
                     onClick={() => setExpanded((open) => !open)}
                   >
-                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <span className="inline-flex min-w-0 items-center gap-1.5">
                       <Users className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                       <span className="truncate">
                         {label} · <strong className="font-bold text-primary">{items.length} người nhận</strong>
                       </span>
                     </span>
                     <ChevronDown
-                      className="ds-conv-chevron h-3.5 w-3.5 shrink-0"
+                      className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 data-[open=true]:rotate-180"
                       data-open={expanded ? "true" : undefined}
                       aria-hidden="true"
                     />
@@ -145,7 +140,10 @@ function AdminNoticeCard({
                   {expanded ? (
                     <ul className="mt-2 flex flex-wrap gap-1.5">
                       {items.map((recipient, itemIndex) => (
-                        <li key={itemIndex} className="ds-conv-recipientChip">
+                        <li
+                          key={itemIndex}
+                          className="ds-conv-recipientChip inline-flex list-none items-center rounded-[7px] border border-border px-2 py-0.5 text-[11.5px] font-medium text-primary"
+                        >
                           {recipient}
                         </li>
                       ))}
@@ -156,11 +154,11 @@ function AdminNoticeCard({
             }
 
             return (
-              <div key={index} className="ds-conv-dossierField">
+              <div key={index} className="rounded-[10px] border border-border bg-surface px-[11px] py-[9px]">
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-secondary">
                   {label}
                 </span>
-                <p className="mt-0.5 mb-0 text-xs leading-relaxed text-primary break-words">
+                <p className="mt-0.5 mb-0 break-words text-xs leading-relaxed text-primary">
                   {value}
                 </p>
               </div>
@@ -327,28 +325,30 @@ export function NotificationConversationDialog({
       purpose="info"
       width="min(940px, calc(100vw - 24px))"
       maxHeight="min(680px, calc(100dvh - 36px))"
-      className="ds-conv-dialog"
+      className="ds-conv-dialog overflow-hidden rounded-[20px] border border-[var(--shell-sidebar-edge)]"
       labelledBy={titleId}
     >
-      <div className="ds-conv-shell">
+      <div className="grid h-[min(640px,calc(100dvh-44px))] grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-surface max-[721px]:h-[calc(100dvh-28px)]">
         {/* Clean Deoca Top-Stripe Header */}
-        <header className="ds-conv-hero">
+        <header className="ds-conv-hero relative flex items-center justify-between gap-3 border-b border-border px-5 pb-[15px] pt-[18px] max-[721px]:px-3.5 max-[721px]:pb-3 max-[721px]:pt-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="ds-conv-heroIcon" aria-hidden="true">
+            <span className="ds-conv-heroIcon inline-grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl text-[var(--shell-on-wedge)]" aria-hidden="true">
               <MessagesSquare className="h-5 w-5" />
             </span>
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 id={titleId} className="ds-conv-heroTitle truncate">
+                <h2 id={titleId} className="m-0 truncate text-[17.5px] font-extrabold leading-[1.25] tracking-[-0.02em] text-primary">
                   Trao đổi khiếu nại
                 </h2>
                 {thread.length > 0 ? (
-                  <span className="ds-conv-countPill">{thread.length} tin nhắn</span>
+                  <span className="inline-flex h-[22px] items-center rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-[9px] text-[11.5px] font-bold tabular-nums text-[var(--ribbon-blue-ink)]">
+                    {thread.length} tin nhắn
+                  </span>
                 ) : null}
               </div>
               {peerName ? (
-                <div className="mt-1 flex items-center gap-1.5 min-w-0">
+                <div className="mt-1 flex min-w-0 items-center gap-1.5">
                   <span
                     className="ds-avatar-grad h-5 w-5 text-[10px]"
                     data-tone={hashAvatarTone(peerName)}
@@ -356,11 +356,11 @@ export function NotificationConversationDialog({
                   >
                     {getInitials(peerName, "?")}
                   </span>
-                  <span className="ds-conv-heroSub truncate">{peerName}</span>
+                  <span className="truncate text-[13px] font-semibold text-secondary">{peerName}</span>
                   {peerCode ? <span className="ds-company-pill">{peerCode}</span> : null}
                 </div>
               ) : (
-                <p className="ds-conv-heroSub m-0 mt-0.5 truncate">
+                <p className="m-0 mt-0.5 truncate text-[13px] font-semibold text-secondary">
                   Kênh trao đổi và phản hồi thông tin nhân sự
                 </p>
               )}
@@ -371,7 +371,7 @@ export function NotificationConversationDialog({
             {openingNotice ? (
               <button
                 type="button"
-                className="ds-conv-heroBtn ds-conv-dossierToggleBtn"
+                className="ds-conv-heroBtn inline-grid h-9 w-9 cursor-pointer place-items-center rounded-[10px] border border-border bg-surface text-secondary disabled:cursor-default disabled:opacity-45 max-[721px]:hidden"
                 aria-label={dossierOpen ? "Ẩn hồ sơ khiếu nại" : "Hiện hồ sơ khiếu nại"}
                 title={dossierOpen ? "Ẩn hồ sơ khiếu nại" : "Hiện hồ sơ khiếu nại"}
                 aria-pressed={dossierOpen}
@@ -386,7 +386,7 @@ export function NotificationConversationDialog({
             ) : null}
             <button
               type="button"
-              className="ds-conv-heroBtn"
+              className="ds-conv-heroBtn inline-grid h-9 w-9 cursor-pointer place-items-center rounded-[10px] border border-border bg-surface text-secondary disabled:cursor-default disabled:opacity-45"
               aria-label="Tải lại tin nhắn"
               title="Tải lại tin nhắn"
               disabled={loading || submitting}
@@ -397,7 +397,7 @@ export function NotificationConversationDialog({
             </button>
             <button
               type="button"
-              className="ds-conv-heroBtn"
+              className="ds-conv-heroBtn inline-grid h-9 w-9 cursor-pointer place-items-center rounded-[10px] border border-border bg-surface text-secondary disabled:cursor-default disabled:opacity-45"
               aria-label="Đóng hộp thoại"
               title="Đóng"
               disabled={submitting}
@@ -410,20 +410,20 @@ export function NotificationConversationDialog({
 
         {/* Flipped Two-Pane Workspace: Primary Thread Left + Collapsible Dossier Right */}
         <div
-          className="ds-conv-workspace"
+          className="grid min-h-0 grid-cols-[minmax(0,1fr)] data-[has-dossier=true]:grid-cols-[minmax(0,1fr)_clamp(256px,31%,304px)] max-[721px]:data-[has-dossier=true]:grid-cols-[minmax(0,1fr)] max-[721px]:data-[has-dossier=true]:grid-rows-[auto_minmax(0,1fr)]"
           data-has-dossier={showDossierPane ? "true" : "false"}
         >
-          <section className="ds-conv-thread" aria-label="Luồng trao đổi">
+          <section className="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto]" aria-label="Luồng trao đổi">
             <div
               ref={bodyRef}
-              className="ds-conv-body"
+              className="ds-conv-body min-h-0 overflow-y-auto overscroll-contain px-5 py-[18px] max-[721px]:px-3 max-[721px]:py-3.5"
               aria-busy={loading}
               aria-label="Lịch sử tin nhắn"
               tabIndex={0}
             >
               {loading && messages.length === 0 ? (
-                <div className="ds-conv-state" role="status">
-                  <span className="ds-conv-spinner" aria-hidden="true" />
+                <div className="flex min-h-full flex-col items-center justify-center gap-3 px-4 py-7" role="status">
+                  <span className="ds-conv-spinner h-7 w-7 rounded-full border-[2.5px] border-[var(--ribbon-blue-border)] border-t-[var(--deoca-blue)]" aria-hidden="true" />
                   <p className="m-0 text-sm font-medium text-secondary">
                     Đang tải cuộc trao đổi…
                   </p>
@@ -438,8 +438,8 @@ export function NotificationConversationDialog({
                   />
                 </div>
               ) : thread.length === 0 ? (
-                <div className="ds-conv-state">
-                  <span className="ds-conv-emptyOrb" aria-hidden="true">
+                <div className="flex min-h-full flex-col items-center justify-center gap-3 px-4 py-7">
+                  <span className="ds-conv-emptyOrb inline-grid h-[54px] w-[54px] place-items-center rounded-2xl border border-[var(--ribbon-blue-border)] text-accent" aria-hidden="true">
                     <MessagesSquare className="h-6 w-6" />
                   </span>
                   <p className="m-0 max-w-xs text-center text-sm font-medium text-secondary">
@@ -447,7 +447,7 @@ export function NotificationConversationDialog({
                   </p>
                 </div>
               ) : (
-                <ol className="ds-conv-list">
+                <ol className="m-0 flex list-none flex-col gap-1 p-0">
                   {thread.map((entry, index) => {
                     const prev = thread[index - 1];
                     const next = thread[index + 1];
@@ -463,11 +463,13 @@ export function NotificationConversationDialog({
                       return (
                         <Fragment key={entry.id}>
                           {showDayDivider ? (
-                            <li className="ds-conv-dayDivider" aria-hidden="true">
-                              <span>{formatDayLabel(entryDate)}</span>
+                            <li className="ds-conv-dayDivider my-3 mb-2 flex items-center gap-2.5 first:mt-0" aria-hidden="true">
+                              <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums text-secondary">
+                                {formatDayLabel(entryDate)}
+                              </span>
                             </li>
                           ) : null}
-                          <li className="ds-conv-systemRow">
+                          <li className="mx-auto my-2.5 w-[min(100%,480px)]">
                             <AdminNoticeCard message={entry.message} variant="inline" />
                           </li>
                         </Fragment>
@@ -494,19 +496,21 @@ export function NotificationConversationDialog({
                     return (
                       <Fragment key={entry.id}>
                         {showDayDivider ? (
-                          <li className="ds-conv-dayDivider" aria-hidden="true">
-                            <span>{formatDayLabel(entryDate)}</span>
+                          <li className="ds-conv-dayDivider my-3 mb-2 flex items-center gap-2.5 first:mt-0" aria-hidden="true">
+                            <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums text-secondary">
+                              {formatDayLabel(entryDate)}
+                            </span>
                           </li>
                         ) : null}
                         <li
-                          className="ds-conv-msg"
+                          className="ds-conv-msg mt-2.5 flex items-end gap-[9px] data-[grouped=true]:mt-0.5 data-[mine=true]:justify-end"
                           data-mine={isMine ? "true" : "false"}
                           data-grouped={sameAsPrev ? "true" : undefined}
                           data-has-next={sameAsNext ? "true" : undefined}
                         >
                           {!isMine ? (
                             <span
-                              className="ds-conv-avatarSlot"
+                              className="w-8 shrink-0 data-[hidden=true]:invisible"
                               data-hidden={sameAsPrev ? "true" : undefined}
                               aria-hidden="true"
                             >
@@ -521,10 +525,10 @@ export function NotificationConversationDialog({
                             </span>
                           ) : null}
 
-                          <div className="ds-conv-content">
+                          <div className="ds-conv-content flex min-w-0 max-w-[min(78%,490px)] flex-col items-start max-[721px]:max-w-[86%]">
                             {!isMine && !sameAsPrev ? (
-                              <div className="ds-conv-senderRow">
-                                <span className="text-xs font-bold text-primary truncate">
+                              <div className="mb-1 ml-1 flex max-w-full items-center gap-1.5">
+                                <span className="truncate text-xs font-bold text-primary">
                                   {senderName}
                                 </span>
                                 {senderCode ? (
@@ -533,10 +537,28 @@ export function NotificationConversationDialog({
                               </div>
                             ) : null}
 
-                            <div className="ds-conv-bubble">
-                              <p className="ds-conv-text">{entry.message}</p>
+                            <div
+                              className={`ds-conv-bubble flex max-w-full flex-wrap items-end gap-x-2.5 gap-y-1.5 border px-[13px] py-2.5 ${
+                                isMine
+                                  ? "border-transparent text-[var(--shell-on-wedge)]"
+                                  : "border-border bg-surface text-primary"
+                              }`}
+                            >
+                              <p
+                                className={`ds-conv-text m-0 min-w-0 flex-1 whitespace-pre-wrap text-[14px] leading-[1.52] [overflow-wrap:anywhere] ${
+                                  isMine ? "text-[var(--shell-on-wedge)]" : "text-primary"
+                                }`}
+                              >
+                                {entry.message}
+                              </p>
                               {time ? (
-                                <span className="ds-conv-meta">
+                                <span
+                                  className={`ds-conv-meta ml-auto inline-flex shrink-0 items-center gap-[3px] text-[11px] leading-[1.2] tabular-nums ${
+                                    isMine
+                                      ? "text-[color-mix(in_srgb,var(--shell-on-wedge)_82%,transparent)]"
+                                      : "text-secondary"
+                                  }`}
+                                >
                                   <time dateTime={entry.createdAt ?? undefined}>{time}</time>
                                   {isMine ? (
                                     <CheckCheck className="h-3 w-3 opacity-80" aria-hidden="true" />
@@ -553,19 +575,19 @@ export function NotificationConversationDialog({
               )}
             </div>
 
-            <form className="ds-conv-footer" onSubmit={handleSubmit}>
+            <form className="border-t border-border bg-surface px-[18px] pb-[11px] pt-3 max-[721px]:px-3 max-[721px]:py-2.5" onSubmit={handleSubmit}>
               {replyError ? (
                 <p className="m-0 mb-2 text-xs font-semibold text-error" role="alert">
                   {replyError}
                 </p>
               ) : null}
 
-              <div className="ds-conv-composer">
+              <div className="ds-conv-composer flex items-end gap-2 rounded-[14px] py-1.5 pl-3 pr-1.5">
                 <textarea
                   ref={textareaRef}
                   rows={1}
                   aria-label="Nhập nội dung phản hồi"
-                  className="ds-conv-textarea"
+                  className="min-h-[38px] max-h-[120px] w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0.5 py-[7px] text-[14px] leading-[1.5] text-primary outline-none placeholder:text-secondary"
                   value={reply}
                   disabled={submitting || !notification.senderUserId}
                   placeholder={
@@ -581,7 +603,7 @@ export function NotificationConversationDialog({
                 />
                 <button
                   type="submit"
-                  className="ds-conv-sendBtn"
+                  className="ds-conv-sendBtn inline-flex h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 px-[15px] text-[13.5px] font-bold text-[var(--shell-on-wedge)] disabled:cursor-not-allowed disabled:text-secondary disabled:shadow-none"
                   disabled={!canSend}
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
@@ -589,21 +611,21 @@ export function NotificationConversationDialog({
                 </button>
               </div>
 
-              <p className="ds-conv-hint">
-                <kbd className="ds-conv-kbd">Enter</kbd> để gửi ·{" "}
-                <kbd className="ds-conv-kbd">Shift + Enter</kbd> xuống dòng
+              <p className="m-0 ml-0.5 mt-1.5 text-[11.5px] text-secondary max-[721px]:hidden">
+                <kbd className="ds-conv-kbd inline-block rounded-[5px] border border-border px-[5px] font-sans text-[11px] font-semibold text-primary">Enter</kbd> để gửi ·{" "}
+                <kbd className="ds-conv-kbd inline-block rounded-[5px] border border-border px-[5px] font-sans text-[11px] font-semibold text-primary">Shift + Enter</kbd> xuống dòng
               </p>
             </form>
           </section>
 
           {showDossierPane && openingNotice ? (
             <aside
-              className="ds-conv-dossier"
+              className="ds-conv-dossier flex min-h-0 flex-col border-l border-border max-[721px]:-order-1 max-[721px]:max-h-[min(38dvh,250px)] max-[721px]:border-b max-[721px]:border-l-0 max-[721px]:border-border"
               aria-label="Hồ sơ khiếu nại"
               data-mobile-expanded={mobileDossierExpanded ? "true" : "false"}
             >
-              <div className="ds-conv-dossierHead">
-                <span className="ds-conv-dossierIcon" aria-hidden="true">
+              <div className="flex items-center gap-2.5 border-b border-border px-4 pb-3 pt-3.5">
+                <span className="inline-grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] border border-[var(--ribbon-orange-border)] bg-[var(--ribbon-orange-bg)] text-[var(--ribbon-orange-ink)]" aria-hidden="true">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -622,21 +644,21 @@ export function NotificationConversationDialog({
                 </div>
                 <button
                   type="button"
-                  className="ds-conv-mobileDossierBtn"
+                  className="hidden h-9 w-9 cursor-pointer place-items-center rounded-[9px] border border-border bg-surface text-primary max-[721px]:inline-grid"
                   aria-label="Mở rộng hồ sơ khiếu nại"
                   aria-expanded={mobileDossierExpanded}
                   aria-controls={dossierId}
                   onClick={() => setMobileDossierExpanded((open) => !open)}
                 >
                   <ChevronDown
-                    className="ds-conv-chevron h-4 w-4"
+                    className="h-4 w-4 transition-transform duration-150 data-[open=true]:rotate-180"
                     data-open={mobileDossierExpanded ? "true" : undefined}
                     aria-hidden="true"
                   />
                 </button>
               </div>
 
-              <div id={dossierId} className="ds-conv-dossierBody">
+              <div id={dossierId} className="ds-conv-dossierBody min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3.5">
                 <AdminNoticeCard message={openingNotice.message} variant="dossier" />
               </div>
             </aside>

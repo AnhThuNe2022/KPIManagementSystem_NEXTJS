@@ -74,8 +74,8 @@ export function useStatisticalData() {
   const [loadedTopKey, setLoadedTopKey] = useState("");
 
   const periodCacheRef = useRef<Map<string, StatisticalPeriodDto[]>>(new Map());
-  const defaultTypeIdRef = useRef("");
-  const defaultPeriodByTypeRef = useRef<Map<string, string>>(new Map());
+  const [defaultTypeId, setDefaultTypeId] = useState("");
+  const [defaultPeriodByType, setDefaultPeriodByType] = useState<Record<string, string>>({});
   const hasLoadedTopKeyRef = useRef("");
   const periodControllerRef = useRef<AbortController | null>(null);
 
@@ -87,7 +87,7 @@ export function useStatisticalData() {
     const controller = new AbortController();
     periodControllerRef.current?.abort();
     periodCacheRef.current.clear();
-    defaultPeriodByTypeRef.current.clear();
+    setDefaultPeriodByType({});
     setLookupBusy(true);
     setLookupError("");
 
@@ -111,10 +111,10 @@ export function useStatisticalData() {
         );
       }
 
-      const defaultTypeId = pickDefaultTypeId(parsedTypes);
-      defaultTypeIdRef.current = defaultTypeId;
+      const nextDefaultTypeId = pickDefaultTypeId(parsedTypes);
+      setDefaultTypeId(nextDefaultTypeId);
 
-      if (!defaultTypeId) {
+      if (!nextDefaultTypeId) {
         setSelectedTypeId("");
         setPeriods([]);
         setSelectedPeriodId("");
@@ -124,17 +124,17 @@ export function useStatisticalData() {
       }
 
       try {
-        const openPeriods = await statisticsApi.getOpenPeriods(defaultTypeId, controller.signal);
+        const openPeriods = await statisticsApi.getOpenPeriods(nextDefaultTypeId, controller.signal);
         if (controller.signal.aborted) return;
-        periodCacheRef.current.set(defaultTypeId, openPeriods);
-        const defaultPeriodId = pickDefaultPeriodId(openPeriods);
-        defaultPeriodByTypeRef.current.set(defaultTypeId, defaultPeriodId);
-        setSelectedTypeId(defaultTypeId);
+        periodCacheRef.current.set(nextDefaultTypeId, openPeriods);
+        const nextDefaultPeriodId = pickDefaultPeriodId(openPeriods);
+        setDefaultPeriodByType((prev) => ({ ...prev, [nextDefaultTypeId]: nextDefaultPeriodId }));
+        setSelectedTypeId(nextDefaultTypeId);
         setPeriods(openPeriods);
-        setSelectedPeriodId(defaultPeriodId);
+        setSelectedPeriodId(nextDefaultPeriodId);
       } catch (cause: unknown) {
         if (!controller.signal.aborted && !isAbortError(cause)) {
-          setSelectedTypeId(defaultTypeId);
+          setSelectedTypeId(nextDefaultTypeId);
           setPeriods([]);
           setSelectedPeriodId("");
           setLookupError(
@@ -267,9 +267,11 @@ export function useStatisticalData() {
         setPeriods(cached);
         const nextPeriod =
           overridePeriodId ??
-          defaultPeriodByTypeRef.current.get(typeId) ??
+          defaultPeriodByType[typeId] ??
           pickDefaultPeriodId(cached);
-        defaultPeriodByTypeRef.current.set(typeId, nextPeriod);
+        setDefaultPeriodByType((prev) =>
+          prev[typeId] === nextPeriod ? prev : { ...prev, [typeId]: nextPeriod },
+        );
         setSelectedPeriodId(nextPeriod);
         setPeriodsBusy(false);
         return;
@@ -285,7 +287,7 @@ export function useStatisticalData() {
           if (controller.signal.aborted) return;
           periodCacheRef.current.set(typeId, openPeriods);
           const nextPeriod = overridePeriodId ?? pickDefaultPeriodId(openPeriods);
-          defaultPeriodByTypeRef.current.set(typeId, nextPeriod);
+          setDefaultPeriodByType((prev) => ({ ...prev, [typeId]: nextPeriod }));
           setPeriods(openPeriods);
           setSelectedPeriodId(nextPeriod);
         })
@@ -303,7 +305,7 @@ export function useStatisticalData() {
           if (!controller.signal.aborted) setPeriodsBusy(false);
         });
     },
-    [showToast],
+    [defaultPeriodByType, showToast],
   );
 
   // Derived lookups & filtered slices
@@ -462,10 +464,9 @@ export function useStatisticalData() {
     Boolean(selectedTypeId) &&
     periods.length === 0;
 
-  const defaultType = defaultTypeIdRef.current;
-  const defaultPeriod = defaultPeriodByTypeRef.current.get(defaultType) ?? "";
+  const defaultPeriod = defaultPeriodByType[defaultTypeId] ?? "";
   const isDefaultFilterState =
-    selectedTypeId === defaultType &&
+    selectedTypeId === defaultTypeId &&
     selectedPeriodId === defaultPeriod &&
     selectedCompanyIds.length === 0;
 
@@ -498,21 +499,19 @@ export function useStatisticalData() {
     }
     if (selectedTypeId) {
       periodCacheRef.current.delete(selectedTypeId);
+      loadPeriodsForType(selectedTypeId, selectedPeriodId || undefined);
     }
     if (selectedPeriodId) {
       setStatsRevision((v) => v + 1);
-    } else if (selectedTypeId) {
-      loadPeriodsForType(selectedTypeId);
     }
   }, [loadPeriodsForType, lookupError, selectedPeriodId, selectedTypeId, types.length]);
 
   const handleResetFilters = useCallback(() => {
     setSelectedCompanyIds((prev) => (prev.length === 0 ? prev : []));
-    const baseType = defaultTypeIdRef.current;
-    if (!baseType) return;
-    setSelectedTypeId(baseType);
-    loadPeriodsForType(baseType, defaultPeriodByTypeRef.current.get(baseType));
-  }, [loadPeriodsForType]);
+    if (!defaultTypeId) return;
+    setSelectedTypeId(defaultTypeId);
+    loadPeriodsForType(defaultTypeId, defaultPeriodByType[defaultTypeId]);
+  }, [defaultPeriodByType, defaultTypeId, loadPeriodsForType]);
 
   const handleExportStatus = useCallback(() => {
     if (kpiBusy || filteredStatusRows.length === 0 || statusExport.state === "loading") return;

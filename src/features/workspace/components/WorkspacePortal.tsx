@@ -596,40 +596,40 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="ds-wp-root"
+      className="ds-wp-root fixed inset-0 z-[100] flex min-h-[100svh] flex-col overflow-hidden font-[family-name:var(--font-family-body)] text-[var(--wp-fg)]"
       data-workspace={activeAura}
       role="dialog"
       aria-modal="true"
       aria-label="Chuyển đổi không gian làm việc"
     >
-      <div className="ds-wp-backdrop" aria-hidden="true">
-        <div className="ds-wp-pearl" />
-        <div className="ds-wp-horizon">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="ds-wp-pearl absolute inset-0" />
+        <div className="ds-wp-horizon absolute inset-x-0 bottom-0 h-[clamp(240px,44vh,430px)]">
           <Image
             src="/images/deoca-coast.webp"
             alt=""
             fill
             priority
             sizes="100vw"
-            className="ds-wp-horizonImg"
+            className="ds-wp-horizonImg object-cover object-[center_62%]"
           />
         </div>
         <div
-          className="ds-wp-aura"
+          className="ds-wp-aura absolute -inset-[12%] opacity-0 will-change-[opacity] data-[active=true]:opacity-100"
           data-kind="kpi"
           data-active={activeAura === "kpi" ? "true" : undefined}
         />
         <div
-          className="ds-wp-aura"
+          className="ds-wp-aura absolute -inset-[12%] opacity-0 will-change-[opacity] data-[active=true]:opacity-100"
           data-kind="p2"
           data-active={activeAura === "p2" ? "true" : undefined}
         />
         <div
-          className="ds-wp-aura"
+          className="ds-wp-aura absolute -inset-[12%] opacity-0 will-change-[opacity] data-[active=true]:opacity-100"
           data-kind="upcoming"
           data-active={activeAura === "upcoming" ? "true" : undefined}
         />
-        <div className="ds-wp-bokeh">
+        <div className="ds-wp-bokeh pointer-events-none absolute inset-0">
           <span />
           <span />
           <span />
@@ -639,27 +639,31 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      <header className="ds-wp-topBar">
-        <div className="ds-wp-brand">
-          <span className="ds-wp-brandLogo">
+      <header className="relative z-[2] flex items-center justify-between gap-4 px-[clamp(16px,4vw,40px)] pb-3 pt-[calc(18px+env(safe-area-inset-top,0px))] [@media(max-height:760px)]:pb-1.5 [@media(max-height:760px)]:pt-[calc(12px+env(safe-area-inset-top,0px))]">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="ds-wp-brandLogo grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--wp-brand-logo-bg)]">
             {/* Official Deoca logo — colors strictly unaltered */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/deoca-icon.svg" alt="" width={34} height={34} />
+            <img src="/brand/deoca-icon.svg" alt="" width={34} height={34} className="h-[30px] w-[30px] object-contain" />
           </span>
-          <div className="ds-wp-brandCopy">
-            <strong>ĐÈO CẢ GROUP</strong>
-            <span>Cổng không gian làm việc</span>
+          <div className="flex min-w-0 flex-col gap-px">
+            <strong className="text-[14px] font-[750] tracking-[0.08em] text-[var(--wp-brand-title-fg)]">ĐÈO CẢ GROUP</strong>
+            <span className="text-[12.5px] text-[var(--wp-fg-meta)] max-[601px]:hidden">Cổng không gian làm việc</span>
           </div>
         </div>
 
-        <div className="ds-wp-topActions">
-          <button type="button" className="ds-wp-backBtn" onClick={onClose}>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            className="ds-wp-backBtn inline-flex h-10 cursor-pointer select-none items-center gap-[7px] rounded-[11px] border-0 bg-[var(--wp-btn-glass)] px-3.5 text-[length:var(--font-size-sm)] font-semibold text-[var(--wp-fg)] max-[601px]:w-10 max-[601px]:justify-center max-[601px]:px-0"
+            onClick={onClose}
+          >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Quay lại trang hiện tại</span>
+            <span className="max-[601px]:hidden">Quay lại trang hiện tại</span>
           </button>
           <button
             type="button"
-            className="ds-wp-themeBtn"
+            className="ds-wp-themeBtn grid h-10 w-10 cursor-pointer select-none place-items-center rounded-[11px] border-0 bg-[var(--wp-btn-glass)] text-[var(--wp-fg)]"
             onClick={toggleMode}
             aria-label={
               resolvedMode === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"
@@ -675,15 +679,19 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
         </div>
       </header>
 
-      <main className="ds-wp-main">
-        <div className="ds-wp-intro">
-          <h1>Chọn không gian làm việc</h1>
-          <p>Kéo hoặc cuộn để xoay vòng mượt mà và chọn phân hệ cần thao tác.</p>
+      <main className="relative z-[3] flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-3">
+        <div className="mb-6 max-w-[540px] text-center max-[601px]:mb-4 [@media(min-width:601px)_and_(max-height:760px)]:mb-3">
+          <h1 className="m-0 text-balance text-[clamp(26px,3.2vw,38px)] font-[780] leading-[1.2] tracking-[-0.03em] text-[var(--wp-fg)]">
+            Chọn không gian làm việc
+          </h1>
+          <p className="m-0 mt-2.5 text-[14.5px] leading-[1.55] text-[var(--wp-fg-meta)] [@media(max-height:760px)]:mt-1.5">
+            Kéo hoặc cuộn để xoay vòng mượt mà và chọn phân hệ cần thao tác.
+          </p>
         </div>
 
         <div
           ref={stageRef}
-          className="ds-wp-stage"
+          className="ds-wp-stage relative flex h-[360px] w-[min(100%,1040px)] cursor-grab select-none items-center justify-center touch-pan-y data-[dragging=true]:cursor-grabbing max-[601px]:h-[340px] [@media(min-width:601px)_and_(max-height:760px)]:h-[312px]"
           data-dragging={dragging ? "true" : undefined}
           role="region"
           aria-roledescription="carousel"
@@ -701,7 +709,7 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
                 ref={(node) => {
                   cardRefs.current[index] = node;
                 }}
-                className="ds-wp-card"
+                className="ds-wp-card absolute flex min-h-[312px] w-[min(332px,calc(100vw-56px))] origin-center flex-col justify-between gap-5 overflow-hidden rounded-[22px] bg-[var(--wp-card-bg)] p-6 text-[var(--wp-fg)] backface-hidden will-change-[transform,opacity] max-[601px]:min-h-[292px] max-[601px]:p-5 [@media(min-width:601px)_and_(max-height:760px)]:min-h-[280px] [@media(max-height:760px)]:gap-3.5 [@media(max-height:760px)]:p-5"
                 data-active={isCenter ? "true" : undefined}
                 data-available={workspace.available ? "true" : "false"}
                 style={initialCardStyles[index]}
@@ -714,27 +722,34 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
                   if (!suppressClickRef.current && !isCenter) goTo(index);
                 }}
               >
-                <div className="ds-wp-cardTop">
-                  <span className="ds-wp-emblem" data-kind={workspace.icon}>
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    className="ds-wp-emblem grid h-[60px] w-[60px] place-items-center rounded-2xl bg-[var(--color-background-blue)] text-[var(--color-text-accent)] data-[kind=p2]:bg-[var(--wp-p2-bg)] data-[kind=p2]:text-[var(--wp-p2-fg)] [&_svg]:h-[34px] [&_svg]:w-[34px]"
+                    data-kind={workspace.icon}
+                  >
                     <WorkspaceEmblem kind={workspace.icon} />
                   </span>
                   <span
-                    className="ds-wp-status"
+                    className="inline-flex items-center rounded-lg bg-[var(--color-background-blue)] px-2.5 py-1 text-xs font-[650] text-[var(--color-text-accent)] data-[available=false]:bg-[var(--color-background-muted)] data-[available=false]:text-[var(--wp-fg-meta)]"
                     data-available={workspace.available ? "true" : "false"}
                   >
                     {workspace.statusLabel}
                   </span>
                 </div>
 
-                <div className="ds-wp-cardBody">
-                  <h2>{workspace.name}</h2>
-                  <p>{workspace.description}</p>
+                <div className="flex flex-col gap-2">
+                  <h2 className="m-0 text-[22px] font-[750] leading-[1.25] tracking-[-0.025em]">
+                    {workspace.name}
+                  </h2>
+                  <p className="m-0 text-[13.5px] leading-[1.58] text-[var(--wp-fg-meta)]">
+                    {workspace.description}
+                  </p>
                 </div>
 
-                <div className="ds-wp-cardFoot">
+                <div className="pt-1">
                   <button
                     type="button"
-                    className="ds-wp-enterBtn"
+                    className="ds-wp-enterBtn inline-flex min-h-11 w-full cursor-pointer select-none items-center justify-center gap-2 rounded-[11px] border-0 bg-[var(--wp-enter-bg)] px-4 text-[length:var(--font-size-sm)] font-[650] text-[var(--color-on-accent)] disabled:cursor-not-allowed disabled:bg-[var(--color-background-muted)] disabled:text-[var(--wp-fg-meta)]"
                     disabled={!workspace.available}
                     tabIndex={isCenter ? 0 : -1}
                     onPointerDown={(event) => event.stopPropagation()}
@@ -753,17 +768,24 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
         </div>
       </main>
 
-      <footer className="ds-wp-bottomBar">
-        <div className="ds-wp-bottomLeft">
+      <footer className="pointer-events-none relative z-[4] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-5 px-[clamp(16px,4vw,40px)] pb-[calc(22px+env(safe-area-inset-bottom,0px))] pt-2 max-[1041px]:grid-cols-1 max-[1041px]:justify-items-center [@media(max-height:760px)]:pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
+        <div className="pointer-events-none flex min-w-0 justify-start max-[1041px]:hidden">
           <WorkspaceAmbientWidget />
         </div>
 
-        <nav className="ds-wp-dock" role="tablist" aria-label="Chọn nhanh Workspace">
+        <nav
+          className="ds-wp-dock pointer-events-auto inline-flex items-center gap-2.5 rounded-[20px] bg-[var(--wp-glass)] px-3 pb-[7px] pt-[9px]"
+          role="tablist"
+          aria-label="Chọn nhanh Workspace"
+        >
           {workspaces.map((workspace, index) => {
             const active = index === activeIndex;
             return (
-              <div key={workspace.id} className="ds-wp-dockItem">
-                <span className="ds-wp-dockTooltip" aria-hidden="true">
+              <div key={workspace.id} className="ds-wp-dockItem relative flex flex-col items-center gap-[5px]">
+                <span
+                  className="ds-wp-dockTooltip pointer-events-none absolute bottom-[calc(100%+14px)] left-1/2 whitespace-nowrap rounded-[9px] bg-[var(--wp-dock-tooltip-bg)] px-[11px] py-1.5 text-[12.5px] font-semibold leading-[1.25] text-[var(--wp-dock-tooltip-fg)] opacity-0"
+                  aria-hidden="true"
+                >
                   {workspace.name}
                 </span>
                 <button
@@ -771,7 +793,7 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
                   role="tab"
                   aria-selected={active}
                   aria-label={workspace.name}
-                  className="ds-wp-dockBtn"
+                  className="ds-wp-dockBtn grid h-12 w-12 cursor-pointer select-none place-items-center rounded-[13px] border-0 bg-[var(--wp-dock-btn-bg)] p-0 text-[var(--wp-dock-btn-fg)] data-[kind=p2]:text-[var(--wp-p2-fg)] data-[active=true]:opacity-100 max-[601px]:h-[46px] max-[601px]:w-[46px] [&_svg]:h-[26px] [&_svg]:w-[26px]"
                   data-active={active ? "true" : undefined}
                   data-kind={workspace.icon}
                   data-available={workspace.available ? "true" : "false"}
@@ -780,7 +802,7 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
                   <WorkspaceEmblem kind={workspace.icon} />
                 </button>
                 <span
-                  className="ds-wp-dockDot"
+                  className="ds-wp-dockDot h-[5px] w-[5px] scale-50 rounded-full bg-[var(--wp-dock-dot)] opacity-0 data-[active=true]:scale-100 data-[active=true]:opacity-95"
                   data-active={active ? "true" : undefined}
                   aria-hidden="true"
                 />
@@ -789,7 +811,7 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
           })}
         </nav>
 
-        <div className="ds-wp-bottomRight" aria-hidden="true" />
+        <div className="pointer-events-none min-w-0 max-[1041px]:hidden" aria-hidden="true" />
       </footer>
     </div>
   );

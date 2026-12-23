@@ -20,10 +20,12 @@ export {
 } from "./DomainBadges";
 export {
   AppButton,
+  AppDropdownButton,
   AppIconButton,
   AppToggleButton,
   RowActionMenu,
   type AppButtonProps,
+  type AppDropdownButtonProps,
   type AppIconButtonProps,
   type AppToggleButtonProps,
   type RowActionItem,
@@ -33,6 +35,7 @@ export {
   InlineErrorBanner,
   AppEmptyState,
   TableSkeleton,
+  TunnelLoader,
   LoadingOverlay,
   ExportProgressBar,
   type AppToastTone,
@@ -70,7 +73,6 @@ export {
 export {
   PageFrame,
   PageHeader,
-  HeaderRouteSwitch,
   HeaderProgressPill,
   HeaderStatusPill,
   MetricStrip,
@@ -78,8 +80,6 @@ export {
   ApprovalTimeline,
   type PageHeaderArtwork,
   type PageHeaderProps,
-  type HeaderRouteSwitchItem,
-  type HeaderRouteSwitchProps,
   type HeaderProgressPillProps,
   type HeaderStatusTone,
   type HeaderStatusPillProps,

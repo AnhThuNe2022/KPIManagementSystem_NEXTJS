@@ -319,14 +319,16 @@ export function useDashboardData() {
   const [hideZeroScores, setHideZeroScores] = useState(false);
 
   // Defaults tracking for "Đặt lại" reset chip
-  const defaultTypeIdRef = useRef("");
-  const defaultPeriodIdRef = useRef("");
+  const [defaultTypeId, setDefaultTypeId] = useState("");
+  const [defaultPeriodId, setDefaultPeriodId] = useState("");
+  const prevUserIdRef = useRef<string | undefined>(user?.id);
 
   // Loading & error states
   const [initialized, setInitialized] = useState(false);
   const [lookupBusy, setLookupBusy] = useState(true);
   const [periodsBusy, setPeriodsBusy] = useState(false);
   const [statsBusy, setStatsBusy] = useState(false);
+  const [loadedStatsKey, setLoadedStatsKey] = useState("");
   const [topBusy, setTopBusy] = useState(false);
   const [topUpdating, setTopUpdating] = useState(false);
   const [myBusy, setMyBusy] = useState(true);
@@ -335,8 +337,11 @@ export function useDashboardData() {
   const [notificationsBusy, setNotificationsBusy] = useState(true);
 
   const [statsRestricted, setStatsRestricted] = useState(false);
-  const [statsError, setStatsError] = useState("");
+  const [lookupError, setLookupError] = useState("");
+  const [periodStatsError, setPeriodStatsError] = useState("");
+  const [leaderboardError, setLeaderboardError] = useState("");
   const [myError, setMyError] = useState("");
+  const statsError = lookupError || periodStatsError || leaderboardError;
 
   // Datasets
   const [statusRows, setStatusRows] = useState<StatusStatRow[]>([]);
@@ -453,7 +458,7 @@ export function useDashboardData() {
             pageSize: 1,
             level: UserRoleSystem.ManagerMid,
             filters: EMPTY_PENDING_FILTERS,
-            sortBy: "desc",
+            sortBy: "submittedDate_desc",
             signal: controller.signal,
           })
           .then((res) => {
@@ -477,7 +482,7 @@ export function useDashboardData() {
             pageSize: 1,
             level: UserRoleSystem.HR,
             filters: EMPTY_PENDING_FILTERS,
-            sortBy: "desc",
+            sortBy: "submittedDate_desc",
             signal: controller.signal,
           })
           .then((res) => {
@@ -570,14 +575,32 @@ export function useDashboardData() {
     const controller = new AbortController();
     periodControllerRef.current?.abort();
     periodCacheRef.current.clear();
+
+    const userChanged = prevUserIdRef.current !== user?.id;
+    prevUserIdRef.current = user?.id;
+    if (userChanged) {
+      setInitialized(false);
+      setSelectedTypeId("");
+      setSelectedPeriodId("");
+      setSelectedCompanyId("");
+      setDefaultTypeId("");
+      setDefaultPeriodId("");
+      setLoadedStatsKey("");
+      hasLoadedTopPeriodRef.current = "";
+    }
+
     setPeriodsBusy(false);
     setLookupBusy(true);
-    setStatsError("");
+    setLookupError("");
+    setPeriodStatsError("");
+    setLeaderboardError("");
     setStatsRestricted(false);
 
     const saved = readSavedFilters(user?.id);
     if (typeof saved.hideZeroScores === "boolean") {
       setHideZeroScores(saved.hideZeroScores);
+    } else if (userChanged) {
+      setHideZeroScores(false);
     }
 
     Promise.allSettled([
@@ -598,17 +621,17 @@ export function useDashboardData() {
         if (isPermissionError(rejected.reason)) {
           setStatsRestricted(true);
         } else {
-          setStatsError(getErrorMessage(rejected.reason, "Chưa tải đủ bộ lọc thống kê."));
+          setLookupError(getErrorMessage(rejected.reason, "Chưa tải đủ bộ lọc thống kê."));
         }
       }
 
-      const defaultTypeId = pickDefaultTypeId(parsedTypes);
-      defaultTypeIdRef.current = defaultTypeId;
+      const nextDefaultTypeId = pickDefaultTypeId(parsedTypes);
+      setDefaultTypeId(nextDefaultTypeId);
 
       const restoredTypeId =
         saved.typeId && parsedTypes.some((t) => String(t.id) === saved.typeId)
           ? saved.typeId
-          : defaultTypeId;
+          : nextDefaultTypeId;
 
       const restoredCompanyId =
         saved.companyId && parsedCompanies.some((c) => String(c.id) === saved.companyId)
@@ -620,6 +643,7 @@ export function useDashboardData() {
         setSelectedTypeId("");
         setPeriods([]);
         setSelectedPeriodId("");
+        setDefaultPeriodId("");
         setInitialized(true);
         setLookupBusy(false);
         return;
@@ -629,14 +653,14 @@ export function useDashboardData() {
         const openPeriods = await statisticsApi.getOpenPeriods(restoredTypeId, controller.signal);
         if (controller.signal.aborted) return;
         periodCacheRef.current.set(restoredTypeId, openPeriods);
-        const defaultPeriodId = pickDefaultPeriodId(openPeriods);
-        if (restoredTypeId === defaultTypeId) {
-          defaultPeriodIdRef.current = defaultPeriodId;
+        const nextDefaultPeriodId = pickDefaultPeriodId(openPeriods);
+        if (restoredTypeId === nextDefaultTypeId) {
+          setDefaultPeriodId(nextDefaultPeriodId);
         }
         const restoredPeriodId =
           saved.periodId && openPeriods.some((p) => String(p.id) === saved.periodId)
             ? saved.periodId
-            : defaultPeriodId;
+            : nextDefaultPeriodId;
 
         setSelectedTypeId(restoredTypeId);
         setPeriods(openPeriods);
@@ -649,7 +673,7 @@ export function useDashboardData() {
           if (isPermissionError(cause)) {
             setStatsRestricted(true);
           } else {
-            setStatsError(getErrorMessage(cause, "Không tải được danh sách kỳ đánh giá."));
+            setLookupError(getErrorMessage(cause, "Không tải được danh sách kỳ đánh giá."));
           }
         }
       } finally {
@@ -664,17 +688,22 @@ export function useDashboardData() {
   }, [user?.id, revision]);
 
   // Effect 3: Org-wide status & score-rank stats for selected period
+  const statsKey = selectedPeriodId ? `${selectedPeriodId}:${revision}` : "";
+  const statsAwaitingFetch = Boolean(statsKey && loadedStatsKey !== statsKey);
   useEffect(() => {
     if (!initialized || !selectedPeriodId) {
       setStatusRows([]);
       setScoreRows([]);
+      setPeriodStatsError("");
       setStatsBusy(false);
+      setLoadedStatsKey("");
       return;
     }
 
     const controller = new AbortController();
+    const requestKey = `${selectedPeriodId}:${revision}`;
     setStatsBusy(true);
-    setStatsError("");
+    setPeriodStatsError("");
 
     Promise.allSettled([
       statisticsApi.getReviewByStatus(selectedPeriodId, controller.signal),
@@ -692,10 +721,13 @@ export function useDashboardData() {
         if (isPermissionError(failed.reason)) {
           setStatsRestricted(true);
         } else {
-          setStatsError(getErrorMessage(failed.reason, "Chưa tải được dữ liệu tiến độ KPI."));
+          setPeriodStatsError(
+            getErrorMessage(failed.reason, "Chưa tải được dữ liệu tiến độ KPI."),
+          );
         }
       }
 
+      setLoadedStatsKey(requestKey);
       setStatsBusy(false);
     });
 
@@ -707,6 +739,7 @@ export function useDashboardData() {
     if (!initialized || !selectedPeriodId) {
       hasLoadedTopPeriodRef.current = "";
       setTopRows([]);
+      setLeaderboardError("");
       setTopBusy(false);
       setTopUpdating(false);
       return;
@@ -716,6 +749,7 @@ export function useDashboardData() {
     const requestKey = `${selectedPeriodId}:${revision}`;
     const samePeriod = hasLoadedTopPeriodRef.current === requestKey;
 
+    setLeaderboardError("");
     if (samePeriod) {
       setTopUpdating(true);
       setTopBusy(false);
@@ -739,7 +773,7 @@ export function useDashboardData() {
         if (isPermissionError(cause)) {
           setStatsRestricted(true);
         } else {
-          setStatsError(getErrorMessage(cause, "Chưa tải được bảng xếp hạng nhân viên."));
+          setLeaderboardError(getErrorMessage(cause, "Chưa tải được bảng xếp hạng nhân viên."));
         }
       })
       .finally(() => {
@@ -765,7 +799,9 @@ export function useDashboardData() {
       periodControllerRef.current?.abort();
       setSelectedTypeId(nextTypeId);
       setSelectedCompanyId("");
-      setStatsError("");
+      setLookupError("");
+      setPeriodStatsError("");
+      setLeaderboardError("");
 
       const cached = periodCacheRef.current.get(nextTypeId);
       if (cached) {
@@ -791,7 +827,7 @@ export function useDashboardData() {
         if (!controller.signal.aborted && !isAbortError(cause)) {
           setPeriods([]);
           setSelectedPeriodId("");
-          setStatsError(getErrorMessage(cause, "Không tải được kỳ đánh giá."));
+          setLookupError(getErrorMessage(cause, "Không tải được kỳ đánh giá."));
         }
       } finally {
         if (!controller.signal.aborted) setPeriodsBusy(false);
@@ -824,18 +860,19 @@ export function useDashboardData() {
     setSelectedCompanyId("");
     setHideZeroScores(false);
 
-    const defType = defaultTypeIdRef.current;
-    if (!defType) return;
+    if (!defaultTypeId) return;
 
-    if (selectedTypeId !== defType) {
-      await onTypeChange(defType);
-    } else if (defaultPeriodIdRef.current && selectedPeriodId !== defaultPeriodIdRef.current) {
-      setSelectedPeriodId(defaultPeriodIdRef.current);
+    if (selectedTypeId !== defaultTypeId) {
+      await onTypeChange(defaultTypeId);
+    } else if (defaultPeriodId && selectedPeriodId !== defaultPeriodId) {
+      setSelectedPeriodId(defaultPeriodId);
     }
-  }, [onTypeChange, selectedPeriodId, selectedTypeId, user?.id]);
+  }, [defaultPeriodId, defaultTypeId, onTypeChange, selectedPeriodId, selectedTypeId, user?.id]);
 
   const onRefresh = useCallback(() => {
     hasLoadedTopPeriodRef.current = "";
+    periodCacheRef.current.clear();
+    periodSupportCacheRef.current.clear();
     setRevision((prev) => prev + 1);
   }, []);
 
@@ -867,10 +904,10 @@ export function useDashboardData() {
   const isDefaultFilters = useMemo(() => {
     if (selectedCompanyId) return false;
     if (hideZeroScores) return false;
-    if (defaultTypeIdRef.current && selectedTypeId !== defaultTypeIdRef.current) return false;
-    if (defaultPeriodIdRef.current && selectedPeriodId !== defaultPeriodIdRef.current) return false;
+    if (defaultTypeId && selectedTypeId !== defaultTypeId) return false;
+    if (defaultPeriodId && selectedPeriodId !== defaultPeriodId) return false;
     return true;
-  }, [hideZeroScores, selectedCompanyId, selectedPeriodId, selectedTypeId]);
+  }, [defaultPeriodId, defaultTypeId, hideZeroScores, selectedCompanyId, selectedPeriodId, selectedTypeId]);
 
   const filteredStatusRows = useMemo(() => {
     if (!selectedCompanyId) return statusRows;
@@ -1236,10 +1273,18 @@ export function useDashboardData() {
     [companyMap, scoreRows, statusRows],
   );
 
-  // Clear stale saved companyId if it has no data in the loaded period
+  // Clear stale saved companyId if it has no data in the loaded period (including empty periods)
   useEffect(() => {
-    if (!initialized || lookupBusy || periodsBusy || statsBusy || !selectedCompanyId) return;
-    if (statusRows.length === 0 && scoreRows.length === 0) return;
+    if (
+      !initialized ||
+      lookupBusy ||
+      periodsBusy ||
+      statsBusy ||
+      statsAwaitingFetch ||
+      !selectedCompanyId
+    ) {
+      return;
+    }
     const existsInPeriod = availableCompanies.some((c) => String(c.id) === selectedCompanyId);
     if (!existsInPeriod) {
       setSelectedCompanyId("");
@@ -1249,10 +1294,9 @@ export function useDashboardData() {
     initialized,
     lookupBusy,
     periodsBusy,
-    scoreRows.length,
     selectedCompanyId,
+    statsAwaitingFetch,
     statsBusy,
-    statusRows.length,
   ]);
 
   const companyOptions = useMemo<SelectOption[]>(

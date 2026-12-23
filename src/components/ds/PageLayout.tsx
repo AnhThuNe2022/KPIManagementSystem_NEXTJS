@@ -1,7 +1,6 @@
 "use client";
 
 import React, { type ReactNode } from "react";
-import Link from "next/link";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Check, Clock, XCircle } from "lucide-react";
@@ -22,7 +21,7 @@ export function PageFrame({
         ? "mx-auto w-full max-w-7xl"
         : "w-full";
 
-  return <div className={`${widthClass} flex flex-col gap-3 p-3 md:p-4 ds-fade-in`}>{children}</div>;
+  return <div className={`${widthClass} flex flex-col gap-4 p-4 md:p-5 ds-fade-in`}>{children}</div>;
 }
 
 export type PageHeaderArtwork =
@@ -32,45 +31,6 @@ export type PageHeaderArtwork =
   | "organization"
   | "admin"
   | "personal";
-
-export interface HeaderRouteSwitchItem {
-  id: string;
-  label: string;
-  href: string;
-  active: boolean;
-  count?: number;
-}
-
-export interface HeaderRouteSwitchProps {
-  items: HeaderRouteSwitchItem[];
-  ariaLabel?: string;
-}
-
-export function HeaderRouteSwitch({
-  items,
-  ariaLabel = "Chuyển chế độ xem",
-}: HeaderRouteSwitchProps) {
-  if (items.length === 0) return null;
-
-  return (
-    <nav aria-label={ariaLabel} className="ds-ph-routeSwitch">
-      {items.map((item) => (
-        <Link
-          key={item.id}
-          href={item.href}
-          className="ds-ph-routeSwitch-item"
-          data-active={item.active ? "true" : "false"}
-          aria-current={item.active ? "page" : undefined}
-        >
-          <span className="ds-ph-routeSwitch-label">{item.label}</span>
-          {typeof item.count === "number" ? (
-            <span className="ds-ph-routeSwitch-count">{item.count}</span>
-          ) : null}
-        </Link>
-      ))}
-    </nav>
-  );
-}
 
 export interface HeaderProgressPillProps {
   label: string;
@@ -131,41 +91,26 @@ export function HeaderStatusPill({
 }
 
 export interface PageHeaderProps {
-  eyebrow?: string;
   title: string;
   description?: string;
   badge?: ReactNode;
   actions?: ReactNode;
   artwork?: PageHeaderArtwork;
   icon?: ReactNode;
-  contextDomain?: string;
   contextMeta?: string;
   extra?: ReactNode;
 }
 
-const DEFAULT_DOMAIN_LABEL: Record<PageHeaderArtwork, string> = {
-  dashboard: "TỔNG QUAN ĐIỀU HÀNH KPI",
-  evaluation: "QUY TRÌNH ĐÁNH GIÁ KPI",
-  summary: "TỔNG HỢP & BÁO CÁO KPI",
-  organization: "CƠ CẤU TỔ CHỨC · ĐƠN VỊ THÀNH VIÊN",
-  admin: "QUẢN TRỊ HỆ THỐNG KPI",
-  personal: "HỒ SƠ & ĐÁNH GIÁ CÁ NHÂN",
-};
-
 export function PageHeader({
-  eyebrow,
   title,
   description,
   badge,
   actions,
   artwork = "dashboard",
   icon,
-  contextDomain,
   contextMeta,
   extra,
 }: PageHeaderProps) {
-  const resolvedDomain = contextDomain ?? eyebrow ?? DEFAULT_DOMAIN_LABEL[artwork];
-
   return (
     <header
       data-artwork={artwork}
@@ -179,19 +124,14 @@ export function PageHeader({
             </span>
           ) : null}
           <div className="ds-ph-tel-identity">
-            <div className="ds-ph-tel-metaRow">
-              <span className="ds-ph-tel-eyebrow" title={resolvedDomain}>
-                {resolvedDomain}
-              </span>
+            <div className="ds-ph-titleRow">
+              <Heading level={2}>{title}</Heading>
+              {badge}
               {contextMeta ? (
                 <span className="ds-ph-tel-metaPill" title={contextMeta}>
                   {contextMeta}
                 </span>
               ) : null}
-            </div>
-            <div className="ds-ph-titleRow">
-              <Heading level={2}>{title}</Heading>
-              {badge}
             </div>
             {description ? (
               <div className="ds-ph-tel-desc" title={description}>
@@ -222,19 +162,19 @@ export interface MetricCardItem {
 
 export function MetricStrip({ items }: { items: MetricCardItem[] }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
       {items.map((item) => (
         <div key={item.id} className="ds-metric-card" data-tone={item.tone ?? "blue"}>
-          <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div
-                className="truncate text-xs font-semibold leading-tight text-secondary"
+                className="truncate text-[0.8125rem] font-semibold leading-snug text-secondary"
                 title={item.label}
               >
                 {item.label}
               </div>
-              <div className="mt-1 flex min-w-0 items-baseline gap-2">
-                <span className="shrink-0 text-xl font-extrabold leading-tight tracking-tight tabular-nums text-primary">
+              <div className="mt-1.5 flex min-w-0 items-baseline gap-2">
+                <span className="shrink-0 text-2xl font-extrabold leading-tight tracking-tight tabular-nums text-primary">
                   {item.value}
                 </span>
                 {item.hint ? (
@@ -318,15 +258,15 @@ export function ApprovalTimeline({
   }
 
   return (
-    <ol className="ds-compact-timeline">
+    <ol className="m-0 flex list-none flex-col gap-3 px-0 py-0.5">
       {entries.map((entry, idx) => {
         const tone = resolveCompactTimelineTone(entry.status ?? entry.statusLabel);
         const isLatest = highlightFirst && idx === 0;
         return (
-          <li key={entry.id} className="ds-compact-timeline-item">
+          <li key={entry.id} className="ds-compact-timeline-item relative grid grid-cols-[26px_minmax(0,1fr)] items-start gap-2.5">
             <span
               aria-hidden="true"
-              className="ds-compact-timeline-node"
+              className="ds-compact-timeline-node relative z-[1] mt-px inline-grid h-[26px] w-[26px] place-items-center rounded-full border-[1.5px] border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] text-[var(--ribbon-blue-ink)] data-[tone=waiting]:border-[var(--ribbon-orange-border)] data-[tone=waiting]:bg-[var(--ribbon-orange-bg)] data-[tone=waiting]:text-[var(--ribbon-orange-ink)] data-[tone=success]:border-[var(--ribbon-green-border)] data-[tone=success]:bg-[var(--ribbon-green-bg)] data-[tone=success]:text-[var(--ribbon-green-ink)] data-[tone=danger]:border-[var(--ribbon-red-border)] data-[tone=danger]:bg-[var(--ribbon-red-bg)] data-[tone=danger]:text-[var(--ribbon-red-ink)]"
               data-tone={tone}
             >
               {tone === "danger" ? (
@@ -338,7 +278,10 @@ export function ApprovalTimeline({
               )}
             </span>
 
-            <div className="ds-compact-timeline-card" data-latest={isLatest ? "true" : undefined}>
+            <div
+              className="ds-compact-timeline-card min-w-0 rounded-xl border border-border bg-surface px-3 py-2.5 transition-colors data-[latest=true]:border-[var(--ribbon-blue-border)]"
+              data-latest={isLatest ? "true" : undefined}
+            >
               <div className="flex flex-wrap items-start justify-between gap-1.5">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold text-primary">

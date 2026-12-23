@@ -21,6 +21,10 @@ import {
   resolveLevelStatusKey,
   resolveRoleDisplayLabel,
   resolveRoleEnumString,
+  STEP_ADD_TAG_CLASS,
+  STEP_DUP_TAG_CLASS,
+  STEP_ROLE_PILL_CLASS,
+  STEP_TONE_VARS,
   type StepStatusTone,
 } from "../utils/evaluationStepLabels";
 
@@ -32,8 +36,11 @@ export function StepStatusPill({
   tone: StepStatusTone;
 }) {
   return (
-    <span className="ds-step-badge" data-tone={tone} title={label}>
-      <span className="ds-step-badge-dot" aria-hidden="true" />
+    <span
+      className={`inline-flex min-h-6 max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-bold leading-[1.2] ${STEP_TONE_VARS[tone]}`}
+      title={label}
+    >
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--sb-dot)]" aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
@@ -211,7 +218,7 @@ export function StepUserSearchDialog({
           {roleLabel || level.conditionStatus ? (
             <div className="ds-form-section flex flex-wrap items-center justify-between gap-2 p-3">
               <div className="flex flex-wrap items-center gap-2">
-                {roleLabel ? <span className="ds-step-rolePill">{roleLabel}</span> : null}
+                {roleLabel ? <span className={STEP_ROLE_PILL_CLASS}>{roleLabel}</span> : null}
                 {level.conditionStatus ? (
                   <StepStatusPill
                     label={resolveConditionDisplayLabel(level)}
@@ -282,12 +289,12 @@ export function StepUserSearchDialog({
                       <button
                         type="button"
                         onClick={() => handleToggleUser(item)}
-                        className="ds-step-pickRow"
+                        className="group/pick flex w-full cursor-pointer items-center gap-3 rounded-[11px] border border-border bg-card px-3 py-[9px] transition-[border-color,background-color] duration-150 hover:data-[duplicate=false]:border-[var(--ribbon-blue-border)] hover:data-[duplicate=false]:bg-[color-mix(in_srgb,var(--ribbon-blue-bg)_28%,var(--color-background-surface))] data-[duplicate=true]:bg-[var(--color-background-muted)] data-[duplicate=true]:opacity-[0.62] data-[selected=true]:border-[var(--deoca-blue)] data-[selected=true]:bg-[color-mix(in_srgb,var(--ribbon-blue-bg)_52%,var(--color-background-surface))]"
                         data-selected={isChecked ? "true" : "false"}
                         data-duplicate={alreadyInStep ? "true" : "false"}
                       >
                         <span
-                          className="ds-step-checkbox"
+                          className="inline-grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-[var(--color-border-emphasized)] bg-card text-[var(--shell-on-wedge)] group-data-[duplicate=true]/pick:border-[var(--ribbon-neutral-dot)] group-data-[duplicate=true]/pick:bg-[var(--ribbon-neutral-dot)] data-[checked=true]:border-[var(--deoca-blue)] data-[checked=true]:bg-[var(--deoca-blue)]"
                           data-checked={isChecked || alreadyInStep ? "true" : "false"}
                           aria-hidden="true"
                         >
@@ -311,9 +318,9 @@ export function StepUserSearchDialog({
                         </div>
 
                         {alreadyInStep ? (
-                          <span className="ds-step-dupTag shrink-0">Đã có</span>
+                          <span className={`${STEP_DUP_TAG_CLASS} shrink-0`}>Đã có</span>
                         ) : isChecked ? (
-                          <span className="ds-step-addTag shrink-0">Sẽ thêm</span>
+                          <span className={`${STEP_ADD_TAG_CLASS} shrink-0`}>Sẽ thêm</span>
                         ) : null}
                       </button>
                     </li>

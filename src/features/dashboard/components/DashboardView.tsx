@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { PageFrame } from "@/components/ds/PageLayout";
+import { InlineErrorBanner, PageFrame } from "@/components/ds";
 import { useDashboardData } from "../hooks/useDashboardData";
 import { DashboardApprovalFlowCard } from "./DashboardApprovalFlowCard";
 import { DashboardLeaderboardCard } from "./DashboardLeaderboardCard";
@@ -16,9 +16,9 @@ export function DashboardView() {
   return (
     <PageFrame>
       <DashboardTopBar data={vm} />
-      {/* Main 2-Column Asymmetric Stage — 5 Unique Non-Overlapping Cards, Flush Bottom */}
-      <div className="grid grid-cols-1 items-stretch gap-3.5 min-[1181px]:grid-cols-[minmax(0,1.85fr)_minmax(300px,1fr)]">
-        <div className="flex h-full min-w-0 flex-col gap-3.5">
+      {vm.myError && <InlineErrorBanner message={vm.myError} onRetry={vm.onRefresh} />}
+      <div className="ds-dash-overview grid grid-cols-1 items-stretch gap-4 min-[1181px]:grid-cols-[minmax(0,1.78fr)_minmax(348px,1fr)]">
+        <div className="contents min-[1181px]:flex min-[1181px]:min-w-0 min-[1181px]:flex-col min-[1181px]:gap-4">
           <DashboardLeaderboardCard
             loading={vm.leaderboardBusy}
             updating={vm.topUpdating}
@@ -45,7 +45,7 @@ export function DashboardView() {
         </div>
 
         <aside
-          className="grid h-full min-w-0 grid-cols-1 items-stretch gap-3.5 min-[901px]:grid-cols-3 min-[1181px]:flex min-[1181px]:flex-col [&>:last-child]:flex-auto"
+          className="contents min-[1181px]:flex min-[1181px]:min-w-0 min-[1181px]:flex-col min-[1181px]:gap-4 min-[1181px]:[&>:last-child]:flex-auto max-[1180px]:[&>:first-child]:-order-1"
           aria-label="Hồ sơ cá nhân, toàn cảnh kỳ và thông báo"
         >
           <DashboardPersonalCard
