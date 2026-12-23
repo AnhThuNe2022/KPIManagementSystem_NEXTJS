@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AppMultiSelect, FormDialog, TagBadge, useAppToast } from "@/components/ds";
 import { getErrorMessage } from "@/lib/http/request";
 import { b2SalaryApi } from "../services/b2SalaryApi";
-import type { B2SalaryEvaluationRow, B2SalaryFilters } from "../types";
+import type { B2SalaryFilters } from "../types";
 import { B2_MONTH_OPTIONS } from "../utils/b2Formatters";
 
 function useExportMonths(isOpen: boolean, defaultMonth: number) {
@@ -93,37 +93,36 @@ export function B2SummaryExportDialog({
 export function B2ZipExportDialog({
   isOpen,
   onOpenChange,
-  rows,
+  filters,
   defaultMonth,
+  companyLabel,
+  departmentLabel,
 }: {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  rows: B2SalaryEvaluationRow[];
+  filters: B2SalaryFilters;
   defaultMonth: number;
+  companyLabel?: string;
+  departmentLabel?: string;
 }) {
   const showToast = useAppToast();
   const { months, setMonths } = useExportMonths(isOpen, defaultMonth);
   const [isExporting, setIsExporting] = useState(false);
 
-  const evaluationIds = useMemo(() => {
-    const selected = new Set(months.map(Number));
-    const ids = new Set<number>();
-    for (const row of rows) {
-      for (const { month, evaluationId } of row.months) {
-        if (selected.has(month) && evaluationId !== null && evaluationId > 0) {
-          ids.add(evaluationId);
-        }
-      }
-    }
-    return Array.from(ids);
-  }, [rows, months]);
+  const selectedMonths = months
+    .map(Number)
+    .filter((m) => Number.isInteger(m) && m >= 1 && m <= 12)
+    .sort((a, b) => a - b);
 
   const handleSubmit = async () => {
-    if (evaluationIds.length === 0 || isExporting) return;
+    if (selectedMonths.length === 0 || isExporting) return;
     setIsExporting(true);
     try {
-      const filename = await b2SalaryApi.exportEvaluationsZip(evaluationIds);
-      showToast("success", `Đã tải xuống ${filename} (${evaluationIds.length} phiếu).`);
+      const filename = await b2SalaryApi.exportIndividualEvaluations(filters, selectedMonths);
+      showToast(
+        "success",
+        `Đã tải xuống ${filename} (${selectedMonths.length} tháng đã chọn).`,
+      );
       onOpenChange(false);
     } catch (cause) {
       showToast("error", getErrorMessage(cause, "Không thể xuất file đánh giá (ZIP)."));
@@ -140,9 +139,9 @@ export function B2ZipExportDialog({
       width={480}
       isSubmitting={isExporting}
       submitLabel={
-        evaluationIds.length > 0 ? `Xuất ZIP (${evaluationIds.length} phiếu)` : "Xuất ZIP"
+        selectedMonths.length > 0 ? `Xuất ZIP (${selectedMonths.length} tháng)` : "Xuất ZIP"
       }
-      submitDisabled={evaluationIds.length === 0}
+      submitDisabled={selectedMonths.length === 0}
       onSubmit={() => void handleSubmit()}
     >
       <div className="flex flex-col gap-3">
@@ -157,21 +156,14 @@ export function B2ZipExportDialog({
           isDisabled={isExporting}
         />
 
-        <div
-          className={`rounded-xl border px-3.5 py-2.5 text-xs ${
-            evaluationIds.length > 0
-              ? "border-blue-ring bg-blue-subtle text-blue-vivid"
-              : "border-orange-ring bg-orange-subtle text-orange-vivid"
-          }`}
-        >
-          {evaluationIds.length > 0 ? (
-            <span>
-              Tìm thấy <strong>{evaluationIds.length}</strong> bản ghi có mã đánh giá trên trang
-              hiện tại sẵn sàng đóng gói ZIP.
-            </span>
-          ) : months.length ? (
-            "Trang hiện tại không có phiếu trong các tháng đã chọn."
-          ) : "Chọn ít nhất một tháng để xuất phiếu."}
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-muted/50 px-3 py-2.5 text-xs text-secondary">
+          <span className="font-semibold text-primary">Phạm vi lọc:</span>
+          <TagBadge tone="blue" label={`Năm ${filters.year}`} />
+          {companyLabel ? <TagBadge tone="neutral" label={companyLabel} /> : null}
+          {departmentLabel ? <TagBadge tone="neutral" label={departmentLabel} /> : null}
+          {filters.keyword.trim() ? (
+            <TagBadge tone="neutral" label={`Từ khóa: ${filters.keyword.trim()}`} />
+          ) : null}
         </div>
       </div>
     </FormDialog>

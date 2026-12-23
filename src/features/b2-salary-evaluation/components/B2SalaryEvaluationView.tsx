@@ -625,8 +625,10 @@ export function B2SalaryEvaluationView() {
       <B2ZipExportDialog
         isOpen={isZipExportOpen}
         onOpenChange={setIsZipExportOpen}
-        rows={items}
+        filters={applied}
         defaultMonth={1}
+        companyLabel={appliedCompanyLabel}
+        departmentLabel={appliedDepartmentLabel}
       />
 
     </PageFrame>

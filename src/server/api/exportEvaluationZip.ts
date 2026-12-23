@@ -18,7 +18,7 @@ interface EvaluationWithDefRecord {
 
 export async function exportEvaluationZip(
   request: Request,
-  endpoint: typeof BACKEND_PATHS.evaluationDefByIds | typeof BACKEND_PATHS.b2SalaryEvaluationDefByIds,
+  endpoint: typeof BACKEND_PATHS.evaluationDefByIds,
 ) {
   const parsed = await parseProtectedJsonBody(request, { methodOverride: "POST" });
   if (!parsed.ok) return parsed.response;

@@ -175,12 +175,28 @@ export const b2SalaryApi = {
     );
   },
 
-  exportEvaluationsZip(ids: number[], signal?: AbortSignal): Promise<string> {
-    return downloadFile("/b2-salary-evaluation/GetListEvalautionAndDefByIds", "ban-danh-gia.zip", {
-      method: "POST",
-      body: JSON.stringify(ids),
-      signal,
-    });
+  exportIndividualEvaluations(
+    filters: B2SalaryFilters,
+    selectedMonths: number[],
+    signal?: AbortSignal,
+  ): Promise<string> {
+    return downloadFile(
+      "/b2-salary-evaluation/ExportIndividualEvaluations",
+      `P2_Evaluations_${filters.year}.zip`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          Filter: {
+            Year: filters.year,
+            CompanyId: filters.companyId.trim() ? Number(filters.companyId) : undefined,
+            DepartmentId: filters.departmentId.trim() ? Number(filters.departmentId) : undefined,
+            Keyword: filters.keyword.trim() || undefined,
+          },
+          SelectedMonths: selectedMonths,
+        }),
+        signal,
+      },
+    );
   },
 
   async previewImport(
