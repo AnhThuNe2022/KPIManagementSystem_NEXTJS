@@ -135,7 +135,8 @@ export const BACKEND_PATHS = {
   b2SalaryEvaluationDefinitionById: (id: string) =>
     `/b2-salary-evaluation/${encodeURIComponent(id)}/definition`,
   b2SalaryEvaluationExportIndividual: "/b2-salary-evaluation/ExportIndividualEvaluations",
-  b2SalaryEvaluationScore: "/b2-salary-evaluation/score",
+  b2SalaryEvaluationEmployeeMonths: "/b2-salary-evaluation/employee-months",
+  b2SalaryEvaluationRules: "/b2-salary-evaluation/rules",
   b2SalaryEvaluationExport: "/b2-salary-evaluation/export",
   b2SalaryEvaluationSummaryExport: "/b2-salary-evaluation/summary/export",
   b2SalaryEvaluationImportPreview: "/b2-salary-evaluation/import/preview",

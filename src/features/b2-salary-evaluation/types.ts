@@ -42,13 +42,30 @@ export interface B2SalaryFilters {
   keyword: string;
 }
 
-export interface B2ScoreUpdatePayload {
-  userOrganizationId: number;
-  year: number;
-  month: number;
-  score: number | null;
-  note: string;
-  extraData?: B2MonthExtraData;
+export interface B2EmployeeMonthUpdateItem {
+  Month: number;
+  TotalContractIncome: number | null;
+  P2BaseMonthlyBonus: number | null;
+  P2Coefficient: number;
+  StandardWorkingDays: number | null;
+  BonusWorkingDays: number | null;
+  P2ProposedAmount: number | null;
+  Note: string;
+}
+
+export interface B2EmployeeMonthsUpdatePayload {
+  Year: number;
+  UserOrganizationId: number;
+  Months: B2EmployeeMonthUpdateItem[];
+}
+
+export interface B2ScoreRule {
+  minScore: number | null;
+  maxScore: number | null;
+  minOperator: string | null;
+  maxOperator: string | null;
+  htFactor: string;
+  priority: number;
 }
 
 export interface B2ImportPreviewRow {

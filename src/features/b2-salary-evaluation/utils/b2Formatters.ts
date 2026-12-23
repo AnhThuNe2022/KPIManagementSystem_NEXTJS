@@ -112,6 +112,14 @@ export function getScorePillClass(score: number | null | undefined): string {
   }
 }
 
+export function normalizeCoefficientKey(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "";
+  const cleaned = String(value).trim().replace(",", ".");
+  if (!cleaned) return "";
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num.toFixed(2) : "";
+}
+
 export function computeRowAverageScore(row: B2SalaryEvaluationRow): number | null {
   const scores = row.months
     .map((m) => m.totalScore)

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, Copy, Eye, RotateCcw, Save } from "lucide-react";
+import { Calendar, Copy, Eye, Info, Lock, RotateCcw, Save } from "lucide-react";
 import {
   AppButton,
+  AppSelect,
   CompanyChip,
   ConfirmDialog,
   DetailDialog,
@@ -11,11 +12,17 @@ import {
   TagBadge,
   UserIdentityCell,
   useAppToast,
+  type SelectOption,
 } from "@/components/ds";
-import { getErrorMessage } from "@/lib/http/request";
+import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { b2SalaryApi } from "../services/b2SalaryApi";
-import type { B2MonthExtraData, B2SalaryEvaluationRow } from "../types";
-import { B2_MONTH_NUMBERS, getMonthEntry, readNumericExtra } from "../utils/b2Formatters";
+import type { B2EmployeeMonthUpdateItem, B2SalaryEvaluationRow, B2ScoreRule } from "../types";
+import {
+  B2_MONTH_NUMBERS,
+  getMonthEntry,
+  normalizeCoefficientKey,
+  readNumericExtra,
+} from "../utils/b2Formatters";
 
 interface MonthDraft {
   contractIncome: string;
@@ -40,7 +47,7 @@ function buildMonthDraft(row: B2SalaryEvaluationRow, month: number): MonthDraft 
     contractIncome: toStr(readNumericExtra(extra, "total_contract_income")),
     baseBonus: toStr(readNumericExtra(extra, "p2_base_monthly_bonus")),
     score: entry.totalScore === null ? "" : String(entry.totalScore),
-    coefficient: toStr(extra.p2_coefficient),
+    coefficient: normalizeCoefficientKey(extra.p2_coefficient),
     standardDays: toStr(readNumericExtra(extra, "standard_working_days")),
     bonusDays: toStr(readNumericExtra(extra, "bonus_working_days")),
     proposedAmount: toStr(readNumericExtra(extra, "p2_proposed_amount")),
@@ -60,8 +67,7 @@ function isMonthDraftEqual(a: MonthDraft, b: MonthDraft): boolean {
   return (
     a.contractIncome.trim() === b.contractIncome.trim() &&
     a.baseBonus.trim() === b.baseBonus.trim() &&
-    a.score.trim() === b.score.trim() &&
-    a.coefficient.trim() === b.coefficient.trim() &&
+    normalizeCoefficientKey(a.coefficient) === normalizeCoefficientKey(b.coefficient) &&
     a.standardDays.trim() === b.standardDays.trim() &&
     a.bonusDays.trim() === b.bonusDays.trim() &&
     a.proposedAmount.trim() === b.proposedAmount.trim() &&
@@ -89,16 +95,13 @@ function parseOptionalNumber(raw: string): { ok: boolean; value: number | null }
   return Number.isFinite(num) ? { ok: true, value: num } : { ok: false, value: null };
 }
 
-function validateMonthDraft(draft: MonthDraft): string | null {
-  const scoreRes = parseOptionalNumber(draft.score);
-  if (!scoreRes.ok) return "Điểm số không hợp lệ.";
-  if (scoreRes.value !== null && (scoreRes.value < 0 || scoreRes.value > 100)) {
-    return "Điểm số phải từ 0 đến 100.";
+function validateMonthDraft(draft: MonthDraft, validFactorKeys: Set<string>): string | null {
+  const coeffKey = normalizeCoefficientKey(draft.coefficient);
+  if (!coeffKey) {
+    return "Vui lòng chọn hệ số thưởng NL.";
   }
-
-  const coeffRes = parseOptionalNumber(draft.coefficient);
-  if (!coeffRes.ok || (coeffRes.value !== null && coeffRes.value < 0)) {
-    return "Hệ số thưởng không hợp lệ.";
+  if (validFactorKeys.size > 0 && !validFactorKeys.has(coeffKey)) {
+    return `Hệ số thưởng NL không khớp rule (${Array.from(validFactorKeys).join(", ")}).`;
   }
 
   const numericChecks: Array<[string, string]> = [
@@ -118,7 +121,7 @@ function validateMonthDraft(draft: MonthDraft): string | null {
 }
 
 const GRID_COLS_CLASS =
-  "grid-cols-[110px_minmax(112px,1fr)_minmax(100px,0.9fr)_minmax(86px,0.75fr)_minmax(96px,0.8fr)_minmax(92px,0.8fr)_minmax(96px,0.8fr)_minmax(112px,1fr)_minmax(145px,1.25fr)_72px]";
+  "grid-cols-[104px_minmax(106px,1fr)_minmax(96px,0.9fr)_140px_124px_78px_84px_minmax(106px,1fr)_minmax(164px,1.6fr)_64px]";
 
 const CELL_INPUT_CLASS =
   "h-9 w-full min-w-0 rounded-lg border border-border bg-surface px-2.5 text-sm text-primary tabular-nums transition-colors placeholder:text-secondary/50 hover:border-border-emphasized focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-60";
@@ -148,6 +151,52 @@ export function B2ScoreEditDialog({
   const [saveBannerError, setSaveBannerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+  const [rules, setRules] = useState<B2ScoreRule[]>([]);
+  const [rulesLoading, setRulesLoading] = useState(false);
+  const [rulesError, setRulesError] = useState<string | null>(null);
+  const [rulesReloadTick, setRulesReloadTick] = useState(0);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const controller = new AbortController();
+    setRulesLoading(true);
+    setRulesError(null);
+    b2SalaryApi
+      .getRules(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setRules(data);
+        }
+      })
+      .catch((cause) => {
+        if (controller.signal.aborted || isAbortError(cause)) return;
+        setRulesError(getErrorMessage(cause, "Không tải được bảng rule hệ số thưởng NL."));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setRulesLoading(false);
+      });
+    return () => controller.abort();
+  }, [isOpen, rulesReloadTick]);
+
+  const ruleMap = useMemo(() => {
+    const map = new Map<string, B2ScoreRule>();
+    for (const r of rules) {
+      const key = normalizeCoefficientKey(r.htFactor);
+      if (key) map.set(key, r);
+    }
+    return map;
+  }, [rules]);
+
+  const validFactorKeys = useMemo(() => new Set(ruleMap.keys()), [ruleMap]);
+
+  const baseCoefficientOptions = useMemo<SelectOption[]>(
+    () =>
+      rules
+        .map((r) => normalizeCoefficientKey(r.htFactor))
+        .filter(Boolean)
+        .map((key) => ({ value: key, label: key })),
+    [rules],
+  );
 
   useEffect(() => {
     if (!isOpen || !row) return;
@@ -255,7 +304,6 @@ export function B2ScoreEditDialog({
         standardDays: src.standardDays,
         bonusDays: src.bonusDays,
         coefficient: src.coefficient,
-        score: src.score,
         proposedAmount: src.proposedAmount,
       },
     }));
@@ -277,7 +325,7 @@ export function B2ScoreEditDialog({
     // Validate all dirty months first
     const nextErrors: Record<number, string> = {};
     for (const m of changedMonths) {
-      const err = validateMonthDraft(drafts[m]);
+      const err = validateMonthDraft(drafts[m], validFactorKeys);
       if (err) nextErrors[m] = err;
     }
     if (Object.keys(nextErrors).length > 0) {
@@ -291,69 +339,47 @@ export function B2ScoreEditDialog({
     setIsSubmitting(true);
     setSaveBannerError(null);
 
-    const savedMonths: number[] = [];
-    const failedErrors: Record<number, string> = {};
-
-    for (const m of changedMonths) {
+    const monthsPayload: B2EmployeeMonthUpdateItem[] = changedMonths.map((m) => {
       const d = drafts[m];
-      const currentEntry = getMonthEntry(row, m);
-      const scoreVal = parseOptionalNumber(d.score).value;
-      const nextExtra: B2MonthExtraData = {
-        ...(currentEntry.extraData ?? {}),
-        p2_score: scoreVal,
-        total_contract_income: parseOptionalNumber(d.contractIncome).value,
-        p2_base_monthly_bonus: parseOptionalNumber(d.baseBonus).value,
-        standard_working_days: parseOptionalNumber(d.standardDays).value,
-        bonus_working_days: parseOptionalNumber(d.bonusDays).value,
-        p2_proposed_amount: parseOptionalNumber(d.proposedAmount).value,
-        p2_coefficient: d.coefficient.trim() || null,
+      return {
+        Month: m,
+        TotalContractIncome: parseOptionalNumber(d.contractIncome).value,
+        P2BaseMonthlyBonus: parseOptionalNumber(d.baseBonus).value,
+        P2Coefficient: parseOptionalNumber(d.coefficient).value as number,
+        StandardWorkingDays: parseOptionalNumber(d.standardDays).value,
+        BonusWorkingDays: parseOptionalNumber(d.bonusDays).value,
+        P2ProposedAmount: parseOptionalNumber(d.proposedAmount).value,
+        Note: d.note.trim(),
       };
+    });
 
-      try {
-        await b2SalaryApi.updateScore({
-          userOrganizationId: row.userOrganizationId,
-          year,
-          month: m,
-          score: scoreVal,
-          note: d.note.trim(),
-          extraData: nextExtra,
-        });
-        savedMonths.push(m);
-      } catch (cause) {
-        failedErrors[m] = getErrorMessage(cause, `Chưa lưu được Tháng ${m}.`);
-      }
-    }
+    try {
+      await b2SalaryApi.updateEmployeeMonths({
+        Year: year,
+        UserOrganizationId: row.userOrganizationId,
+        Months: monthsPayload,
+      });
 
-    setIsSubmitting(false);
-
-    if (savedMonths.length > 0) {
       setBaseline((prev) => {
         const next = { ...prev };
-        for (const m of savedMonths) {
+        for (const m of changedMonths) {
           next[m] = { ...drafts[m] };
         }
         return next;
       });
+      setIsSubmitting(false);
       onSaved();
-    }
-
-    const failedList = Object.keys(failedErrors).map(Number);
-    if (failedList.length === 0) {
       showToast(
         "success",
-        `Đã lưu ${savedMonths.length} tháng (${savedMonths.map((m) => `T${m}`).join(", ")}) cho ${row.employeeName}.`,
+        `Đã lưu ${changedMonths.length} tháng (${changedMonths.map((m) => `T${m}`).join(", ")}) cho ${row.employeeName}.`,
       );
       onOpenChange(false);
-      return;
+    } catch (cause) {
+      setIsSubmitting(false);
+      const message = getErrorMessage(cause, "Không thể cập nhật dữ liệu lương P2.");
+      setSaveBannerError(message);
+      showToast("error", message);
     }
-
-    setRowErrors(failedErrors);
-    setSaveBannerError(
-      savedMonths.length > 0
-        ? `Đã lưu ${savedMonths.length} tháng (${savedMonths.map((m) => `T${m}`).join(", ")}), còn ${failedList.length} tháng bị lỗi.`
-        : failedErrors[failedList[0]],
-    );
-    focusMonthRow(failedList[0]);
   };
 
   return (
@@ -479,49 +505,76 @@ export function B2ScoreEditDialog({
                     </button>
                   );
                 })}
-                <span className="ml-auto hidden text-[11px] text-secondary xl:inline">
-                  Nhập hệ số thưởng NL làm gốc · Điểm số có thể để trống nếu hệ thống tự sinh
+              </div>
+            </div>
+
+            {/* Clean info banner explaining auto-generated score rule */}
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-ring bg-blue-subtle/60 px-3 py-2 text-xs text-blue-vivid">
+              <div className="flex items-center gap-2">
+                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  Nhập hệ số thưởng NL làm gốc; Điểm số sẽ được chọn ngẫu nhiên theo rule tương ứng. Bảng dưới luôn hiển thị đủ 12 tháng.
                 </span>
               </div>
+              {rulesError && rules.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setRulesReloadTick((n) => n + 1)}
+                  className="shrink-0 font-semibold underline underline-offset-2 hover:opacity-80"
+                >
+                  Tải lại rule
+                </button>
+              ) : null}
             </div>
 
             {saveBannerError ? <InlineErrorBanner message={saveBannerError} /> : null}
 
             {/* Bảng nhập 12 tháng dạng CSS Grid có thanh tiêu đề dính cố định */}
             <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-border bg-surface">
-              <div role="table" aria-label={`Bảng chỉnh sửa 12 tháng năm ${year}`} className="min-w-[1060px]">
+              <div role="table" aria-label={`Bảng chỉnh sửa 12 tháng năm ${year}`} className="min-w-[1162px]">
                 <div
                   role="rowgroup"
                   className="sticky top-0 z-10 border-b border-border bg-muted/95 backdrop-blur-xs"
                 >
                   <div
                     role="row"
-                    className={`grid ${GRID_COLS_CLASS} items-center gap-2 px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-secondary`}
+                    className={`grid ${GRID_COLS_CLASS} items-stretch gap-2 px-3 py-2 text-[11px] font-bold whitespace-nowrap uppercase text-secondary`}
                   >
-                    <div role="columnheader">Tháng</div>
-                    <div role="columnheader" className="text-right">
+                    <div role="columnheader" className="flex items-center">
+                      Tháng
+                    </div>
+                    <div role="columnheader" className="flex items-center justify-end text-right">
                       Thu nhập HĐLĐ
                     </div>
-                    <div role="columnheader" className="text-right">
+                    <div role="columnheader" className="flex items-center justify-end text-right">
                       P2 mục tiêu
                     </div>
-                    <div role="columnheader" className="text-center">
-                      Điểm số
+                    <div
+                      role="columnheader"
+                      className="-mx-1 -my-2 flex items-center justify-center gap-1 border-l border-border/70 bg-muted px-2 py-2 text-center text-secondary"
+                    >
+                      <Lock className="h-3 w-3 shrink-0 opacity-65" aria-hidden="true" />
+                      <span>Điểm số (tự sinh)</span>
                     </div>
-                    <div role="columnheader" className="text-center">
-                      Hệ số NL
+                    <div
+                      role="columnheader"
+                      className="-mx-1 -my-2 flex items-center justify-center border-x border-blue-ring/45 bg-blue-subtle/85 px-2 py-2 text-center text-blue-vivid"
+                    >
+                      Hệ số thưởng NL *
                     </div>
-                    <div role="columnheader" className="text-center">
+                    <div role="columnheader" className="flex items-center justify-center text-center">
                       Công chuẩn
                     </div>
-                    <div role="columnheader" className="text-center">
+                    <div role="columnheader" className="flex items-center justify-center text-center">
                       Công thưởng
                     </div>
-                    <div role="columnheader" className="text-right">
+                    <div role="columnheader" className="flex items-center justify-end text-right">
                       Số tiền thưởng
                     </div>
-                    <div role="columnheader">Ghi chú</div>
-                    <div role="columnheader" className="text-center">
+                    <div role="columnheader" className="flex items-center">
+                      Ghi chú
+                    </div>
+                    <div role="columnheader" className="flex items-center justify-center text-center">
                       Nhanh
                     </div>
                   </div>
@@ -616,30 +669,61 @@ export function B2ScoreEditDialog({
                             />
                           </div>
 
-                          <div role="cell">
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              aria-label={`Tháng ${m} - Điểm số`}
-                              placeholder="0–100"
-                              value={d.score}
-                              disabled={isSubmitting}
-                              onChange={(e) => updateField(m, "score", e.target.value)}
-                              className={`${CELL_INPUT_CLASS} text-center font-semibold`}
-                            />
+                          <div
+                            role="cell"
+                            className="-mx-1 -my-2 flex items-center border-l border-border/70 bg-muted/45 px-2 py-2"
+                          >
+                            <div
+                              className="relative w-full"
+                              title="Điểm số do hệ thống tự sinh khi lưu — không thể nhập hoặc thay đổi"
+                            >
+                              <input
+                                type="text"
+                                disabled
+                                aria-label={`Tháng ${m} - Điểm số tự sinh`}
+                                placeholder="—"
+                                value={d.score}
+                                className="h-9 w-full min-w-0 cursor-not-allowed select-none rounded-lg border border-dashed border-border-emphasized/75 bg-muted px-2 pr-6 text-center text-sm font-semibold text-secondary/80 tabular-nums shadow-inner placeholder:text-secondary/50"
+                              />
+                              <Lock
+                                className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-secondary/45"
+                                aria-hidden="true"
+                              />
+                            </div>
                           </div>
 
-                          <div role="cell">
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              aria-label={`Tháng ${m} - Hệ số thưởng NL`}
-                              placeholder="1.00"
-                              value={d.coefficient}
-                              disabled={isSubmitting}
-                              onChange={(e) => updateField(m, "coefficient", e.target.value)}
-                              className={`${CELL_INPUT_CLASS} text-center`}
-                            />
+                          <div
+                            role="cell"
+                            className="-mx-1 -my-2 flex items-center border-x border-blue-ring/45 bg-blue-subtle/30 px-2 py-2"
+                          >
+                            {(() => {
+                              const coeffKey = normalizeCoefficientKey(d.coefficient);
+                              const isOutlier =
+                                Boolean(coeffKey) &&
+                                validFactorKeys.size > 0 &&
+                                !ruleMap.has(coeffKey);
+                              const rowOptions = isOutlier
+                                ? [
+                                    ...baseCoefficientOptions,
+                                    { value: coeffKey, label: `${coeffKey} (!)` },
+                                  ]
+                                : baseCoefficientOptions;
+
+                              return (
+                                <AppSelect
+                                  label={`Tháng ${m} - Hệ số thưởng NL`}
+                                  isLabelHidden
+                                  size="sm"
+                                  hasSearch={false}
+                                  hasClear={false}
+                                  placeholder="Chọn"
+                                  value={coeffKey}
+                                  options={rowOptions}
+                                  isDisabled={isSubmitting || (rulesLoading && rules.length === 0)}
+                                  onChange={(val) => updateField(m, "coefficient", val)}
+                                />
+                              );
+                            })()}
                           </div>
 
                           <div role="cell">

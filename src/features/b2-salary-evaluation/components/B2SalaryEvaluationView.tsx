@@ -6,6 +6,7 @@ import {
   Download,
   FileArchive,
   FileBarChart2,
+  FileSpreadsheet,
   Layers,
   RefreshCw,
   Rows3,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import {
   AppButton,
+  AppDropdownButton,
   AppSearchInput,
   AppSelect,
   FilterBar,
@@ -449,29 +451,33 @@ export function B2SalaryEvaluationView() {
         title="Đánh giá lương P2"
         actions={
           <>
-            <AppButton
-              label="Xuất File tổng hợp"
-              variant="secondary"
-              size="sm"
-              icon={<FileBarChart2 className="h-4 w-4" />}
-              onClick={() => setIsSummaryExportOpen(true)}
-            />
-            <AppButton
-              label="Xuất file đánh giá (ZIP)"
-              variant="secondary"
-              size="sm"
-              icon={<FileArchive className="h-4 w-4" />}
-              isDisabled={isLoading || items.length === 0}
-              onClick={() => setIsZipExportOpen(true)}
-            />
-            <AppButton
-              label="Xuất Excel"
-              variant="secondary"
-              size="sm"
-              icon={<Download className="h-4 w-4" />}
-              isLoading={isExportingExcel}
+            <AppDropdownButton
+              label={isExportingExcel ? "Đang xuất..." : "Xuất file"}
+              icon={<FileSpreadsheet className="h-3.5 w-3.5" />}
+              tone="green"
               isDisabled={isExportingExcel}
-              onClick={() => void handleExportExcel()}
+              items={[
+                {
+                  id: "export-summary",
+                  label: "Xuất File tổng hợp",
+                  icon: <FileBarChart2 className="h-4 w-4" />,
+                  onClick: () => setIsSummaryExportOpen(true),
+                },
+                {
+                  id: "export-zip",
+                  label: "Xuất file đánh giá (ZIP)",
+                  icon: <FileArchive className="h-4 w-4" />,
+                  isDisabled: isLoading || items.length === 0,
+                  onClick: () => setIsZipExportOpen(true),
+                },
+                {
+                  id: "export-excel",
+                  label: isExportingExcel ? "Đang xuất Excel..." : "Xuất Excel",
+                  icon: <Download className="h-4 w-4" />,
+                  isDisabled: isExportingExcel,
+                  onClick: () => void handleExportExcel(),
+                },
+              ]}
             />
             <AppButton
               label="Import Excel"
