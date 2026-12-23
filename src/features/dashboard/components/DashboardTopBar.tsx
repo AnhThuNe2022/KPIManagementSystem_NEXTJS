@@ -99,7 +99,7 @@ export function DashboardTopBar({
         <div
           className={
             spatial
-              ? "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[0.55rem] gap-y-[0.35rem] min-[761px]:flex min-[761px]:flex-[1_1_360px] min-[761px]:gap-[0.65rem] [&>.ds-dash-view-switch]:col-span-full [&>.ds-dash-view-switch]:justify-self-start"
+              ? "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[0.55rem] gap-y-[0.35rem] min-[761px]:flex min-[761px]:w-auto min-[761px]:flex-[1_1_260px] min-[761px]:gap-[0.65rem] [&>.ds-dash-view-switch]:col-span-full [&>.ds-dash-view-switch]:justify-self-start"
               : "flex min-w-0 flex-col gap-2"
           }
         >
@@ -150,16 +150,22 @@ export function DashboardTopBar({
             </div>
           )}
         </div>
-        {children}
+        {spatial ? (
+          <div className="flex max-w-full shrink-0 flex-wrap items-center justify-center gap-2 max-[760px]:w-full">
+            {openPeriodsLink}
+            {children}
+          </div>
+        ) : (
+          children
+        )}
 
         <div
           className={
             spatial
-              ? "flex min-h-[36px] min-w-0 grow flex-wrap items-center justify-end gap-[0.45rem]"
+              ? "flex min-h-[36px] min-w-0 flex-[1_1_auto] flex-wrap items-center justify-end gap-[0.45rem]"
               : "flex w-full flex-wrap items-center gap-2"
           }
         >
-          {spatial ? openPeriodsLink : null}
           {!statsRestricted ? (
             <>
               <div className={typeSelectClassName}>

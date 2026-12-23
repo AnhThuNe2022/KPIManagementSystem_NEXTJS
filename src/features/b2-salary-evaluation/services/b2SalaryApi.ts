@@ -7,13 +7,14 @@ import {
   type PagedResult,
 } from "@/server/api/types";
 import type {
+  B2EmployeeMonthsUpdatePayload,
   B2ImportPreviewResponse,
   B2ImportPreviewRow,
   B2MonthExtraData,
   B2MonthScore,
   B2SalaryEvaluationRow,
   B2SalaryFilters,
-  B2ScoreUpdatePayload,
+  B2ScoreRule,
 } from "../types";
 
 const MAX_B2_PAGE_SIZE = 100;
@@ -140,8 +141,28 @@ export const b2SalaryApi = {
     };
   },
 
-  async updateScore(payload: B2ScoreUpdatePayload): Promise<void> {
-    await request("/b2-salary-evaluation/score", {
+  async getRules(signal?: AbortSignal): Promise<B2ScoreRule[]> {
+    const raw = await request<B2ScoreRule[] | ApiResponse<B2ScoreRule[]>>(
+      "/b2-salary-evaluation/rules",
+      { signal },
+    );
+    const list = unwrapApiData(raw);
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((item): item is B2ScoreRule => Boolean(item && typeof item.htFactor === "string"))
+      .map((item) => ({
+        minScore: typeof item.minScore === "number" ? item.minScore : null,
+        maxScore: typeof item.maxScore === "number" ? item.maxScore : null,
+        minOperator: typeof item.minOperator === "string" ? item.minOperator : null,
+        maxOperator: typeof item.maxOperator === "string" ? item.maxOperator : null,
+        htFactor: item.htFactor.trim(),
+        priority: typeof item.priority === "number" ? item.priority : 99,
+      }))
+      .sort((a, b) => a.priority - b.priority);
+  },
+
+  async updateEmployeeMonths(payload: B2EmployeeMonthsUpdatePayload): Promise<void> {
+    await request("/b2-salary-evaluation/employee-months", {
       method: "PUT",
       body: JSON.stringify(payload),
     });
