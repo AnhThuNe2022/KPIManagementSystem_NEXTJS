@@ -27,7 +27,7 @@ import {
   type TableColumn,
 } from "@/components/ds";
 import { UserRoleSystem, type ReviewRole } from "@/features/auth/types";
-import { formatDateTime, formatScore } from "@/lib/format/formatters";
+import { formatDateTime } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { evaluationLookupApi } from "../services/evaluationLookupApi";
 import { pendingEvaluationApi } from "../services/pendingEvaluationApi";
@@ -382,7 +382,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "userName",
         header: "Nhân viên",
-        width: proportional(1.3, { minWidth: 142 }),
+        width: proportional(0.95, { minWidth: 126 }),
         renderCell: (row) => (
           <UserIdentityCell
             name={row.userName}
@@ -393,7 +393,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "companyCode",
         header: "Đơn vị",
-        width: proportional(1.25, { minWidth: 136 }),
+        width: proportional(1.05, { minWidth: 124 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} />
@@ -408,19 +408,8 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "periodLabel",
         header: "Kỳ đánh giá",
-        width: proportional(2.15, { minWidth: 176 }),
-        renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} />,
-      },
-      {
-        key: "selfScore",
-        header: "Điểm tự ĐG",
-        align: "center",
-        width: pixel(86),
-        renderCell: (row) => (
-          <span className="text-sm font-semibold tabular-nums text-primary">
-            {formatScore(row.selfScore)}
-          </span>
-        ),
+        width: proportional(2.6, { minWidth: 210 }),
+        renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} wrap />,
       },
       {
         key: "submittedDate",
@@ -441,7 +430,10 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
               compact
             />
             {row.isRejected && row.reason ? (
-              <span className="line-clamp-1 text-xs text-error" title={row.reason}>
+              <span
+                className="whitespace-normal [overflow-wrap:anywhere] text-xs leading-snug text-error"
+                title={row.reason}
+              >
                 {row.reason}
               </span>
             ) : null}
@@ -453,15 +445,9 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
         header: "Thao tác",
         headerIcon: false,
         align: "end",
-        width: pixel(226),
+        width: pixel(172),
         renderCell: (row) => (
           <div className="flex flex-nowrap items-center justify-end gap-1">
-            <AppButton
-              label="Xem"
-              variant="secondary"
-              size="sm"
-              href={`/evaluationDetail/${row.id}`}
-            />
             <AppButton
               label={reviewActionLabel}
               variant="primary"
