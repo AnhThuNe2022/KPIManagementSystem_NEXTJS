@@ -229,14 +229,14 @@ export function InitEvaluationStepsDialog({
 
   const activeDialogLevel = replaceTarget ? replaceTarget.level : addTargetLevel;
 
-  const existingUserIdsForTarget = useMemo(() => {
+  const existingKeysForTarget = useMemo(() => {
     if (!activeDialogLevel) return new Set<string>();
     const levelId = Number(activeDialogLevel.id ?? 0);
     const rows = rowsByLevelId.get(levelId) ?? [];
     return new Set(
       rows
         .filter((r) => !replaceTarget || r.rowKey !== replaceTarget.row.rowKey)
-        .map((r) => r.userId.trim())
+        .map((r) => `${r.userId.trim()}-${r.userOrganizationId}`)
         .filter(Boolean),
     );
   }, [activeDialogLevel, replaceTarget, rowsByLevelId]);
@@ -247,15 +247,18 @@ export function InitEvaluationStepsDialog({
     if (!templateLevelId) return;
 
     const currentRows = rowsByLevelId.get(templateLevelId) ?? [];
-    const activeSet = new Set(currentRows.map((r) => r.userId.trim()));
+    const activeSet = new Set(
+      currentRows.map((r) => `${r.userId.trim()}-${r.userOrganizationId}`),
+    );
     const nextRows: SelectedEvaluatorRow[] = [];
 
     for (const user of users) {
       const uid = user.userId.trim();
-      if (!uid || activeSet.has(uid)) continue;
-      activeSet.add(uid);
+      const key = `${uid}-${user.userOrganizationId}`;
+      if (!uid || activeSet.has(key)) continue;
+      activeSet.add(key);
       nextRows.push({
-        rowKey: `pick-${templateLevelId}-${uid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        rowKey: `pick-${templateLevelId}-${key}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         templateLevelId,
         userId: uid,
         userOrganizationId: user.userOrganizationId,
@@ -558,7 +561,7 @@ export function InitEvaluationStepsDialog({
       <StepUserSearchDialog
         isOpen={Boolean(activeDialogLevel)}
         level={activeDialogLevel}
-        existingUserIds={existingUserIdsForTarget}
+        existingKeys={existingKeysForTarget}
         selectionMode={replaceTarget ? "single" : "multiple"}
         onClose={() => {
           setAddTargetLevel(null);

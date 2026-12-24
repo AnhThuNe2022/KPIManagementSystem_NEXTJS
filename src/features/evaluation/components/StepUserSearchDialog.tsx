@@ -49,14 +49,14 @@ export function StepStatusPill({
 export function StepUserSearchDialog({
   isOpen,
   level,
-  existingUserIds,
+  existingKeys,
   selectionMode = "multiple",
   onClose,
   onConfirmAdd,
 }: {
   isOpen: boolean;
   level: TemplateStatusOption | null;
-  existingUserIds: Set<string>;
+  existingKeys: Set<string>;
   selectionMode?: "multiple" | "single";
   onClose: () => void;
   onConfirmAdd: (users: StepSearchUserOption[]) => void;
@@ -135,11 +135,15 @@ export function StepUserSearchDialog({
     return () => fetchCtrlRef.current?.abort();
   }, [fetchUsers]);
 
+  const getRowKey = (item: StepSearchUserOption) =>
+    `${item.userId.trim()}-${item.userOrganizationId}`;
+
   const handleToggleUser = (candidate: StepSearchUserOption) => {
     const uid = candidate.userId.trim();
     if (!uid) return;
+    const rowKey = getRowKey(candidate);
 
-    if (existingUserIds.has(uid)) {
+    if (existingKeys.has(rowKey)) {
       setDuplicateNotice(
         `Người dùng ${candidate.fullName}${candidate.systemCode ? ` (${candidate.systemCode})` : ""} đã tồn tại trong bước này.`,
       );
@@ -149,14 +153,14 @@ export function StepUserSearchDialog({
     setDuplicateNotice(null);
     setSelectedMap((prev) => {
       if (selectionMode === "single") {
-        if (prev.has(uid)) return new Map();
-        return new Map([[uid, candidate]]);
+        if (prev.has(rowKey)) return new Map();
+        return new Map([[rowKey, candidate]]);
       }
       const next = new Map(prev);
-      if (next.has(uid)) {
-        next.delete(uid);
+      if (next.has(rowKey)) {
+        next.delete(rowKey);
       } else {
-        next.set(uid, candidate);
+        next.set(rowKey, candidate);
       }
       return next;
     });
@@ -227,7 +231,7 @@ export function StepUserSearchDialog({
                 ) : null}
               </div>
               <span className="text-xs font-medium text-secondary">
-                Đã có <strong className="text-primary">{existingUserIds.size}</strong> người trong
+                Đã có <strong className="text-primary">{existingKeys.size}</strong> người trong
                 bước
               </span>
             </div>
@@ -279,10 +283,9 @@ export function StepUserSearchDialog({
 
               <ul className="flex max-h-[300px] flex-col gap-1.5 overflow-y-auto pr-1">
                 {results.map((item) => {
-                  const uid = item.userId.trim();
-                  const alreadyInStep = existingUserIds.has(uid);
-                  const isChecked = selectedMap.has(uid);
-                  const rowKey = `${uid}-${item.userOrganizationId}`;
+                  const rowKey = getRowKey(item);
+                  const alreadyInStep = existingKeys.has(rowKey);
+                  const isChecked = selectedMap.has(rowKey);
 
                   return (
                     <li key={rowKey}>

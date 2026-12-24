@@ -300,14 +300,14 @@ export function ManageEvaluationStepsDialog({
 
   const activeDialogLevel = replaceTarget ? replaceTarget.level : addTargetLevel;
 
-  const addTargetExistingUserIds = useMemo(() => {
+  const addTargetExistingKeys = useMemo(() => {
     if (!activeDialogLevel) return new Set<string>();
     const levelId = Number(activeDialogLevel.id ?? 0);
     const rows = rowsByLevelId.get(levelId) ?? [];
     return new Set(
       rows
         .filter((r) => !replaceTarget || r.rowKey !== replaceTarget.row.rowKey)
-        .map((r) => r.userId.trim())
+        .map((r) => `${r.userId.trim()}-${r.userOrganizationId}`)
         .filter(Boolean),
     );
   }, [activeDialogLevel, replaceTarget, rowsByLevelId]);
@@ -357,7 +357,9 @@ export function ManageEvaluationStepsDialog({
     if (!templateLevelId) return;
 
     const currentRows = rowsByLevelId.get(templateLevelId) ?? [];
-    const activeSet = new Set(currentRows.map((r) => r.userId.trim()));
+    const activeSet = new Set(
+      currentRows.map((r) => `${r.userId.trim()}-${r.userOrganizationId}`),
+    );
     const duplicateNames: string[] = [];
 
     const nextAdds: PendingAddedStep[] = [];
@@ -366,8 +368,9 @@ export function ManageEvaluationStepsDialog({
     for (const user of users) {
       const uid = user.userId.trim();
       if (!uid) continue;
+      const key = `${uid}-${user.userOrganizationId}`;
 
-      if (activeSet.has(uid)) {
+      if (activeSet.has(key)) {
         duplicateNames.push(user.fullName);
         continue;
       }
@@ -383,13 +386,13 @@ export function ManageEvaluationStepsDialog({
       );
       if (deletedServerMatch) {
         nextDeleted.delete(deletedServerMatch.stepId);
-        activeSet.add(uid);
+        activeSet.add(key);
         continue;
       }
 
-      activeSet.add(uid);
+      activeSet.add(key);
       nextAdds.push({
-        tempKey: `${templateLevelId}-${uid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        tempKey: `${templateLevelId}-${key}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         templateLevelId,
         userId: uid,
         userOrganizationId: user.userOrganizationId,
@@ -764,7 +767,7 @@ export function ManageEvaluationStepsDialog({
       <StepUserSearchDialog
         isOpen={Boolean(activeDialogLevel)}
         level={activeDialogLevel}
-        existingUserIds={addTargetExistingUserIds}
+        existingKeys={addTargetExistingKeys}
         selectionMode={replaceTarget ? "single" : "multiple"}
         onClose={() => {
           setAddTargetLevel(null);
