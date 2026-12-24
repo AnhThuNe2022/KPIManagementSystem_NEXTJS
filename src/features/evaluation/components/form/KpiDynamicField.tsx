@@ -235,6 +235,7 @@ export function KpiDynamicField({
               label={labelText || "Nội dung"}
               isLabelHidden
               rows={field.lines && field.lines > 0 ? field.lines : 3}
+              autoResize
               value={displayValue}
               isDisabled={!editable}
               isRequired={required}

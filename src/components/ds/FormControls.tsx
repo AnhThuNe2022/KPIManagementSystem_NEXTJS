@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { DateInput } from "@astryxdesign/core/DateInput";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -282,6 +282,7 @@ export function AppTextArea({
   placeholder,
   description,
   rows = 3,
+  autoResize = false,
   maxLength,
   isRequired,
   isDisabled,
@@ -297,6 +298,7 @@ export function AppTextArea({
   placeholder?: string;
   description?: string;
   rows?: number;
+  autoResize?: boolean;
   maxLength?: number;
   isRequired?: boolean;
   isDisabled?: boolean;
@@ -304,8 +306,30 @@ export function AppTextArea({
   isLabelHidden?: boolean;
   width?: number | string;
 }) {
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = textAreaRef.current;
+    if (!el) return;
+    if (!autoResize) {
+      el.style.height = "";
+      return;
+    }
+    const sync = () => {
+      const node = textAreaRef.current;
+      if (!node) return;
+      node.style.height = "auto";
+      const borderDelta = node.offsetHeight - node.clientHeight;
+      node.style.height = `${node.scrollHeight + borderDelta}px`;
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, [autoResize, value, rows]);
+
   return (
     <TextArea
+      ref={textAreaRef}
       label={label}
       value={value}
       onChange={(next) => onChange(next)}
@@ -318,6 +342,9 @@ export function AppTextArea({
       isReadOnly={isReadOnly}
       isLabelHidden={isLabelHidden}
       width={width}
+      controlClassName={
+        autoResize ? "[&_textarea]:resize-none [&_textarea]:overflow-hidden" : undefined
+      }
       status={error ? { type: "error", message: error } : undefined}
       statusVariant={statusVariant}
     />
