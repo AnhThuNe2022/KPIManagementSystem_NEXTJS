@@ -160,6 +160,12 @@ export function KpiPeriodSelectorView({
     [evaluationTypeId, rows],
   );
 
+  // Khi tất cả periodTypes của loại đánh giá đều là periodType == 0 ("None"), ẩn bước "Loại kỳ" và lấy thẳng templatePeriodId
+  const isAllNonePeriodType = useMemo(
+    () => rowsByType.length > 0 && rowsByType.every((r) => r.periodType === "None"),
+    [rowsByType],
+  );
+
   // Step 2: Period type (all period types under the chosen evaluation type)
   const periodTypeOptions = useMemo<SelectOption[]>(() => {
     const map = new Map<string, string>();
@@ -209,7 +215,9 @@ export function KpiPeriodSelectorView({
   }, [rowsByYear]);
 
   const chosenRow = useMemo(() => {
-    if (!evaluationTypeId || !periodType) return null;
+    if (!evaluationTypeId) return null;
+    if (isAllNonePeriodType) return rowsByType[0] ?? null;
+    if (!periodType) return null;
     if (periodType === "None") return rowsByPeriodType[0] ?? null;
     if (!year) return null;
     if (periodType === "Year") return rowsByYear[0] ?? null;
@@ -223,9 +231,20 @@ export function KpiPeriodSelectorView({
       return halfYear ? rowsByYear.find((r) => r.halfYear === halfYear) ?? null : null;
     }
     return rowsByYear[0] ?? null;
-  }, [evaluationTypeId, halfYear, month, periodType, quarter, rowsByPeriodType, rowsByYear, year]);
+  }, [
+    evaluationTypeId,
+    halfYear,
+    isAllNonePeriodType,
+    month,
+    periodType,
+    quarter,
+    rowsByPeriodType,
+    rowsByType,
+    rowsByYear,
+    year,
+  ]);
 
-  const showStep3 = Boolean(periodType && periodType !== "None");
+  const showStep3 = Boolean(!isAllNonePeriodType && periodType && periodType !== "None");
 
   const commitSwitchPeriod = useCallback((nextId: string) => {
     setPendingSwitchId(null);
@@ -306,8 +325,12 @@ export function KpiPeriodSelectorView({
     if (activeRow) {
       const chips: Array<{ label: string; emphasis?: boolean }> = [];
       chips.push({ label: activeRow.evaluationTypeName, emphasis: true });
-      chips.push({ label: activeRow.periodTypeName });
-      if (activeRow.year) chips.push({ label: `Năm ${activeRow.year}` });
+      if (activeRow.periodType !== "None") {
+        chips.push({ label: activeRow.periodTypeName });
+      }
+      if (activeRow.year && activeRow.periodType !== "None") {
+        chips.push({ label: `Năm ${activeRow.year}` });
+      }
       const sub = formatPeriodSubLabel(activeRow);
       if (sub && activeRow.periodType !== "Year" && activeRow.periodType !== "None") {
         chips.push({ label: sub });
@@ -438,7 +461,7 @@ export function KpiPeriodSelectorView({
                   </p>
                 ) : (
                   <>
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className={isAllNonePeriodType ? "grid gap-5" : "grid gap-5 md:grid-cols-2"}>
                       <div>
                         <div className="mb-2 flex items-center gap-2.5">
                           <span className="ds-eval-step-badge h-7 w-7 text-xs">1</span>
@@ -453,7 +476,12 @@ export function KpiPeriodSelectorView({
                           isDisabled={!typeOptions.length}
                           onChange={(next) => {
                             setEvaluationTypeId(next);
-                            setPeriodType("");
+                            const nextRows = next
+                              ? rows.filter((r) => r.evaluationTypeId === next)
+                              : [];
+                            const allNone =
+                              nextRows.length > 0 && nextRows.every((r) => r.periodType === "None");
+                            setPeriodType(allNone ? "None" : "");
                             setYear("");
                             setMonth("");
                             setQuarter("");
@@ -462,27 +490,29 @@ export function KpiPeriodSelectorView({
                         />
                       </div>
 
-                      <div>
-                        <div className="mb-2 flex items-center gap-2.5">
-                          <span className="ds-eval-step-badge h-7 w-7 text-xs">2</span>
-                          <h2 className="text-sm font-semibold text-primary">Loại kỳ</h2>
+                      {!isAllNonePeriodType ? (
+                        <div>
+                          <div className="mb-2 flex items-center gap-2.5">
+                            <span className="ds-eval-step-badge h-7 w-7 text-xs">2</span>
+                            <h2 className="text-sm font-semibold text-primary">Loại kỳ</h2>
+                          </div>
+                          <AppSelect
+                            label="Loại kỳ"
+                            isLabelHidden={true}
+                            placeholder="Chọn loại kỳ"
+                            options={periodTypeOptions}
+                            value={periodType}
+                            isDisabled={!evaluationTypeId || !periodTypeOptions.length}
+                            onChange={(next) => {
+                              setPeriodType(next);
+                              setYear("");
+                              setMonth("");
+                              setQuarter("");
+                              setHalfYear("");
+                            }}
+                          />
                         </div>
-                        <AppSelect
-                          label="Loại kỳ"
-                          isLabelHidden={true}
-                          placeholder="Chọn loại kỳ"
-                          options={periodTypeOptions}
-                          value={periodType}
-                          isDisabled={!evaluationTypeId || !periodTypeOptions.length}
-                          onChange={(next) => {
-                            setPeriodType(next);
-                            setYear("");
-                            setMonth("");
-                            setQuarter("");
-                            setHalfYear("");
-                          }}
-                        />
-                      </div>
+                      ) : null}
 
                       {showStep3 ? (
                         <div className="ds-eval-form-stage md:col-span-2">
@@ -546,13 +576,18 @@ export function KpiPeriodSelectorView({
                             aria-hidden="true"
                           />
                           <span>
-                            {chosenRow.evaluationTypeName} · {chosenRow.periodTypeName}
+                            {chosenRow.evaluationTypeName}
+                            {chosenRow.periodType !== "None"
+                              ? ` · ${chosenRow.periodTypeName}`
+                              : ""}
                             {chosenSubLabel &&
                             chosenRow.periodType !== "Year" &&
                             chosenRow.periodType !== "None"
                               ? ` · ${chosenSubLabel}`
                               : ""}
-                            {chosenRow.year ? ` (${chosenRow.year})` : ""}
+                            {chosenRow.year && chosenRow.periodType !== "None"
+                              ? ` (${chosenRow.year})`
+                              : ""}
                           </span>
                         </p>
                       ) : (

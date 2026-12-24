@@ -2,15 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
   AlertCircle,
   ArrowRight,
   Building2,
-  Calendar,
-  ChevronRight,
   Mail,
   Plus,
   UserCheck,
@@ -18,7 +15,6 @@ import {
 import {
   AppButton,
   CompanyChip,
-  EvaluationStatusBadge,
   TagBadge,
 } from "@/components/ds";
 import { AssignmentType } from "@/design-system/registries";
@@ -32,12 +28,6 @@ import {
   type MascotMood,
 } from "./MyEvaluationMascotAvatar";
 
-export interface LatestEvaluationSummary {
-  id: number;
-  period?: string | null;
-  status: string;
-}
-
 export interface MyEvaluationProfileSidebarProps {
   totalItems: number;
   loadedCount: number;
@@ -46,7 +36,6 @@ export interface MyEvaluationProfileSidebarProps {
   editableCount: number;
   pageSize: number;
   isStatsPartial: boolean;
-  latestEvaluation?: LatestEvaluationSummary | null;
   mascotMood?: MascotMood;
   onMascotMoodChange?: (mood: MascotMood) => void;
   onSelectEditable?: () => void;
@@ -211,7 +200,6 @@ export function MyEvaluationProfileSidebar({
   editableCount,
   pageSize,
   isStatsPartial,
-  latestEvaluation,
   mascotMood = "idle",
   onMascotMoodChange,
   onSelectEditable,
@@ -284,7 +272,7 @@ export function MyEvaluationProfileSidebar({
     loadedCount > 0 ? Math.round((doneCount / loadedCount) * 100) : 0;
 
   const showProfileSkeleton = (authLoading || profileLoading) && !employee;
-  const hasWorkFacts = Boolean(departmentName || managerName || email || latestEvaluation);
+  const hasWorkFacts = Boolean(departmentName || managerName || email);
 
   return (
     <aside
@@ -526,42 +514,6 @@ export function MyEvaluationProfileSidebar({
                     </div>
                   ) : null}
                 </dl>
-
-                {latestEvaluation ? (
-                  <div
-                    onMouseEnter={() => onMascotMoodChange?.("surprised")}
-                    onMouseLeave={() => onMascotMoodChange?.("idle")}
-                  >
-                    <ClickableCard
-                      label={`Xem kỳ đánh giá gần nhất: ${latestEvaluation.period?.trim() || `Phiếu #${latestEvaluation.id}`}`}
-                      href={`/evaluationDetail/${latestEvaluation.id}`}
-                      padding={2}
-                      className="ds-cv-latest-card mt-0.5"
-                    >
-                      <div className="flex min-w-0 flex-col gap-1.5 px-1 py-0.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[0.6875rem] font-semibold text-secondary">
-                            <Calendar className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-                            <span>Kỳ gần nhất</span>
-                          </span>
-                          <ChevronRight
-                            className="h-3.5 w-3.5 shrink-0 text-secondary"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <span
-                          className="line-clamp-2 break-words text-xs font-bold leading-snug text-primary"
-                          title={latestEvaluation.period?.trim() || `Phiếu #${latestEvaluation.id}`}
-                        >
-                          {latestEvaluation.period?.trim() || `Phiếu #${latestEvaluation.id}`}
-                        </span>
-                        <div className="min-w-0 max-w-full">
-                          <EvaluationStatusBadge status={latestEvaluation.status} compact />
-                        </div>
-                      </div>
-                    </ClickableCard>
-                  </div>
-                ) : null}
               </div>
             ) : null}
           </div>
