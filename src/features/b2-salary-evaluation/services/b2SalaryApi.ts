@@ -320,15 +320,16 @@ export const b2SalaryApi = {
     sessionId: string,
     selectedRows: number[],
   ): Promise<unknown> {
-    const params = new URLSearchParams({
-      year: String(year),
-      sessionId: sessionId.trim(),
-    });
+    const params = new URLSearchParams({ year: String(year) });
+    // Backend .NET binds [FromQuery] year, [FromForm] sessionId, and [FromForm] selectedRows.
+    const formData = new FormData();
+    formData.append("sessionId", sessionId.trim());
     for (const rowNumber of selectedRows) {
-      params.append("selectedRows", String(rowNumber));
+      formData.append("selectedRows", String(rowNumber));
     }
     return request<unknown>(`/b2-salary-evaluation/import/confirm?${params.toString()}`, {
       method: "POST",
+      body: formData,
     });
   },
 };
