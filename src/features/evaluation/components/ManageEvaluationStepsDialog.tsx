@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FileText,
   Info,
-  RefreshCw,
   RotateCcw,
   Trash2,
   UserCheck,
@@ -63,19 +62,9 @@ interface PendingAddedStep {
   departmentName: string | null;
 }
 
-interface PendingUpdatedStep {
-  stepId: number;
-  templateLevelId: number;
-  userId: string;
-  userOrganizationId: number;
-  fullName: string;
-  userName: string | null;
-  systemCode: string | null;
-}
-
 interface DisplayStepRow {
   rowKey: string;
-  source: "server" | "pending" | "updated";
+  source: "server" | "pending";
   stepId: number | null;
   tempKey: string | null;
   templateLevelId: number;
@@ -109,13 +98,8 @@ export function ManageEvaluationStepsDialog({
 
   // Staged local edits (applied only when clicking "Lưu")
   const [pendingAdds, setPendingAdds] = useState<PendingAddedStep[]>([]);
-  const [pendingUpdates, setPendingUpdates] = useState<Map<number, PendingUpdatedStep>>(new Map());
   const [deletedStepIds, setDeletedStepIds] = useState<Set<number>>(new Set());
   const [addTargetLevel, setAddTargetLevel] = useState<TemplateStatusOption | null>(null);
-  const [replaceTarget, setReplaceTarget] = useState<{
-    row: DisplayStepRow;
-    level: TemplateStatusOption;
-  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -180,10 +164,8 @@ export function ManageEvaluationStepsDialog({
     setServerSteps([]);
     setGeneratedSteps([]);
     setPendingAdds([]);
-    setPendingUpdates(new Map());
     setDeletedStepIds(new Set());
     setAddTargetLevel(null);
-    setReplaceTarget(null);
     setActionError(null);
 
     const ctrl = new AbortController();
@@ -244,21 +226,20 @@ export function ManageEvaluationStepsDialog({
 
     for (const step of serverSteps) {
       if (step.stepId > 0 && deletedStepIds.has(step.stepId)) continue;
+      if (!step.userId.trim()) continue;
       const lvl = levelById.get(step.templateLevelId);
-      const updated = step.stepId > 0 ? pendingUpdates.get(step.stepId) : undefined;
-      if (!updated && !step.userId.trim()) continue;
       const list = map.get(step.templateLevelId) ?? [];
       list.push({
         rowKey: `server-${step.stepId || `${step.templateLevelId}-${step.userId}`}`,
-        source: updated ? "updated" : "server",
+        source: "server",
         stepId: step.stepId,
         tempKey: null,
         templateLevelId: step.templateLevelId,
-        userId: updated ? updated.userId : step.userId,
-        userOrganizationId: updated ? updated.userOrganizationId : (step.userOrganizationId ?? 0),
-        fullName: updated ? updated.fullName : (step.fullName || step.userName || step.userId),
-        userName: updated ? updated.userName : step.userName,
-        systemCode: updated ? updated.systemCode : step.systemCode,
+        userId: step.userId,
+        userOrganizationId: step.userOrganizationId ?? 0,
+        fullName: step.fullName || step.userName || step.userId,
+        userName: step.userName,
+        systemCode: step.systemCode,
         stepLabel: resolveStepDisplayLabel(
           step.statusName,
           lvl?.name,
@@ -296,60 +277,18 @@ export function ManageEvaluationStepsDialog({
     }
 
     return map;
-  }, [deletedStepIds, effectiveLevels, pendingAdds, pendingUpdates, serverSteps]);
-
-  const activeDialogLevel = replaceTarget ? replaceTarget.level : addTargetLevel;
+  }, [deletedStepIds, effectiveLevels, pendingAdds, serverSteps]);
 
   const addTargetExistingKeys = useMemo(() => {
-    if (!activeDialogLevel) return new Set<string>();
-    const levelId = Number(activeDialogLevel.id ?? 0);
+    if (!addTargetLevel) return new Set<string>();
+    const levelId = Number(addTargetLevel.id ?? 0);
     const rows = rowsByLevelId.get(levelId) ?? [];
     return new Set(
       rows
-        .filter((r) => !replaceTarget || r.rowKey !== replaceTarget.row.rowKey)
         .map((r) => `${r.userId.trim()}-${r.userOrganizationId}`)
         .filter(Boolean),
     );
-  }, [activeDialogLevel, replaceTarget, rowsByLevelId]);
-
-  const handleConfirmReplaceUser = (users: StepSearchUserOption[]) => {
-    if (!replaceTarget || users.length === 0) {
-      setReplaceTarget(null);
-      return;
-    }
-    const candidate = users[0];
-    const uid = candidate.userId.trim();
-    const { row } = replaceTarget;
-    if (!uid || !row.stepId || row.stepId <= 0) {
-      setReplaceTarget(null);
-      return;
-    }
-
-    const original = serverSteps.find((s) => s.stepId === row.stepId);
-    setPendingUpdates((prev) => {
-      const next = new Map(prev);
-      if (
-        original &&
-        original.userId.trim() === uid &&
-        (original.userOrganizationId ?? 0) === candidate.userOrganizationId
-      ) {
-        next.delete(row.stepId as number);
-      } else {
-        next.set(row.stepId as number, {
-          stepId: row.stepId as number,
-          templateLevelId: row.templateLevelId,
-          userId: uid,
-          userOrganizationId: candidate.userOrganizationId,
-          fullName: candidate.fullName,
-          userName: candidate.userName,
-          systemCode: candidate.systemCode,
-        });
-      }
-      return next;
-    });
-    setActionError(null);
-    setReplaceTarget(null);
-  };
+  }, [addTargetLevel, rowsByLevelId]);
 
   const handleConfirmAddUsers = (users: StepSearchUserOption[]) => {
     if (!addTargetLevel) return;
@@ -425,14 +364,8 @@ export function ManageEvaluationStepsDialog({
       setPendingAdds((prev) => prev.filter((item) => item.tempKey !== row.tempKey));
       return;
     }
-    if ((row.source === "server" || row.source === "updated") && row.stepId && row.stepId > 0) {
+    if (row.source === "server" && row.stepId && row.stepId > 0) {
       const stepId = row.stepId;
-      setPendingUpdates((prev) => {
-        if (!prev.has(stepId)) return prev;
-        const next = new Map(prev);
-        next.delete(stepId);
-        return next;
-      });
       setDeletedStepIds((prev) => {
         const next = new Set(prev);
         next.add(stepId);
@@ -443,12 +376,11 @@ export function ManageEvaluationStepsDialog({
 
   const handleResetLocalChanges = () => {
     setPendingAdds([]);
-    setPendingUpdates(new Map());
     setDeletedStepIds(new Set());
     setActionError(null);
   };
 
-  const isDirty = pendingAdds.length > 0 || pendingUpdates.size > 0 || deletedStepIds.size > 0;
+  const isDirty = pendingAdds.length > 0 || deletedStepIds.size > 0;
 
   const handleSave = async () => {
     if (!evaluation || !isDirty || isSaving) return;
@@ -462,12 +394,7 @@ export function ManageEvaluationStepsDialog({
         userId: item.userId,
         userOrganizationId: item.userOrganizationId,
       })),
-      update: Array.from(pendingUpdates.values()).map((item) => ({
-        stepId: item.stepId,
-        templateLevelId: item.templateLevelId,
-        userId: item.userId,
-        userOrganizationId: item.userOrganizationId,
-      })),
+      update: [],
       delete: Array.from(deletedStepIds).map((stepId) => ({ stepId })),
     };
 
@@ -516,9 +443,6 @@ export function ManageEvaluationStepsDialog({
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {pendingAdds.length > 0 ? (
                 <span className={STEP_ADD_TAG_CLASS}>+{pendingAdds.length} thêm mới</span>
-              ) : null}
-              {pendingUpdates.size > 0 ? (
-                <span className={STEP_ADD_TAG_CLASS}>~{pendingUpdates.size} đổi người</span>
               ) : null}
               {deletedStepIds.size > 0 ? (
                 <span className={STEP_DEL_TAG_CLASS}>-{deletedStepIds.size} sẽ xóa</span>
@@ -680,11 +604,7 @@ export function ManageEvaluationStepsDialog({
                               <li
                                 key={row.rowKey}
                                 className={STEP_TABLE_ROW_CLASS}
-                                data-pending={
-                                  row.source === "pending" || row.source === "updated"
-                                    ? "true"
-                                    : "false"
-                                }
+                                data-pending={row.source === "pending" ? "true" : "false"}
                               >
                                 <div className="flex flex-col items-start gap-1 min-w-0">
                                   {row.stepLabel ? (
@@ -692,19 +612,13 @@ export function ManageEvaluationStepsDialog({
                                       {row.stepLabel}
                                     </span>
                                   ) : null}
-                                  {row.isRequired ||
-                                  row.source === "pending" ||
-                                  row.source === "updated" ||
-                                  row.isApprove ? (
+                                  {row.isRequired || row.source === "pending" || row.isApprove ? (
                                     <div className="flex flex-wrap items-center gap-1">
                                       {row.isRequired ? (
                                         <span className={STEP_REQUIRED_PILL_CLASS}>Bắt buộc</span>
                                       ) : null}
                                       {row.source === "pending" ? (
                                         <span className={STEP_ADD_TAG_CLASS}>Mới thêm</span>
-                                      ) : null}
-                                      {row.source === "updated" ? (
-                                        <span className={STEP_ADD_TAG_CLASS}>Đã đổi</span>
                                       ) : null}
                                       {row.isApprove ? (
                                         <span className={STEP_APPROVED_TAG_CLASS}>Đã duyệt</span>
@@ -728,20 +642,6 @@ export function ManageEvaluationStepsDialog({
                                 </div>
 
                                 <div className="flex items-center justify-end gap-1">
-                                  {(row.source === "server" || row.source === "updated") &&
-                                  row.stepId &&
-                                  row.stepId > 0 ? (
-                                    <AppIconButton
-                                      label={`Đổi người thực hiện thay ${row.fullName}`}
-                                      tooltip="Đổi người"
-                                      icon={<RefreshCw className="h-3.5 w-3.5 text-accent" />}
-                                      isDisabled={isSaving}
-                                      onClick={() => {
-                                        setActionError(null);
-                                        setReplaceTarget({ row, level });
-                                      }}
-                                    />
-                                  ) : null}
                                   <AppIconButton
                                     label={`Xóa ${row.fullName}`}
                                     tooltip="Xóa"
@@ -765,15 +665,11 @@ export function ManageEvaluationStepsDialog({
       </FormDialog>
 
       <StepUserSearchDialog
-        isOpen={Boolean(activeDialogLevel)}
-        level={activeDialogLevel}
+        isOpen={Boolean(addTargetLevel)}
+        level={addTargetLevel}
         existingKeys={addTargetExistingKeys}
-        selectionMode={replaceTarget ? "single" : "multiple"}
-        onClose={() => {
-          setAddTargetLevel(null);
-          setReplaceTarget(null);
-        }}
-        onConfirmAdd={replaceTarget ? handleConfirmReplaceUser : handleConfirmAddUsers}
+        onClose={() => setAddTargetLevel(null)}
+        onConfirmAdd={handleConfirmAddUsers}
       />
     </>
   );

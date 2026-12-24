@@ -509,7 +509,7 @@ export function EvaluationPeriodListView() {
                   setEditorOpen(true);
                 }}
                 title={row.name || undefined}
-                className="line-clamp-2 text-left text-base font-semibold text-primary ds-interactive hover:text-accent"
+                className="whitespace-normal text-pretty [overflow-wrap:anywhere] text-left text-base font-semibold text-primary ds-interactive hover:text-accent"
               >
                 {row.name}
               </button>

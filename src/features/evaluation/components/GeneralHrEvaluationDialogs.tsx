@@ -31,7 +31,6 @@ import {
 import {
   CHANGE_STATUS_EXCLUDED_IDS,
   resolveEvaluationStatus,
-  resolveEvaluationStatusGroup,
   splitEvaluationStatuses,
 } from "@/design-system/registries";
 import { formatDateTime, getInitials } from "@/lib/format/formatters";
@@ -71,6 +70,9 @@ function resolveHistoryStepInfo(entry: ApprovalHistoryEntry): {
   if (rawStatus === "Submitted") {
     return { tone: "info", label: "Đã nộp đánh giá" };
   }
+  if (rawStatus === "ChangeStatus") {
+    return { tone: "info", label: "Chuyển trạng thái" };
+  }
   const spec = resolveEvaluationStatus(rawStatus);
   const tone =
     spec.group === "rejected"
@@ -82,11 +84,7 @@ function resolveHistoryStepInfo(entry: ApprovalHistoryEntry): {
           : "info";
   return {
     tone,
-    label:
-      entry.statusValue &&
-      !["Submitted", "Pending", "Approved", "Rejected"].includes(entry.statusValue)
-        ? entry.statusValue
-        : spec.label,
+    label: spec.label,
   };
 }
 
@@ -188,7 +186,7 @@ function CompactRecordHero({
               <dd
                 className={
                   meta.lineClamp
-                    ? "truncate text-xs font-bold leading-snug"
+                    ? "whitespace-normal text-pretty [overflow-wrap:anywhere] text-xs font-bold leading-snug"
                     : "truncate text-xs font-bold tabular-nums leading-snug"
                 }
                 title={meta.value}
@@ -307,11 +305,14 @@ export function EvaluationApproversDialog({
               <ol className={TL_LIST_CLASS}>
                 {steps.map((item, idx) => {
                   const tone = item.isApprove ? "success" : "waiting";
-                  const stepLabels = item.status
-                    ? splitEvaluationStatuses(item.status)
-                        .map((part) => resolveEvaluationStatus(part).label)
-                        .filter(Boolean)
-                    : [];
+                  const displayStatusText = item.displayStatus?.trim();
+                  const stepLabels = displayStatusText
+                    ? [displayStatusText]
+                    : item.status
+                      ? splitEvaluationStatuses(item.status)
+                          .map((part) => resolveEvaluationStatus(part).label)
+                          .filter(Boolean)
+                      : [];
                   const approvalParts = item.approvalDate ? splitTimeParts(item.approvalDate) : null;
                   return (
                     <li key={item.id ?? idx} className={TL_ROW_CLASS}>
@@ -454,7 +455,7 @@ export function EvaluationHistoryDialog({
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div>
-            {evaluation && onOpenApprovers && resolveEvaluationStatusGroup(evaluation.status) !== "done" ? (
+            {evaluation && onOpenApprovers ? (
               <AppButton
                 label="Người đang duyệt"
                 variant="ghost"
@@ -506,6 +507,11 @@ export function EvaluationHistoryDialog({
                 {reversedEntries.map((entry, idx) => {
                   const { time, date } = splitTimeParts(entry.createdAt);
                   const step = resolveHistoryStepInfo(entry);
+                  const statusValueText = entry.statusValue?.trim().normalize("NFC") || "";
+                  const showStatusValuePill =
+                    Boolean(statusValueText) &&
+                    statusValueText.toLowerCase() !==
+                      step.label.trim().normalize("NFC").toLowerCase();
                   const isLatest = idx === 0;
                   return (
                     <li key={entry.approvalId ?? idx} className={TL_ROW_CLASS}>
@@ -547,6 +553,11 @@ export function EvaluationHistoryDialog({
                             {entry.approvalLevel ? (
                               <span className={`${TL_PILL_BASE_CLASS} ${TL_PILL_TONE_CLASS.default}`}>
                                 {entry.approvalLevel}
+                              </span>
+                            ) : null}
+                            {showStatusValuePill ? (
+                              <span className={`${TL_PILL_BASE_CLASS} ${TL_PILL_TONE_CLASS.default}`}>
+                                {statusValueText}
                               </span>
                             ) : null}
                             <span
