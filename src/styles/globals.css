@@ -976,7 +976,8 @@
 
   .astryx-button[data-size="sm"]:not(.astryx-input-clear-button) {
     height: auto;
-    min-height: 36px;
+    min-height: 34px;
+    font-size: 0.8125rem;
     border-radius: 9px;
   }
 
@@ -1039,6 +1040,18 @@
     font-weight: 600;
     color: var(--color-text-secondary);
     letter-spacing: -0.005em;
+  }
+
+  /* Đổi chỉ báo "∙ Bắt buộc" của Astryx FieldLabel thành dấu "*" đỏ đồng bộ mọi biểu mẫu */
+  .astryx-field-label > span:has(> span[aria-hidden="true"]) {
+    color: var(--color-text-error);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .astryx-field-label > span:has(> span[aria-hidden="true"]) > span[aria-hidden="true"] {
+    display: none;
   }
 
   :is(
@@ -1250,6 +1263,59 @@
   .astryx-input-group.ds-password-group .astryx-button:hover:not(:disabled) {
     background-color: var(--shell-hover-wash);
     color: var(--color-text-accent);
+  }
+
+  /* Hiển thị giá trị đã chọn trong AppAsyncCombobox (Typeahead) dạng chữ đầy ô input bình thường thay vì pill xám */
+  .astryx-typeahead .astryx-token {
+    inset-inline-start: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    padding-inline: 0;
+    border-color: transparent;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+    font-weight: 400;
+    cursor: text;
+  }
+
+  .astryx-typeahead .astryx-token:hover {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  .astryx-typeahead .astryx-token > button {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    cursor: text;
+  }
+
+  /* Phân cấp chữ rõ ràng cho màn hình Đổi mật khẩu: nhãn sắc nét, placeholder gọn dịu */
+  .ds-password-form .astryx-field-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .ds-password-form .astryx-text-input input {
+    font-size: 0.875rem;
+  }
+
+  .ds-password-form .astryx-text-input input::placeholder {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: color-mix(in srgb, var(--color-text-secondary) 72%, transparent);
+  }
+
+  @media (pointer: coarse) {
+    .ds-password-form .astryx-text-input input {
+      font-size: 1rem;
+    }
   }
 
   /* Khung xổ xuống Select / Multi-Select / Dropdown Menu */
@@ -1516,6 +1582,7 @@
   }
 
   .ds-table-actions-cell .astryx-button[data-size="sm"] {
+    flex-shrink: 0;
     min-height: 30px;
     font-size: 0.8125rem;
     border-radius: 8px;
@@ -1578,9 +1645,9 @@
     min-width: 0;
     height: auto;
     min-height: 24px;
-    padding: 2px 8px;
+    padding: 3px 8px;
     font-size: 0.75rem;
-    line-height: 1.4;
+    line-height: 1.35;
     overflow: hidden;
   }
 
@@ -1589,6 +1656,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Cho phép badge / chip trong thân bảng tự xuống dòng đọc đủ chữ thay vì cắt "..." */
+  .ds-table-shell tbody td .astryx-badge > span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
   }
 
   /* =========================================================================
@@ -1830,12 +1906,14 @@
     color: var(--ribbon-blue-ink);
   }
 
-  /* Căn icon lịch ở dòng đầu và cho trạng thái tự xuống dòng rõ ràng trong /admin/evaluationList */
+  /* Căn icon lịch ở dòng đầu và cho trạng thái tự xuống dòng rõ ràng trong mọi DataTable */
+  .ds-table-shell tbody td .ds-period-tile,
   .ds-eval-list-table .ds-period-tile {
     align-self: flex-start;
     margin-top: 2px;
   }
 
+  .ds-table-shell tbody td .ds-status-ribbon,
   .ds-eval-list-table .ds-table-shell .ds-status-ribbon {
     height: auto;
     min-height: 26px;
@@ -1846,15 +1924,18 @@
     align-items: flex-start;
   }
 
+  .ds-table-shell tbody td .ds-status-ribbon-dot,
   .ds-eval-list-table .ds-table-shell .ds-status-ribbon-dot {
     margin-top: 5px;
     flex-shrink: 0;
   }
 
+  .ds-table-shell tbody td .ds-status-ribbon-label,
   .ds-eval-list-table .ds-table-shell .ds-status-ribbon-label {
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
+    overflow-wrap: anywhere;
     line-height: 1.35;
     padding-block: 0;
   }
@@ -7209,11 +7290,13 @@
 }
 
 @layer utilities {
-  /* Cho phép nội dung Nhân viên / Đơn vị / Kỳ & Biểu mẫu trong bảng Danh sách đánh giá tự xuống dòng */
+  /* Cho phép nội dung văn bản trong ô DataTable (trừ cột Thao tác) tự xuống dòng thay vì cắt dấu "..." */
+  .ds-table-shell tbody td:not(:has(.ds-table-actions-cell)) .truncate,
   .ds-eval-list-table .truncate {
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
+    overflow-wrap: anywhere;
     word-break: break-word;
     line-height: 1.38;
   }

@@ -26,7 +26,7 @@ export enum EvaluationStatus {
   VerticalManagerReviewing = "VerticalManagerReviewing",
 }
 
-export type EvaluationStatusKey = EvaluationStatus | "Approved" | "Pending";
+export type EvaluationStatusKey = EvaluationStatus | "Approved" | "Pending" | "ChangeStatus";
 export type EvaluationStatusGroup = "waiting" | "done" | "rejected" | "other";
 
 export interface EvaluationStatusSpec {
@@ -87,7 +87,7 @@ export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationS
     key: EvaluationStatus.HRReviewing,
     label: "HR đang duyệt",
     shortLabel: "HR đang duyệt",
-    badgeVariant: "purple",
+    badgeVariant: "cyan",
     group: "waiting",
     isReviewingStep: true,
   },
@@ -95,7 +95,7 @@ export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationS
     key: EvaluationStatus.HRContractReviewing,
     label: "HR đang rà soát hợp đồng",
     shortLabel: "HR rà soát HĐ",
-    badgeVariant: "purple",
+    badgeVariant: "cyan",
     group: "waiting",
     isReviewingStep: true,
   },
@@ -103,7 +103,7 @@ export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationS
     key: EvaluationStatus.HRDepartmentReviewing,
     label: "Phòng/Ban NS đang duyệt",
     shortLabel: "Phòng/Ban NS duyệt",
-    badgeVariant: "purple",
+    badgeVariant: "cyan",
     group: "waiting",
     isReviewingStep: true,
   },
@@ -242,6 +242,14 @@ export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationS
     badgeVariant: "orange",
     group: "waiting",
     isReviewingStep: true,
+  },
+  ChangeStatus: {
+    key: "ChangeStatus",
+    label: "Chuyển trạng thái",
+    shortLabel: "Chuyển TT",
+    badgeVariant: "neutral",
+    group: "other",
+    isReviewingStep: false,
   },
 };
 
