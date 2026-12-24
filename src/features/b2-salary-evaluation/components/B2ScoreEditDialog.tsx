@@ -79,13 +79,13 @@ function isMonthDraftEqual(a: MonthDraft, b: MonthDraft): boolean {
 function hasMonthDraftData(d: MonthDraft): boolean {
   return Boolean(
     d.contractIncome.trim() ||
-      d.baseBonus.trim() ||
-      d.score.trim() ||
-      d.coefficient.trim() ||
-      d.standardDays.trim() ||
-      d.bonusDays.trim() ||
-      d.proposedAmount.trim() ||
-      d.note.trim(),
+    d.baseBonus.trim() ||
+    d.score.trim() ||
+    d.coefficient.trim() ||
+    d.standardDays.trim() ||
+    d.bonusDays.trim() ||
+    d.proposedAmount.trim() ||
+    d.note.trim(),
   );
 }
 
@@ -487,15 +487,14 @@ export function B2ScoreEditDialog({
                       key={m}
                       type="button"
                       onClick={() => focusMonthRow(m)}
-                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold tabular-nums transition-colors ${
-                        hasErr
-                          ? "border-red-ring bg-red-subtle text-red-vivid"
-                          : isSelected
-                            ? "border-blue-ring bg-blue-subtle text-blue-vivid"
-                            : isChanged
-                              ? "border-orange-ring bg-orange-subtle text-orange-vivid"
-                              : "border-border bg-surface text-primary hover:bg-muted"
-                      }`}
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold tabular-nums transition-colors ${hasErr
+                        ? "border-red-ring bg-red-subtle text-red-vivid"
+                        : isSelected
+                          ? "border-blue-ring bg-blue-subtle text-blue-vivid"
+                          : isChanged
+                            ? "border-orange-ring bg-orange-subtle text-orange-vivid"
+                            : "border-border bg-surface text-primary hover:bg-muted"
+                        }`}
                     >
                       <span>T{m}</span>
                       {hasErr ? (
@@ -549,13 +548,13 @@ export function B2ScoreEditDialog({
                     role="row"
                     className={`grid ${GRID_COLS_CLASS} items-stretch gap-2 px-3 py-2 text-[11px] font-bold whitespace-nowrap uppercase text-secondary`}
                   >
-                    <div role="columnheader" className="flex items-center">
+                    <div role="columnheader" className="flex items-center justify-center text-center">
                       Tháng
                     </div>
-                    <div role="columnheader" className="flex items-center justify-end text-right">
+                    <div role="columnheader" className="flex items-center justify-center text-center">
                       Thu nhập HĐLĐ
                     </div>
-                    <div role="columnheader" className="flex items-center justify-end text-right">
+                    <div role="columnheader" className="flex items-center justify-center text-center">
                       P2 mục tiêu
                     </div>
                     <div
@@ -577,10 +576,10 @@ export function B2ScoreEditDialog({
                     <div role="columnheader" className="flex items-center justify-center text-center">
                       Công thưởng
                     </div>
-                    <div role="columnheader" className="flex items-center justify-end text-right">
+                    <div role="columnheader" className="flex items-center justify-center text-center">
                       Số tiền thưởng
                     </div>
-                    <div role="columnheader" className="flex items-center">
+                    <div role="columnheader" className="flex items-center justify-center text-center">
                       Ghi chú
                     </div>
                     <div role="columnheader" className="flex items-center justify-center text-center">
@@ -607,15 +606,14 @@ export function B2ScoreEditDialog({
                         }}
                         role="row"
                         onClick={() => setActiveMonth(m)}
-                        className={`transition-colors ${
-                          errMsg
-                            ? "bg-red-subtle/40"
-                            : isChanged
-                              ? "bg-orange-subtle/35"
-                              : isSelected
-                                ? "bg-blue-subtle/35"
-                                : "hover:bg-muted/30"
-                        }`}
+                        className={`transition-colors ${errMsg
+                          ? "bg-red-subtle/40"
+                          : isChanged
+                            ? "bg-orange-subtle/35"
+                            : isSelected
+                              ? "bg-blue-subtle/35"
+                              : "hover:bg-muted/30"
+                          }`}
                       >
                         <div
                           className={`grid ${GRID_COLS_CLASS} items-center gap-2 px-3 py-2`}
@@ -623,13 +621,12 @@ export function B2ScoreEditDialog({
                           {/* Month label + view evaluation eye */}
                           <div role="cell" className="flex items-center gap-1.5">
                             <span
-                              className={`inline-flex min-w-[66px] items-center justify-center rounded-lg border px-2 py-1 text-xs font-bold tabular-nums ${
-                                isChanged
-                                  ? "border-orange-ring bg-orange-subtle text-orange-vivid"
-                                  : isSelected
-                                    ? "border-blue-ring bg-blue-subtle text-blue-vivid"
-                                    : "border-border bg-muted/50 text-primary"
-                              }`}
+                              className={`inline-flex min-w-[66px] items-center justify-center rounded-lg border px-2 py-1 text-xs font-bold tabular-nums ${isChanged
+                                ? "border-orange-ring bg-orange-subtle text-orange-vivid"
+                                : isSelected
+                                  ? "border-blue-ring bg-blue-subtle text-blue-vivid"
+                                  : "border-border bg-muted/50 text-primary"
+                                }`}
                             >
                               Tháng {m}
                             </span>
@@ -662,7 +659,7 @@ export function B2ScoreEditDialog({
                               value={d.contractIncome}
                               disabled={isSubmitting}
                               onChange={(e) => updateField(m, "contractIncome", e.target.value)}
-                              className={`${CELL_INPUT_CLASS} text-right`}
+                              className={`${CELL_INPUT_CLASS} text-left`}
                             />
                           </div>
 
@@ -674,7 +671,7 @@ export function B2ScoreEditDialog({
                               value={d.baseBonus}
                               disabled={isSubmitting}
                               onChange={(e) => updateField(m, "baseBonus", e.target.value)}
-                              className={`${CELL_INPUT_CLASS} text-right`}
+                              className={`${CELL_INPUT_CLASS} text-left`}
                             />
                           </div>
 
@@ -713,9 +710,9 @@ export function B2ScoreEditDialog({
                                 !ruleMap.has(coeffKey);
                               const rowOptions = isOutlier
                                 ? [
-                                    ...baseCoefficientOptions,
-                                    { value: coeffKey, label: `${coeffKey} (!)` },
-                                  ]
+                                  ...baseCoefficientOptions,
+                                  { value: coeffKey, label: `${coeffKey} (!)` },
+                                ]
                                 : baseCoefficientOptions;
 
                               return (
@@ -743,7 +740,7 @@ export function B2ScoreEditDialog({
                               value={d.standardDays}
                               disabled={isSubmitting}
                               onChange={(e) => updateField(m, "standardDays", e.target.value)}
-                              className={`${CELL_INPUT_CLASS} text-center`}
+                              className={`${CELL_INPUT_CLASS} text-left`}
                             />
                           </div>
 
@@ -755,7 +752,7 @@ export function B2ScoreEditDialog({
                               value={d.bonusDays}
                               disabled={isSubmitting}
                               onChange={(e) => updateField(m, "bonusDays", e.target.value)}
-                              className={`${CELL_INPUT_CLASS} text-center`}
+                              className={`${CELL_INPUT_CLASS} text-left`}
                             />
                           </div>
 
@@ -767,7 +764,7 @@ export function B2ScoreEditDialog({
                               value={d.proposedAmount}
                               disabled={isSubmitting}
                               onChange={(e) => updateField(m, "proposedAmount", e.target.value)}
-                              className={`${CELL_INPUT_CLASS} text-right font-semibold`}
+                              className={`${CELL_INPUT_CLASS} text-left font-semibold`}
                             />
                           </div>
 
