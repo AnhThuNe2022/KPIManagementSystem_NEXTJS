@@ -321,10 +321,10 @@ export function SummaryListView({
       {
         key: "period",
         header: "Kỳ đánh giá",
-        width: proportional(1.5, { minWidth: 170 }),
+        width: proportional(2.85, { minWidth: 240 }),
         renderCell: (row) => (
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <PeriodBadgeCell label={row.period} />
+          <div className="flex min-w-0 flex-col items-start gap-1.5">
+            <PeriodBadgeCell label={row.period} wrap />
             {row.period === latestPeriod ? <TagBadge tone="blue" label="Mới nhất" /> : null}
           </div>
         ),
@@ -332,14 +332,17 @@ export function SummaryListView({
       {
         key: "template",
         header: "Biểu mẫu",
-        width: proportional(1.6, { minWidth: 162 }),
+        width: proportional(2.65, { minWidth: 220 }),
         renderCell: (row) => {
           const text =
             row.periodName && row.periodName !== row.period
               ? row.periodName
               : `Đánh giá định kỳ · ${row.period}`;
           return (
-            <span className="block min-w-0 truncate text-sm text-primary" title={text}>
+            <span
+              className="block min-w-0 whitespace-normal text-pretty [overflow-wrap:anywhere] text-sm leading-snug text-primary"
+              title={text}
+            >
               {text}
             </span>
           );
@@ -348,7 +351,7 @@ export function SummaryListView({
       {
         key: "jobPosition",
         header: "Chức danh",
-        width: proportional(1.1, { minWidth: 126 }),
+        width: proportional(0.9, { minWidth: 104 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-wrap gap-1">
             <TagBadge tone="neutral" label={row.jobPosition || "—"} />
@@ -358,28 +361,28 @@ export function SummaryListView({
       {
         key: "company",
         header: "Công ty",
-        width: proportional(1.4, { minWidth: 142 }),
+        width: proportional(0.95, { minWidth: 108 }),
         renderCell: (row) => (
-          <CompanyChip companyCode={row.companyName} companyName={row.companyName} />
+          <CompanyChip companyCode={row.companyName} companyName={row.companyName} wrap />
         ),
       },
       {
         key: "totalEval",
         header: "Tổng hồ sơ",
-        width: pixel(176),
+        width: proportional(0.9, { minWidth: 112 }),
         align: "end",
         renderCell: (row) => {
           const share = pageTotalEval > 0 ? Math.round((row.totalEval / pageTotalEval) * 100) : 0;
           const barPct = Math.round((row.totalEval / maxTotal) * 100);
           return (
-            <div className="flex shrink-0 items-center justify-end gap-1.5 whitespace-nowrap tabular-nums">
-              <div className="hidden h-1.5 w-10 shrink-0 overflow-hidden rounded-full bg-muted xl:block">
+            <div className="inline-flex max-w-full items-center justify-end gap-1.5 whitespace-nowrap [word-break:keep-all] tabular-nums">
+              <div className="hidden h-1.5 w-6 shrink-0 overflow-hidden rounded-full bg-muted 2xl:block">
                 <div className="h-full rounded-full bg-accent-bg" style={{ width: `${barPct}%` }} />
               </div>
-              <span className="font-semibold text-primary">
+              <span className="shrink-0 whitespace-nowrap font-semibold text-primary">
                 {row.totalEval.toLocaleString("vi-VN")}
               </span>
-              <span className="text-xs text-secondary">({share}%)</span>
+              <span className="shrink-0 whitespace-nowrap text-xs text-secondary">({share}%)</span>
             </div>
           );
         },
@@ -388,7 +391,7 @@ export function SummaryListView({
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(108),
+        width: pixel(96),
         align: "end",
         renderCell: (row) => (
           <AppButton

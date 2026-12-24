@@ -46,11 +46,13 @@ const periodColumns: TableColumn<PeriodResult>[] = [
     key: "period",
     header: "Kỳ đánh giá",
     headerIcon: false,
-    width: proportional(1.25, { minWidth: 98 }),
+    width: proportional(1.75, { minWidth: 150 }),
     renderCell: ({ period }) => (
-      <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
-        <reportIcons.period className="hidden size-4 shrink-0 text-accent sm:block" aria-hidden="true" />
-        <span className="truncate" title={period}>{period}</span>
+      <span className="flex min-w-0 items-start gap-2 text-sm font-semibold leading-snug">
+        <reportIcons.period className="mt-0.5 hidden size-4 shrink-0 text-accent sm:block" aria-hidden="true" />
+        <span className="whitespace-normal [overflow-wrap:anywhere]" title={period}>
+          {period}
+        </span>
       </span>
     ),
   },
