@@ -397,6 +397,7 @@ export function B2ImportView({
             columns={columns}
             idKey={(row) => String(row.rowNumber)}
             density="compact"
+            hasTopScrollbar
             isLoading={isPreviewLoading}
             emptyTitle="Không có dòng nào khớp bộ lọc"
             emptyDescription="Thử đổi từ khóa hoặc chọn Tất cả."

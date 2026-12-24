@@ -71,6 +71,7 @@ export function DataTable<T extends object>({
   renderCard,
   headerSlot,
   toolbar,
+  hasTopScrollbar = false,
 }: {
   data: T[];
   columns: TableColumn<T>[];
@@ -91,10 +92,15 @@ export function DataTable<T extends object>({
   headerSlot?: ReactNode;
   /** Optional unified toolbar rendered inside the top of the table frame with a bottom divider. */
   toolbar?: ReactNode;
+  /** Hiển thị thêm thanh cuộn ngang đồng bộ ở đỉnh bảng (hữu ích cho bảng nhiều cột). */
+  hasTopScrollbar?: boolean;
 }) {
   const [fallbackKeys, setFallbackKeys] = React.useState<Set<string>>(() => new Set());
   const [isDesktop, setIsDesktop] = React.useState(true);
   const tableScrollHostRef = React.useRef<HTMLDivElement | null>(null);
+  const topScrollRef = React.useRef<HTMLDivElement | null>(null);
+  const syncingScrollRef = React.useRef<"top" | "body" | null>(null);
+  const [topScrollWidth, setTopScrollWidth] = React.useState(0);
 
   React.useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
@@ -109,6 +115,78 @@ export function DataTable<T extends object>({
     selector: ".astryx-table-scroll-wrapper",
     rebindKey: `${data.length}-${isLoading}-${viewMode}-${Boolean(error)}`,
   });
+
+  React.useEffect(() => {
+    if (!hasTopScrollbar || error || isLoading || data.length === 0 || viewMode === "grid") {
+      setTopScrollWidth(0);
+      return;
+    }
+    const bodyEl = tableScrollHostRef.current?.querySelector<HTMLElement>(
+      ".astryx-table-scroll-wrapper",
+    );
+    if (!bodyEl) {
+      setTopScrollWidth(0);
+      return;
+    }
+
+    const measure = () => {
+      const overflowing = bodyEl.scrollWidth > bodyEl.clientWidth + 2;
+      setTopScrollWidth(overflowing ? bodyEl.scrollWidth : 0);
+      if (topScrollRef.current) {
+        topScrollRef.current.scrollLeft = bodyEl.scrollLeft;
+      }
+    };
+
+    const handleBodyScroll = () => {
+      if (syncingScrollRef.current === "top") return;
+      const topEl = topScrollRef.current;
+      if (!topEl) return;
+      syncingScrollRef.current = "body";
+      topEl.scrollLeft = bodyEl.scrollLeft;
+      window.requestAnimationFrame(() => {
+        if (syncingScrollRef.current === "body") syncingScrollRef.current = null;
+      });
+    };
+
+    measure();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(bodyEl);
+    if (bodyEl.firstElementChild) {
+      observer?.observe(bodyEl.firstElementChild);
+    }
+    bodyEl.addEventListener("scroll", handleBodyScroll, { passive: true });
+    window.addEventListener("resize", measure);
+
+    return () => {
+      observer?.disconnect();
+      bodyEl.removeEventListener("scroll", handleBodyScroll);
+      window.removeEventListener("resize", measure);
+    };
+  }, [hasTopScrollbar, error, isLoading, data.length, columns.length, viewMode]);
+
+  React.useEffect(() => {
+    if (topScrollWidth <= 0) return;
+    const bodyEl = tableScrollHostRef.current?.querySelector<HTMLElement>(
+      ".astryx-table-scroll-wrapper",
+    );
+    if (topScrollRef.current && bodyEl) {
+      topScrollRef.current.scrollLeft = bodyEl.scrollLeft;
+    }
+  }, [topScrollWidth]);
+
+  const handleTopScroll = React.useCallback(() => {
+    if (syncingScrollRef.current === "body") return;
+    const topEl = topScrollRef.current;
+    const bodyEl = tableScrollHostRef.current?.querySelector<HTMLElement>(
+      ".astryx-table-scroll-wrapper",
+    );
+    if (!topEl || !bodyEl) return;
+    syncingScrollRef.current = "top";
+    bodyEl.scrollLeft = topEl.scrollLeft;
+    window.requestAnimationFrame(() => {
+      if (syncingScrollRef.current === "top") syncingScrollRef.current = null;
+    });
+  }, []);
 
   const selectionEnabled = Boolean(selection);
   const tableData = data as unknown as Record<string, unknown>[];
@@ -247,19 +325,32 @@ export function DataTable<T extends object>({
             ))}
           </div>
         ) : (
-          <div ref={tableScrollHostRef} className="ds-table-shell-scroll w-full ds-fade-in">
-            <Table
-              data={tableData}
-              columns={tableColumns}
-              idKey={tableIdKey}
-              density={density}
-              dividers="rows"
-              hasHover
-              verticalAlign="middle"
-              rowIndexStart={rowIndexStart}
-              rowCount={pagination?.totalItems ?? data.length}
-              plugins={plugins}
-            />
+          <div className="w-full ds-fade-in">
+            {hasTopScrollbar ? (
+              <div
+                ref={topScrollRef}
+                onScroll={handleTopScroll}
+                hidden={topScrollWidth === 0}
+                aria-label="Thanh cuộn ngang phía trên bảng"
+                className="w-full overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-border bg-muted/40 [&[hidden]]:hidden"
+              >
+                <div style={{ width: `${topScrollWidth}px`, height: "1px" }} />
+              </div>
+            ) : null}
+            <div ref={tableScrollHostRef} className="ds-table-shell-scroll w-full">
+              <Table
+                data={tableData}
+                columns={tableColumns}
+                idKey={tableIdKey}
+                density={density}
+                dividers="rows"
+                hasHover
+                verticalAlign="middle"
+                rowIndexStart={rowIndexStart}
+                rowCount={pagination?.totalItems ?? data.length}
+                plugins={plugins}
+              />
+            </div>
           </div>
         )}
       </div>

@@ -366,14 +366,14 @@ export function SummaryListView({
       {
         key: "totalEval",
         header: "Tổng hồ sơ",
-        width: pixel(146),
+        width: pixel(176),
         align: "end",
         renderCell: (row) => {
           const share = pageTotalEval > 0 ? Math.round((row.totalEval / pageTotalEval) * 100) : 0;
           const barPct = Math.round((row.totalEval / maxTotal) * 100);
           return (
-            <div className="flex shrink-0 items-center justify-end gap-1.5 tabular-nums">
-              <div className="hidden h-1.5 w-10 overflow-hidden rounded-full bg-muted xl:block">
+            <div className="flex shrink-0 items-center justify-end gap-1.5 whitespace-nowrap tabular-nums">
+              <div className="hidden h-1.5 w-10 shrink-0 overflow-hidden rounded-full bg-muted xl:block">
                 <div className="h-full rounded-full bg-accent-bg" style={{ width: `${barPct}%` }} />
               </div>
               <span className="font-semibold text-primary">
