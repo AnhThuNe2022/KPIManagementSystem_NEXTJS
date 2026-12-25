@@ -902,7 +902,6 @@ export function EmployeeImportView({
                       page: safePage,
                       pageSize,
                       totalItems: filteredItems.length,
-                      pageSizeOptions: [20, 50, 100],
                       onPageChange: setPage,
                       onPageSizeChange: (nextSize) => {
                         setPageSize(nextSize);

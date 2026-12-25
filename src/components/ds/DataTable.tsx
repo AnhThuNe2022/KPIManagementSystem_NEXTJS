@@ -16,9 +16,13 @@ import {
 import { X } from "lucide-react";
 import { resolveTableHeaderIcon } from "@/design-system/registries";
 import { AppEmptyState, InlineErrorBanner, TableSkeleton } from "./Feedback";
+import { AppSelect } from "./FormControls";
 import { useDragScrollX } from "./useDragScrollX";
 
 export { pixel, proportional };
+
+export const DEFAULT_PAGE_SIZE = 20;
+export const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
 export type TableColumn<T extends object> = Omit<
   AstryxTableColumn<Record<string, unknown>>,
@@ -406,7 +410,7 @@ export function AppPagination({
   page,
   pageSize,
   totalItems,
-  pageSizeOptions = [10, 20, 50],
+  pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   onPageChange,
   onPageSizeChange,
   itemLabel = "bản ghi",
@@ -416,23 +420,50 @@ export function AppPagination({
   const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
   const end = totalItems === 0 ? 0 : Math.min(totalItems, safePage * pageSize);
 
+  const normalizedOptions = React.useMemo(() => {
+    const base = pageSizeOptions.length > 0 ? pageSizeOptions : DEFAULT_PAGE_SIZE_OPTIONS;
+    const set = new Set<number>(base);
+    if (Number.isFinite(pageSize) && pageSize > 0) set.add(pageSize);
+    return Array.from(set)
+      .sort((a, b) => a - b)
+      .map((n) => ({ value: String(n), label: String(n) }));
+  }, [pageSize, pageSizeOptions]);
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs">
       <span className="text-secondary">
         Hiển thị <strong className="font-semibold text-primary">{start}–{end}</strong> /{" "}
         <strong className="font-semibold text-primary">{totalItems}</strong> {itemLabel}
       </span>
-      <Pagination
-        page={safePage}
-        pageSize={pageSize}
-        totalItems={totalItems}
-        pageSizeOptions={onPageSizeChange ? pageSizeOptions : undefined}
-        onChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-        variant="pages"
-        size="sm"
-        label="Phân trang danh sách"
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        {onPageSizeChange && normalizedOptions.length > 0 ? (
+          <AppSelect
+            label="Số bản ghi mỗi trang"
+            isLabelHidden
+            size="sm"
+            width={82}
+            hasClear={false}
+            hasSearch={false}
+            value={String(pageSize)}
+            options={normalizedOptions}
+            onChange={(val) => {
+              const next = Number(val);
+              if (Number.isFinite(next) && next > 0 && next !== pageSize) {
+                onPageSizeChange(next);
+              }
+            }}
+          />
+        ) : null}
+        <Pagination
+          page={safePage}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          onChange={onPageChange}
+          variant="pages"
+          size="sm"
+          label="Phân trang danh sách"
+        />
+      </div>
     </div>
   );
 }

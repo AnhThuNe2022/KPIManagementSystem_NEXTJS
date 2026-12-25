@@ -546,7 +546,6 @@ export function MyEvaluationListView() {
                 page={page}
                 pageSize={pageSize}
                 totalItems={totalItems}
-                pageSizeOptions={[10, 20, 50]}
                 onPageChange={setPage}
                 onPageSizeChange={(next) => {
                   setPageSize(next);

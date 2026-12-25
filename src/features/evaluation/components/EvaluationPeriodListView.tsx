@@ -561,7 +561,6 @@ export function EvaluationPeriodListView() {
           page,
           pageSize,
           totalItems,
-          pageSizeOptions: [10, 20, 50],
           onPageChange: setPage,
           onPageSizeChange: (nextSize) => {
             setPageSize(nextSize);

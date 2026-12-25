@@ -99,7 +99,7 @@ export function BackgroundJobMonitor() {
   const [draft, setDraft] = useState<AppliedFilters>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<AppliedFilters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(15);
+  const [pageSize, setPageSize] = useState(20);
   const [revision, setRevision] = useState(0);
 
   const [result, setResult] = useState<PagedResult<BackgroundJobItem> | null>(null);
@@ -731,7 +731,6 @@ export function BackgroundJobMonitor() {
                 page,
                 pageSize,
                 totalItems: total,
-                pageSizeOptions: [10, 15, 25, 50],
                 onPageChange: setPage,
                 onPageSizeChange: (nextSize) => {
                   setPageSize(nextSize);

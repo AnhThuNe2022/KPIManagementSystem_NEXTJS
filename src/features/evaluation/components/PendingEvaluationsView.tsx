@@ -627,7 +627,6 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
           page,
           pageSize,
           totalItems,
-          pageSizeOptions: [10, 20, 50],
           onPageChange: setPage,
           onPageSizeChange: (next) => {
             setPageSize(next);

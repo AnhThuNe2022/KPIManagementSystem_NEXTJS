@@ -64,6 +64,8 @@ export { FilterBar, ActiveFilterChips, type ActiveFilterChip } from "./FilterBar
 export {
   DataTable,
   AppPagination,
+  DEFAULT_PAGE_SIZE,
+  DEFAULT_PAGE_SIZE_OPTIONS,
   pixel,
   proportional,
   type TableColumn,

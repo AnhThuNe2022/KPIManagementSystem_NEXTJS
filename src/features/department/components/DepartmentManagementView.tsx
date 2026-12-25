@@ -83,7 +83,7 @@ export function DepartmentManagementView() {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(12);
+  const [pageSize, setPageSize] = useState(20);
   const [reloadTick, setReloadTick] = useState(0);
 
   // Slide-over FormDrawer
@@ -595,7 +595,6 @@ export function DepartmentManagementView() {
           page,
           pageSize,
           totalItems: filteredDepartments.length,
-          pageSizeOptions: [12, 24, 48],
           onPageChange: setPage,
           onPageSizeChange: (nextSize) => {
             setPageSize(nextSize);

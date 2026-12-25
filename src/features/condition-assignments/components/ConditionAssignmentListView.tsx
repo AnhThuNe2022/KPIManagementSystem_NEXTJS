@@ -719,7 +719,6 @@ export function ConditionAssignmentListView() {
               page={page}
               pageSize={pageSize}
               totalItems={total}
-              pageSizeOptions={[10, 20, 50]}
               onPageChange={setPage}
               onPageSizeChange={(nextSize) => {
                 setPageSize(nextSize);
@@ -755,7 +754,6 @@ export function ConditionAssignmentListView() {
               page,
               pageSize,
               totalItems: total,
-              pageSizeOptions: [10, 20, 50],
               onPageChange: setPage,
               onPageSizeChange: (nextSize) => {
                 setPageSize(nextSize);

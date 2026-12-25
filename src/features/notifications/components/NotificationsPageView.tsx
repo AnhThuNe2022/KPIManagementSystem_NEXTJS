@@ -421,7 +421,6 @@ export function NotificationsPageView() {
           page={page}
           pageSize={pageSize}
           totalItems={effectiveTotal}
-          pageSizeOptions={[10, 20, 50]}
           onPageChange={setPage}
           onPageSizeChange={(nextSize) => {
             setPageSize(nextSize);

@@ -752,7 +752,6 @@ export function EmployeeManagementView() {
           page,
           pageSize,
           totalItems: total,
-          pageSizeOptions: [10, 20, 50],
           onPageChange: setPage,
           onPageSizeChange: (nextSize) => {
             setPageSize(nextSize);
