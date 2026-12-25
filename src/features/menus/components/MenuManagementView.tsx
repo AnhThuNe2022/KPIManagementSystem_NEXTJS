@@ -16,7 +16,9 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
+  Search,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   ActiveStatus,
@@ -41,6 +43,7 @@ import {
 import {
   ACTIVE_FILTER_OPTIONS,
   AVAILABLE_MENU_ICON_NAMES,
+  getMenuIconSource,
   isSupportedMenuIcon,
   resolveMenuIcon,
 } from "@/design-system/registries";
@@ -54,6 +57,7 @@ import {
 } from "../menuTree";
 import { menuApi } from "../services/menuApi";
 import type { MenuDraft, MenuDto } from "../types";
+import { MenuIconPickerDialog } from "./MenuIconPickerDialog";
 
 const EMPTY_DRAFT: MenuDraft = {
   code: "",
@@ -131,6 +135,7 @@ export function MenuManagementView() {
 
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchCtrlRef = useRef<AbortController | null>(null);
@@ -265,32 +270,8 @@ export function MenuManagementView() {
     return opts;
   }, [excludedParentIds, flatAll]);
 
-  const baseIconOptions = useMemo<SelectOption[]>(
-    () =>
-      AVAILABLE_MENU_ICON_NAMES.map((name) => {
-        const IconComp = resolveMenuIcon(name);
-        return {
-          value: name,
-          label: name,
-          icon: <IconComp className="h-4 w-4" />,
-        };
-      }),
-    [],
-  );
-
-  const iconOptions = useMemo<SelectOption[]>(() => {
-    if (draft.icon && !AVAILABLE_MENU_ICON_NAMES.includes(draft.icon)) {
-      return [
-        {
-          value: draft.icon,
-          label: `${draft.icon} (không chuẩn)`,
-          icon: <span className="text-xs text-warning">!</span>,
-        },
-        ...baseIconOptions,
-      ];
-    }
-    return baseIconOptions;
-  }, [baseIconOptions, draft.icon]);
+  const selectedIconSource = getMenuIconSource(draft.icon);
+  const selectedIconCount = AVAILABLE_MENU_ICON_NAMES.length;
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -574,7 +555,7 @@ export function MenuManagementView() {
                 <Banner
                   status="warning"
                   title="Biểu tượng chưa có trong danh mục chuẩn"
-                  description={`Biểu tượng "${draft.icon}" không khớp với bộ Radix Icons; giao diện sẽ hiển thị dấu chấm mặc định cho đến khi chọn biểu tượng hợp lệ.`}
+                  description={`Biểu tượng "${draft.icon}" không khớp với bộ Lucide hoặc Radix Icons; giao diện sẽ hiển thị dấu chấm mặc định cho đến khi chọn biểu tượng hợp lệ.`}
                 />
               ) : null}
 
@@ -630,13 +611,61 @@ export function MenuManagementView() {
                   hasClear={false}
                 />
 
-                <AppSelect
-                  label="Biểu tượng (Radix Icon)"
-                  value={draft.icon}
-                  onChange={(icon) => setDraft((p) => ({ ...p, icon }))}
-                  options={iconOptions}
-                  placeholder="Chọn biểu tượng..."
-                />
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-primary">
+                      Biểu tượng (Lucide & Radix)
+                    </span>
+                    <span className="text-[11px] tabular-nums text-secondary">
+                      {selectedIconCount.toLocaleString("vi-VN")} biểu tượng
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 transition-colors focus-within:border-blue-ring hover:border-[var(--color-border-emphasized)]">
+                    <button
+                      type="button"
+                      onClick={() => setIconPickerOpen(true)}
+                      className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                    >
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+                        <PreviewIcon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm text-primary">
+                        {draft.icon.trim() || (
+                          <span className="text-secondary">Chọn biểu tượng...</span>
+                        )}
+                      </span>
+                      {draft.icon.trim() ? (
+                        <span
+                          className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide ${
+                            selectedIconSource === "lucide"
+                              ? "bg-green-subtle text-green-vivid"
+                              : selectedIconSource === "radix"
+                                ? "bg-muted text-secondary"
+                                : "bg-orange-subtle text-orange-vivid"
+                          }`}
+                        >
+                          {selectedIconSource === "lucide"
+                            ? "Lucide"
+                            : selectedIconSource === "radix"
+                              ? "Radix"
+                              : "Chưa chuẩn"}
+                        </span>
+                      ) : null}
+                      <Search className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
+                    </button>
+                    {draft.icon ? (
+                      <button
+                        type="button"
+                        aria-label="Xóa biểu tượng"
+                        title="Xóa biểu tượng"
+                        onClick={() => setDraft((p) => ({ ...p, icon: "" }))}
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-secondary transition-colors hover:bg-muted hover:text-primary"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
 
                 <div className="rounded-lg border border-border bg-muted/40 p-3">
                   <AppSwitch
@@ -687,6 +716,13 @@ export function MenuManagementView() {
             </form>
           </Card>
         }
+      />
+
+      <MenuIconPickerDialog
+        isOpen={iconPickerOpen}
+        onOpenChange={setIconPickerOpen}
+        value={draft.icon}
+        onSelect={(icon) => setDraft((p) => ({ ...p, icon }))}
       />
 
       <ConfirmDialog
