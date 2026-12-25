@@ -25,7 +25,7 @@ export function buildKpiReportColumns(
       width: pixel(124),
       renderCell: (item) => (
         <span
-          className="block truncate font-mono text-xs font-semibold tabular-nums text-secondary"
+          className="block whitespace-nowrap font-mono text-xs font-semibold tabular-nums text-secondary"
           title={item.systemsCode || undefined}
         >
           {item.systemsCode || "—"}
@@ -121,10 +121,10 @@ export function buildKpiReportColumns(
         const tier = hasScore ? scoreTierOf(scorePercent) : null;
 
         return (
-          <div className="flex shrink-0 items-center justify-end gap-1.5">
+          <div className="inline-flex max-w-full items-center justify-end gap-1.5 whitespace-nowrap [word-break:keep-all]">
             {tier ? (
               <div
-                className="hidden h-1.5 w-10 shrink-0 overflow-hidden rounded-full bg-track xl:block"
+                className="hidden h-1.5 w-7 shrink-0 overflow-hidden rounded-full bg-track xl:block"
                 role="progressbar"
                 aria-valuenow={Math.round(scorePercent)}
                 aria-valuemin={0}
@@ -138,7 +138,7 @@ export function buildKpiReportColumns(
               </div>
             ) : null}
             <strong
-              className={`min-w-10 text-right text-sm font-bold tabular-nums ${
+              className={`shrink-0 whitespace-nowrap text-right text-sm font-bold tabular-nums ${
                 tier ? tier.textClass : "text-secondary"
               }`}
             >

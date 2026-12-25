@@ -45,7 +45,6 @@ import {
   EVALUATION_STATUS_REGISTRY,
   EvaluationStatus,
   resolveBandSpec,
-  resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
 import { UserRoleSystem } from "@/features/auth/types";
 import { companyApi } from "@/features/company/services/companyApi";
@@ -172,8 +171,9 @@ export function SummaryListDetailView({
   const [historyRow, setHistoryRow] = useState<SummaryDetail | null>(null);
   const [approversRow, setApproversRow] = useState<SummaryDetail | null>(null);
   const [noteTarget, setNoteTarget] = useState<{
-    row: SummaryDetail;
+    rows: SummaryDetail[];
     field: SummaryNoteField;
+    initialValue: string;
   } | null>(null);
   const [noteValue, setNoteValue] = useState("");
   const [isSavingNote, setIsSavingNote] = useState(false);
@@ -398,46 +398,91 @@ export function SummaryListDetailView({
     [items],
   );
 
-  const openNoteDialog = useCallback((row: SummaryDetail, field: SummaryNoteField) => {
-    setNoteTarget({ row, field });
-    setNoteValue((field === "noteVerticalManager" ? row.noteVerticalManager : row.note) ?? "");
-  }, []);
+  const openNoteDialog = useCallback(
+    (target: SummaryDetail | SummaryDetail[], field: SummaryNoteField) => {
+      const rows = Array.isArray(target) ? target : [target];
+      if (rows.length === 0) return;
+      const readField = (row: SummaryDetail) =>
+        (field === "noteVerticalManager" ? row.noteVerticalManager : row.note) ?? "";
+      const firstVal = readField(rows[0]);
+      const allSame = rows.every((r) => readField(r) === firstVal);
+      const initialValue = rows.length === 1 || allSame ? firstVal : "";
+      setNoteTarget({ rows, field, initialValue });
+      setNoteValue(initialValue);
+    },
+    [],
+  );
 
   const handleSaveNote = async () => {
-    if (!noteTarget) return;
-    const { row, field } = noteTarget;
+    if (!noteTarget || noteTarget.rows.length === 0 || isSavingNote) return;
+    const { rows, field } = noteTarget;
     const isVerticalNote = field === "noteVerticalManager";
+    const fieldLabel = isVerticalNote ? "nhận xét Quản lý ngành dọc" : "ý kiến Ban điều hành";
     setIsSavingNote(true);
     try {
-      await summaryApi.updateNote(row, noteValue, field);
-      const updated: SummaryDetail = isVerticalNote
-        ? { ...row, noteVerticalManager: noteValue }
-        : { ...row, note: noteValue };
-      setItems((prev) => prev.map((r) => (r.evalId === updated.evalId ? updated : r)));
-      setSelectedMap((prev) => {
-        const key = String(updated.evalId);
-        if (!prev.has(key)) return prev;
-        const next = new Map(prev);
-        next.set(key, updated);
-        return next;
-      });
-      setNoteTarget(null);
-      showToast(
-        "success",
-        isVerticalNote
-          ? "Đã lưu nhận xét Quản lý ngành dọc."
-          : "Đã lưu ý kiến Ban điều hành.",
-      );
-    } catch (err) {
-      showToast(
-        "error",
-        getErrorMessage(
-          err,
-          isVerticalNote
-            ? "Chưa lưu được nhận xét Quản lý ngành dọc."
-            : "Chưa lưu được ý kiến Ban điều hành.",
-        ),
-      );
+      const updatedById = new Map<number, SummaryDetail>();
+      const failedRows: SummaryDetail[] = [];
+      let firstError: unknown = null;
+
+      // Lưu theo từng đợt 5 request song song để tránh dồn tải khi chọn nhiều hồ sơ
+      const CHUNK_SIZE = 5;
+      for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
+        const chunk = rows.slice(i, i + CHUNK_SIZE);
+        const settled = await Promise.allSettled(
+          chunk.map(async (row) => {
+            await summaryApi.updateNote(row, noteValue, field);
+            return row;
+          }),
+        );
+        settled.forEach((res, idx) => {
+          const row = chunk[idx];
+          if (res.status === "fulfilled") {
+            updatedById.set(
+              row.evalId,
+              isVerticalNote
+                ? { ...row, noteVerticalManager: noteValue }
+                : { ...row, note: noteValue },
+            );
+          } else {
+            failedRows.push(row);
+            if (firstError === null) firstError = res.reason;
+          }
+        });
+      }
+
+      if (updatedById.size > 0) {
+        setItems((prev) => prev.map((r) => updatedById.get(r.evalId) ?? r));
+        setSelectedMap((prev) => {
+          if (prev.size === 0) return prev;
+          const next = new Map(prev);
+          for (const [id, updated] of updatedById) {
+            const key = String(id);
+            if (next.has(key)) next.set(key, updated);
+          }
+          return next;
+        });
+      }
+
+      if (failedRows.length === 0) {
+        setNoteTarget(null);
+        showToast(
+          "success",
+          rows.length === 1
+            ? `Đã lưu ${fieldLabel}.`
+            : `Đã cập nhật ${fieldLabel} cho ${updatedById.size} hồ sơ.`,
+        );
+      } else if (updatedById.size > 0) {
+        setNoteTarget({ rows: failedRows, field, initialValue: noteTarget.initialValue });
+        showToast(
+          "warning",
+          `Đã lưu ${updatedById.size}/${rows.length} hồ sơ, còn ${failedRows.length} hồ sơ lỗi: ${getErrorMessage(firstError, "Vui lòng thử lại.")}`,
+        );
+      } else {
+        showToast(
+          "error",
+          getErrorMessage(firstError, `Chưa lưu được ${fieldLabel}.`),
+        );
+      }
     } finally {
       setIsSavingNote(false);
     }
@@ -764,7 +809,7 @@ export function SummaryListDetailView({
       {
         key: "note",
         header: "Ý kiến BĐH",
-        width: proportional(1.1, { minWidth: 118 }),
+        width: proportional(1.1, { minWidth: 124 }),
         renderCell: (row) =>
           canEditBoardNote ? (
             <button
@@ -790,7 +835,7 @@ export function SummaryListDetailView({
       {
         key: "noteVerticalManager",
         header: "QL ngành dọc nhận xét",
-        width: proportional(1.15, { minWidth: 132 }),
+        width: proportional(1.3, { minWidth: 152 }),
         renderCell: (row) =>
           canEditVerticalNote ? (
             <button
@@ -860,16 +905,12 @@ export function SummaryListDetailView({
                   },
                 ]
               : []),
-            ...(resolveEvaluationStatusGroup(row.status) === "done"
-              ? []
-              : [
-                  {
-                    id: "approvers",
-                    label: "Người đang duyệt",
-                    icon: <UserCheck className="h-4 w-4" />,
-                    onClick: () => setApproversRow(row),
-                  },
-                ]),
+            {
+              id: "approvers",
+              label: "Người đang duyệt",
+              icon: <UserCheck className="h-4 w-4" />,
+              onClick: () => setApproversRow(row),
+            },
           ];
           return (
             <div className="flex shrink-0 items-center justify-end gap-1">
@@ -1123,6 +1164,26 @@ export function SummaryListDetailView({
                   />
                 </>
               ) : null}
+              {canEditBoardNote ? (
+                <AppButton
+                  label="Ý kiến BĐH"
+                  variant="secondary"
+                  size="sm"
+                  icon={<MessageSquare className="h-3.5 w-3.5" />}
+                  isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
+                  onClick={() => openNoteDialog(selectedRows, "note")}
+                />
+              ) : null}
+              {canEditVerticalNote ? (
+                <AppButton
+                  label="QL ngành dọc"
+                  variant="secondary"
+                  size="sm"
+                  icon={<MessageSquare className="h-3.5 w-3.5" />}
+                  isDisabled={selectedRows.length === 0 || Boolean(taskState.kind)}
+                  onClick={() => openNoteDialog(selectedRows, "noteVerticalManager")}
+                />
+              ) : null}
               <AppButton
                 label="Excel tổng hợp"
                 variant="secondary"
@@ -1149,7 +1210,6 @@ export function SummaryListDetailView({
                 page,
                 pageSize,
                 totalItems: total,
-                pageSizeOptions: [10, 20, 50],
                 onPageChange: setPage,
                 onPageSizeChange: (nextSize) => {
                   setPageSize(nextSize);
@@ -1190,19 +1250,19 @@ export function SummaryListDetailView({
         }
         subtitle={
           noteTarget
-            ? `${noteTarget.row.userName} (${noteTarget.row.userId}) · ${noteTarget.row.companyCode}`
+            ? noteTarget.rows.length === 1
+              ? `${noteTarget.rows[0].userName} (${noteTarget.rows[0].userId}) · ${noteTarget.rows[0].companyCode}`
+              : `Áp dụng chung cho ${noteTarget.rows.length} hồ sơ đã chọn (ghi đè nội dung hiện tại của các hồ sơ này).`
             : undefined
         }
-        isDirty={Boolean(
-          noteTarget &&
-            noteValue !==
-              ((noteTarget.field === "noteVerticalManager"
-                ? noteTarget.row.noteVerticalManager
-                : noteTarget.row.note) ?? ""),
-        )}
+        isDirty={Boolean(noteTarget && noteValue !== noteTarget.initialValue)}
         isSubmitting={isSavingNote}
         submitLabel={
-          noteTarget?.field === "noteVerticalManager" ? "Lưu nhận xét" : "Lưu ý kiến"
+          noteTarget && noteTarget.rows.length > 1
+            ? `Áp dụng (${noteTarget.rows.length})`
+            : noteTarget?.field === "noteVerticalManager"
+              ? "Lưu nhận xét"
+              : "Lưu ý kiến"
         }
         onSubmit={handleSaveNote}
       >

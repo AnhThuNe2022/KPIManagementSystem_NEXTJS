@@ -241,24 +241,33 @@ export function CompanyChip({
   companyCode,
   companyName,
   size = "sm",
+  wrap = false,
 }: {
   companyCode?: string | null;
   companyName?: string | null;
   size?: "sm" | "md";
+  wrap?: boolean;
 }) {
   const logoSrc = resolveCompanyLogo(companyCode);
   const primaryText = companyCode?.trim() || companyName?.trim() || "—";
   const imgClass = size === "md" ? "h-6 w-6" : "h-5 w-5";
 
   return (
-    <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
+    <span className={`inline-flex max-w-full min-w-0 gap-1.5 ${wrap ? "items-start" : "items-center"}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logoSrc}
         alt={primaryText}
-        className={`${imgClass} shrink-0 object-contain`}
+        className={`${imgClass} shrink-0 object-contain ${wrap ? "mt-0.5" : ""}`}
       />
-      <span className="truncate text-sm font-medium text-primary" title={companyName || primaryText}>
+      <span
+        className={
+          wrap
+            ? "whitespace-normal [overflow-wrap:anywhere] text-sm font-medium leading-snug text-primary"
+            : "truncate text-sm font-medium text-primary"
+        }
+        title={companyName || primaryText}
+      >
         {primaryText}
       </span>
     </span>
@@ -345,22 +354,38 @@ export function UserIdentityCell({
 export function PeriodBadgeCell({
   label,
   sublabel,
+  wrap = true,
 }: {
   label: string | null | undefined;
   sublabel?: string | null;
+  wrap?: boolean;
 }) {
   const text = label?.trim() || "—";
   return (
-    <div className="flex max-w-full items-center gap-2 min-w-0">
-      <span className="ds-period-tile" aria-hidden="true">
+    <div className={`flex max-w-full gap-2 min-w-0 ${wrap ? "items-start" : "items-center"}`}>
+      <span className={`ds-period-tile ${wrap ? "mt-0.5" : ""}`} aria-hidden="true">
         <Calendar className="h-3.5 w-3.5" />
       </span>
       <div className="min-w-0 flex flex-col">
-        <span className="truncate text-sm font-semibold text-primary" title={text}>
+        <span
+          className={
+            wrap
+              ? "whitespace-normal text-pretty [overflow-wrap:anywhere] text-sm font-semibold leading-snug text-primary"
+              : "truncate text-sm font-semibold text-primary"
+          }
+          title={text}
+        >
           {text}
         </span>
         {sublabel ? (
-          <span className="truncate text-xs text-secondary" title={sublabel}>
+          <span
+            className={
+              wrap
+                ? "whitespace-normal [overflow-wrap:anywhere] text-xs text-secondary"
+                : "truncate text-xs text-secondary"
+            }
+            title={sublabel}
+          >
             {sublabel}
           </span>
         ) : null}

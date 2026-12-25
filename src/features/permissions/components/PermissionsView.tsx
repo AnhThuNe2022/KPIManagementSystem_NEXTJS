@@ -29,6 +29,7 @@ import {
   AppTextArea,
   AppTextInput,
   ConfirmDialog,
+  DEFAULT_PAGE_SIZE_OPTIONS,
   InlineErrorBanner,
   LoadingOverlay,
   PageFrame,
@@ -107,11 +108,11 @@ function readUrlStateFromParams(params: Pick<URLSearchParams, "get">): Permissio
     permission: params.get("permission") ?? "",
     tab: parseTab(params.get("tab")),
     page: parsePositiveInt(params.get("page"), 1),
-    size: parsePositiveInt(params.get("size"), 15),
+    size: parsePositiveInt(params.get("size"), 20),
     q: params.get("q") ?? "",
     search: params.get("search") ?? "",
     userPage: parsePositiveInt(params.get("userPage"), 1),
-    userSize: parsePositiveInt(params.get("userSize"), 15),
+    userSize: parsePositiveInt(params.get("userSize"), 20),
   };
 }
 
@@ -735,7 +736,7 @@ export function PermissionsView() {
                 disabled={catalogLoading}
                 onChange={(e) => updateUrlParams({ size: e.target.value, page: "1" })}
               >
-                {[10, 15, 30].map((n) => (
+                {DEFAULT_PAGE_SIZE_OPTIONS.map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
@@ -1301,7 +1302,6 @@ export function PermissionsView() {
                           page={userPage}
                           pageSize={userSize}
                           totalItems={assignTotal}
-                          pageSizeOptions={[10, 15, 30]}
                           onPageChange={(next) => updateUrlParams({ userPage: String(next) })}
                           onPageSizeChange={(nextSize) =>
                             updateUrlParams({ userSize: String(nextSize), userPage: "1" })

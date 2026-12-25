@@ -219,15 +219,16 @@ export function EmployeeAdminDialog({
     value: UserOrganizationDto;
   } | null>(null);
 
-  // Responsible HR 3-API state
-  const [selectableHrs, setSelectableHrs] = useState<HrOption[]>([]);
+  // Responsible HR state (unit defaults + previous custom assignment on edit)
   const [unitDefaultHrs, setUnitDefaultHrs] = useState<HrOption[]>([]);
-  const [previousHr, setPreviousHr] = useState<{ sourceType: number; userIds: string[] } | null>(
-    creating ? { sourceType: 1, userIds: [] } : null,
-  );
+  const [previousHr, setPreviousHr] = useState<{
+    sourceType: number;
+    userIds: string[];
+    users: HrOption[];
+  } | null>(creating ? { sourceType: 1, userIds: [], users: [] } : null);
   const [hrBaselineIds, setHrBaselineIds] = useState<string[]>([]);
   const [selectedHrIds, setSelectedHrIds] = useState<string[]>([]);
-  const [hrLoading, setHrLoading] = useState(true);
+  const [hrLoading, setHrLoading] = useState(!creating);
   const [hrUnitLoading, setHrUnitLoading] = useState(false);
   const [hrUnitLoadedKey, setHrUnitLoadedKey] = useState("");
 
@@ -255,52 +256,53 @@ export function EmployeeAdminDialog({
     setAssignmentsLoading(!creating);
     setAssignmentsChanged(false);
     setDraftAssignment(null);
-    setSelectableHrs([]);
     setUnitDefaultHrs([]);
-    setPreviousHr(creating ? { sourceType: 1, userIds: [] } : null);
+    setPreviousHr(creating ? { sourceType: 1, userIds: [], users: [] } : null);
     setHrBaselineIds([]);
     setSelectedHrIds([]);
-    setHrLoading(true);
+    setHrLoading(!creating);
     setHrUnitLoading(false);
     setHrUnitLoadedKey("");
     setError(null);
   }, [creating, employee, isOpen]);
 
-  // API 1 (selectable HRs) & API 3 (previous responsible HR on edit)
+  // Load previous responsible HR on edit (no longer fetches usercurrent ByUnitHRCompile/History)
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || creating || !employeeId) {
+      setHrLoading(false);
+      return;
+    }
     const ctrl = new AbortController();
     setHrLoading(true);
 
-    const selectablePromise = conditionAssignmentApi.getAll(
-      {
-        statusconditions: `${ConditionStatus.ByUnitHRCompile};${ConditionStatus.ByUnitHRCompileHistory}`,
-        isactive: "true",
-        scopevalue: "Company",
-        usercurrent: "1",
-      },
-      ctrl.signal,
-    );
-
-    const previousPromise =
-      !creating && employeeId
-        ? conditionAssignmentApi.getResponsibleHr(employeeId, ctrl.signal)
-        : Promise.resolve(null);
-
-    Promise.allSettled([selectablePromise, previousPromise]).then(([selectableRes, previousRes]) => {
-      if (ctrl.signal.aborted) return;
-      if (selectableRes.status === "fulfilled") {
-        setSelectableHrs(dedupeAssignmentHrs(selectableRes.value));
-      }
-      if (!creating) {
-        const res = previousRes.status === "fulfilled" ? previousRes.value : null;
-        const userIds = Array.from(
-          new Set((res?.users ?? []).map((u) => u.id.trim()).filter(Boolean)),
-        );
-        setPreviousHr({ sourceType: res?.assignmentSourceType ?? 1, userIds });
-      }
-      setHrLoading(false);
-    });
+    conditionAssignmentApi
+      .getResponsibleHr(employeeId, ctrl.signal)
+      .then((res) => {
+        if (ctrl.signal.aborted) return;
+        const users: HrOption[] = [];
+        const seen = new Set<string>();
+        for (const u of res?.users ?? []) {
+          const uid = u.id.trim();
+          if (!uid || seen.has(uid)) continue;
+          seen.add(uid);
+          const code = u.systemCode?.trim();
+          const label = u.fullName?.trim() || uid;
+          users.push({ id: uid, name: code ? `${label} (${code})` : label });
+        }
+        setPreviousHr({
+          sourceType: res?.assignmentSourceType ?? 1,
+          userIds: users.map((u) => u.id),
+          users,
+        });
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) {
+          setPreviousHr({ sourceType: 1, userIds: [], users: [] });
+        }
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setHrLoading(false);
+      });
 
     return () => ctrl.abort();
   }, [creating, employeeId, isOpen]);
@@ -426,24 +428,20 @@ export function EmployeeAdminDialog({
   const hrOptions = useMemo(() => {
     const map = new Map<string, HrOption>();
     for (const hr of unitDefaultHrs) map.set(hr.id, hr);
-    for (const hr of selectableHrs) {
+    for (const hr of previousHr?.users ?? []) {
       if (!map.has(hr.id)) map.set(hr.id, hr);
     }
     return Array.from(map.values());
-  }, [unitDefaultHrs, selectableHrs]);
+  }, [previousHr?.users, unitDefaultHrs]);
 
-  // Sync baseline & selected HRs when unit defaults / responsible-hr / selectable HRs settle
+  // Sync baseline & selected HRs when unit defaults / responsible-hr settle
   useEffect(() => {
     if (!isOpen || hrBusy) return;
     const isInitialHydration = !hrHydratedRef.current;
     const unitPairsChanged = lastHrUnitPairsKeyRef.current !== unitPairsKey;
     if (!isInitialHydration && !unitPairsChanged) return;
 
-    const unitIds = unitDefaultHrs.map((hr) => hr.id);
-    const selectableSet = new Set(selectableHrs.map((hr) => hr.id));
-    const unitInSelectable =
-      selectableSet.size > 0 ? unitIds.filter((uid) => selectableSet.has(uid)) : unitIds;
-    const defaultIds = unitInSelectable.length > 0 ? unitInSelectable : unitIds;
+    const defaultIds = unitDefaultHrs.map((hr) => hr.id);
     const validOptionSet = new Set(hrOptions.map((hr) => hr.id));
 
     let nextIds = defaultIds;
@@ -468,7 +466,6 @@ export function EmployeeAdminDialog({
     hrOptions,
     isOpen,
     previousHr,
-    selectableHrs,
     unitDefaultHrs,
     unitPairsKey,
   ]);

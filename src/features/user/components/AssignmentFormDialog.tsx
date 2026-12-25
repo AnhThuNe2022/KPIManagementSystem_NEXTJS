@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import {
   AppAsyncCombobox,
   AppForm,
@@ -106,14 +107,21 @@ export function AssignmentFormDialog({
 
   const selectedManagerItem = useMemo<SearchableItem<ManagerAux> | null>(() => {
     if (!form?.managerID) return null;
+    const fullName = form.managerName || form.managerID;
+    const fullLabel = [
+      fullName,
+      form.managerJobTitle,
+      form.managerDepartmentName,
+      form.managerCompanyName,
+    ]
+      .filter(Boolean)
+      .join(" - ");
     return {
       id: String(form.managerOrganizationId ?? form.managerID),
-      label: [form.managerName || form.managerID, form.managerDepartmentName]
-        .filter(Boolean)
-        .join(" · "),
+      label: fullLabel || fullName,
       auxiliaryData: {
         userId: form.managerID,
-        fullName: form.managerName || form.managerID,
+        fullName,
         jobTitle: form.managerJobTitle,
         departmentName: form.managerDepartmentName,
         companyName: form.managerCompanyName,
@@ -137,9 +145,12 @@ export function AssignmentFormDialog({
         .map((item) => {
           const uid = String(item.userId);
           const name = item.userName?.trim() || uid;
+          const fullLabel = [name, item.jobTitle, item.departmentName, item.companyName]
+            .filter(Boolean)
+            .join(" - ");
           return {
             id: String(item.id ?? uid),
-            label: name,
+            label: fullLabel || name,
             auxiliaryData: {
               userId: uid,
               fullName: name,
@@ -205,7 +216,7 @@ export function AssignmentFormDialog({
       title={model?.id || model?._localKey ? "Cập nhật đơn vị công tác" : "Thêm đơn vị công tác"}
       subtitle={
         readOnlyDetails
-          ? "Bản ghi đã lưu chỉ cho phép cập nhật Mã nhân viên và Quản lý trực tiếp."
+          ? "Bản ghi đã lưu cho phép cập nhật Loại đơn vị, Mã nhân viên và Quản lý trực tiếp."
           : "Điền đầy đủ thông tin đơn vị công tác và chọn quản lý trực tiếp."
       }
       width={640}
@@ -216,31 +227,20 @@ export function AssignmentFormDialog({
       {form ? (
         <AppForm>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {readOnlyDetails ? (
-              <AppTextInput
-                label="Loại đơn vị công tác"
-                value={
-                  form.assignmentType === AssignmentType.Primary ? "Chính" : "Kiêm nhiệm"
-                }
-                onChange={() => {}}
-                isReadOnly
-              />
-            ) : (
-              <AppSelect
-                label="Loại đơn vị công tác"
-                value={form.assignmentType ? String(form.assignmentType) : ""}
-                onChange={(val) => {
-                  setForm((p) => (p ? { ...p, assignmentType: Number(val) } : p));
-                  setErrors((e) => ({ ...e, assignmentType: undefined }));
-                }}
-                options={assignmentTypeOptions}
-                placeholder="Chọn loại..."
-                isRequired
-                hasClear={false}
-                hasSearch={false}
-                error={errors.assignmentType}
-              />
-            )}
+            <AppSelect
+              label="Loại đơn vị công tác"
+              value={form.assignmentType ? String(form.assignmentType) : ""}
+              onChange={(val) => {
+                setForm((p) => (p ? { ...p, assignmentType: Number(val) } : p));
+                setErrors((e) => ({ ...e, assignmentType: undefined }));
+              }}
+              options={assignmentTypeOptions}
+              placeholder="Chọn loại..."
+              isRequired
+              hasClear={false}
+              hasSearch={false}
+              error={errors.assignmentType}
+            />
 
             <AppTextInput
               label="Mã nhân viên"
@@ -363,6 +363,7 @@ export function AssignmentFormDialog({
 
           <AppAsyncCombobox<ManagerAux>
             label="Quản lý trực tiếp"
+            startIcon={<Search className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />}
             value={selectedManagerItem}
             onChange={(item) => {
               const aux = item?.auxiliaryData;
@@ -389,7 +390,9 @@ export function AssignmentFormDialog({
                 .join(" · ");
               return (
                 <div className="flex flex-col min-w-0">
-                  <span className="truncate text-sm font-medium text-primary">{item.label}</span>
+                  <span className="truncate text-sm font-medium text-primary">
+                    {aux?.fullName || item.label}
+                  </span>
                   {sub ? <span className="truncate text-xs text-secondary">{sub}</span> : null}
                 </div>
               );

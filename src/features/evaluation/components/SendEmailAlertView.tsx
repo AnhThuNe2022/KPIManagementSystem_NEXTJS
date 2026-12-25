@@ -423,7 +423,7 @@ export function SendEmailAlertView() {
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.5, { minWidth: 196 }),
+        width: proportional(1.2, { minWidth: 156 }),
         renderCell: (row) => (
           <UserIdentityCell
             name={row.userFullName}
@@ -434,12 +434,12 @@ export function SendEmailAlertView() {
       {
         key: "company",
         header: "Đơn vị",
-        width: proportional(1.5, { minWidth: 185 }),
+        width: proportional(1.2, { minWidth: 150 }),
         renderCell: (row) => (
           <div className="flex min-w-0 flex-col gap-0.5">
             <CompanyChip companyCode={row.companyCode} />
             <span
-              className="truncate text-xs text-secondary"
+              className="whitespace-normal [overflow-wrap:anywhere] text-xs leading-snug text-secondary"
               title={row.departmentName ?? undefined}
             >
               {row.departmentName || "—"}
@@ -450,10 +450,10 @@ export function SendEmailAlertView() {
       {
         key: "jobPosition",
         header: "Chức vụ",
-        width: proportional(1.1, { minWidth: 140 }),
+        width: proportional(1, { minWidth: 128 }),
         renderCell: (row) => (
           <span
-            className="block line-clamp-2 text-sm text-primary"
+            className="block whitespace-normal [overflow-wrap:anywhere] text-sm leading-snug text-primary"
             title={row.jobPositionName ?? undefined}
           >
             {row.jobPositionName || "—"}
@@ -463,11 +463,12 @@ export function SendEmailAlertView() {
       {
         key: "period",
         header: "Kỳ đánh giá",
-        width: proportional(1.05, { minWidth: 144 }),
+        width: proportional(1.9, { minWidth: 196 }),
         renderCell: (row) => (
           <PeriodBadgeCell
             label={row.period}
             sublabel={row.year ? `Năm ${row.year}` : undefined}
+            wrap
           />
         ),
       },
@@ -475,7 +476,7 @@ export function SendEmailAlertView() {
         key: "recipients",
         header: "Người nhận email",
         headerIcon: <Mail className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
-        width: proportional(1.8, { minWidth: 220 }),
+        width: proportional(1.7, { minWidth: 200 }),
         renderCell: (row) => <RecipientChipList recipients={row.emailRecipients} />,
       },
     ],
@@ -756,7 +757,6 @@ export function SendEmailAlertView() {
             page,
             pageSize,
             totalItems: total,
-            pageSizeOptions: [10, 20, 50],
             onPageChange: setPage,
             onPageSizeChange: (nextSize) => {
               setPageSize(nextSize);

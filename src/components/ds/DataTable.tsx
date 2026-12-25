@@ -16,9 +16,13 @@ import {
 import { X } from "lucide-react";
 import { resolveTableHeaderIcon } from "@/design-system/registries";
 import { AppEmptyState, InlineErrorBanner, TableSkeleton } from "./Feedback";
+import { AppSelect } from "./FormControls";
 import { useDragScrollX } from "./useDragScrollX";
 
 export { pixel, proportional };
+
+export const DEFAULT_PAGE_SIZE = 20;
+export const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
 export type TableColumn<T extends object> = Omit<
   AstryxTableColumn<Record<string, unknown>>,
@@ -71,6 +75,7 @@ export function DataTable<T extends object>({
   renderCard,
   headerSlot,
   toolbar,
+  hasTopScrollbar = false,
 }: {
   data: T[];
   columns: TableColumn<T>[];
@@ -91,10 +96,15 @@ export function DataTable<T extends object>({
   headerSlot?: ReactNode;
   /** Optional unified toolbar rendered inside the top of the table frame with a bottom divider. */
   toolbar?: ReactNode;
+  /** Hiển thị thêm thanh cuộn ngang đồng bộ ở đỉnh bảng (hữu ích cho bảng nhiều cột). */
+  hasTopScrollbar?: boolean;
 }) {
   const [fallbackKeys, setFallbackKeys] = React.useState<Set<string>>(() => new Set());
   const [isDesktop, setIsDesktop] = React.useState(true);
   const tableScrollHostRef = React.useRef<HTMLDivElement | null>(null);
+  const topScrollRef = React.useRef<HTMLDivElement | null>(null);
+  const syncingScrollRef = React.useRef<"top" | "body" | null>(null);
+  const [topScrollWidth, setTopScrollWidth] = React.useState(0);
 
   React.useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
@@ -109,6 +119,78 @@ export function DataTable<T extends object>({
     selector: ".astryx-table-scroll-wrapper",
     rebindKey: `${data.length}-${isLoading}-${viewMode}-${Boolean(error)}`,
   });
+
+  React.useEffect(() => {
+    if (!hasTopScrollbar || error || isLoading || data.length === 0 || viewMode === "grid") {
+      setTopScrollWidth(0);
+      return;
+    }
+    const bodyEl = tableScrollHostRef.current?.querySelector<HTMLElement>(
+      ".astryx-table-scroll-wrapper",
+    );
+    if (!bodyEl) {
+      setTopScrollWidth(0);
+      return;
+    }
+
+    const measure = () => {
+      const overflowing = bodyEl.scrollWidth > bodyEl.clientWidth + 2;
+      setTopScrollWidth(overflowing ? bodyEl.scrollWidth : 0);
+      if (topScrollRef.current) {
+        topScrollRef.current.scrollLeft = bodyEl.scrollLeft;
+      }
+    };
+
+    const handleBodyScroll = () => {
+      if (syncingScrollRef.current === "top") return;
+      const topEl = topScrollRef.current;
+      if (!topEl) return;
+      syncingScrollRef.current = "body";
+      topEl.scrollLeft = bodyEl.scrollLeft;
+      window.requestAnimationFrame(() => {
+        if (syncingScrollRef.current === "body") syncingScrollRef.current = null;
+      });
+    };
+
+    measure();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(bodyEl);
+    if (bodyEl.firstElementChild) {
+      observer?.observe(bodyEl.firstElementChild);
+    }
+    bodyEl.addEventListener("scroll", handleBodyScroll, { passive: true });
+    window.addEventListener("resize", measure);
+
+    return () => {
+      observer?.disconnect();
+      bodyEl.removeEventListener("scroll", handleBodyScroll);
+      window.removeEventListener("resize", measure);
+    };
+  }, [hasTopScrollbar, error, isLoading, data.length, columns.length, viewMode]);
+
+  React.useEffect(() => {
+    if (topScrollWidth <= 0) return;
+    const bodyEl = tableScrollHostRef.current?.querySelector<HTMLElement>(
+      ".astryx-table-scroll-wrapper",
+    );
+    if (topScrollRef.current && bodyEl) {
+      topScrollRef.current.scrollLeft = bodyEl.scrollLeft;
+    }
+  }, [topScrollWidth]);
+
+  const handleTopScroll = React.useCallback(() => {
+    if (syncingScrollRef.current === "body") return;
+    const topEl = topScrollRef.current;
+    const bodyEl = tableScrollHostRef.current?.querySelector<HTMLElement>(
+      ".astryx-table-scroll-wrapper",
+    );
+    if (!topEl || !bodyEl) return;
+    syncingScrollRef.current = "top";
+    bodyEl.scrollLeft = topEl.scrollLeft;
+    window.requestAnimationFrame(() => {
+      if (syncingScrollRef.current === "top") syncingScrollRef.current = null;
+    });
+  }, []);
 
   const selectionEnabled = Boolean(selection);
   const tableData = data as unknown as Record<string, unknown>[];
@@ -136,7 +218,10 @@ export function DataTable<T extends object>({
             ...rest,
             header:
               typeof header === "string" ? (
-                <span className="inline-block min-w-0 max-w-full truncate" title={header}>
+                <span
+                  className="inline-block min-w-0 max-w-full whitespace-normal text-balance break-normal leading-snug"
+                  title={header}
+                >
                   {header}
                 </span>
               ) : (
@@ -172,7 +257,9 @@ export function DataTable<T extends object>({
               title={typeof header === "string" ? header : undefined}
             >
               {iconNode}
-              <span className="truncate">{header}</span>
+              <span className="min-w-0 whitespace-normal text-balance break-normal leading-snug">
+                {header}
+              </span>
             </span>
           ),
         } as unknown as AstryxTableColumn<Record<string, unknown>>;
@@ -247,19 +334,32 @@ export function DataTable<T extends object>({
             ))}
           </div>
         ) : (
-          <div ref={tableScrollHostRef} className="ds-table-shell-scroll w-full ds-fade-in">
-            <Table
-              data={tableData}
-              columns={tableColumns}
-              idKey={tableIdKey}
-              density={density}
-              dividers="rows"
-              hasHover
-              verticalAlign="middle"
-              rowIndexStart={rowIndexStart}
-              rowCount={pagination?.totalItems ?? data.length}
-              plugins={plugins}
-            />
+          <div className="w-full ds-fade-in">
+            {hasTopScrollbar ? (
+              <div
+                ref={topScrollRef}
+                onScroll={handleTopScroll}
+                hidden={topScrollWidth === 0}
+                aria-label="Thanh cuộn ngang phía trên bảng"
+                className="w-full overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-border bg-muted/40 [&[hidden]]:hidden"
+              >
+                <div style={{ width: `${topScrollWidth}px`, height: "1px" }} />
+              </div>
+            ) : null}
+            <div ref={tableScrollHostRef} className="ds-table-shell-scroll w-full">
+              <Table
+                data={tableData}
+                columns={tableColumns}
+                idKey={tableIdKey}
+                density={density}
+                dividers="rows"
+                hasHover
+                verticalAlign="middle"
+                rowIndexStart={rowIndexStart}
+                rowCount={pagination?.totalItems ?? data.length}
+                plugins={plugins}
+              />
+            </div>
           </div>
         )}
       </div>
@@ -310,7 +410,7 @@ export function AppPagination({
   page,
   pageSize,
   totalItems,
-  pageSizeOptions = [10, 20, 50],
+  pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   onPageChange,
   onPageSizeChange,
   itemLabel = "bản ghi",
@@ -320,23 +420,50 @@ export function AppPagination({
   const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
   const end = totalItems === 0 ? 0 : Math.min(totalItems, safePage * pageSize);
 
+  const normalizedOptions = React.useMemo(() => {
+    const base = pageSizeOptions.length > 0 ? pageSizeOptions : DEFAULT_PAGE_SIZE_OPTIONS;
+    const set = new Set<number>(base);
+    if (Number.isFinite(pageSize) && pageSize > 0) set.add(pageSize);
+    return Array.from(set)
+      .sort((a, b) => a - b)
+      .map((n) => ({ value: String(n), label: String(n) }));
+  }, [pageSize, pageSizeOptions]);
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs">
       <span className="text-secondary">
         Hiển thị <strong className="font-semibold text-primary">{start}–{end}</strong> /{" "}
         <strong className="font-semibold text-primary">{totalItems}</strong> {itemLabel}
       </span>
-      <Pagination
-        page={safePage}
-        pageSize={pageSize}
-        totalItems={totalItems}
-        pageSizeOptions={onPageSizeChange ? pageSizeOptions : undefined}
-        onChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-        variant="pages"
-        size="sm"
-        label="Phân trang danh sách"
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        {onPageSizeChange && normalizedOptions.length > 0 ? (
+          <AppSelect
+            label="Số bản ghi mỗi trang"
+            isLabelHidden
+            size="sm"
+            width={82}
+            hasClear={false}
+            hasSearch={false}
+            value={String(pageSize)}
+            options={normalizedOptions}
+            onChange={(val) => {
+              const next = Number(val);
+              if (Number.isFinite(next) && next > 0 && next !== pageSize) {
+                onPageSizeChange(next);
+              }
+            }}
+          />
+        ) : null}
+        <Pagination
+          page={safePage}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          onChange={onPageChange}
+          variant="pages"
+          size="sm"
+          label="Phân trang danh sách"
+        />
+      </div>
     </div>
   );
 }

@@ -241,7 +241,8 @@ export function EvaluationPeriodListView() {
       {
         key: "id",
         header: "ID",
-        width: pixel(68),
+        headerIcon: false,
+        width: pixel(60),
         renderCell: (row) => (
           <span className="font-mono text-xs font-semibold tabular-nums text-secondary">
             {row.id}
@@ -251,7 +252,7 @@ export function EvaluationPeriodListView() {
       {
         key: "periodType",
         header: "Loại kỳ",
-        width: pixel(116),
+        width: pixel(120),
         renderCell: (row) => <PeriodTypeBadge periodType={row.periodType} />,
       },
       {
@@ -272,8 +273,9 @@ export function EvaluationPeriodListView() {
       {
         key: "year",
         header: "Năm",
+        headerIcon: false,
         align: "center",
-        width: pixel(76),
+        width: pixel(72),
         renderCell: (row) => (
           <span className="text-sm tabular-nums text-primary">{row.year ?? ""}</span>
         ),
@@ -281,8 +283,9 @@ export function EvaluationPeriodListView() {
       {
         key: "month",
         header: "Tháng",
+        headerIcon: false,
         align: "center",
-        width: pixel(72),
+        width: pixel(80),
         renderCell: (row) => (
           <span className="text-sm tabular-nums text-primary">{row.month ?? ""}</span>
         ),
@@ -290,6 +293,7 @@ export function EvaluationPeriodListView() {
       {
         key: "quarter",
         header: "Quý",
+        headerIcon: false,
         align: "center",
         width: pixel(68),
         renderCell: (row) => (
@@ -299,7 +303,7 @@ export function EvaluationPeriodListView() {
       {
         key: "isActive",
         header: "Trạng thái",
-        width: pixel(176),
+        width: pixel(180),
         renderCell: (row) => (
           <div className="flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
             <ActiveStatus isActive={row.isActive} compact />
@@ -312,7 +316,8 @@ export function EvaluationPeriodListView() {
       {
         key: "startDate",
         header: "Ngày bắt đầu",
-        width: pixel(116),
+        headerIcon: false,
+        width: pixel(128),
         renderCell: (row) => (
           <span
             className="whitespace-nowrap text-xs tabular-nums text-secondary"
@@ -325,7 +330,8 @@ export function EvaluationPeriodListView() {
       {
         key: "endDate",
         header: "Ngày kết thúc",
-        width: pixel(116),
+        headerIcon: false,
+        width: pixel(132),
         renderCell: (row) => (
           <span
             className="whitespace-nowrap text-xs tabular-nums text-secondary"
@@ -340,7 +346,7 @@ export function EvaluationPeriodListView() {
         header: "Thao tác",
         headerIcon: false,
         align: "end",
-        width: pixel(98),
+        width: pixel(96),
         renderCell: (row) => (
           <div className="flex flex-nowrap items-center justify-end gap-1">
             <AppIconButton
@@ -509,7 +515,7 @@ export function EvaluationPeriodListView() {
                   setEditorOpen(true);
                 }}
                 title={row.name || undefined}
-                className="line-clamp-2 text-left text-base font-semibold text-primary ds-interactive hover:text-accent"
+                className="whitespace-normal text-pretty [overflow-wrap:anywhere] text-left text-base font-semibold text-primary ds-interactive hover:text-accent"
               >
                 {row.name}
               </button>
@@ -555,7 +561,6 @@ export function EvaluationPeriodListView() {
           page,
           pageSize,
           totalItems,
-          pageSizeOptions: [10, 20, 50],
           onPageChange: setPage,
           onPageSizeChange: (nextSize) => {
             setPageSize(nextSize);

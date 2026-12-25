@@ -129,6 +129,7 @@ export interface EvaluationApprover {
   userName: string | null;
   systemCode?: string | null;
   status?: string | null;
+  displayStatus?: string | null;
   isApprove: boolean;
   approvalDate?: string | null;
   message?: string | null;

@@ -2,14 +2,11 @@
 
 import React, { useMemo, useState } from "react";
 import { Card } from "@astryxdesign/core/Card";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
 import { Check, Lock, ShieldCheck } from "lucide-react";
 import {
   AppButton,
   AppForm,
   AppPasswordInput,
-  AppRadioList,
   AppTextInput,
   InlineErrorBanner,
   useAppToast,
@@ -138,18 +135,27 @@ export function PasswordChangeView({
   };
 
   const formContent = (
-    <form onSubmit={handleSubmit} className={bare ? "flex flex-col gap-5" : "mx-auto flex max-w-xl flex-col gap-5"}>
+    <form
+      onSubmit={handleSubmit}
+      className={
+        bare
+          ? "ds-password-form flex flex-col gap-5"
+          : "ds-password-form mx-auto flex max-w-xl flex-col gap-5"
+      }
+    >
       <div className="flex items-start gap-3 border-b border-border pb-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-subtle text-blue-vivid">
           <Lock className="h-5 w-5" />
         </span>
-        <div>
-          <Heading level={4}>{isAdmin ? "Đặt lại mật khẩu nhân viên" : "Đổi mật khẩu tài khoản"}</Heading>
-          <Text type="supporting">
+        <div className="min-w-0">
+          <h3 className="text-lg font-bold leading-snug tracking-tight text-primary">
+            {isAdmin ? "Đặt lại mật khẩu nhân viên" : "Đổi mật khẩu tài khoản"}
+          </h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-secondary">
             {isAdmin
               ? "Cấp mật khẩu mới trực tiếp cho tài khoản nhân viên với quyền Quản trị viên."
               : "Xác thực tài khoản bằng mật khẩu KPI hiện tại hoặc tài khoản CMS trước khi đặt mật khẩu mới."}
-          </Text>
+          </p>
         </div>
       </div>
 
@@ -157,30 +163,81 @@ export function PasswordChangeView({
 
         <AppForm>
           {!isAdmin ? (
-            <AppRadioList
-              label="Phương thức xác thực"
-              value={method}
-              onChange={handleMethodChange}
-              orientation="horizontal"
-              options={[
-                {
-                  value: "kpi",
-                  label: "Mật khẩu KPI hiện tại",
-                  description: "Xác thực bằng mật khẩu đang dùng trên hệ thống KPI",
-                },
-                {
-                  value: "cms",
-                  label: "Tài khoản CMS",
-                  description: "Xác thực bằng tài khoản cổng CMS Tập đoàn",
-                },
-              ]}
-            />
+            <div className="flex flex-col gap-2.5">
+              <div
+                id="password-auth-method-heading"
+                className="text-[15px] font-bold leading-snug text-primary"
+              >
+                Phương thức xác thực
+              </div>
+              <div
+                role="radiogroup"
+                aria-labelledby="password-auth-method-heading"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+              >
+                {[
+                  {
+                    value: "kpi" as const,
+                    label: "Mật khẩu KPI hiện tại",
+                    description: "Dùng mật khẩu đang đăng nhập trên hệ thống KPI",
+                  },
+                  {
+                    value: "cms" as const,
+                    label: "Tài khoản CMS",
+                    description: "Dùng tài khoản cổng CMS Tập đoàn",
+                  },
+                ].map((opt) => {
+                  const selected = method === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      disabled={isSaving}
+                      onClick={() => handleMethodChange(opt.value)}
+                      className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-left transition-colors disabled:opacity-60 ${
+                        selected
+                          ? "border-blue-ring bg-blue-subtle/50"
+                          : "border-border bg-surface hover:border-border-emphasized hover:bg-muted/40"
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                          selected
+                            ? "border-accent bg-accent"
+                            : "border-border-emphasized bg-surface"
+                        }`}
+                      >
+                        {selected ? (
+                          <span className="h-1.5 w-1.5 rounded-full bg-surface" />
+                        ) : null}
+                      </span>
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span
+                          className={`text-[13.5px] font-semibold leading-snug ${
+                            selected ? "text-accent" : "text-primary"
+                          }`}
+                        >
+                          {opt.label}
+                        </span>
+                        <span className="text-xs leading-snug text-secondary">
+                          {opt.description}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ) : null}
 
           {!isAdmin && method === "cms" ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <AppTextInput
                 label="Tên người dùng CMS"
+                placeholder="Nhập tên đăng nhập CMS"
                 value={cmsUsername}
                 onChange={(val) => {
                   setCmsUsername(val);
@@ -193,6 +250,7 @@ export function PasswordChangeView({
               />
               <AppPasswordInput
                 label="Mật khẩu CMS"
+                placeholder="Nhập mật khẩu CMS"
                 value={cmsPassword}
                 onChange={(val) => {
                   setCmsPassword(val);
@@ -209,6 +267,7 @@ export function PasswordChangeView({
           {!isAdmin && method === "kpi" ? (
             <AppPasswordInput
               label="Mật khẩu KPI hiện tại"
+              placeholder="Nhập mật khẩu KPI hiện tại"
               value={currentPassword}
               onChange={(val) => {
                 setCurrentPassword(val);
@@ -223,6 +282,7 @@ export function PasswordChangeView({
 
           <AppPasswordInput
             label="Mật khẩu mới"
+            placeholder="Nhập mật khẩu mới"
             value={newPassword}
             onChange={(val) => {
               setNewPassword(val);
@@ -268,6 +328,7 @@ export function PasswordChangeView({
 
           <AppPasswordInput
             label="Xác nhận mật khẩu mới"
+            placeholder="Nhập lại mật khẩu mới"
             value={confirmPassword}
             onChange={(val) => {
               setConfirmPassword(val);
@@ -283,6 +344,7 @@ export function PasswordChangeView({
       <div className="flex justify-end border-t border-border pt-4">
         <AppButton
           type="submit"
+          size="sm"
           label={isAdmin ? "Đặt lại mật khẩu" : "Cập nhật mật khẩu"}
           variant="primary"
           icon={<ShieldCheck className="h-4 w-4" />}

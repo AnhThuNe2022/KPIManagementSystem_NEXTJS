@@ -280,7 +280,6 @@ export function HrKpiReportsView() {
                 page: vm.page,
                 pageSize: vm.pageSize,
                 totalItems: vm.total,
-                pageSizeOptions: [10, 20, 50, 100],
                 itemLabel: "nhân sự",
                 onPageChange: setPage,
                 onPageSizeChange: (nextSize) => {

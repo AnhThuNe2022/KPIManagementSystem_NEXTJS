@@ -319,7 +319,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "employee",
         header: "Nhân viên",
-        width: proportional(1.75, { minWidth: 162 }),
+        width: proportional(1.15, { minWidth: 140 }),
         renderCell: (row) => (
           <UserIdentityCell
             name={row.employeeName}
@@ -331,13 +331,13 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "period",
         header: "Kỳ đánh giá",
-        width: proportional(1.25, { minWidth: 146 }),
-        renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} />,
+        width: proportional(2.15, { minWidth: 210 }),
+        renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} wrap />,
       },
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(154),
+        width: pixel(148),
         renderCell: (row) => (
           <div className="min-w-0 max-w-full">
             <EvaluationStatusBadge status={row.status} compact />
@@ -347,7 +347,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "approvedDate",
         header: "Người xử lý",
-        width: proportional(1.15, { minWidth: 142 }),
+        width: proportional(1.1, { minWidth: 144 }),
         renderCell: (row) => (
           <ApproverTimeCell
             name={row.approverName}
@@ -358,7 +358,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "scores",
         header: "Điểm đánh giá",
-        width: pixel(136),
+        width: pixel(134),
         align: "center",
         renderCell: (row) => (
           <ScorePairCell
@@ -372,7 +372,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
       {
         key: "band",
         header: "Xếp loại",
-        width: pixel(152),
+        width: pixel(150),
         align: "center",
         renderCell: (row) => <BandBadge band={row.band} />,
       },
@@ -380,7 +380,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
         key: "actions",
         header: "Thao tác",
         headerIcon: false,
-        width: pixel(108),
+        width: pixel(114),
         align: "end",
         renderCell: (row) => (
           <AppButton

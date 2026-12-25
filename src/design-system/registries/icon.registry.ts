@@ -19,7 +19,6 @@ import {
   HeartHandshake,
   IdCard,
   Layers,
-  List,
   Mail,
   MessageSquareText,
   ShieldCheck,
@@ -177,7 +176,7 @@ const TABLE_HEADER_LABEL_RULES: IconRule[] = [
 export function resolveTableHeaderIcon(
   columnKey?: string | null,
   headerLabel?: string | null,
-): LucideIcon {
+): LucideIcon | null {
   if (columnKey && columnKey in TABLE_HEADER_KEY_ICON_MAP) {
     return TABLE_HEADER_KEY_ICON_MAP[columnKey];
   }
@@ -189,5 +188,5 @@ export function resolveTableHeaderIcon(
       }
     }
   }
-  return List;
+  return null;
 }

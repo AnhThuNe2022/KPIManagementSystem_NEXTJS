@@ -42,7 +42,6 @@ import {
 import {
   EVALUATION_STATUS_REGISTRY,
   GENERAL_HR_FILTER_STATUS_KEYS,
-  resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
 import { companyApi } from "@/features/company/services/companyApi";
 import { departmentApi } from "@/features/department/services/departmentApi";
@@ -93,17 +92,9 @@ function filtersEqual(a: GeneralHrFilters, b: GeneralHrFilters): boolean {
 }
 
 function EmployeeCell({ row }: { row: GeneralHrEvaluationDto }) {
-  const email = row.email?.trim();
-  const at = email?.lastIndexOf("@") ?? -1;
-
   return (
     <div className="min-w-0 [overflow-wrap:anywhere] [&_.ds-avatar-grad]:self-start [&_.text-sm]:text-balance">
       <UserIdentityCell name={row.name} code={row.systemCode} />
-      {email && (
-        <div className="mt-0.5 pl-10.5 text-xs text-secondary">
-          {at > 0 ? <>{email.slice(0, at)}<wbr />{email.slice(at)}</> : email}
-        </div>
-      )}
     </div>
   );
 }
@@ -542,78 +533,66 @@ export function GeneralHrEvaluationsView() {
   );
 
   const renderTableActions = useCallback(
-    (row: GeneralHrEvaluationDto) => {
-      const isDone = resolveEvaluationStatusGroup(row.status) === "done";
-      return (
-        <div className="grid shrink-0 grid-cols-[auto_32px_32px_32px] items-center justify-items-center gap-1">
-          <AppButton
-            label="Xem"
-            variant="primary"
-            size="sm"
-            icon={<Eye className="h-3.5 w-3.5" />}
-            href={`/evaluationDetail/${row.id}`}
-          />
-          <AppIconButton
-            label="Quá trình phê duyệt"
-            tooltip="Quá trình phê duyệt"
-            icon={<History className="h-4 w-4" />}
-            onClick={() => setHistoryTarget(row)}
-          />
-          {!isDone ? (
-            <AppIconButton
-              label="Người đang duyệt"
-              tooltip="Người đang duyệt"
-              icon={<UserCheck className="h-4 w-4" />}
-              onClick={() => setApproversTarget(row)}
-            />
-          ) : (
-            <span className="inline-block h-8 w-8" aria-hidden="true" />
-          )}
-          <RowActionMenu
-            label={`Thao tác hồ sơ ${row.name ?? row.id}`}
-            items={buildRowMenuItems(row)}
-          />
-        </div>
-      );
-    },
+    (row: GeneralHrEvaluationDto) => (
+      <div className="grid shrink-0 grid-cols-[auto_32px_32px_32px] items-center justify-items-center gap-1">
+        <AppButton
+          label="Xem"
+          variant="primary"
+          size="sm"
+          icon={<Eye className="h-3.5 w-3.5" />}
+          href={`/evaluationDetail/${row.id}`}
+        />
+        <AppIconButton
+          label="Quá trình phê duyệt"
+          tooltip="Quá trình phê duyệt"
+          icon={<History className="h-4 w-4" />}
+          onClick={() => setHistoryTarget(row)}
+        />
+        <AppIconButton
+          label="Người đang duyệt"
+          tooltip="Người đang duyệt"
+          icon={<UserCheck className="h-4 w-4" />}
+          onClick={() => setApproversTarget(row)}
+        />
+        <RowActionMenu
+          label={`Thao tác hồ sơ ${row.name ?? row.id}`}
+          items={buildRowMenuItems(row)}
+        />
+      </div>
+    ),
     [buildRowMenuItems],
   );
 
   const renderCardActions = useCallback(
-    (row: GeneralHrEvaluationDto) => {
-      const isDone = resolveEvaluationStatusGroup(row.status) === "done";
-      return (
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <AppButton
-            label="Xem"
-            variant="primary"
-            size="sm"
-            icon={<Eye className="h-3.5 w-3.5" />}
-            href={`/evaluationDetail/${row.id}`}
-          />
-          <AppButton
-            label="Quá trình"
-            variant="secondary"
-            size="sm"
-            icon={<History className="h-3.5 w-3.5" />}
-            onClick={() => setHistoryTarget(row)}
-          />
-          {!isDone ? (
-            <AppButton
-              label="Người duyệt"
-              variant="secondary"
-              size="sm"
-              icon={<UserCheck className="h-3.5 w-3.5" />}
-              onClick={() => setApproversTarget(row)}
-            />
-          ) : null}
-          <RowActionMenu
-            label={`Thao tác hồ sơ ${row.name ?? row.id}`}
-            items={buildRowMenuItems(row)}
-          />
-        </div>
-      );
-    },
+    (row: GeneralHrEvaluationDto) => (
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
+        <AppButton
+          label="Xem"
+          variant="primary"
+          size="sm"
+          icon={<Eye className="h-3.5 w-3.5" />}
+          href={`/evaluationDetail/${row.id}`}
+        />
+        <AppButton
+          label="Quá trình"
+          variant="secondary"
+          size="sm"
+          icon={<History className="h-3.5 w-3.5" />}
+          onClick={() => setHistoryTarget(row)}
+        />
+        <AppButton
+          label="Người duyệt"
+          variant="secondary"
+          size="sm"
+          icon={<UserCheck className="h-3.5 w-3.5" />}
+          onClick={() => setApproversTarget(row)}
+        />
+        <RowActionMenu
+          label={`Thao tác hồ sơ ${row.name ?? row.id}`}
+          items={buildRowMenuItems(row)}
+        />
+      </div>
+    ),
     [buildRowMenuItems],
   );
 

@@ -7,7 +7,6 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
   AlertCircle,
   Building2,
-  Calendar,
   CheckCircle2,
   ClipboardCheck,
   Clock,
@@ -41,32 +40,10 @@ import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/reque
 import { evaluationApi } from "../services/evaluationApi";
 import type { EvaluationDto } from "../types";
 import type { MascotMood } from "./MyEvaluationMascotAvatar";
-import {
-  MyEvaluationProfileSidebar,
-  type LatestEvaluationSummary,
-} from "./MyEvaluationProfileSidebar";
+import { MyEvaluationProfileSidebar } from "./MyEvaluationProfileSidebar";
 
 function canUpdateEvaluation(row: EvaluationDto): boolean {
   return isEditableEvaluationStatus(row.status) && (row.evalPeriodTemplateId ?? 0) > 0;
-}
-
-function pickLatestEvaluation(items: EvaluationDto[]): LatestEvaluationSummary | null {
-  if (items.length === 0) return null;
-  let best = items[0];
-  let bestTime = best.submitDate ? Date.parse(best.submitDate) : Number.NaN;
-  for (let i = 1; i < items.length; i += 1) {
-    const candidate = items[i];
-    const candidateTime = candidate.submitDate ? Date.parse(candidate.submitDate) : Number.NaN;
-    if (!Number.isNaN(candidateTime) && (Number.isNaN(bestTime) || candidateTime > bestTime)) {
-      best = candidate;
-      bestTime = candidateTime;
-    }
-  }
-  return {
-    id: best.id,
-    period: best.period,
-    status: best.status,
-  };
 }
 
 function resolveRowVisual(status: string): {
@@ -153,7 +130,6 @@ export function MyEvaluationListView() {
     items: EvaluationDto[];
     total: number;
   } | null>(null);
-  const [latestEvaluation, setLatestEvaluation] = useState<LatestEvaluationSummary | null>(null);
 
   const [statusGroup, setStatusGroup] = useState(initialStatus.group);
   const [subStatusFilter, setSubStatusFilter] = useState<"" | "rejected" | "draft">(
@@ -184,9 +160,6 @@ export function MyEvaluationListView() {
           return;
         }
         setSnapshot({ items: res.items, total: res.total });
-        if (page === 1) {
-          setLatestEvaluation(pickLatestEvaluation(res.items));
-        }
       })
       .catch((cause) => {
         if (isAbortError(cause)) return;
@@ -423,7 +396,10 @@ export function MyEvaluationListView() {
                 {/* Cohesive divided rows with Deoca status-tinted icon tiles */}
                 <ul className="divide-y divide-border">
                   {filteredItems.map((row) => {
-                    const title = row.templateName?.trim() || `Phiếu đánh giá #${row.id}`;
+                    const periodLabel = row.period?.trim() || "";
+                    const templateLabel = row.templateName?.trim() || "";
+                    const title = periodLabel || templateLabel || `Phiếu đánh giá #${row.id}`;
+                    const subtitle = periodLabel ? templateLabel : "";
                     const editable = canUpdateEvaluation(row);
                     const submittedText = formatDate(row.submitDate);
                     const visual = resolveRowVisual(row.status);
@@ -463,23 +439,25 @@ export function MyEvaluationListView() {
                           </span>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+                            <div className="flex flex-col items-start gap-1.5">
                               <Link
                                 href={`/evaluationDetail/${row.id}`}
                                 onMouseEnter={() => setMascotMood("surprised")}
                                 onMouseLeave={() => setMascotMood(rowHoverMood)}
-                                className="max-w-full truncate text-sm font-bold leading-snug text-primary ds-interactive hover:text-accent"
+                                className="max-w-full text-pretty [overflow-wrap:anywhere] text-sm font-bold leading-snug text-primary ds-interactive hover:text-accent"
                                 title={title}
                               >
                                 {title}
                               </Link>
-                              {row.period?.trim() ? (
+                              {subtitle ? (
                                 <span
-                                  className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-[7px] border border-[var(--ribbon-purple-border)] bg-[var(--ribbon-purple-bg)] px-2.5 py-[3px] text-xs font-semibold leading-[1.45] text-[var(--ribbon-purple-ink)]"
-                                  title={row.period.trim()}
+                                  className="inline-flex max-w-full min-w-0 items-start gap-1.5 rounded-[7px] border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-2.5 py-[3px] text-xs font-semibold leading-[1.45] text-[var(--ribbon-blue-ink)]"
+                                  title={subtitle}
                                 >
-                                  <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                  <span className="truncate">{row.period.trim()}</span>
+                                  <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="whitespace-normal text-pretty [overflow-wrap:anywhere]">
+                                    {subtitle}
+                                  </span>
                                 </span>
                               ) : null}
                             </div>
@@ -526,7 +504,7 @@ export function MyEvaluationListView() {
                             <EvaluationStatusBadge status={row.status} />
                           </div>
 
-                          <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5">
+                          <div className="ds-table-actions-cell flex shrink-0 flex-nowrap items-center justify-end gap-1.5">
                             {/* Preserve exact legacy routes; always anchor "Xem" at the far right */}
                             {editable ? (
                               <div
@@ -568,7 +546,6 @@ export function MyEvaluationListView() {
                 page={page}
                 pageSize={pageSize}
                 totalItems={totalItems}
-                pageSizeOptions={[10, 20, 50]}
                 onPageChange={setPage}
                 onPageSizeChange={(next) => {
                   setPageSize(next);
@@ -589,7 +566,6 @@ export function MyEvaluationListView() {
               editableCount={groupCounts.editable}
               pageSize={pageSize}
               isStatsPartial={totalItems > pageSize}
-              latestEvaluation={latestEvaluation}
               mascotMood={mascotMood}
               onMascotMoodChange={setMascotMood}
               onSelectEditable={() => {

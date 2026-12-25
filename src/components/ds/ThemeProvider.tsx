@@ -21,6 +21,7 @@ const STORAGE_KEY = "dcg-theme";
 
 const VI_VN_MESSAGES: Record<string, string> = {
   ...viVN,
+  "@astryx.field.required": "*",
   "@astryx.multiSelector.selectedCount": "Đã chọn {count, number}",
   "@astryx.multiSelector.createOption": 'Tạo "{query}"',
   "@astryx.multiSelector.optionCreated": "Đã tạo {label}",

@@ -475,7 +475,7 @@ export function EmployeeManagementView() {
           const code = row.systemCode?.trim() ?? "";
           return code ? (
             <span
-              className="inline-block max-w-full truncate rounded-[6px] border border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] px-2.5 py-0.5 align-middle font-mono text-[0.84375rem] font-bold leading-[1.4] tabular-nums text-[var(--ribbon-cyan-ink)]"
+              className="inline-block max-w-full whitespace-nowrap rounded-[6px] border border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] px-2.5 py-0.5 align-middle font-mono text-[0.84375rem] font-bold leading-[1.4] tabular-nums text-[var(--ribbon-cyan-ink)]"
               title={code}
             >
               {code}
@@ -752,7 +752,6 @@ export function EmployeeManagementView() {
           page,
           pageSize,
           totalItems: total,
-          pageSizeOptions: [10, 20, 50],
           onPageChange: setPage,
           onPageSizeChange: (nextSize) => {
             setPageSize(nextSize);

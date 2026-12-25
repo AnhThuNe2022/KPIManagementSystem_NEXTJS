@@ -68,7 +68,7 @@ export function B2SalaryEvaluationView() {
   const [draft, setDraft] = useState<B2SalaryFilters>(INITIAL_FILTERS);
   const [applied, setApplied] = useState<B2SalaryFilters>(INITIAL_FILTERS);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const [pageSize, setPageSize] = useState(20);
   const [reloadTick, setReloadTick] = useState(0);
 
   const [viewMode, setViewMode] = useState<B2ViewMode>("horizontal");
@@ -359,7 +359,6 @@ export function B2SalaryEvaluationView() {
       page,
       pageSize,
       totalItems: total,
-      pageSizeOptions: [10, 25, 50, 100],
       onPageChange: setPage,
       onPageSizeChange: (nextSize) => {
         setPageSize(Math.min(100, nextSize));

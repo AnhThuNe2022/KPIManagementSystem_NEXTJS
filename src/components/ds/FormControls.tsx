@@ -522,6 +522,7 @@ export function AppSelect({
     isReadOnly,
     isLabelHidden,
     hasSearch,
+    placement: "below" as const,
     searchPlaceholder: "Tìm kiếm...",
     emptyText: "Không có dữ liệu",
     emptySearchText: "Không tìm thấy kết quả",
@@ -645,6 +646,7 @@ export function AppAsyncCombobox<TAux = unknown>({
   debounceMs = 350,
   minQueryLength = 1,
   width = "100%",
+  startIcon,
   renderItem,
 }: {
   label: string;
@@ -662,6 +664,7 @@ export function AppAsyncCombobox<TAux = unknown>({
   debounceMs?: number;
   minQueryLength?: number;
   width?: number | string;
+  startIcon?: ReactNode;
   renderItem?: (item: SearchableItem<TAux>) => ReactNode;
 }) {
   const controllerRef = useRef<AbortController | null>(null);
@@ -710,6 +713,7 @@ export function AppAsyncCombobox<TAux = unknown>({
       minQueryLength={minQueryLength}
       hasClear
       emptySearchText="Không tìm thấy kết quả phù hợp"
+      startIcon={startIcon}
       renderItem={renderItem}
       width={width}
       status={error ? { type: "error", message: error } : undefined}

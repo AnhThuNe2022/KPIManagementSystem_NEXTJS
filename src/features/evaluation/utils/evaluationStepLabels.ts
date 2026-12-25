@@ -47,6 +47,7 @@ const EVALUATION_TONE_MAP: Record<EvaluationStatusKey, StepStatusTone> = {
   [EvaluationStatus.Rejected]: "error",
   Approved: "success",
   Pending: "warning",
+  ChangeStatus: "default",
 };
 
 const ROLE_LABEL_MAP: Record<string, string> = {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RefreshCw, Trash2, UserCheck, UserCog, UserPlus, Users } from "lucide-react";
+import { Trash2, UserCheck, UserCog, UserPlus, Users } from "lucide-react";
 import {
   AppButton,
   AppIconButton,
@@ -82,10 +82,6 @@ export function InitEvaluationStepsDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [addTargetLevel, setAddTargetLevel] = useState<TemplateStatusOption | null>(null);
-  const [replaceTarget, setReplaceTarget] = useState<{
-    row: SelectedEvaluatorRow;
-    level: TemplateStatusOption;
-  } | null>(null);
 
   const loadSteps = useCallback(async (periodId: number, signal: AbortSignal) => {
     setIsLoading(true);
@@ -152,7 +148,6 @@ export function InitEvaluationStepsDialog({
     setGeneratedSteps([]);
     setSelectedRows([]);
     setAddTargetLevel(null);
-    setReplaceTarget(null);
     setActionError(null);
 
     loadCtrlRef.current?.abort();
@@ -227,19 +222,16 @@ export function InitEvaluationStepsDialog({
     return map;
   }, [effectiveLevels, selectedRows]);
 
-  const activeDialogLevel = replaceTarget ? replaceTarget.level : addTargetLevel;
-
   const existingKeysForTarget = useMemo(() => {
-    if (!activeDialogLevel) return new Set<string>();
-    const levelId = Number(activeDialogLevel.id ?? 0);
+    if (!addTargetLevel) return new Set<string>();
+    const levelId = Number(addTargetLevel.id ?? 0);
     const rows = rowsByLevelId.get(levelId) ?? [];
     return new Set(
       rows
-        .filter((r) => !replaceTarget || r.rowKey !== replaceTarget.row.rowKey)
         .map((r) => `${r.userId.trim()}-${r.userOrganizationId}`)
         .filter(Boolean),
     );
-  }, [activeDialogLevel, replaceTarget, rowsByLevelId]);
+  }, [addTargetLevel, rowsByLevelId]);
 
   const handleConfirmAddUsers = (users: StepSearchUserOption[]) => {
     if (!addTargetLevel) return;
@@ -274,36 +266,6 @@ export function InitEvaluationStepsDialog({
       setActionError(null);
     }
     setAddTargetLevel(null);
-  };
-
-  const handleConfirmReplaceUser = (users: StepSearchUserOption[]) => {
-    if (!replaceTarget || users.length === 0) {
-      setReplaceTarget(null);
-      return;
-    }
-    const candidate = users[0];
-    const uid = candidate.userId.trim();
-    if (!uid) {
-      setReplaceTarget(null);
-      return;
-    }
-    setSelectedRows((prev) =>
-      prev.map((item) =>
-        item.rowKey === replaceTarget.row.rowKey
-          ? {
-              ...item,
-              userId: uid,
-              userOrganizationId: candidate.userOrganizationId,
-              fullName: candidate.fullName,
-              userName: candidate.userName,
-              systemCode: candidate.systemCode,
-              suggested: false,
-            }
-          : item,
-      ),
-    );
-    setActionError(null);
-    setReplaceTarget(null);
   };
 
   const handleRemoveRow = (rowKey: string) => {
@@ -528,16 +490,6 @@ export function InitEvaluationStepsDialog({
 
                               <div className="flex items-center justify-end gap-1">
                                 <AppIconButton
-                                  label={`Đổi người thực hiện thay ${row.fullName}`}
-                                  tooltip="Đổi người"
-                                  icon={<RefreshCw className="h-3.5 w-3.5 text-accent" />}
-                                  isDisabled={isSubmitting}
-                                  onClick={() => {
-                                    setActionError(null);
-                                    setReplaceTarget({ row, level });
-                                  }}
-                                />
-                                <AppIconButton
                                   label={`Xóa ${row.fullName}`}
                                   tooltip="Xóa"
                                   icon={<Trash2 className="h-4 w-4 text-error" />}
@@ -559,15 +511,11 @@ export function InitEvaluationStepsDialog({
       </FormDialog>
 
       <StepUserSearchDialog
-        isOpen={Boolean(activeDialogLevel)}
-        level={activeDialogLevel}
+        isOpen={Boolean(addTargetLevel)}
+        level={addTargetLevel}
         existingKeys={existingKeysForTarget}
-        selectionMode={replaceTarget ? "single" : "multiple"}
-        onClose={() => {
-          setAddTargetLevel(null);
-          setReplaceTarget(null);
-        }}
-        onConfirmAdd={replaceTarget ? handleConfirmReplaceUser : handleConfirmAddUsers}
+        onClose={() => setAddTargetLevel(null)}
+        onConfirmAdd={handleConfirmAddUsers}
       />
     </>
   );

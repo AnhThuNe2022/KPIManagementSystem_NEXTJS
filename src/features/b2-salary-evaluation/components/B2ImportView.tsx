@@ -45,7 +45,7 @@ export function B2ImportView({
   const [keyword, setKeyword] = useState("");
   const [dragging, setDragging] = useState(false);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const [pageSize, setPageSize] = useState(20);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
   const [isExportingPreview, setIsExportingPreview] = useState(false);
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
@@ -386,7 +386,6 @@ export function B2ImportView({
               page,
               pageSize,
               totalItems: filteredRows.length,
-              pageSizeOptions: [10, 25, 50, 100],
               onPageChange: setPage,
               onPageSizeChange: (size) => {
                 setPageSize(size);
@@ -397,6 +396,7 @@ export function B2ImportView({
             columns={columns}
             idKey={(row) => String(row.rowNumber)}
             density="compact"
+            hasTopScrollbar
             isLoading={isPreviewLoading}
             emptyTitle="Không có dòng nào khớp bộ lọc"
             emptyDescription="Thử đổi từ khóa hoặc chọn Tất cả."
