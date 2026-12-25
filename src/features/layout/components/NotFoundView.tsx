@@ -16,7 +16,9 @@ export function NotFoundView({ fullScreen = false }: NotFoundViewProps) {
     <section
       className={[
         "relative flex w-full items-center justify-center overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-background-card)] px-6 py-12 shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)] sm:px-12",
-        fullScreen ? "min-h-[420px] max-w-2xl" : "min-h-[calc(100vh-11rem)]",
+        fullScreen
+          ? "min-h-[420px] max-w-2xl"
+          : "min-h-[calc(100dvh-var(--shell-header-height,60px)-32px)]",
       ].join(" ")}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -64,5 +66,5 @@ export function NotFoundView({ fullScreen = false }: NotFoundViewProps) {
     );
   }
 
-  return card;
+  return <div className="w-full px-3.5 py-3 md:pl-3 md:pr-[14px]">{card}</div>;
 }
