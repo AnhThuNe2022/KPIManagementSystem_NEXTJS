@@ -30,6 +30,7 @@ import {
   Unlock,
   UserCheck,
   Users,
+  icons as LucideIconMap,
   type LucideIcon,
 } from "lucide-react";
 import { normalizeVietnamese } from "@/lib/format/formatters";
@@ -39,40 +40,66 @@ export const reportIcons = {
   period: Calendar,
 } as const;
 
-export type RadixIconComponent = ComponentType<{ className?: string; width?: number; height?: number }>;
+export type MenuIconSource = "radix" | "lucide";
+export type MenuIconComponent = ComponentType<{ className?: string; width?: number; height?: number }>;
+export type RadixIconComponent = MenuIconComponent;
 
 const RADIX_ICON_RECORD = RadixIcons as unknown as Record<string, unknown>;
+const LUCIDE_ICON_RECORD = LucideIconMap as unknown as Record<string, unknown>;
 
-function isRadixIconComponent(value: unknown): value is RadixIconComponent {
+function isReactIconComponent(value: unknown): value is MenuIconComponent {
   if (typeof value === "function") return true;
   return typeof value === "object" && value !== null && "$$typeof" in value;
 }
 
-export const AVAILABLE_MENU_ICON_NAMES: string[] = Object.keys(RADIX_ICON_RECORD)
-  .filter((name) => name.endsWith("Icon") && isRadixIconComponent(RADIX_ICON_RECORD[name]))
+export const RADIX_MENU_ICON_NAMES: string[] = Object.keys(RADIX_ICON_RECORD)
+  .filter((name) => name.endsWith("Icon") && isReactIconComponent(RADIX_ICON_RECORD[name]))
   .sort();
 
-export function resolveMenuIcon(iconName: string | null | undefined): RadixIconComponent {
+export const LUCIDE_MENU_ICON_NAMES: string[] = Object.keys(LUCIDE_ICON_RECORD)
+  .filter((name) => isReactIconComponent(LUCIDE_ICON_RECORD[name]))
+  .sort();
+
+/** Combined menu icon catalog: Lucide Icons + Radix Icons (zero name overlap). */
+export const AVAILABLE_MENU_ICON_NAMES: string[] = [
+  ...LUCIDE_MENU_ICON_NAMES,
+  ...RADIX_MENU_ICON_NAMES,
+];
+
+export function getMenuIconSource(iconName: string | null | undefined): MenuIconSource | null {
+  const key = iconName?.trim();
+  if (!key) return null;
   if (
-    iconName &&
-    iconName.endsWith("Icon") &&
-    Object.prototype.hasOwnProperty.call(RADIX_ICON_RECORD, iconName)
+    key.endsWith("Icon") &&
+    Object.prototype.hasOwnProperty.call(RADIX_ICON_RECORD, key) &&
+    isReactIconComponent(RADIX_ICON_RECORD[key])
   ) {
-    const candidate = RADIX_ICON_RECORD[iconName];
-    if (isRadixIconComponent(candidate)) {
-      return candidate;
-    }
+    return "radix";
   }
-  return RadixIcons.DotFilledIcon as unknown as RadixIconComponent;
+  if (
+    Object.prototype.hasOwnProperty.call(LUCIDE_ICON_RECORD, key) &&
+    isReactIconComponent(LUCIDE_ICON_RECORD[key])
+  ) {
+    return "lucide";
+  }
+  return null;
+}
+
+export function resolveMenuIcon(iconName: string | null | undefined): MenuIconComponent {
+  const source = getMenuIconSource(iconName);
+  const key = iconName?.trim();
+  if (source === "radix" && key) {
+    return RADIX_ICON_RECORD[key] as MenuIconComponent;
+  }
+  if (source === "lucide" && key) {
+    return LUCIDE_ICON_RECORD[key] as MenuIconComponent;
+  }
+  return RadixIcons.DotFilledIcon as unknown as MenuIconComponent;
 }
 
 export function isSupportedMenuIcon(iconName: string | null | undefined): boolean {
-  if (!iconName) return true;
-  return (
-    iconName.endsWith("Icon") &&
-    Object.prototype.hasOwnProperty.call(RADIX_ICON_RECORD, iconName) &&
-    isRadixIconComponent(RADIX_ICON_RECORD[iconName])
-  );
+  if (!iconName?.trim()) return true;
+  return getMenuIconSource(iconName) !== null;
 }
 
 interface IconRule {
