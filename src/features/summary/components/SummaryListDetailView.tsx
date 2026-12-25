@@ -809,7 +809,7 @@ export function SummaryListDetailView({
       {
         key: "note",
         header: "Ý kiến BĐH",
-        width: proportional(1.1, { minWidth: 118 }),
+        width: proportional(1.1, { minWidth: 124 }),
         renderCell: (row) =>
           canEditBoardNote ? (
             <button
@@ -835,7 +835,7 @@ export function SummaryListDetailView({
       {
         key: "noteVerticalManager",
         header: "QL ngành dọc nhận xét",
-        width: proportional(1.15, { minWidth: 132 }),
+        width: proportional(1.3, { minWidth: 152 }),
         renderCell: (row) =>
           canEditVerticalNote ? (
             <button

@@ -441,7 +441,7 @@ export function ConditionAssignmentListView() {
       {
         key: "scopeType",
         header: "Phạm vi",
-        width: pixel(110),
+        width: pixel(118),
         renderCell: (row) => <ScopeTypeBadge scopeType={row.scopeType} />,
       },
       {
@@ -482,7 +482,7 @@ export function ConditionAssignmentListView() {
       {
         key: "status",
         header: "Trạng thái",
-        width: pixel(124),
+        width: pixel(132),
         renderCell: (row) => <ActiveStatus isActive={row.isActive} compact />,
       },
       {

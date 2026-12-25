@@ -214,7 +214,10 @@ export function DataTable<T extends object>({
             ...rest,
             header:
               typeof header === "string" ? (
-                <span className="inline-block min-w-0 max-w-full truncate" title={header}>
+                <span
+                  className="inline-block min-w-0 max-w-full whitespace-normal text-balance break-normal leading-snug"
+                  title={header}
+                >
                   {header}
                 </span>
               ) : (
@@ -250,7 +253,9 @@ export function DataTable<T extends object>({
               title={typeof header === "string" ? header : undefined}
             >
               {iconNode}
-              <span className="truncate">{header}</span>
+              <span className="min-w-0 whitespace-normal text-balance break-normal leading-snug">
+                {header}
+              </span>
             </span>
           ),
         } as unknown as AstryxTableColumn<Record<string, unknown>>;
