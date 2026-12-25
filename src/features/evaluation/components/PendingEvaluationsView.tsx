@@ -11,6 +11,7 @@ import {
   AppTextArea,
   AppTextInput,
   CompanyChip,
+  DEFAULT_PAGE_SIZE,
   DataTable,
   EvaluationStatusBadge,
   FilterBar,
@@ -26,6 +27,7 @@ import {
   type SelectOption,
   type TableColumn,
 } from "@/components/ds";
+import { useAuth } from "@/features/auth/AuthProvider";
 import { UserRoleSystem, type ReviewRole } from "@/features/auth/types";
 import { formatDateTime } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
@@ -55,6 +57,89 @@ const SORT_OPTIONS: SelectOption[] = [
   { value: "employee_desc", label: "Tên: Z → A" },
 ];
 
+const DEFAULT_SORT_BY = "submittedDate_desc";
+const VALID_SORT_VALUES = new Set(SORT_OPTIONS.map((opt) => opt.value));
+
+interface SavedPendingFiltersState {
+  applied: PendingEvaluationFilters;
+  sortBy: string;
+  page: number;
+  pageSize: number;
+  advancedOpen: boolean;
+}
+
+function getPendingFilterStorageKey(userId: string | undefined, level: ReviewRole): string {
+  const scope = level === UserRoleSystem.HR ? "hr" : "manager";
+  return `dcg_kpi_pending_filters_v1:${(userId || "anon").trim().toLowerCase()}:${scope}`;
+}
+
+function toStringField(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function readSavedPendingFilters(storageKey: string, hr: boolean): SavedPendingFiltersState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(storageKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedPendingFiltersState> | null;
+    if (!parsed || typeof parsed !== "object") return null;
+    const rawApplied = (parsed.applied ?? {}) as Partial<Record<keyof PendingEvaluationFilters, unknown>>;
+    const periodId = toStringField(rawApplied.periodId);
+    const rawTypeId = toStringField(rawApplied.typeId);
+    const applied: PendingEvaluationFilters = {
+      keyword: toStringField(rawApplied.keyword),
+      companyId: toStringField(rawApplied.companyId),
+      departmentId: toStringField(rawApplied.departmentId),
+      // HR filter requires periodId when typeId is selected.
+      typeId: hr && !periodId ? "" : rawTypeId,
+      periodId,
+    };
+    const sortBy =
+      typeof parsed.sortBy === "string" && VALID_SORT_VALUES.has(parsed.sortBy)
+        ? parsed.sortBy
+        : DEFAULT_SORT_BY;
+    const page =
+      typeof parsed.page === "number" && Number.isInteger(parsed.page) && parsed.page >= 1
+        ? parsed.page
+        : 1;
+    const pageSize =
+      typeof parsed.pageSize === "number" &&
+      Number.isInteger(parsed.pageSize) &&
+      parsed.pageSize >= 1 &&
+      parsed.pageSize <= 100
+        ? parsed.pageSize
+        : DEFAULT_PAGE_SIZE;
+    const advancedOpen = Boolean(parsed.advancedOpen || applied.typeId || applied.periodId);
+    return { applied, sortBy, page, pageSize, advancedOpen };
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedPendingFilters(storageKey: string, state: SavedPendingFiltersState): void {
+  if (typeof window === "undefined") return;
+  try {
+    const isDefault =
+      !state.applied.keyword &&
+      !state.applied.companyId &&
+      !state.applied.departmentId &&
+      !state.applied.typeId &&
+      !state.applied.periodId &&
+      state.sortBy === DEFAULT_SORT_BY &&
+      state.page === 1 &&
+      state.pageSize === DEFAULT_PAGE_SIZE &&
+      !state.advancedOpen;
+    if (isDefault) {
+      window.sessionStorage.removeItem(storageKey);
+    } else {
+      window.sessionStorage.setItem(storageKey, JSON.stringify(state));
+    }
+  } catch {
+    // Ignore storage quota / privacy errors
+  }
+}
+
 function rowSelectionKey(item: PendingEvaluationDto): string {
   return `${item.id}:${item.stepId}`;
 }
@@ -62,12 +147,15 @@ function rowSelectionKey(item: PendingEvaluationDto): string {
 export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const hr = level === UserRoleSystem.HR;
   const toast = useAppToast();
+  const { user, isLoading: authLoading } = useAuth();
+  const storageKey = getPendingFilterStorageKey(user?.id, level);
 
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const [filters, setFilters] = useState<PendingEvaluationFilters>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<PendingEvaluationFilters>(EMPTY_FILTERS);
-  const [sortBy, setSortBy] = useState("submittedDate_desc");
+  const [sortBy, setSortBy] = useState(DEFAULT_SORT_BY);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [revision, setRevision] = useState(0);
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
@@ -101,6 +189,40 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       mountedRef.current = false;
     };
   }, []);
+
+  // Restore previous filters, sort, and pagination from sessionStorage before the first fetch.
+  useEffect(() => {
+    if (authLoading) return;
+    const saved = readSavedPendingFilters(storageKey, hr);
+    if (saved) {
+      setFilters(saved.applied);
+      setApplied(saved.applied);
+      setSortBy(saved.sortBy);
+      setPage(saved.page);
+      setPageSize(saved.pageSize);
+      setAdvancedOpen(saved.advancedOpen);
+    } else {
+      setFilters(EMPTY_FILTERS);
+      setApplied(EMPTY_FILTERS);
+      setSortBy(DEFAULT_SORT_BY);
+      setPage(1);
+      setPageSize(DEFAULT_PAGE_SIZE);
+      setAdvancedOpen(false);
+    }
+    setHydratedKey(storageKey);
+  }, [authLoading, hr, storageKey]);
+
+  // Persist active filter state so Back / Approve / Reject returns to the same view.
+  useEffect(() => {
+    if (hydratedKey !== storageKey) return;
+    writeSavedPendingFilters(storageKey, {
+      applied,
+      sortBy,
+      page,
+      pageSize,
+      advancedOpen,
+    });
+  }, [advancedOpen, applied, hydratedKey, page, pageSize, sortBy, storageKey]);
 
   // Load companies, periods, and (HR only) types
   useEffect(() => {
@@ -158,6 +280,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const requestKey = JSON.stringify({ level, page, pageSize, sortBy, applied, revision });
 
   useEffect(() => {
+    if (hydratedKey !== storageKey) return;
     const ctrl = new AbortController();
     setLoading(true);
     setError(null);
@@ -192,7 +315,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       });
 
     return () => ctrl.abort();
-  }, [applied, level, page, pageSize, requestKey, sortBy]);
+  }, [applied, hydratedKey, level, page, pageSize, requestKey, sortBy, storageKey]);
 
   const items = useMemo(
     () => (snapshot?.key === requestKey ? snapshot.items : []),
@@ -224,7 +347,9 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const handleReset = () => {
     setFilters(EMPTY_FILTERS);
     setApplied(EMPTY_FILTERS);
+    setSortBy(DEFAULT_SORT_BY);
     setPage(1);
+    setAdvancedOpen(false);
     setRevision((v) => v + 1);
   };
 
