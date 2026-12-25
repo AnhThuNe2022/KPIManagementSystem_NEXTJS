@@ -41,20 +41,27 @@ export const reportIcons = {
 
 export type RadixIconComponent = ComponentType<{ className?: string; width?: number; height?: number }>;
 
-const RADIX_ICON_RECORD = RadixIcons as unknown as Record<string, RadixIconComponent>;
+const RADIX_ICON_RECORD = RadixIcons as unknown as Record<string, unknown>;
+
+function isRadixIconComponent(value: unknown): value is RadixIconComponent {
+  if (typeof value === "function") return true;
+  return typeof value === "object" && value !== null && "$$typeof" in value;
+}
 
 export const AVAILABLE_MENU_ICON_NAMES: string[] = Object.keys(RADIX_ICON_RECORD)
-  .filter((name) => name.endsWith("Icon") && typeof RADIX_ICON_RECORD[name] === "function")
+  .filter((name) => name.endsWith("Icon") && isRadixIconComponent(RADIX_ICON_RECORD[name]))
   .sort();
 
 export function resolveMenuIcon(iconName: string | null | undefined): RadixIconComponent {
   if (
     iconName &&
     iconName.endsWith("Icon") &&
-    Object.prototype.hasOwnProperty.call(RADIX_ICON_RECORD, iconName) &&
-    typeof RADIX_ICON_RECORD[iconName] === "function"
+    Object.prototype.hasOwnProperty.call(RADIX_ICON_RECORD, iconName)
   ) {
-    return RADIX_ICON_RECORD[iconName];
+    const candidate = RADIX_ICON_RECORD[iconName];
+    if (isRadixIconComponent(candidate)) {
+      return candidate;
+    }
   }
   return RadixIcons.DotFilledIcon as unknown as RadixIconComponent;
 }
@@ -64,7 +71,7 @@ export function isSupportedMenuIcon(iconName: string | null | undefined): boolea
   return (
     iconName.endsWith("Icon") &&
     Object.prototype.hasOwnProperty.call(RADIX_ICON_RECORD, iconName) &&
-    typeof RADIX_ICON_RECORD[iconName] === "function"
+    isRadixIconComponent(RADIX_ICON_RECORD[iconName])
   );
 }
 

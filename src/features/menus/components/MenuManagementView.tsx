@@ -265,24 +265,32 @@ export function MenuManagementView() {
     return opts;
   }, [excludedParentIds, flatAll]);
 
+  const baseIconOptions = useMemo<SelectOption[]>(
+    () =>
+      AVAILABLE_MENU_ICON_NAMES.map((name) => {
+        const IconComp = resolveMenuIcon(name);
+        return {
+          value: name,
+          label: name,
+          icon: <IconComp className="h-4 w-4" />,
+        };
+      }),
+    [],
+  );
+
   const iconOptions = useMemo<SelectOption[]>(() => {
-    const list = AVAILABLE_MENU_ICON_NAMES.map((name) => {
-      const IconComp = resolveMenuIcon(name);
-      return {
-        value: name,
-        label: name,
-        icon: <IconComp className="h-4 w-4" />,
-      };
-    });
     if (draft.icon && !AVAILABLE_MENU_ICON_NAMES.includes(draft.icon)) {
-      list.unshift({
-        value: draft.icon,
-        label: `${draft.icon} (không chuẩn)`,
-        icon: <span className="text-xs text-warning">!</span>,
-      });
+      return [
+        {
+          value: draft.icon,
+          label: `${draft.icon} (không chuẩn)`,
+          icon: <span className="text-xs text-warning">!</span>,
+        },
+        ...baseIconOptions,
+      ];
     }
-    return list;
-  }, [draft.icon]);
+    return baseIconOptions;
+  }, [baseIconOptions, draft.icon]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
