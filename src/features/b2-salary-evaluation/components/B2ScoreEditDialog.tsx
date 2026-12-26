@@ -546,7 +546,7 @@ export function B2ScoreEditDialog({
                 >
                   <div
                     role="row"
-                    className={`grid ${GRID_COLS_CLASS} items-stretch gap-2 px-3 py-2 text-[11px] font-bold whitespace-nowrap uppercase text-secondary`}
+                    className={`grid ${GRID_COLS_CLASS} items-stretch gap-2 px-3 py-2 text-xs font-bold whitespace-nowrap uppercase text-secondary`}
                   >
                     <div role="columnheader" className="flex items-center justify-center text-center">
                       Tháng

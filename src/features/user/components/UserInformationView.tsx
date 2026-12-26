@@ -573,10 +573,10 @@ export function UserInformationView() {
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-subtle text-red-vivid">
                 <ShieldCheck className="h-5 w-5" />
               </span>
-              <Heading level={4}>Một lớp bảo vệ. An tâm làm việc.</Heading>
-              <Text type="supporting">
+              <h3 className="text-lg font-bold text-primary">Một lớp bảo vệ. An tâm làm việc.</h3>
+              <p className="text-xs leading-relaxed text-secondary">
                 Giữ mật khẩu riêng cho tài khoản công việc KPI Tập đoàn Đèo Cả, tránh dùng lại mật khẩu từ các dịch vụ cá nhân khác.
-              </Text>
+              </p>
               <ul className="flex flex-col gap-2 text-sm text-primary">
                 <li className="flex items-center gap-2">
                   <Check className="h-4 w-4 shrink-0 text-success" />

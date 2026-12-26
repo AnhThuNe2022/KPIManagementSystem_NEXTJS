@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Text } from "@astryxdesign/core/Text";
 import {
   ArrowRight,
   ArrowRightLeft,
@@ -99,7 +98,7 @@ const TL_NODE_TONE_CLASS: Record<"waiting" | "success" | "danger" | "info", stri
 };
 
 const TL_PILL_BASE_CLASS =
-  "inline-flex min-h-5 max-w-full items-center whitespace-normal rounded-[6px] px-[7px] py-0.5 text-[11.5px] font-semibold leading-[1.25] [overflow-wrap:anywhere]";
+  "inline-flex min-h-5 max-w-full items-center whitespace-normal rounded-[6px] px-[7px] py-0.5 text-xs font-semibold leading-[1.25] [overflow-wrap:anywhere]";
 
 const TL_PILL_TONE_CLASS: Record<"default" | "waiting" | "success" | "danger" | "info", string> = {
   default: "bg-[var(--ribbon-neutral-bg)] text-[var(--ribbon-neutral-ink)]",
@@ -116,7 +115,7 @@ const TL_ROW_CLASS =
   "relative grid grid-cols-[78px_24px_minmax(0,1fr)] items-start gap-2.5 not-last:after:absolute not-last:after:top-[26px] not-last:after:-bottom-[9px] not-last:after:left-[99px] not-last:after:w-[1.5px] not-last:after:bg-border not-last:after:content-[''] max-[601px]:grid-cols-[24px_minmax(0,1fr)] max-[601px]:gap-x-2 max-[601px]:gap-y-[3px] max-[601px]:not-last:after:-bottom-2 max-[601px]:not-last:after:left-[11px]";
 
 const TL_TIME_CLASS =
-  "flex flex-col items-end pt-[3px] text-[11.5px] leading-[1.25] tabular-nums text-secondary max-[601px]:col-start-2 max-[601px]:row-start-1 max-[601px]:flex-row max-[601px]:items-center max-[601px]:gap-1.5 max-[601px]:pt-0.5";
+  "flex flex-col items-end pt-[3px] text-xs leading-[1.25] tabular-nums text-secondary max-[601px]:col-start-2 max-[601px]:row-start-1 max-[601px]:flex-row max-[601px]:items-center max-[601px]:gap-1.5 max-[601px]:pt-0.5";
 
 const TL_NODE_BASE_CLASS =
   "relative z-[1] mt-[3px] inline-grid h-6 w-6 place-items-center rounded-full border-[1.5px] max-[601px]:col-start-1 max-[601px]:row-span-2 max-[601px]:row-start-1 max-[601px]:mt-[1px] max-[601px]:self-start";
@@ -125,7 +124,7 @@ const TL_CARD_CLASS =
   "min-w-0 overflow-hidden rounded-[10px] border border-border bg-card px-3 py-2 transition-[border-color] duration-150 data-[latest=true]:border-[var(--ribbon-blue-border)] data-[latest=true]:bg-[color-mix(in_srgb,var(--ribbon-blue-bg)_42%,var(--color-background-surface))] max-[601px]:col-start-2 max-[601px]:row-start-2";
 
 const TL_QUOTE_CLASS =
-  "mt-1.5 mb-0 rounded-[7px] bg-[color-mix(in_srgb,var(--color-background-muted)_72%,var(--color-background-surface))] px-[9px] py-[5px] text-[12.5px] leading-[1.4] text-primary [overflow-wrap:anywhere]";
+  "mt-1.5 mb-0 rounded-[7px] bg-[color-mix(in_srgb,var(--color-background-muted)_72%,var(--color-background-surface))] px-[9px] py-[5px] text-[0.8125rem] leading-[1.4] text-primary [overflow-wrap:anywhere]";
 
 function CompactRecordHero({
   evaluation,
@@ -169,7 +168,7 @@ function CompactRecordHero({
         </div>
 
         <div className="flex min-w-0 max-w-full shrink-0 items-center gap-2">
-          <span className="hidden text-[11px] font-medium text-[var(--shell-brand-subtitle)] sm:inline">
+          <span className="hidden text-xs font-medium text-[var(--shell-brand-subtitle)] sm:inline">
             Trạng thái:
           </span>
           <EvaluationStatusBadge status={evaluation.status} compact />
@@ -180,7 +179,7 @@ function CompactRecordHero({
         <dl className="relative z-10 mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-[var(--surface-sheen-14)] pt-2 max-[640px]:mt-2 max-[640px]:pt-1.5 sm:grid-cols-3 sm:gap-x-4">
           {metaItems.map((meta) => (
             <div key={meta.label} className="min-w-0">
-              <dt className="text-[11px] font-medium leading-tight text-[var(--shell-brand-subtitle)]">
+              <dt className="text-xs font-medium leading-tight text-[var(--shell-brand-subtitle)]">
                 {meta.label}
               </dt>
               <dd
@@ -566,7 +565,7 @@ export function EvaluationHistoryDialog({
                               {step.label}
                             </span>
                             {isLatest ? (
-                              <span className="inline-flex h-5 items-center rounded-full border border-[var(--ribbon-blue-border)] bg-card px-[7px] text-[11px] font-bold text-[var(--ribbon-blue-ink)]">
+                              <span className="inline-flex h-5 items-center rounded-full border border-[var(--ribbon-blue-border)] bg-card px-[7px] text-xs font-bold text-[var(--ribbon-blue-ink)]">
                                 Mới nhất
                               </span>
                             ) : null}
@@ -786,7 +785,7 @@ export function ChangeEvaluationStatusDialog({
               <AppForm>
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-primary">
+                    <span className="text-[0.9375rem] font-bold text-primary">
                       Chuyển hồ sơ đến <span className="text-error">*</span>
                     </span>
                     <span className="ds-count-pill">{statuses.length} lựa chọn</span>
@@ -795,12 +794,12 @@ export function ChangeEvaluationStatusDialog({
                   {statuses.length === 0 ? (
                     <div className="ds-empty-dropzone min-h-[120px]">
                       <RefreshCw className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
-                      <div className="text-xs font-semibold text-primary">
+                      <div className="text-sm font-semibold text-primary">
                         Chưa có bước chuyển khả dụng
                       </div>
-                      <Text type="supporting">
+                      <p className="m-0 text-xs text-secondary">
                         Mẫu đánh giá này chưa có trạng thái có thể chuyển.
-                      </Text>
+                      </p>
                     </div>
                   ) : (
                     <div

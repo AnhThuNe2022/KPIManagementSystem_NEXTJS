@@ -142,7 +142,7 @@ function AdminNoticeCard({
                       {items.map((recipient, itemIndex) => (
                         <li
                           key={itemIndex}
-                          className="ds-conv-recipientChip inline-flex list-none items-center rounded-[7px] border border-border px-2 py-0.5 text-[11.5px] font-medium text-primary"
+                          className="ds-conv-recipientChip inline-flex list-none items-center rounded-[7px] border border-border px-2 py-0.5 text-xs font-medium text-primary"
                         >
                           {recipient}
                         </li>
@@ -155,7 +155,7 @@ function AdminNoticeCard({
 
             return (
               <div key={index} className="rounded-[10px] border border-border bg-surface px-[11px] py-[9px]">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-secondary">
+                <span className="block text-xs font-bold uppercase tracking-wider text-secondary">
                   {label}
                 </span>
                 <p className="mt-0.5 mb-0 break-words text-xs leading-relaxed text-primary">
@@ -338,11 +338,11 @@ export function NotificationConversationDialog({
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 id={titleId} className="m-0 truncate text-[17.5px] font-extrabold leading-[1.25] tracking-[-0.02em] text-primary">
+                <h2 id={titleId} className="m-0 truncate text-lg font-extrabold leading-[1.25] tracking-[-0.02em] text-primary">
                   Trao đổi khiếu nại
                 </h2>
                 {thread.length > 0 ? (
-                  <span className="inline-flex h-[22px] items-center rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-[9px] text-[11.5px] font-bold tabular-nums text-[var(--ribbon-blue-ink)]">
+                  <span className="inline-flex h-[22px] items-center rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-[9px] text-xs font-bold tabular-nums text-[var(--ribbon-blue-ink)]">
                     {thread.length} tin nhắn
                   </span>
                 ) : null}
@@ -350,17 +350,17 @@ export function NotificationConversationDialog({
               {peerName ? (
                 <div className="mt-1 flex min-w-0 items-center gap-1.5">
                   <span
-                    className="ds-avatar-grad h-5 w-5 text-[10px]"
+                    className="ds-avatar-grad h-6 w-6 text-xs"
                     data-tone={hashAvatarTone(peerName)}
                     aria-hidden="true"
                   >
                     {getInitials(peerName, "?")}
                   </span>
-                  <span className="truncate text-[13px] font-semibold text-secondary">{peerName}</span>
+                  <span className="truncate text-[0.8125rem] font-semibold text-secondary">{peerName}</span>
                   {peerCode ? <span className="ds-company-pill">{peerCode}</span> : null}
                 </div>
               ) : (
-                <p className="m-0 mt-0.5 truncate text-[13px] font-semibold text-secondary">
+                <p className="m-0 mt-0.5 truncate text-[0.8125rem] font-semibold text-secondary">
                   Kênh trao đổi và phản hồi thông tin nhân sự
                 </p>
               )}
@@ -464,7 +464,7 @@ export function NotificationConversationDialog({
                         <Fragment key={entry.id}>
                           {showDayDivider ? (
                             <li className="ds-conv-dayDivider my-3 mb-2 flex items-center gap-2.5 first:mt-0" aria-hidden="true">
-                              <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums text-secondary">
+                              <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-bold tabular-nums text-secondary">
                                 {formatDayLabel(entryDate)}
                               </span>
                             </li>
@@ -497,7 +497,7 @@ export function NotificationConversationDialog({
                       <Fragment key={entry.id}>
                         {showDayDivider ? (
                           <li className="ds-conv-dayDivider my-3 mb-2 flex items-center gap-2.5 first:mt-0" aria-hidden="true">
-                            <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums text-secondary">
+                            <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-bold tabular-nums text-secondary">
                               {formatDayLabel(entryDate)}
                             </span>
                           </li>
@@ -545,7 +545,7 @@ export function NotificationConversationDialog({
                               }`}
                             >
                               <p
-                                className={`ds-conv-text m-0 min-w-0 flex-1 whitespace-pre-wrap text-[14px] leading-[1.52] [overflow-wrap:anywhere] ${
+                                className={`ds-conv-text m-0 min-w-0 flex-1 whitespace-pre-wrap text-sm leading-[1.52] [overflow-wrap:anywhere] ${
                                   isMine ? "text-[var(--shell-on-wedge)]" : "text-primary"
                                 }`}
                               >
@@ -553,7 +553,7 @@ export function NotificationConversationDialog({
                               </p>
                               {time ? (
                                 <span
-                                  className={`ds-conv-meta ml-auto inline-flex shrink-0 items-center gap-[3px] text-[11px] leading-[1.2] tabular-nums ${
+                                  className={`ds-conv-meta ml-auto inline-flex shrink-0 items-center gap-[3px] text-xs leading-[1.2] tabular-nums ${
                                     isMine
                                       ? "text-[color-mix(in_srgb,var(--shell-on-wedge)_82%,transparent)]"
                                       : "text-secondary"
@@ -587,7 +587,7 @@ export function NotificationConversationDialog({
                   ref={textareaRef}
                   rows={1}
                   aria-label="Nhập nội dung phản hồi"
-                  className="min-h-[38px] max-h-[120px] w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0.5 py-[7px] text-[14px] leading-[1.5] text-primary outline-none placeholder:text-secondary"
+                  className="min-h-[38px] max-h-[120px] w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0.5 py-[7px] text-sm leading-[1.5] text-primary outline-none placeholder:text-[0.8125rem] placeholder:text-secondary/75"
                   value={reply}
                   disabled={submitting || !notification.senderUserId}
                   placeholder={
@@ -603,7 +603,7 @@ export function NotificationConversationDialog({
                 />
                 <button
                   type="submit"
-                  className="ds-conv-sendBtn inline-flex h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 px-[15px] text-[13.5px] font-bold text-[var(--shell-on-wedge)] disabled:cursor-not-allowed disabled:text-secondary disabled:shadow-none"
+                  className="ds-conv-sendBtn inline-flex h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 px-[15px] text-sm font-bold text-[var(--shell-on-wedge)] disabled:cursor-not-allowed disabled:text-secondary disabled:shadow-none"
                   disabled={!canSend}
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
@@ -611,9 +611,9 @@ export function NotificationConversationDialog({
                 </button>
               </div>
 
-              <p className="m-0 ml-0.5 mt-1.5 text-[11.5px] text-secondary max-[721px]:hidden">
-                <kbd className="ds-conv-kbd inline-block rounded-[5px] border border-border px-[5px] font-sans text-[11px] font-semibold text-primary">Enter</kbd> để gửi ·{" "}
-                <kbd className="ds-conv-kbd inline-block rounded-[5px] border border-border px-[5px] font-sans text-[11px] font-semibold text-primary">Shift + Enter</kbd> xuống dòng
+              <p className="m-0 ml-0.5 mt-1.5 text-xs text-secondary max-[721px]:hidden">
+                <kbd className="ds-conv-kbd inline-block rounded-[5px] border border-border px-[5px] font-sans text-xs font-semibold text-primary">Enter</kbd> để gửi ·{" "}
+                <kbd className="ds-conv-kbd inline-block rounded-[5px] border border-border px-[5px] font-sans text-xs font-semibold text-primary">Shift + Enter</kbd> xuống dòng
               </p>
             </form>
           </section>
@@ -629,7 +629,7 @@ export function NotificationConversationDialog({
                   <FileText className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="m-0 text-sm font-bold text-primary">Hồ sơ khiếu nại</h3>
+                  <h3 className="m-0 text-[0.9375rem] font-bold text-primary">Hồ sơ khiếu nại</h3>
                   {openedOn ? (
                     <time
                       className="mt-0.5 inline-flex items-center gap-1 text-xs tabular-nums text-secondary"

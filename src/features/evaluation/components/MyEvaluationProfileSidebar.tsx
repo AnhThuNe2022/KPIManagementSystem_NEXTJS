@@ -89,12 +89,12 @@ function ProfileStatsGrid({
         >
           <div
             className={`font-extrabold leading-[1.15] tabular-nums ${
-              compact ? "text-base" : "text-[18px]"
+              compact ? "text-base" : "text-lg"
             } ${tile.valueClass}`}
           >
             {tile.value}
           </div>
-          <div className="text-[0.6875rem] font-medium text-secondary">{tile.label}</div>
+          <div className="text-xs font-medium text-secondary">{tile.label}</div>
         </div>
       ))}
     </div>
@@ -300,7 +300,7 @@ export function MyEvaluationProfileSidebar({
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3
-                    className="truncate text-sm font-extrabold leading-snug text-primary"
+                    className="truncate text-base font-extrabold leading-snug text-primary"
                     title={displayName}
                   >
                     {displayName}
@@ -420,7 +420,7 @@ export function MyEvaluationProfileSidebar({
                 />
                 {isStatsPartial ? (
                   <p
-                    className="text-right text-[0.6875rem] text-secondary"
+                    className="text-right text-xs text-secondary"
                     title={`Tiến độ và số trạng thái được tính trên ${pageSize} phiếu của trang hiện tại`}
                   >
                     Tính trên trang hiện tại
@@ -438,7 +438,7 @@ export function MyEvaluationProfileSidebar({
               </div>
             ) : hasWorkFacts ? (
               <div className="flex flex-col gap-2 border-t border-border pt-2.5">
-                <div className="text-[0.6875rem] font-bold uppercase tracking-wider text-secondary">
+                <div className="text-xs font-bold uppercase tracking-wider text-secondary">
                   Thông tin công tác
                 </div>
 
@@ -452,7 +452,7 @@ export function MyEvaluationProfileSidebar({
                         <Building2 className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <dt className="text-[0.6875rem] font-medium text-secondary">Đơn vị</dt>
+                        <dt className="text-xs font-medium text-secondary">Đơn vị</dt>
                         <dd
                           className="line-clamp-2 text-[0.8125rem] font-semibold leading-snug text-primary"
                           title={
@@ -481,7 +481,7 @@ export function MyEvaluationProfileSidebar({
                         <UserCheck className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <dt className="text-[0.6875rem] font-medium text-secondary">
+                        <dt className="text-xs font-medium text-secondary">
                           Quản lý trực tiếp
                         </dt>
                         <dd
@@ -503,7 +503,7 @@ export function MyEvaluationProfileSidebar({
                         <Mail className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <dt className="text-[0.6875rem] font-medium text-secondary">Email</dt>
+                        <dt className="text-xs font-medium text-secondary">Email</dt>
                         <dd
                           className="truncate text-[0.8125rem] font-semibold text-primary"
                           title={email}

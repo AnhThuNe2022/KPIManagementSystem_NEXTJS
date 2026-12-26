@@ -149,7 +149,7 @@ export function AppDropdownButton({
           aria-expanded={triggerProps["aria-expanded"]}
           aria-haspopup={triggerProps["aria-haspopup"]}
           aria-controls={triggerProps["aria-controls"]}
-          className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 text-[length:var(--font-size-sm)] font-semibold transition-[transform,box-shadow,filter,border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-45 aria-expanded:[&_[data-chevron]]:rotate-180 motion-reduce:transition-none ${toneClass}`}
+          className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 text-sm font-semibold transition-[transform,box-shadow,filter,border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-45 aria-expanded:[&_[data-chevron]]:rotate-180 motion-reduce:transition-none ${toneClass}`}
         >
           {icon ? <span className="inline-flex shrink-0 items-center" aria-hidden="true">{icon}</span> : null}
           <span>{label}</span>

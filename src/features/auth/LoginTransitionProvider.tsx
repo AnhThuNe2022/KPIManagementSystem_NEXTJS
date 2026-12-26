@@ -80,14 +80,14 @@ export function LoginTransitionProvider({ children }: { children: React.ReactNod
             <TunnelLoader />
 
             <div className="flex max-w-full flex-col items-center gap-1.5">
-              <p className="m-0 text-[0.72rem] font-bold uppercase tracking-[0.12em] text-accent">
+              <p className="m-0 text-xs font-bold uppercase tracking-[0.12em] text-accent">
                 Đèo Cả Group · KPI Workspace
               </p>
-              <h2 className="m-0 font-[family-name:var(--font-family-heading,Manrope,system-ui,sans-serif)] text-[1.45rem] font-extrabold leading-[1.2] tracking-[-0.025em] text-[var(--shell-sidebar-strong)]">
+              <h2 className="m-0 font-[family-name:var(--font-family-heading,Manrope,system-ui,sans-serif)] text-xl font-extrabold leading-[1.2] tracking-[-0.025em] text-[var(--shell-sidebar-strong)]">
                 {payload.isReturnToPage ? "Đang quay lại trang làm việc" : "Chào mừng trở lại"}
               </h2>
               {displayName ? (
-                <p className="mt-0.5 mb-0 max-w-full truncate rounded-full border border-[var(--vibrant-company-pill-border)] bg-[var(--vibrant-company-pill-bg)] px-3 py-[3px] text-[0.8rem] font-semibold text-[var(--shell-sidebar-ink)]">
+                <p className="mt-0.5 mb-0 max-w-full truncate rounded-full border border-[var(--vibrant-company-pill-border)] bg-[var(--vibrant-company-pill-bg)] px-3 py-[3px] text-[0.8125rem] font-semibold text-[var(--shell-sidebar-ink)]">
                   {displayName}
                 </p>
               ) : null}

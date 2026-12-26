@@ -476,7 +476,7 @@ const ChartStage = React.memo(function ChartStage({
               .map((s) => (
                 <div
                   key={s.key}
-                  className="flex items-center justify-between gap-3 text-[11.5px]"
+                  className="flex items-center justify-between gap-3 text-xs"
                 >
                   <span className="inline-flex min-w-0 items-center gap-1.5 text-secondary">
                     <span
@@ -491,7 +491,7 @@ const ChartStage = React.memo(function ChartStage({
                 </div>
               ))}
           </div>
-          <div className="mt-1.5 border-t border-border pt-1 text-[10.5px] text-secondary">
+          <div className="mt-1.5 border-t border-border pt-1 text-xs text-secondary">
             Bấm cột để xem đủ {scopedCompanyCount} công ty
           </div>
         </div>
@@ -568,7 +568,7 @@ export const StatisticalChartCard = React.memo(function StatisticalChartCard({
             {headerIcon}
           </span>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h2 className="text-sm font-bold text-primary">{title}</h2>
+            <h2 className="text-base font-bold text-primary">{title}</h2>
             {subtitle ? (
               <span className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-secondary">
                 {subtitle}

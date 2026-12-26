@@ -164,7 +164,7 @@ export function BackgroundJobDashboardDeck({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <PieChart className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-            <h2 className="truncate text-sm font-bold text-primary">Phân bố trạng thái</h2>
+            <h2 className="truncate text-base font-bold text-primary">Phân bố trạng thái</h2>
             <TagBadge tone="neutral" label="Toàn hệ thống" />
           </div>
 
@@ -254,7 +254,7 @@ export function BackgroundJobDashboardDeck({
                 <span className="text-2xl font-extrabold leading-none tracking-tight tabular-nums text-primary">
                   {stats ? numberFormat.format(totalCount) : "—"}
                 </span>
-                <span className="mt-1 text-[11px] font-medium text-secondary">tác vụ</span>
+                <span className="mt-1 text-xs font-medium text-secondary">tác vụ</span>
               </button>
             </div>
 
@@ -318,7 +318,7 @@ export function BackgroundJobDashboardDeck({
                       >
                         {stats ? numberFormat.format(slice.value) : "—"}
                       </span>
-                      <span className="w-[34px] text-right text-[11px] font-medium text-secondary">
+                      <span className="w-[34px] text-right text-xs font-medium text-secondary">
                         {stats ? `${roundedPct}%` : "—"}
                       </span>
                     </span>
@@ -341,7 +341,7 @@ export function BackgroundJobDashboardDeck({
             ) : (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             )}
-            <h2 className="truncate text-sm font-bold text-primary">
+            <h2 className="truncate text-base font-bold text-primary">
               {attentionMode === "failed"
                 ? "Lỗi gần nhất"
                 : attentionMode === "retry"
@@ -472,7 +472,7 @@ export function BackgroundJobDashboardDeck({
                     <div className="flex min-w-0 items-center justify-between gap-2">
                       <div className="flex min-w-0 flex-1 items-center gap-1.5">
                         <JobTypeGlyph jobType={job.jobType} />
-                        <span className="shrink-0 font-mono text-[11.5px] font-bold tabular-nums text-accent">
+                        <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-accent">
                           #{job.id}
                         </span>
                         <span
@@ -482,7 +482,7 @@ export function BackgroundJobDashboardDeck({
                           {job.jobName || "—"}
                         </span>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-secondary">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs tabular-nums text-secondary">
                         <span>{formatJobDateTime(job.scheduledAt || job.createdAt)}</span>
                         <ChevronRight className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true" />
                       </span>

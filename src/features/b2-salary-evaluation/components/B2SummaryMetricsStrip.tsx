@@ -364,15 +364,15 @@ export function B2SummaryMetricsStrip({
       <article data-b2-metric-panel className={PANEL_BASE_CLASS}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-bold leading-tight text-primary">
+            <h2 className="text-base font-bold leading-tight text-primary">
               Tiến độ đánh giá theo tháng
             </h2>
-            <span className="inline-flex items-center rounded-md border border-accent/25 bg-[var(--color-accent-muted)] px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-[var(--color-text-accent)]">
+            <span className="inline-flex items-center rounded-md border border-accent/25 bg-[var(--color-accent-muted)] px-1.5 py-0.5 text-xs font-bold leading-none tabular-nums text-[var(--color-text-accent)]">
               {year}
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] font-medium text-secondary">
+          <div className="flex items-center gap-3 text-xs font-medium text-secondary">
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
@@ -394,7 +394,7 @@ export function B2SummaryMetricsStrip({
           {/* Trục Y: 100% -> 0% */}
           <div
             aria-hidden="true"
-            className="flex h-[112px] shrink-0 flex-col justify-between text-right text-[10px] font-medium leading-none tabular-nums text-secondary"
+            className="flex h-[112px] shrink-0 flex-col justify-between text-right text-xs font-medium leading-none tabular-nums text-secondary"
           >
             {Y_AXIS_TICKS.map((tick) => (
               <span key={tick}>{tick}%</span>
@@ -446,7 +446,7 @@ export function B2SummaryMetricsStrip({
                     >
                       <span
                         role="tooltip"
-                        className={`pointer-events-none absolute -top-9 z-30 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold tabular-nums text-primary opacity-0 shadow-[0_8px_20px_-8px_var(--shell-shadow-strong)] transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 ${tooltipAlignClass}`}
+                        className={`pointer-events-none absolute -top-9 z-30 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-primary opacity-0 shadow-[0_8px_20px_-8px_var(--shell-shadow-strong)] transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 ${tooltipAlignClass}`}
                       >
                         {tooltipText}
                       </span>
@@ -459,7 +459,7 @@ export function B2SummaryMetricsStrip({
             {/* Trục X: T1..T12 */}
             <div
               aria-hidden="true"
-              className="grid h-5 grid-cols-12 items-end text-center text-[10px] font-medium tabular-nums text-secondary"
+              className="grid h-5 grid-cols-12 items-end text-center text-xs font-medium tabular-nums text-secondary"
             >
               {progressByMonth.map((entry) => (
                 <span
@@ -482,9 +482,9 @@ export function B2SummaryMetricsStrip({
         className={`${PANEL_BASE_CLASS} justify-between gap-2.5`}
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold leading-tight text-primary">Tổng quan</h2>
+          <h2 className="text-base font-bold leading-tight text-primary">Tổng quan</h2>
           <span
-            className="truncate text-[11px] font-medium text-secondary"
+            className="truncate text-xs font-medium text-secondary"
             title={`Hiển thị ${intFormat.format(data.pageCount)} / ${intFormat.format(data.total)} nhân sự`}
           >
             Trên trang này
@@ -498,12 +498,12 @@ export function B2SummaryMetricsStrip({
               <Star className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-medium text-secondary">Điểm trung bình</p>
+              <p className="truncate text-xs font-medium text-secondary">Điểm trung bình</p>
               {isInitialLoading ? (
                 <div className="mt-1 h-7 w-20 animate-pulse rounded-md bg-muted" />
               ) : (
                 <p className="mt-0.5 flex items-baseline gap-1.5 truncate">
-                  <span className="text-[24px] font-extrabold leading-tight tracking-tight tabular-nums text-primary">
+                  <span className="text-2xl font-extrabold leading-tight tracking-tight tabular-nums text-primary">
                     {formattedAvgScore}
                   </span>
                   <span className="text-xs font-semibold tabular-nums text-secondary">/ 100</span>
@@ -520,13 +520,13 @@ export function B2SummaryMetricsStrip({
               <Wallet className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-medium text-secondary">Tổng thưởng đề xuất</p>
+              <p className="truncate text-xs font-medium text-secondary">Tổng thưởng đề xuất</p>
               {isInitialLoading ? (
                 <div className="mt-1 h-7 w-32 animate-pulse rounded-md bg-muted" />
               ) : (
                 <p
                   title={exactProposedTitle}
-                  className="mt-0.5 truncate text-[21px] font-extrabold leading-tight tracking-tight tabular-nums text-[var(--ribbon-green-ink)]"
+                  className="mt-0.5 truncate text-xl font-extrabold leading-tight tracking-tight tabular-nums text-[var(--ribbon-green-ink)]"
                 >
                   {formattedProposed}
                 </p>

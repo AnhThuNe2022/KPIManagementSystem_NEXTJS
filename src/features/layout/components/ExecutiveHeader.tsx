@@ -213,7 +213,7 @@ export function ExecutiveHeader({
                   <span className="max-w-[148px] truncate text-xs font-bold leading-tight text-primary">
                     {userName}
                   </span>
-                  <span className="text-[11px] leading-tight text-secondary">Tài khoản DCG</span>
+                  <span className="text-xs leading-tight text-secondary">Tài khoản DCG</span>
                 </div>
                 <ChevronDown className="hidden h-3.5 w-3.5 text-secondary sm:block" />
               </button>

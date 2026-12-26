@@ -332,7 +332,7 @@ export function NotificationsPageView() {
         <div className="flex flex-col gap-3 ds-fade-in">
           {groupedByDay.map(([dayLabel, groupItems]) => (
             <section key={dayLabel} className="flex flex-col gap-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">
+              <h3 className="text-sm font-bold text-secondary">
                 {dayLabel} ({groupItems.length})
               </h3>
               <Card padding={0} elevation="low">

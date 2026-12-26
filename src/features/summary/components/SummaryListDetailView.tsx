@@ -771,7 +771,7 @@ export function SummaryListDetailView({
               renderCell: (row: SummaryDetail) => (
                 <div className="inline-flex flex-col items-center gap-0.5">
                   <BandBadge band={row.band} />
-                  <span className="text-[11.5px] font-semibold tabular-nums text-secondary">
+                  <span className="text-xs font-semibold tabular-nums text-secondary">
                     R = {formatScore(row.rPercent)}
                   </span>
                 </div>
@@ -799,7 +799,7 @@ export function SummaryListDetailView({
               </span>
             ) : null}
             {!row.isCanApprove ? (
-              <span className="max-w-full truncate text-[11.5px] font-medium text-status-warning">
+              <span className="max-w-full truncate text-xs font-medium text-status-warning">
                 Chưa đủ quyền duyệt
               </span>
             ) : null}

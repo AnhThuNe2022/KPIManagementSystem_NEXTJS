@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Banner } from "@astryxdesign/core/Banner";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
 import {
   ChevronDown,
   ChevronRight,
@@ -502,16 +501,16 @@ export function MenuManagementView() {
             <form onSubmit={handleSave} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-2.5">
                 <div className="min-w-0 flex-1 basis-[220px]">
-                  <Heading level={4}>
+                  <Heading level={3}>
                     {selectedNode ? `Chỉnh sửa: ${selectedNode.title}` : "Tạo menu mới"}
                   </Heading>
-                  <Text type="supporting">
+                  <p className="mt-0.5 text-xs text-secondary">
                     {selectedNode
                       ? `ID #${selectedNode.id} · Mã: ${selectedNode.code}`
                       : draft.parentId
                         ? `Menu con trực thuộc #${draft.parentId}`
                         : "Điền thông tin để thêm mục mới vào thanh điều hướng."}
-                  </Text>
+                  </p>
                 </div>
                 {selectedNode ? (
                   <div className="shrink-0">
@@ -613,10 +612,10 @@ export function MenuManagementView() {
 
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-primary">
+                    <span className="text-[0.8125rem] font-semibold text-primary">
                       Biểu tượng (Lucide & Radix)
                     </span>
-                    <span className="text-[11px] tabular-nums text-secondary">
+                    <span className="text-xs tabular-nums text-secondary">
                       {selectedIconCount.toLocaleString("vi-VN")} biểu tượng
                     </span>
                   </div>
@@ -631,12 +630,12 @@ export function MenuManagementView() {
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm text-primary">
                         {draft.icon.trim() || (
-                          <span className="text-secondary">Chọn biểu tượng...</span>
+                          <span className="text-[0.8125rem] text-secondary/75">Chọn biểu tượng...</span>
                         )}
                       </span>
                       {draft.icon.trim() ? (
                         <span
-                          className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide ${
+                          className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${
                             selectedIconSource === "lucide"
                               ? "bg-green-subtle text-green-vivid"
                               : selectedIconSource === "radix"

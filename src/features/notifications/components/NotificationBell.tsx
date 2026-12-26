@@ -138,7 +138,7 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
         <div className="flex w-[360px] max-w-[92vw] flex-col gap-3 p-3.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-semibold text-primary">Thông báo</h3>
+              <h3 className="text-base font-bold text-primary">Thông báo</h3>
               <p className="text-xs text-secondary">{unreadCount} chưa đọc</p>
             </div>
             {unreadCount > 0 ? (
@@ -287,7 +287,7 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
         >
           <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 ? (
-            <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-error px-1 text-[10px] font-bold text-on-error shadow-sm">
+            <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-error px-1 text-xs font-bold leading-none text-on-error shadow-sm">
               {unreadDisplay}
             </span>
           ) : null}

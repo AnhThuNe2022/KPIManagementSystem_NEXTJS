@@ -465,7 +465,7 @@ export function KpiDynamicTable({
                             isCompact ? "col-span-1" : "col-span-2"
                           }`}
                         >
-                          <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--eval-field-title)]">
+                          <span className="text-xs font-bold uppercase tracking-wide text-[var(--eval-field-title)]">
                             {col.label}
                             {canEditCell && cell?.required ? (
                               <span className="ml-0.5 text-error">*</span>

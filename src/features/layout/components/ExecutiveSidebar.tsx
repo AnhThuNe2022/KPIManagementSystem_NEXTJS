@@ -507,7 +507,7 @@ export function ExecutiveSidebar({
           onPointerLeave={scheduleLeave}
         >
           <div className="dcg-sidebar-flyoutBody">
-            <div className="mb-1.5 border-b border-border px-2.5 pb-1.5 text-xs font-bold text-primary">
+            <div className="mb-1.5 border-b border-border px-2.5 pb-1.5 text-sm font-bold text-primary">
               {flyoutItem.title}
             </div>
             {Array.isArray(flyoutItem.children) && flyoutItem.children.length > 0 ? (
@@ -600,7 +600,7 @@ export function ExecutiveSidebar({
 
                 <div className="dcg-dock-popup" data-open={isOpen}>
                   <div className="dcg-dock-popupBody">
-                    <div className="px-2.5 pb-1.5 text-xs font-bold text-primary">
+                    <div className="px-2.5 pb-1.5 text-sm font-bold text-primary">
                       {item.title}
                     </div>
                     {hasChildren ? (

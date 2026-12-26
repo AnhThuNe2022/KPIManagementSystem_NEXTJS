@@ -372,7 +372,7 @@ export function MyEvaluationListView() {
               <div className="ds-fade-in flex flex-col overflow-hidden rounded-[18px] border border-border bg-card shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]">
                 {/* Subtle unified 3-column list header bar matching desktop row grid */}
                 <div
-                  className={`flex items-center justify-between gap-3 border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--shell-well)_65%,var(--color-background-surface))_0%,var(--color-background-surface)_100%)] px-4 py-2.5 text-xs font-semibold text-secondary @[720px]/list:grid @[720px]/list:gap-4 ${
+                  className={`flex items-center justify-between gap-3 border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--shell-well)_65%,var(--color-background-surface))_0%,var(--color-background-surface)_100%)] px-4 py-2.5 text-sm font-semibold text-secondary @[720px]/list:grid @[720px]/list:gap-4 ${
                     hasEditableRow
                       ? "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_214px]"
                       : "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_96px]"
@@ -380,10 +380,10 @@ export function MyEvaluationListView() {
                 >
                   <span className="inline-flex min-w-0 items-center gap-2">
                     <ClipboardCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                    <span className="truncate text-primary">Bản đánh giá cá nhân</span>
+                    <span className="truncate font-bold text-primary">Bản đánh giá cá nhân</span>
                     <TagBadge label={String(filteredItems.length)} tone="neutral" />
                     {hasActiveFilter && totalItems > pageSize ? (
-                      <span className="hidden text-[11px] font-medium text-secondary sm:inline">
+                      <span className="hidden text-xs font-medium text-secondary sm:inline">
                         (đang lọc trong trang hiện tại)
                       </span>
                     ) : null}

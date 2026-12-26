@@ -298,7 +298,7 @@ export function UserIdentityCell({
   const displayName = name?.trim() || "Chưa có tên";
   const sizeClass =
     size === "xsm"
-      ? "h-7 w-7 text-[11px]"
+      ? "h-7 w-7 text-xs"
       : size === "md"
         ? "h-10 w-10 text-sm"
         : "h-8 w-8 text-xs";

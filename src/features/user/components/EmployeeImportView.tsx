@@ -395,14 +395,14 @@ export function EmployeeImportView({
             />
             <div className="flex flex-wrap items-center gap-1.5 pl-10">
               {row.oldSystemCode && row.oldSystemCode !== row.systemCode ? (
-                <span className="inline-flex items-center gap-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-primary">
                   <span className="text-secondary line-through">{row.oldSystemCode}</span>
                   <ArrowRight className="h-3 w-3 text-accent" aria-hidden="true" />
                   <span>{row.systemCode || "—"}</span>
                 </span>
               ) : row.systemCode ? (
                 <span
-                  className="inline-flex items-center gap-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary"
+                  className="inline-flex items-center gap-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-primary"
                   title="Mã hệ thống (Mã HT)"
                 >
                   <IdCard className="h-3 w-3 text-secondary" aria-hidden="true" />
@@ -413,7 +413,7 @@ export function EmployeeImportView({
               )}
               {row.employeeCode ? (
                 <span
-                  className="inline-flex items-center rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] font-medium text-secondary"
+                  className="inline-flex items-center rounded border border-border bg-card px-1.5 py-0.5 font-mono text-xs font-medium text-secondary"
                   title="Mã nhân viên (Mã NV)"
                 >
                   NV: {row.employeeCode}
@@ -489,7 +489,7 @@ export function EmployeeImportView({
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {row.managerSystemCode ? (
-                  <span className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-secondary">
+                  <span className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-secondary">
                     {row.managerSystemCode}
                   </span>
                 ) : null}
@@ -694,9 +694,9 @@ export function EmployeeImportView({
                   <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h1 className="truncate text-sm font-bold text-primary" title={selectedFile.name}>
+                  <h2 className="truncate text-base font-bold text-primary" title={selectedFile.name}>
                     {selectedFile.name}
-                  </h1>
+                  </h2>
                   <p className="mt-1 text-xs text-secondary" role="status">
                     {formatFileSize(selectedFile.size)} · {fileStatus()}
                   </p>

@@ -80,22 +80,22 @@ const NUMERIC_ROLE_NAME_MAP: Record<number, string> = {
 };
 
 export const STEP_PILL_BASE_CLASS =
-  "inline-flex items-center whitespace-nowrap rounded-full text-[11px] font-bold";
+  "inline-flex items-center whitespace-nowrap rounded-full text-xs font-bold";
 
 export const STEP_REQUIRED_PILL_CLASS =
-  "inline-flex items-center rounded-full bg-[var(--deoca-red)] px-2 py-[1px] text-[11px] font-bold text-[var(--shell-on-wedge)]";
+  "inline-flex items-center rounded-full bg-[var(--deoca-red)] px-2 py-[1px] text-xs font-bold text-[var(--shell-on-wedge)]";
 
 export const STEP_ADD_TAG_CLASS =
-  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--ribbon-green-ink)]";
+  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] px-2 py-0.5 text-xs font-bold text-[var(--ribbon-green-ink)]";
 
 export const STEP_DEL_TAG_CLASS =
-  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-red-border)] bg-[var(--ribbon-red-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--ribbon-red-ink)]";
+  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-red-border)] bg-[var(--ribbon-red-bg)] px-2 py-0.5 text-xs font-bold text-[var(--ribbon-red-ink)]";
 
 export const STEP_APPROVED_TAG_CLASS =
-  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-2 py-[1px] text-[11px] font-bold text-[var(--ribbon-blue-ink)]";
+  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-2 py-[1px] text-xs font-bold text-[var(--ribbon-blue-ink)]";
 
 export const STEP_DUP_TAG_CLASS =
-  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-neutral-border)] bg-[var(--ribbon-neutral-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--ribbon-neutral-ink)]";
+  "inline-flex items-center whitespace-nowrap rounded-full border border-[var(--ribbon-neutral-border)] bg-[var(--ribbon-neutral-bg)] px-2 py-0.5 text-xs font-bold text-[var(--ribbon-neutral-ink)]";
 
 export const STEP_ROLE_PILL_CLASS =
   "ds-step-rolePill inline-flex max-w-full items-center truncate whitespace-nowrap rounded-full px-[11px] py-[3px] text-xs font-bold";

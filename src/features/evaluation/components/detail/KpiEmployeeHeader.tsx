@@ -7,7 +7,7 @@ import type { KPIEvaluationDto } from "../../types";
 function InfoItem({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-secondary">
+      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-secondary">
         {label}
       </dt>
       <dd className="mt-1 break-words text-sm font-medium text-primary">
@@ -51,7 +51,7 @@ export function KpiEmployeeHeader({ evaluation }: { evaluation: KPIEvaluationDto
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
               Nhân viên được đánh giá
             </p>
             <h2 className="mt-1 truncate text-xl font-bold tracking-tight text-primary">

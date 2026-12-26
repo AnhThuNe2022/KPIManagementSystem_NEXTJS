@@ -437,22 +437,24 @@ export function AppPagination({
       </span>
       <div className="flex flex-wrap items-center gap-2">
         {onPageSizeChange && normalizedOptions.length > 0 ? (
-          <AppSelect
-            label="Số bản ghi mỗi trang"
-            isLabelHidden
-            size="sm"
-            width={82}
-            hasClear={false}
-            hasSearch={false}
-            value={String(pageSize)}
-            options={normalizedOptions}
-            onChange={(val) => {
-              const next = Number(val);
-              if (Number.isFinite(next) && next > 0 && next !== pageSize) {
-                onPageSizeChange(next);
-              }
-            }}
-          />
+          <span className="ds-pagination-size">
+            <AppSelect
+              label="Số bản ghi mỗi trang"
+              isLabelHidden
+              size="sm"
+              width={82}
+              hasClear={false}
+              hasSearch={false}
+              value={String(pageSize)}
+              options={normalizedOptions}
+              onChange={(val) => {
+                const next = Number(val);
+                if (Number.isFinite(next) && next > 0 && next !== pageSize) {
+                  onPageSizeChange(next);
+                }
+              }}
+            />
+          </span>
         ) : null}
         <Pagination
           page={safePage}

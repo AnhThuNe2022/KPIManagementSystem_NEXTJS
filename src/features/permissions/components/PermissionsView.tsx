@@ -628,7 +628,7 @@ export function PermissionsView() {
         >
           <div className="flex items-center justify-between gap-2 pt-3.5 pr-3.5 pb-2.5 pl-4">
             <div className="flex items-center gap-2">
-              <h2 id="perm-library-heading" className="text-[15px] font-bold text-primary">
+              <h2 id="perm-library-heading" className="text-base font-bold text-primary">
                 Thư viện quyền
               </h2>
               {!catalogLoading && !catalogError ? (
@@ -683,7 +683,7 @@ export function PermissionsView() {
             ) : (
               groupedCatalog.map(([moduleName, perms]) => (
                 <div key={moduleName}>
-                  <h3 className="mx-1.5 mt-3 mb-1.5 flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.05em] text-accent first:mt-0.5 after:h-px after:flex-1 after:bg-border after:content-['']">
+                  <h3 className="mx-1.5 mt-3 mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.05em] text-accent first:mt-0.5 after:h-px after:flex-1 after:bg-border after:content-['']">
                     <span className="rounded-[6px] border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-2 py-0.5 text-[var(--ribbon-blue-ink)]">
                       {moduleName} · {perms.length}
                     </span>
@@ -700,10 +700,10 @@ export function PermissionsView() {
                             className="ds-perm-item group relative flex w-full cursor-pointer items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-left outline-none"
                           >
                             <div className="min-w-0 flex-1">
-                              <div className="truncate text-[13.5px] font-semibold leading-snug">
+                              <div className="truncate text-sm font-semibold leading-snug">
                                 {perm.name}
                               </div>
-                              <div className="truncate font-[family-name:var(--font-family-code)] text-[13px] text-secondary group-aria-[current=true]:text-[var(--shell-brand-subtitle)]">
+                              <div className="truncate font-[family-name:var(--font-family-code)] text-xs text-secondary group-aria-[current=true]:text-[var(--shell-brand-subtitle)]">
                                 {perm.code}
                               </div>
                             </div>
@@ -726,12 +726,12 @@ export function PermissionsView() {
             )}
           </div>
 
-          <footer className="flex items-center gap-1.5 border-t border-border bg-[color-mix(in_srgb,var(--color-background-surface)_82%,transparent)] px-3.5 py-2.5 text-[13.5px] text-secondary">
+          <footer className="flex items-center gap-1.5 border-t border-border bg-[color-mix(in_srgb,var(--color-background-surface)_82%,transparent)] px-3.5 py-2.5 text-[0.8125rem] text-secondary">
             <label className="mr-auto flex items-center gap-1.5">
               <span>Hiển thị</span>
               <select
                 aria-label="Số quyền mỗi trang"
-                className="h-8 rounded-[8px] border border-[var(--color-border-emphasized)] bg-card px-[7px] text-[13.5px] font-semibold text-primary outline-none focus-visible:border-accent"
+                className="h-8 rounded-[8px] border border-[var(--color-border-emphasized)] bg-card px-[7px] text-[0.8125rem] font-semibold text-primary outline-none focus-visible:border-accent"
                 value={pageSize}
                 disabled={catalogLoading}
                 onChange={(e) => updateUrlParams({ size: e.target.value, page: "1" })}
@@ -782,7 +782,7 @@ export function PermissionsView() {
               >
                 <Shield className="h-6 w-6" />
               </span>
-              <h2 className="text-2xl font-extrabold leading-[1.2] tracking-[-0.03em] text-primary sm:text-[26px]">
+              <h2 className="text-xl font-extrabold leading-[1.2] tracking-[-0.03em] text-primary">
                 Quyền rõ ràng.
                 <br />
                 Kết nối đúng người.
@@ -873,12 +873,12 @@ export function PermissionsView() {
                   ) : null}
                 </div>
 
-                <h2 className="mt-2 break-words text-lg font-extrabold leading-tight tracking-[-0.02em] text-primary sm:truncate sm:pr-10 sm:text-xl">
+                <h2 className="mt-2 break-words text-lg font-extrabold leading-tight tracking-[-0.02em] text-primary sm:truncate sm:pr-10">
                   {isCreating
                     ? "Thiết lập quyền mới"
                     : selectedDetail?.name || `Quyền #${selectedParam}`}
                 </h2>
-                <p className="mt-0.5 text-[13px] leading-snug text-secondary">
+                <p className="mt-0.5 text-sm leading-snug text-secondary">
                   {isCreating
                     ? "Khai báo mã định danh và phân hệ trước, sau đó cấp quyền cho Màn hình, Vai trò và Người dùng."
                     : selectedDetail?.description?.trim() ||
@@ -915,7 +915,7 @@ export function PermissionsView() {
                         aria-selected={selected}
                         tabIndex={selected ? 0 : -1}
                         disabled={disabled}
-                        className="ds-perm-tab group relative z-[1] inline-flex min-h-[42px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] border-0 px-2 py-1.5 text-[14.5px] font-semibold outline-none disabled:cursor-not-allowed disabled:opacity-[0.42] max-[861px]:gap-1 max-[861px]:px-1 max-[861px]:text-[13px] max-[640px]:min-h-[38px] max-[640px]:gap-[5px] max-[640px]:px-2"
+                        className="ds-perm-tab group relative z-[1] inline-flex min-h-[42px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] border-0 px-2 py-1.5 text-sm font-semibold outline-none disabled:cursor-not-allowed disabled:opacity-[0.42] max-[861px]:gap-1 max-[861px]:px-1 max-[861px]:text-[0.8125rem] max-[640px]:min-h-[38px] max-[640px]:gap-[5px] max-[640px]:px-2"
                         onClick={() => {
                           if (selected) return;
                           guardDirty(() =>
@@ -960,7 +960,7 @@ export function PermissionsView() {
                             <KeyRound className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div>
-                            <h3 className="text-sm font-bold text-primary">
+                            <h3 className="text-[0.9375rem] font-bold text-primary">
                               {isCreating ? "Thông tin khởi tạo quyền" : "Thông tin định danh quyền"}
                             </h3>
                             <p className="text-xs text-secondary">
@@ -1096,7 +1096,7 @@ export function PermissionsView() {
                     {/* Thanh tiêu đề + hướng dẫn lưu tức thì */}
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                       <div className="min-w-0 sm:flex-1 sm:basis-[260px]">
-                        <h3 className="text-[15px] font-bold text-primary">
+                        <h3 className="text-[0.9375rem] font-bold text-primary">
                           {activeTab === "menus"
                             ? "Màn hình được phép truy cập"
                             : activeTab === "roles"

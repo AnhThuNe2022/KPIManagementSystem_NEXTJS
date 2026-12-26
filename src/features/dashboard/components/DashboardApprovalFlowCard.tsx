@@ -163,7 +163,7 @@ export function DashboardApprovalFlowCard({
               {flow ? <EvaluationStatusBadge status={flow.status} compact /> : null}
               {flow ? (
                 <span
-                  className="inline-flex items-center gap-[5px] rounded-full border border-border bg-[color-mix(in_srgb,var(--color-background-muted)_60%,var(--color-background-surface))] py-[2px] pr-2 pl-[5px] text-[11px] font-bold tabular-nums text-secondary"
+                  className="inline-flex items-center gap-[5px] rounded-full border border-border bg-[color-mix(in_srgb,var(--color-background-muted)_60%,var(--color-background-surface))] py-[2px] pr-2 pl-[5px] text-xs font-bold tabular-nums text-secondary"
                   title={`Hoàn thành ${flow.completedSteps}/${flow.totalSteps} bước`}
                 >
                   <svg viewBox="0 0 30 30" className="h-4 w-4 shrink-0" aria-hidden="true">
@@ -219,7 +219,7 @@ export function DashboardApprovalFlowCard({
           {flow ? (
             <Link
               href={flow.href}
-              className="group inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[11.5px] font-bold text-accent no-underline transition-opacity duration-150"
+              className="group inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-xs font-bold text-accent no-underline transition-opacity duration-150"
             >
               <span>{flow.editable ? "Cập nhật" : "Mở phiếu"}</span>
               <ArrowRight
@@ -298,7 +298,7 @@ export function DashboardApprovalFlowCard({
                     ) : node.state === "current" ? (
                       <Clock className="h-3.5 w-3.5" />
                     ) : (
-                      <span className="text-[11px] font-bold">{idx + 1}</span>
+                      <span className="text-xs font-bold">{idx + 1}</span>
                     )}
                   </span>
 
@@ -309,7 +309,7 @@ export function DashboardApprovalFlowCard({
                     {node.roleLabel}
                   </span>
                   <span
-                    className={`mt-1 inline-flex items-center whitespace-nowrap rounded-full px-2 py-[2px] text-[11px] font-bold tabular-nums ${FLOW_CAPTION_STATE_CLASSES[node.state]}`}
+                    className={`mt-1 inline-flex items-center whitespace-nowrap rounded-full px-2 py-[2px] text-xs font-bold tabular-nums ${FLOW_CAPTION_STATE_CLASSES[node.state]}`}
                   >
                     {getNodeCaption(node.state, node.approvalDate)}
                   </span>

@@ -62,7 +62,7 @@ export function DashboardScoreTierBars({
               <strong className="font-bold text-primary">
                 {STATS_NUMBER_FORMATTER.format(Math.round(tier.count * progress))}
               </strong>
-              <span className="text-[11px] font-medium text-secondary">
+              <span className="text-xs font-medium text-secondary">
                 {Math.round(tier.sharePct * progress)}%
               </span>
             </span>
@@ -171,7 +171,7 @@ export function DashboardScoreDistributionCard({
               <span className="text-lg font-extrabold leading-none tracking-tight tabular-nums text-[var(--shell-sidebar-strong)]">
                 {formatPercent(orgDonePct * barProgress)}
               </span>
-              <div className="mt-0.5 text-[11px] font-medium text-secondary">hoàn thành</div>
+              <div className="mt-0.5 text-xs font-medium text-secondary">hoàn thành</div>
             </div>
           </div>
         ) : null}
@@ -223,45 +223,45 @@ export function DashboardScoreDistributionCard({
 
               <div className="grid grid-cols-3 gap-2 pt-[0.2rem] [&>*+*]:border-l [&>*+*]:border-[color-mix(in_srgb,var(--color-border)_58%,transparent)] [&>*+*]:pl-[0.55rem]">
                 <div className="flex min-w-0 flex-col gap-px">
-                  <span className="inline-flex items-center gap-[5px] whitespace-nowrap text-[11.5px] font-medium text-secondary">
+                  <span className="inline-flex items-center gap-[5px] whitespace-nowrap text-xs font-medium text-secondary">
                     <span className="ds-dash-viz-dot" data-tone="green" aria-hidden="true" />
                     Xong
                   </span>
                   <span className="inline-flex items-baseline gap-1 tabular-nums">
-                    <strong className="text-[13px] font-extrabold text-primary">
+                    <strong className="text-[0.8125rem] font-extrabold text-primary">
                       {STATS_NUMBER_FORMATTER.format(Math.round(orgDoneCount * barProgress))}
                     </strong>
-                    <span className="text-[11.5px] font-semibold text-secondary">
+                    <span className="text-xs font-semibold text-secondary">
                       {Math.round(orgDonePct * barProgress)}%
                     </span>
                   </span>
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-px">
-                  <span className="inline-flex items-center gap-[5px] whitespace-nowrap text-[11.5px] font-medium text-secondary">
+                  <span className="inline-flex items-center gap-[5px] whitespace-nowrap text-xs font-medium text-secondary">
                     <span className="ds-dash-viz-dot" data-tone="orange" aria-hidden="true" />
                     Đang duyệt
                   </span>
                   <span className="inline-flex items-baseline gap-1 tabular-nums">
-                    <strong className="text-[13px] font-extrabold text-primary">
+                    <strong className="text-[0.8125rem] font-extrabold text-primary">
                       {STATS_NUMBER_FORMATTER.format(Math.round(orgWaitCount * barProgress))}
                     </strong>
-                    <span className="text-[11.5px] font-semibold text-secondary">
+                    <span className="text-xs font-semibold text-secondary">
                       {Math.round(orgWaitPct * barProgress)}%
                     </span>
                   </span>
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-px">
-                  <span className="inline-flex items-center gap-[5px] whitespace-nowrap text-[11.5px] font-medium text-secondary">
+                  <span className="inline-flex items-center gap-[5px] whitespace-nowrap text-xs font-medium text-secondary">
                     <span className="ds-dash-viz-dot" data-tone="neutral" aria-hidden="true" />
                     Nháp / Khác
                   </span>
                   <span className="inline-flex items-baseline gap-1 tabular-nums">
-                    <strong className="text-[13px] font-extrabold text-primary">
+                    <strong className="text-[0.8125rem] font-extrabold text-primary">
                       {STATS_NUMBER_FORMATTER.format(Math.round(orgOtherCount * barProgress))}
                     </strong>
-                    <span className="text-[11.5px] font-semibold text-secondary">
+                    <span className="text-xs font-semibold text-secondary">
                       {Math.round(orgOtherPct * barProgress)}%
                     </span>
                   </span>
@@ -322,7 +322,7 @@ export function DashboardScoreDistributionCard({
                     <strong className="text-base font-extrabold tracking-[-0.02em] tabular-nums text-primary">
                       {Math.round(rankedPct * barProgress)}%
                     </strong>
-                    <span className="text-[11px] font-semibold text-secondary">đã chấm</span>
+                    <span className="text-xs font-semibold text-secondary">đã chấm</span>
                   </div>
                 </div>
 

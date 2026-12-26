@@ -367,10 +367,10 @@ export function Dashboard2VerticalRoller({
       {/* Frameless ultra-minimal floating micro-controls */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold tracking-[0.025em] uppercase text-secondary">
+          <span className="text-xs font-bold tracking-[0.025em] uppercase text-secondary">
             {activeTab === "individual" ? "Nhóm bám đuổi" : "Đơn vị tiếp theo"}
           </span>
-          <span className="text-[11px] font-extrabold tabular-nums text-primary">
+          <span className="text-xs font-extrabold tabular-nums text-primary">
             {activeIdx + 1}/{total}
           </span>
         </div>
@@ -446,7 +446,7 @@ export function Dashboard2VerticalRoller({
                 </span>
 
                 <span
-                  className="ds-avatar-grad h-[30px] w-[30px] rounded-full text-[11px] font-extrabold"
+                  className="ds-avatar-grad h-[30px] w-[30px] rounded-full text-xs font-extrabold"
                   data-tone={item.avatarTone}
                   aria-hidden="true"
                 >
@@ -455,17 +455,17 @@ export function Dashboard2VerticalRoller({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="truncate text-[12.5px] font-bold text-primary" title={item.name}>
+                    <span className="truncate text-[0.8125rem] font-bold text-primary" title={item.name}>
                       {item.name}
                     </span>
                     {item.isCurrentUser ? (
-                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[var(--d2-ember)] px-1.5 py-px text-[11px] font-extrabold text-[var(--color-on-dark)]">
+                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[var(--d2-ember)] px-1.5 py-px text-xs font-extrabold text-[var(--color-on-dark)]">
                         <Star className="h-2.5 w-2.5" aria-hidden="true" />
                         Bạn
                       </span>
                     ) : null}
                   </div>
-                  <div className="truncate text-[11px] tabular-nums text-secondary">
+                  <div className="truncate text-xs tabular-nums text-secondary">
                     {item.subLabel}
                   </div>
                 </div>
@@ -488,11 +488,11 @@ export function Dashboard2VerticalRoller({
                 </button>
 
                 <div className="flex min-w-[64px] shrink-0 flex-col items-end leading-[1.16] tabular-nums">
-                  <strong className="text-[12.5px] font-extrabold text-primary">
+                  <strong className="text-[0.8125rem] font-extrabold text-primary">
                     {item.scoreDisplay}
                   </strong>
                   <span
-                    className={`text-[11px] font-bold ${
+                    className={`text-xs font-bold ${
                       item.statusTone === "gold"
                         ? "text-[var(--d2-gold-ink)]"
                         : item.statusTone === "green"

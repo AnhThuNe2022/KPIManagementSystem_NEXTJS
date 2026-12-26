@@ -60,7 +60,7 @@ export function DashboardTopBar({
       className={
         spatial
           ? "group inline-flex h-[36px] shrink-0 items-center justify-center gap-[5px] whitespace-nowrap rounded-full border border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] px-3 text-xs font-bold leading-none text-[var(--ribbon-green-ink)] no-underline"
-          : "group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] py-[3px] pr-2.5 pl-2 text-[11.5px] font-bold leading-[1.2] text-[var(--ribbon-green-ink)] no-underline transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[var(--ribbon-green-dot)] hover:shadow-[0_4px_12px_-6px_color-mix(in_srgb,var(--ribbon-green-dot)_55%,transparent)]"
+          : "group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--ribbon-green-border)] bg-[var(--ribbon-green-bg)] py-[3px] pr-2.5 pl-2 text-xs font-bold leading-[1.2] text-[var(--ribbon-green-ink)] no-underline transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[var(--ribbon-green-dot)] hover:shadow-[0_4px_12px_-6px_color-mix(in_srgb,var(--ribbon-green-dot)_55%,transparent)]"
       }
     >
       <span
@@ -114,7 +114,7 @@ export function DashboardTopBar({
             <h1
               className={
                 spatial
-                  ? "m-0 text-[1.25rem] font-extrabold leading-[1.4] tracking-[-0.025em] text-primary wrap-anywhere min-[761px]:truncate [&>span]:text-[var(--d2-ember-ink)]"
+                  ? "m-0 text-xl font-extrabold leading-[1.35] tracking-[-0.025em] text-primary wrap-anywhere min-[761px]:truncate [&>span]:text-[var(--d2-ember-ink)]"
                   : "ds-dash-greeting m-0 text-[clamp(1.4rem,2.05vw,2.25rem)] leading-[1.26] font-medium tracking-[-0.04em] wrap-anywhere text-[var(--shell-sidebar-strong)]"
               }
             >
@@ -132,14 +132,14 @@ export function DashboardTopBar({
             </h1>
           </div>
           {spatial ? null : (
-            <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13px] leading-[1.35] text-secondary">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 text-[0.8125rem] leading-[1.35] text-secondary">
               <span className="flex min-w-0 items-center gap-1.5 font-semibold wrap-anywhere" title={activeContext}>
                 <CalendarRange className="size-4 shrink-0 text-accent" aria-hidden="true" />
                 {activeContext}
               </span>
               {countdown ? (
                 <span
-                  className={`inline-flex shrink-0 items-center rounded-md border px-[7px] py-[1.5px] text-[11px] font-bold tabular-nums ${
+                  className={`inline-flex shrink-0 items-center rounded-md border px-[7px] py-[1.5px] text-xs font-bold tabular-nums ${
                     COUNTDOWN_TONE_CLASSES[countdown.tone] ?? COUNTDOWN_TONE_CLASSES.neutral
                   }`}
                 >

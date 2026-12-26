@@ -430,7 +430,7 @@ export function DashboardPersonalCard({
               />
             ) : null}
           </span>
-          <span className="text-[11px] font-extrabold leading-none tabular-nums">{item.count}</span>
+          <span className="text-xs font-extrabold leading-none tabular-nums">{item.count}</span>
 
           <span className="ds-dash-dock-tooltip" role="tooltip">
             <span className="flex items-center gap-1.5">
@@ -439,8 +439,8 @@ export function DashboardPersonalCard({
                 {item.title}
               </span>
             </span>
-            <span className="truncate text-[11px] leading-[1.3] text-secondary">{item.subtitle}</span>
-            <span className="mt-[3px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--dock-ink)]">
+            <span className="truncate text-xs leading-[1.3] text-secondary">{item.subtitle}</span>
+            <span className="mt-[3px] inline-flex items-center gap-1 text-xs font-bold text-[var(--dock-ink)]">
               <span>{item.ctaLabel}</span>
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </span>
@@ -461,7 +461,7 @@ export function DashboardPersonalCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
-          <h2 className={spatial ? "truncate text-sm font-bold text-primary" : "text-base font-bold tracking-tight text-[var(--shell-sidebar-strong)]"}>Hồ sơ KPI của tôi</h2>
+          <h2 className={spatial ? "truncate text-[0.9375rem] font-extrabold tracking-[-0.01em] text-primary" : "text-base font-bold tracking-tight text-[var(--shell-sidebar-strong)]"}>Hồ sơ KPI của tôi</h2>
           {!loading ? (
             <div className="flex min-w-0 max-w-full [&>span]:h-auto [&>span]:whitespace-normal [&>span]:py-0.5">
               <TagBadge label={pillLabel} tone={pillTone} />
@@ -470,7 +470,7 @@ export function DashboardPersonalCard({
         </div>
         <Link
           href={latestHref}
-          className="group inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[11.5px] font-bold text-accent no-underline transition-opacity duration-150"
+          className="group inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-xs font-bold text-accent no-underline transition-opacity duration-150"
         >
           <span>Chi tiết</span>
           <ArrowRight
@@ -567,7 +567,7 @@ export function DashboardPersonalCard({
               <Link
                 key={seg.key}
                 href={seg.href}
-                className={`inline-flex items-center justify-center gap-1 rounded-[7px] text-[11px] font-medium text-secondary no-underline transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--color-background-muted)_80%,transparent)] hover:text-primary ${
+                className={`inline-flex items-center justify-center gap-1 rounded-[7px] text-xs font-medium text-secondary no-underline transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--color-background-muted)_80%,transparent)] hover:text-primary ${
                   spatial ? "px-[3px] py-[2.5px]" : "px-[5px] py-[3px]"
                 }`}
               >

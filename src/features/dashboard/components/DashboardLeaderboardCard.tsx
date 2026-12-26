@@ -221,7 +221,7 @@ export function DashboardLeaderboardCard({
                 <TagBadge label={`${topTieCount} đồng hạng #1`} tone="orange" />
               ) : null}
               {updating ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-secondary">
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-semibold text-secondary">
                   <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
                   Đang lọc…
                 </span>
@@ -513,7 +513,7 @@ export function DashboardLeaderboardCard({
 
                 {/* Compact summary bar beneath podium */}
                 {!allZeroScores ? (
-                  <div className="flex flex-wrap items-center justify-end gap-[0.45rem] text-[11px] tabular-nums text-secondary">
+                  <div className="flex flex-wrap items-center justify-end gap-[0.45rem] text-xs tabular-nums text-secondary">
                     <span>
                       Đỉnh <strong className="text-primary">{formatScoreFixed(analytics.topScore)}</strong>
                     </span>
@@ -589,7 +589,7 @@ export function DashboardLeaderboardCard({
                           </span>
 
                           <span
-                            className="ds-avatar-grad h-[34px] w-[34px] text-[11.5px] font-extrabold tracking-[0.02em]"
+                            className="ds-avatar-grad h-[34px] w-[34px] text-xs font-extrabold tracking-[0.02em]"
                             data-tone={avatarTone}
                             aria-hidden="true"
                           >
@@ -599,13 +599,13 @@ export function DashboardLeaderboardCard({
                           <div className="min-w-0 flex-1">
                             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                               <span
-                                className="text-[13px] font-bold text-primary wrap-anywhere"
+                                className="text-[0.8125rem] font-bold text-primary wrap-anywhere"
                                 title={emp.fullName}
                               >
                                 {emp.fullName}
                               </span>
                               {emp.isCurrentUser ? (
-                                <span className="inline-flex shrink-0 items-center gap-[3px] rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-[7px] py-[2px] text-[11px] font-bold text-[var(--ribbon-blue-ink)]">
+                                <span className="inline-flex shrink-0 items-center gap-[3px] rounded-full border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] px-[7px] py-[2px] text-xs font-bold text-[var(--ribbon-blue-ink)]">
                                   <Star className="h-2.5 w-2.5" aria-hidden="true" />
                                   Bạn
                                 </span>
@@ -614,7 +614,7 @@ export function DashboardLeaderboardCard({
 
                             <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5">
                               {emp.systemCode ? (
-                                <span className="truncate text-[11px] font-medium tabular-nums text-secondary">
+                                <span className="truncate text-xs font-medium tabular-nums text-secondary">
                                   {emp.systemCode}
                                 </span>
                               ) : null}
@@ -638,14 +638,14 @@ export function DashboardLeaderboardCard({
                         <div className="flex shrink-0 items-center gap-2">
                           <div className="flex flex-col items-end leading-tight">
                             <span
-                              className={`text-[13.5px] font-extrabold tabular-nums ${
+                              className={`text-sm font-extrabold tabular-nums ${
                                 hasScore ? "text-primary" : "text-secondary"
                               }`}
                             >
                               {formatScoreFixed(emp.totalScore * rowsProgress)}
                             </span>
                             <span
-                              className={`mt-0.5 whitespace-nowrap text-[11.5px] tabular-nums ${
+                              className={`mt-0.5 whitespace-nowrap text-xs tabular-nums ${
                                 aboveAvg
                                   ? "font-bold text-[var(--ribbon-green-ink)]"
                                   : hasScore
@@ -696,7 +696,7 @@ export function DashboardLeaderboardCard({
                               ) : null}
                             </svg>
                             <span
-                              className={`pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] font-extrabold tabular-nums ${
+                              className={`pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-extrabold tabular-nums ${
                                 hasScore ? "text-primary" : "text-secondary"
                               }`}
                             >

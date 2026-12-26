@@ -398,7 +398,7 @@ export function KpiWorkSection({
                               }`
                         }
                       >
-                        <span className="text-[11px] font-semibold uppercase tracking-wide text-secondary">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-secondary">
                           NLĐ
                         </span>
                         <div className={managers.length > 0 ? "w-full" : "w-28 shrink-0"}>
@@ -445,7 +445,7 @@ export function KpiWorkSection({
                             }`}
                           >
                             <span
-                              className="truncate text-[11px] font-semibold text-accent"
+                              className="truncate text-xs font-semibold text-accent"
                               title={mgr.name || undefined}
                             >
                               {mgr.name || "Quản lý"}

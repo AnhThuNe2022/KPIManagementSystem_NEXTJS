@@ -192,7 +192,7 @@
     border-radius: 999px;
     background-color: var(--deoca-red);
     color: var(--shell-on-wedge);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 700;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -891,7 +891,7 @@
   }
 
   .ds-score-value {
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 800;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -993,11 +993,13 @@
   .astryx-button[data-size="md"] {
     height: auto;
     min-height: 40px;
+    font-size: 0.875rem;
   }
 
   .astryx-button[data-size="lg"] {
     height: auto;
     min-height: 46px;
+    font-size: 0.9375rem;
     border-radius: 12px;
   }
 
@@ -1038,8 +1040,20 @@
   .astryx-field-label {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
     letter-spacing: -0.005em;
+  }
+
+  /* Mô tả phụ và thông báo trạng thái/lỗi dưới trường luôn gọn hơn nhãn (12px < 13px) */
+  .astryx-field-label + span,
+  :is(.astryx-field, .astryx-switch-label, .astryx-checkbox-label) :has(> .astryx-field-label) + span {
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .astryx-field-status {
+    font-size: 0.75rem;
+    line-height: 1.4;
   }
 
   /* Đổi chỉ báo "∙ Bắt buộc" của Astryx FieldLabel thành dấu "*" đỏ đồng bộ mọi biểu mẫu */
@@ -1295,25 +1309,104 @@
     cursor: text;
   }
 
-  /* Phân cấp chữ rõ ràng cho màn hình Đổi mật khẩu: nhãn sắc nét, placeholder gọn dịu */
-  .ds-password-form .astryx-field-label {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-text-primary);
-  }
-
-  .ds-password-form .astryx-text-input input {
+  /* Chuẩn hóa cỡ chữ nhập liệu (14px) và placeholder gọn dịu (13px) cho toàn bộ biểu mẫu hệ thống */
+  :is(
+    .astryx-text-input,
+    .astryx-text-area,
+    .astryx-number-input,
+    .astryx-date-input,
+    .astryx-typeahead,
+    .astryx-selector-search,
+    .astryx-multi-selector-search
+  ) :is(input, textarea) {
     font-size: 0.875rem;
+    line-height: 1.45;
   }
 
-  .ds-password-form .astryx-text-input input::placeholder {
+  :is(
+    .astryx-text-input,
+    .astryx-text-area,
+    .astryx-number-input,
+    .astryx-date-input,
+    .astryx-typeahead,
+    .astryx-selector-search,
+    .astryx-multi-selector-search
+  ) :is(input, textarea)::placeholder {
     font-size: 0.8125rem;
     font-weight: 400;
     color: color-mix(in srgb, var(--color-text-secondary) 72%, transparent);
   }
 
+  :is(.astryx-selector, .astryx-multi-selector) {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  :is(.astryx-selector, .astryx-multi-selector).ds-select-empty {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: color-mix(in srgb, var(--color-text-secondary) 72%, transparent);
+  }
+
+  .ds-pagination-size .astryx-selector {
+    font-size: 0.8125rem;
+  }
+
+  /* Đồng bộ mục xổ xuống Select / MultiSelect / Typeahead / Dropdown Menu & Tab ngang hàng 14px */
+  :is(
+    .astryx-selector-option-row,
+    .astryx-multi-selector-option,
+    .astryx-dropdown-menu-item,
+    .astryx-typeahead-item,
+    .astryx-tab
+  ) {
+    font-size: 0.875rem;
+  }
+
+  /* Phân cấp AppRadioList: nhãn nhóm (14px đậm) > nhãn lựa chọn (14px thường) > mô tả phụ (12px) */
+  :is(.astryx-radio-list, .astryx-field:has(.astryx-radio-list)) .astryx-field-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .astryx-radio-list-item > span > span:first-child {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .astryx-radio-list-item > span > span:nth-child(2) {
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  /* Đồng bộ AppEmptyState & Banner theo thang thân chữ 14px / phụ 13px */
+  .astryx-empty-state-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .astryx-empty-state-description {
+    font-size: 0.875rem;
+  }
+
+  .astryx-banner {
+    font-size: 0.875rem;
+  }
+
+  .astryx-banner-description {
+    font-size: 0.8125rem;
+  }
+
+  /* Giữ tối thiểu 16px trên màn hình cảm ứng để iOS Safari không tự phóng to khi chạm ô nhập */
   @media (pointer: coarse) {
-    .ds-password-form .astryx-text-input input {
+    :is(
+      .astryx-text-input,
+      .astryx-text-area,
+      .astryx-number-input,
+      .astryx-date-input,
+      .astryx-typeahead
+    ) :is(input, textarea) {
       font-size: 1rem;
     }
   }
@@ -1363,7 +1456,7 @@
       min-width: 20px;
       height: 19px;
       padding: 0 5.5px;
-      font-size: 11.5px;
+      font-size: 0.75rem;
     }
   }
 
@@ -1439,7 +1532,7 @@
     border: 1px solid transparent;
     background-color: color-mix(in srgb, var(--color-text-secondary) 11%, transparent);
     color: var(--color-text-secondary);
-    font-size: 12.5px;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -1559,7 +1652,8 @@
   .ds-table-shell thead th {
     padding-block: 0.6875rem;
     padding-inline: 0.75rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
+    font-weight: 700;
     line-height: 1.4;
     min-width: 0;
     overflow: hidden;
@@ -1726,7 +1820,7 @@
     border: 1px solid var(--ribbon-purple-border);
     background-color: var(--ribbon-purple-bg);
     color: var(--ribbon-purple-ink);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -1875,7 +1969,7 @@
     border-radius: 9px;
     background-color: color-mix(in srgb, var(--color-background-muted) 72%, var(--color-background-surface));
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
   }
 
@@ -1888,7 +1982,7 @@
     border-radius: 6px;
     background-color: var(--ribbon-neutral-bg);
     color: var(--ribbon-neutral-ink);
-    font-size: 12.5px;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.3;
     white-space: normal;
@@ -2076,7 +2170,7 @@
     top: 1px;
     right: 0;
     z-index: 1;
-    font-size: 13px;
+    font-size: 0.75rem;
     font-weight: 400;
     color: var(--color-text-secondary);
     pointer-events: none;
@@ -3788,7 +3882,7 @@
 
   /* Điều khiển biểu mẫu Astryx trên bề mặt giấy dó (Sáng) / chàm–xanh Đèo Cả (Tối) */
   .ds-auth-panel .astryx-field-label {
-    font-size: 13.5px;
+    font-size: 0.875rem;
     font-weight: 650;
     color: var(--auth-ink-navy);
   }
@@ -3814,12 +3908,14 @@
   }
 
   .ds-auth-panel .astryx-text-input input {
-    font-size: 15px;
+    font-size: 0.9375rem;
     color: var(--auth-ink-navy);
     caret-color: var(--auth-blue);
   }
 
   .ds-auth-panel .astryx-text-input input::placeholder {
+    font-size: 0.8125rem;
+    font-weight: 400;
     color: var(--auth-input-placeholder);
     opacity: 1;
   }
@@ -3877,7 +3973,7 @@
     height: auto;
     min-height: 48px;
     border-radius: 12px;
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 700;
     background: linear-gradient(115deg, var(--auth-submit-start) 0%, var(--auth-submit-end) 100%);
     color: var(--auth-submit-fg);
@@ -4944,13 +5040,13 @@
 
   .ds-stats-axis-tick {
     fill: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
   }
 
   .ds-stats-axis-label {
     fill: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 600;
     transition: fill 140ms ease;
   }
@@ -4962,14 +5058,14 @@
 
   .ds-stats-axis-sublabel {
     fill: var(--color-text-secondary);
-    font-size: 10px;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     opacity: 0.85;
   }
 
   .ds-stats-pct-label {
     fill: var(--color-text-primary);
-    font-size: 10px;
+    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
@@ -5316,6 +5412,8 @@
   }
 
   .ds-eval-input::placeholder {
+    font-size: 0.8125rem;
+    font-weight: 400;
     color: var(--color-text-secondary);
     opacity: 0.65;
   }
@@ -5839,7 +5937,7 @@
     margin-top: -10px;
     padding: 1.5px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 800;
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
@@ -5892,7 +5990,7 @@
     padding: 0 5px;
     border-radius: 7px;
     flex-shrink: 0;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     background-color: var(--color-background-muted);
@@ -5938,7 +6036,7 @@
     padding: 0.6rem 0.625rem;
   }
   .ds-dash-co-head {
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.02em;
     color: var(--color-text-secondary);
@@ -5985,7 +6083,7 @@
   .ds-dash-trend-val {
     position: absolute;
     bottom: 9px;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
@@ -6017,7 +6115,7 @@
     position: absolute;
     top: 0;
     transform: translateX(-50%);
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
     color: var(--color-text-secondary);
@@ -6242,7 +6340,7 @@
     height: 100%;
     padding: 0 12px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1;
     color: var(--color-text-secondary);
@@ -6476,7 +6574,7 @@
     margin-top: -10px;
     padding: 1.5px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     background-color: var(--d2-silver);
@@ -6553,12 +6651,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 999px;
     border: 1.5px solid var(--color-border-emphasized);
     background-color: var(--color-background-surface);
-    font-size: 9.5px;
+    font-size: 0.75rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: var(--color-text-secondary);
@@ -6652,7 +6750,7 @@
     padding: 0 6px;
     border-radius: 8px;
     flex-shrink: 0;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     background-color: color-mix(in srgb, var(--color-background-muted) 75%, transparent);

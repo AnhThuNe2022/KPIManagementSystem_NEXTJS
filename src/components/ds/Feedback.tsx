@@ -52,8 +52,8 @@ export function useAppToast() {
               <Icon aria-hidden="true" className="size-5" strokeWidth={tone === "success" ? 3 : 2.2} />
             </span>
             <div className="max-h-[40dvh] min-w-0 flex-1 overflow-y-auto [overflow-wrap:anywhere]">
-              <div className="text-[15px] font-extrabold leading-snug">{title || body}</div>
-              {title && <div className="mt-1 text-[13px] font-medium leading-5 text-secondary">{body}</div>}
+              <div className="text-[0.9375rem] font-extrabold leading-snug">{title || body}</div>
+              {title && <div className="mt-1 text-[0.8125rem] font-medium leading-5 text-secondary">{body}</div>}
               {onRetry && (
                 <button
                   type="button"
@@ -61,7 +61,7 @@ export function useAppToast() {
                     dismiss();
                     onRetry();
                   }}
-                  className="ds-interactive mt-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-md text-[13px] font-bold text-accent hover:underline focus-visible:outline-offset-[-2px]"
+                  className="ds-interactive mt-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-md text-[0.8125rem] font-bold text-accent hover:underline focus-visible:outline-offset-[-2px]"
                 >
                   <RotateCw aria-hidden="true" className="size-3.5" />
                   Thử lại

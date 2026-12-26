@@ -45,7 +45,7 @@ export function DashboardZeroScoreToggle({
     >
       <span className="inline-flex items-center gap-1.5">
         <span>Ẩn 0đ</span>
-        <span className="inline-flex h-[18px] min-w-[19px] items-center justify-center rounded-full bg-muted px-[5px] text-[11px] font-bold tabular-nums text-secondary">
+        <span className="inline-flex h-[18px] min-w-[19px] items-center justify-center rounded-full bg-muted px-[5px] text-xs font-bold tabular-nums text-secondary">
           {count}
         </span>
       </span>

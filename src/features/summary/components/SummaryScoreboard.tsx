@@ -92,7 +92,7 @@ export function SummaryScoreboard({
                     {scoreboard.avgMgr !== null ? formatScore(scoreboard.avgMgr) : "—"}
                   </strong>
                   {scoreboard.delta !== null ? (
-                    <span className="text-[11px] text-secondary">
+                    <span className="text-xs text-secondary">
                       ({scoreboard.delta > 0 ? "+" : ""}
                       {scoreboard.delta} vs tự ĐG)
                     </span>

@@ -317,7 +317,7 @@ export function EvaluationPeriodEditorDialog({
       extraFooter={
         <span className="hidden text-xs text-secondary sm:inline">
           Nhấn{" "}
-          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-primary">
+          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-xs font-semibold text-primary">
             Esc
           </kbd>{" "}
           để đóng nhanh hộp thoại
@@ -338,7 +338,7 @@ export function EvaluationPeriodEditorDialog({
                   <span className="ds-section-icon" data-tone="blue" aria-hidden="true">
                     <Layers className="h-4 w-4" />
                   </span>
-                  <h3 className="text-sm font-bold text-primary">Thông tin chung</h3>
+                  <h3 className="text-[0.9375rem] font-bold text-primary">Thông tin chung</h3>
                 </div>
 
                 <AppTextInput
@@ -392,7 +392,7 @@ export function EvaluationPeriodEditorDialog({
                     <span className="ds-section-icon" data-tone="cyan" aria-hidden="true">
                       <Clock className="h-4 w-4" />
                     </span>
-                    <h3 className="text-sm font-bold text-primary">Chu kỳ & Thời gian hiệu lực</h3>
+                    <h3 className="text-[0.9375rem] font-bold text-primary">Chu kỳ & Thời gian hiệu lực</h3>
                   </div>
                   {durationDays !== null ? (
                     <TagBadge tone="blue" label={`${durationDays} ngày`} />
@@ -481,7 +481,7 @@ export function EvaluationPeriodEditorDialog({
                       <FileText className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-primary">
+                      <h3 className="text-[0.9375rem] font-bold text-primary">
                         Biểu mẫu áp dụng <span className="text-error">*</span>
                       </h3>
                       <p className="text-xs text-secondary">
@@ -512,7 +512,7 @@ export function EvaluationPeriodEditorDialog({
                 {selectedTemplateItems.length === 0 ? (
                   <div className="ds-empty-dropzone">
                     <FileText className="h-5 w-5 text-secondary opacity-70" aria-hidden="true" />
-                    <div className="text-xs font-semibold text-primary">
+                    <div className="text-sm font-semibold text-primary">
                       Chưa gắn biểu mẫu nào
                     </div>
                     <p className="max-w-[240px] text-xs text-secondary">

@@ -410,11 +410,11 @@ export function FormDrawer({
               ) : null}
 
               <div className="relative z-10 min-w-0 flex-1">
-                <h2 className="ds-drawer-hero-title truncate text-[19px] font-bold leading-snug tracking-tight">
+                <h2 className="ds-drawer-hero-title truncate text-xl font-bold leading-snug tracking-tight">
                   {title}
                 </h2>
                 {subtitle ? (
-                  <p className="ds-drawer-hero-subtitle mt-0.5 truncate text-xs leading-relaxed">
+                  <p className="ds-drawer-hero-subtitle mt-0.5 truncate text-sm leading-relaxed">
                     {subtitle}
                   </p>
                 ) : null}

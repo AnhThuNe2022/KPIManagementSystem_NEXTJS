@@ -139,8 +139,8 @@ export function PasswordChangeView({
       onSubmit={handleSubmit}
       className={
         bare
-          ? "ds-password-form flex flex-col gap-5"
-          : "ds-password-form mx-auto flex max-w-xl flex-col gap-5"
+          ? "flex flex-col gap-5"
+          : "mx-auto flex max-w-xl flex-col gap-5"
       }
     >
       <div className="flex items-start gap-3 border-b border-border pb-4">
@@ -166,7 +166,7 @@ export function PasswordChangeView({
             <div className="flex flex-col gap-2.5">
               <div
                 id="password-auth-method-heading"
-                className="text-[15px] font-bold leading-snug text-primary"
+                className="text-[0.9375rem] font-bold leading-snug text-primary"
               >
                 Phương thức xác thực
               </div>

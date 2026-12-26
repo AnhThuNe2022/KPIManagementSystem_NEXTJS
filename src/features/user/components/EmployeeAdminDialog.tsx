@@ -892,7 +892,7 @@ export function EmployeeAdminDialog({
                     <UserCog className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <h4 className="text-sm font-bold text-primary">Thông tin tài khoản</h4>
+                    <h4 className="text-[0.9375rem] font-bold text-primary">Thông tin tài khoản</h4>
                     <p className="text-xs text-secondary">
                       Họ tên, mã hệ thống, email và tên đăng nhập của nhân sự.
                     </p>
@@ -956,7 +956,7 @@ export function EmployeeAdminDialog({
                     <Briefcase className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <h4 className="text-sm font-bold text-primary">
+                    <h4 className="text-[0.9375rem] font-bold text-primary">
                       Phân nhóm biểu mẫu, Vai trò & HR phụ trách
                     </h4>
                     <p className="text-xs text-secondary">
@@ -1048,7 +1048,7 @@ export function EmployeeAdminDialog({
                   <Lock className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <h4 className="text-sm font-bold text-primary">Đặt lại mật khẩu quản trị</h4>
+                  <h4 className="text-[0.9375rem] font-bold text-primary">Đặt lại mật khẩu quản trị</h4>
                   <p className="text-xs text-secondary">
                     Cấp mật khẩu mới trực tiếp cho tài khoản nhân viên không cần mật khẩu cũ.
                   </p>
@@ -1141,7 +1141,7 @@ export function EmployeeAdminDialog({
                     <Building2 className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-primary">Danh sách đơn vị công tác</h4>
+                    <h4 className="text-[0.9375rem] font-bold text-primary">Danh sách đơn vị công tác</h4>
                     <p className="text-xs text-secondary">
                       Quản trị viên có thể chỉnh sửa đầy đủ Công ty, Phòng ban, Chức danh và Quản
                       lý trực tiếp.

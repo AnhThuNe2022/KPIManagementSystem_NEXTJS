@@ -378,7 +378,7 @@ export function KpiPeriodSelectorView({
                     {activeChips.map((chip, idx) => (
                       <span
                         key={`${chip.label}-${idx}`}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-[var(--color-background-muted)] px-2.5 py-1 text-[0.78rem] font-semibold leading-[1.25] text-primary data-[emphasis=true]:border-[color-mix(in_srgb,var(--deoca-blue)_28%,transparent)] data-[emphasis=true]:bg-[color-mix(in_srgb,var(--deoca-blue)_10%,transparent)] data-[emphasis=true]:text-[var(--deoca-blue)] max-[640px]:max-w-full max-[640px]:whitespace-normal max-[640px]:[overflow-wrap:anywhere]"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-[var(--color-background-muted)] px-2.5 py-1 text-xs font-semibold leading-[1.25] text-primary data-[emphasis=true]:border-[color-mix(in_srgb,var(--deoca-blue)_28%,transparent)] data-[emphasis=true]:bg-[color-mix(in_srgb,var(--deoca-blue)_10%,transparent)] data-[emphasis=true]:text-[var(--deoca-blue)] max-[640px]:max-w-full max-[640px]:whitespace-normal max-[640px]:[overflow-wrap:anywhere]"
                         data-emphasis={chip.emphasis ? "true" : undefined}
                       >
                         {chip.label}
@@ -388,9 +388,9 @@ export function KpiPeriodSelectorView({
                 </div>
               ) : (
                 <div className="min-w-0 flex-1">
-                  <h1 className="text-base font-bold tracking-tight text-primary sm:text-lg">
+                  <h2 className="text-lg font-bold tracking-tight text-primary">
                     Chọn kỳ đánh giá
-                  </h1>
+                  </h2>
                   <p className="text-xs text-secondary sm:text-sm">
                     Chọn loại đánh giá, loại kỳ và thời gian để mở phiếu ngay bên dưới.
                   </p>
@@ -465,7 +465,7 @@ export function KpiPeriodSelectorView({
                       <div>
                         <div className="mb-2 flex items-center gap-2.5">
                           <span className="ds-eval-step-badge h-7 w-7 text-xs">1</span>
-                          <h2 className="text-sm font-semibold text-primary">Loại đánh giá</h2>
+                          <h3 className="text-[0.9375rem] font-bold text-primary">Loại đánh giá</h3>
                         </div>
                         <AppSelect
                           label="Loại đánh giá"
@@ -494,7 +494,7 @@ export function KpiPeriodSelectorView({
                         <div>
                           <div className="mb-2 flex items-center gap-2.5">
                             <span className="ds-eval-step-badge h-7 w-7 text-xs">2</span>
-                            <h2 className="text-sm font-semibold text-primary">Loại kỳ</h2>
+                            <h3 className="text-[0.9375rem] font-bold text-primary">Loại kỳ</h3>
                           </div>
                           <AppSelect
                             label="Loại kỳ"
@@ -518,7 +518,7 @@ export function KpiPeriodSelectorView({
                         <div className="ds-eval-form-stage md:col-span-2">
                           <div className="mb-2 flex items-center gap-2.5">
                             <span className="ds-eval-step-badge h-7 w-7 text-xs">3</span>
-                            <h2 className="text-sm font-semibold text-primary">Thời gian</h2>
+                            <h3 className="text-[0.9375rem] font-bold text-primary">Thời gian</h3>
                           </div>
                           <div className="grid gap-4 sm:grid-cols-2">
                             <AppSelect

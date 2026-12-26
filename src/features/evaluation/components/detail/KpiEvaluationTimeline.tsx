@@ -100,7 +100,7 @@ export function KpiEvaluationTimeline({
         <>
           <div className="shrink-0 px-5 pt-5">
             <div className="flex flex-col items-center">
-              <h2 className="text-center text-sm font-bold tracking-wide text-secondary">
+              <h2 className="text-center text-[0.9375rem] font-bold tracking-wide text-secondary">
                 TIẾN TRÌNH PHÊ DUYỆT
               </h2>
               <div
@@ -186,7 +186,7 @@ export function KpiEvaluationTimeline({
                             ) : null}
                           </p>
                           {formattedDate ? (
-                            <time className="shrink-0 text-[11px] whitespace-nowrap tabular-nums text-secondary">
+                            <time className="shrink-0 text-xs whitespace-nowrap tabular-nums text-secondary">
                               {formattedDate}
                             </time>
                           ) : null}

@@ -324,14 +324,14 @@ export function B2HorizontalMatrixView({
                 >
                   <div
                     role="columnheader"
-                    className="flex items-center border-r border-border bg-muted px-3 py-2 text-[11px] uppercase tracking-wide text-secondary md:sticky md:left-0 md:z-20"
+                    className="flex items-center border-r border-border bg-muted px-3 py-2 text-xs uppercase tracking-wide text-secondary md:sticky md:left-0 md:z-20"
                   >
                     Nhân sự
                   </div>
                   {showOrg ? (
                     <div
                       role="columnheader"
-                      className="flex items-center border-r border-border px-3 py-2 text-[11px] uppercase tracking-wide text-secondary"
+                      className="flex items-center border-r border-border px-3 py-2 text-xs uppercase tracking-wide text-secondary"
                     >
                       Đơn vị / Phòng ban
                     </div>
@@ -339,7 +339,7 @@ export function B2HorizontalMatrixView({
                   {showJobTitle ? (
                     <div
                       role="columnheader"
-                      className="flex items-center border-r border-border px-3 py-2 text-[11px] uppercase tracking-wide text-secondary"
+                      className="flex items-center border-r border-border px-3 py-2 text-xs uppercase tracking-wide text-secondary"
                     >
                       Chức danh
                     </div>
@@ -359,7 +359,7 @@ export function B2HorizontalMatrixView({
                   ))}
                   <div
                     role="columnheader"
-                    className="flex items-center justify-center border-l border-border bg-muted px-2 py-2 text-[11px] uppercase tracking-wide text-secondary md:sticky md:right-0 md:z-20"
+                    className="flex items-center justify-center border-l border-border bg-muted px-2 py-2 text-xs uppercase tracking-wide text-secondary md:sticky md:right-0 md:z-20"
                   >
                     Thao tác
                   </div>
@@ -369,7 +369,7 @@ export function B2HorizontalMatrixView({
               {/* Tier 2: Per-month sub-columns */}
               <div
                 role="row"
-                className="grid text-[11px] font-semibold uppercase tracking-wide text-secondary"
+                className="grid text-xs font-semibold uppercase tracking-wide text-secondary"
                 style={{ gridTemplateColumns }}
               >
                 <div

@@ -526,6 +526,7 @@ export function AppSelect({
     searchPlaceholder: "Tìm kiếm...",
     emptyText: "Không có dữ liệu",
     emptySearchText: "Không tìm thấy kết quả",
+    controlClassName: !value ? "ds-select-empty" : undefined,
     size,
     width,
     status: error ? ({ type: "error", message: error } as const) : undefined,
@@ -619,6 +620,7 @@ export function AppMultiSelect({
       searchPlaceholder="Tìm kiếm..."
       emptyText="Không có dữ liệu"
       emptySearchText="Không tìm thấy kết quả"
+      controlClassName={value.length === 0 ? "ds-select-empty" : undefined}
       size={size}
       width={width}
       status={error ? { type: "error", message: error } : undefined}

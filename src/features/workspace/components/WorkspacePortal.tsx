@@ -647,15 +647,15 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
             <img src="/brand/deoca-icon.svg" alt="" width={34} height={34} className="h-[30px] w-[30px] object-contain" />
           </span>
           <div className="flex min-w-0 flex-col gap-px">
-            <strong className="text-[14px] font-[750] tracking-[0.08em] text-[var(--wp-brand-title-fg)]">ĐÈO CẢ GROUP</strong>
-            <span className="text-[12.5px] text-[var(--wp-fg-meta)] max-[601px]:hidden">Cổng không gian làm việc</span>
+            <strong className="text-[0.9375rem] font-[750] tracking-[0.08em] text-[var(--wp-brand-title-fg)]">ĐÈO CẢ GROUP</strong>
+            <span className="text-xs text-[var(--wp-fg-meta)] max-[601px]:hidden">Cổng không gian làm việc</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            className="ds-wp-backBtn inline-flex h-10 cursor-pointer select-none items-center gap-[7px] rounded-[11px] border-0 bg-[var(--wp-btn-glass)] px-3.5 text-[length:var(--font-size-sm)] font-semibold text-[var(--wp-fg)] max-[601px]:w-10 max-[601px]:justify-center max-[601px]:px-0"
+            className="ds-wp-backBtn inline-flex h-10 cursor-pointer select-none items-center gap-[7px] rounded-[11px] border-0 bg-[var(--wp-btn-glass)] px-3.5 text-sm font-semibold text-[var(--wp-fg)] max-[601px]:w-10 max-[601px]:justify-center max-[601px]:px-0"
             onClick={onClose}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -681,10 +681,10 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
 
       <main className="relative z-[3] flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-3">
         <div className="mb-6 max-w-[540px] text-center max-[601px]:mb-4 [@media(min-width:601px)_and_(max-height:760px)]:mb-3">
-          <h1 className="m-0 text-balance text-[clamp(26px,3.2vw,38px)] font-[780] leading-[1.2] tracking-[-0.03em] text-[var(--wp-fg)]">
+          <h1 className="m-0 text-balance text-[clamp(1.625rem,3.2vw,2.375rem)] font-[780] leading-[1.2] tracking-[-0.03em] text-[var(--wp-fg)]">
             Chọn không gian làm việc
           </h1>
-          <p className="m-0 mt-2.5 text-[14.5px] leading-[1.55] text-[var(--wp-fg-meta)] [@media(max-height:760px)]:mt-1.5">
+          <p className="m-0 mt-2.5 text-[0.9375rem] leading-[1.55] text-[var(--wp-fg-meta)] [@media(max-height:760px)]:mt-1.5">
             Kéo hoặc cuộn để xoay vòng mượt mà và chọn phân hệ cần thao tác.
           </p>
         </div>
@@ -738,10 +738,10 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <h2 className="m-0 text-[22px] font-[750] leading-[1.25] tracking-[-0.025em]">
+                  <h2 className="m-0 text-xl font-[750] leading-[1.25] tracking-[-0.025em]">
                     {workspace.name}
                   </h2>
-                  <p className="m-0 text-[13.5px] leading-[1.58] text-[var(--wp-fg-meta)]">
+                  <p className="m-0 text-sm leading-[1.58] text-[var(--wp-fg-meta)]">
                     {workspace.description}
                   </p>
                 </div>
@@ -749,7 +749,7 @@ function WorkspacePortal({ onClose }: { onClose: () => void }) {
                 <div className="pt-1">
                   <button
                     type="button"
-                    className="ds-wp-enterBtn inline-flex min-h-11 w-full cursor-pointer select-none items-center justify-center gap-2 rounded-[11px] border-0 bg-[var(--wp-enter-bg)] px-4 text-[length:var(--font-size-sm)] font-[650] text-[var(--color-on-accent)] disabled:cursor-not-allowed disabled:bg-[var(--color-background-muted)] disabled:text-[var(--wp-fg-meta)]"
+                    className="ds-wp-enterBtn inline-flex min-h-11 w-full cursor-pointer select-none items-center justify-center gap-2 rounded-[11px] border-0 bg-[var(--wp-enter-bg)] px-4 text-sm font-[650] text-[var(--color-on-accent)] disabled:cursor-not-allowed disabled:bg-[var(--color-background-muted)] disabled:text-[var(--wp-fg-meta)]"
                     disabled={!workspace.available}
                     tabIndex={isCenter ? 0 : -1}
                     onPointerDown={(event) => event.stopPropagation()}

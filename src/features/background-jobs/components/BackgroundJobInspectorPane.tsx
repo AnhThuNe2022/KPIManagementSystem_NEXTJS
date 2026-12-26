@@ -239,7 +239,7 @@ export function BackgroundJobInspectorPane({
                 <span>{jobTypeLabel(current.jobType)}</span>
               </span>
             </div>
-            <h2 className="mt-1.5 break-words text-sm font-bold leading-snug text-primary">
+            <h2 className="mt-1.5 break-words text-base font-bold leading-snug text-primary">
               {current.jobName || "—"}
             </h2>
           </div>
@@ -285,7 +285,7 @@ export function BackgroundJobInspectorPane({
         {/* Compact 1-row Telemetry Metadata Strip */}
         <dl className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2 sm:grid-cols-4">
           <div className="min-w-0">
-            <dt className="inline-flex items-center gap-1 text-[11px] font-medium text-secondary">
+            <dt className="inline-flex items-center gap-1 text-xs font-medium text-secondary">
               <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Lịch chạy</span>
             </dt>
@@ -294,7 +294,7 @@ export function BackgroundJobInspectorPane({
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="inline-flex items-center gap-1 text-[11px] font-medium text-secondary">
+            <dt className="inline-flex items-center gap-1 text-xs font-medium text-secondary">
               <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Ngày tạo</span>
             </dt>
@@ -303,7 +303,7 @@ export function BackgroundJobInspectorPane({
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="inline-flex items-center gap-1 text-[11px] font-medium text-secondary">
+            <dt className="inline-flex items-center gap-1 text-xs font-medium text-secondary">
               <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Thử lại</span>
             </dt>
@@ -326,7 +326,7 @@ export function BackgroundJobInspectorPane({
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="inline-flex items-center gap-1 text-[11px] font-medium text-secondary">
+            <dt className="inline-flex items-center gap-1 text-xs font-medium text-secondary">
               <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Khóa đến</span>
             </dt>
@@ -344,7 +344,7 @@ export function BackgroundJobInspectorPane({
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold uppercase tracking-wide opacity-80">
+              <div className="text-xs font-bold uppercase tracking-wide opacity-80">
                 Lỗi gần nhất
               </div>
               <pre className="mt-0.5 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
@@ -421,7 +421,7 @@ export function BackgroundJobInspectorPane({
                               Lần #{attempt.attemptNumber}
                             </span>
                             <TagBadge tone={info.badgeVariant} label={info.label} />
-                            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-secondary">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs font-semibold tabular-nums text-secondary">
                               <Timer className="h-3 w-3 shrink-0" aria-hidden="true" />
                               <span>{duration}</span>
                             </span>
@@ -446,13 +446,13 @@ export function BackgroundJobInspectorPane({
               <div className="flex min-w-0 flex-col gap-2">
                 <div className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm sm:grid-cols-2">
                   <div className="min-w-0">
-                    <span className="block text-[11px] font-medium text-secondary">Người nhận</span>
+                    <span className="block text-xs font-medium text-secondary">Người nhận</span>
                     <strong className="break-all text-xs font-semibold text-primary">
                       {parsedPayload.email.toEmail || "—"}
                     </strong>
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-[11px] font-medium text-secondary">Tiêu đề</span>
+                    <span className="block text-xs font-medium text-secondary">Tiêu đề</span>
                     <strong className="break-words text-xs font-semibold text-primary">
                       {parsedPayload.email.subject || "—"}
                     </strong>

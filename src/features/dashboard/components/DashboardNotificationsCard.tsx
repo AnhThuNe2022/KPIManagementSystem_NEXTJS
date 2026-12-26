@@ -57,7 +57,7 @@ export function DashboardNotificationsCard({
         </div>
         <Link
           href="/notifications"
-          className="group inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[11.5px] font-bold text-accent no-underline transition-opacity duration-150"
+          className="group inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-xs font-bold text-accent no-underline transition-opacity duration-150"
         >
           <span>Tất cả</span>
           <ArrowRight
@@ -113,7 +113,7 @@ export function DashboardNotificationsCard({
                   >
                     {noti.message}
                   </p>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-secondary">
+                  <div className="mt-0.5 flex items-center gap-1.5 text-xs text-secondary">
                     {noti.userName ? (
                       <span className="truncate font-medium">{noti.userName}</span>
                     ) : null}

@@ -213,7 +213,7 @@ export function WorkspaceAmbientWidget() {
     >
       <div className="inline-flex items-center gap-[9px]">
         <time
-          className="text-[28px] font-light leading-none tracking-[-0.025em] tabular-nums"
+          className="text-[1.75rem] font-light leading-none tracking-[-0.025em] tabular-nums"
           dateTime={now.toISOString()}
         >
           {clockFormatter.format(now)}
@@ -221,28 +221,28 @@ export function WorkspaceAmbientWidget() {
 
         {weather && weatherInfo ? (
           <>
-            <span className="select-none text-[16px] leading-none text-[var(--wp-fg-meta)] opacity-[0.72]" aria-hidden="true">
+            <span className="select-none text-base leading-none text-[var(--wp-fg-meta)] opacity-[0.72]" aria-hidden="true">
               ·
             </span>
             <span className="grid h-[26px] w-[26px] place-items-center text-[var(--color-text-accent)] [&_svg]:h-6 [&_svg]:w-6">
               <WeatherGlyph kind={weatherInfo.kind} />
             </span>
-            <span className="text-[28px] font-light leading-none tracking-[-0.025em] tabular-nums">
+            <span className="text-[1.75rem] font-light leading-none tracking-[-0.025em] tabular-nums">
               {weather.temp}°
             </span>
-            <span className="self-end whitespace-nowrap pb-0.5 text-[13.5px] font-medium leading-[1.2] text-[var(--wp-fg-soft)]">
+            <span className="self-end whitespace-nowrap pb-0.5 text-sm font-medium leading-[1.2] text-[var(--wp-fg-soft)]">
               {weatherInfo.label}
             </span>
           </>
         ) : null}
       </div>
 
-      <div className="inline-flex items-center gap-2 text-[12.5px] leading-[1.3] text-[var(--wp-fg-meta)]">
+      <div className="inline-flex items-center gap-2 text-xs leading-[1.3] text-[var(--wp-fg-meta)]">
         <span className="whitespace-nowrap capitalize tabular-nums">{dateFormatter.format(now)}</span>
 
         {weather ? (
           <>
-            <span className="select-none text-[16px] leading-none text-[var(--wp-fg-meta)] opacity-[0.72]" aria-hidden="true">
+            <span className="select-none text-base leading-none text-[var(--wp-fg-meta)] opacity-[0.72]" aria-hidden="true">
               ·
             </span>
             <div className="relative">
@@ -269,7 +269,7 @@ export function WorkspaceAmbientWidget() {
                         type="button"
                         role="option"
                         aria-selected={option.id === city.id}
-                        className="ds-wp-cityOption w-full cursor-pointer rounded-lg border-0 bg-transparent px-2.5 py-[7px] text-left text-[12.5px] font-medium text-inherit data-[active=true]:bg-[var(--color-background-blue)] data-[active=true]:font-[650] data-[active=true]:text-[var(--color-text-accent)]"
+                        className="ds-wp-cityOption w-full cursor-pointer rounded-lg border-0 bg-transparent px-2.5 py-[7px] text-left text-xs font-medium text-inherit data-[active=true]:bg-[var(--color-background-blue)] data-[active=true]:font-[650] data-[active=true]:text-[var(--color-text-accent)]"
                         data-active={option.id === city.id ? "true" : undefined}
                         onClick={() => selectCity(option.id)}
                       >

@@ -107,14 +107,14 @@ export function TopEmployeeLeaderboard({
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold text-primary">
+              <h2 className="text-base font-bold text-primary">
                 BXH Top 10 Nhân viên – Total Score
               </h2>
               {!loading && topTieCount > 1 ? (
                 <TagBadge label={`${topTieCount} đồng hạng #1`} tone="orange" />
               ) : null}
               {updating ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[11px] font-semibold text-secondary">
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-semibold text-secondary">
                   <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
                   Đang lọc…
                 </span>
@@ -259,14 +259,14 @@ export function TopEmployeeLeaderboard({
                   />
                   <span>{share.company.code}</span>
                   <strong className="tabular-nums">{share.count}</strong>
-                  <span className="text-[11px] text-secondary">
+                  <span className="text-xs text-secondary">
                     ({formatPercent(share.sharePct, 0)})
                   </span>
                 </button>
               );
             })}
             {overflowCompanyCount > 0 ? (
-              <span className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-medium text-secondary">
+              <span className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-secondary">
                 +{overflowCompanyCount} đơn vị khác
               </span>
             ) : null}
@@ -307,7 +307,7 @@ export function TopEmployeeLeaderboard({
                 {analytics.showDotPlot ? (
                   <div
                     role="columnheader"
-                    className="flex items-center justify-between gap-2 text-[11px] tabular-nums"
+                    className="flex items-center justify-between gap-2 text-xs tabular-nums"
                   >
                     <span>{analytics.axisMin.toFixed(1)}</span>
                     <span className="font-semibold text-primary">
@@ -488,7 +488,7 @@ export function TopEmployeeLeaderboard({
                       >
                         {formatScoreFixed(emp.totalScore)}
                       </strong>
-                      <span className="text-[11px] font-medium text-secondary">
+                      <span className="text-xs font-medium text-secondary">
                         {formatDeltaScore(emp.totalScore, analytics.topScore)}
                       </span>
                     </div>

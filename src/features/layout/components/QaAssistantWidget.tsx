@@ -79,7 +79,7 @@ const CALLOUT_STYLE_MAP: Record<
 
 function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
   if (block.type === "paragraph") {
-    return <p className="text-[13px] leading-relaxed text-primary">{block.text}</p>;
+    return <p className="text-[0.8125rem] leading-relaxed text-primary">{block.text}</p>;
   }
 
   if (block.type === "callout") {
@@ -88,12 +88,12 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
     return (
       <div className={`rounded-xl border px-3 py-2.5 ${toneStyle.box}`}>
         {block.title ? (
-          <div className={`mb-1 flex items-center gap-1.5 text-xs font-bold ${toneStyle.title}`}>
+          <div className={`mb-1 flex items-center gap-1.5 text-sm font-bold ${toneStyle.title}`}>
             <ToneIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{block.title}</span>
           </div>
         ) : null}
-        <p className="text-[13px] leading-relaxed">{block.text}</p>
+        <p className="text-[0.8125rem] leading-relaxed">{block.text}</p>
       </div>
     );
   }
@@ -102,13 +102,13 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
     return (
       <div className="flex flex-col gap-1.5">
         {block.title ? (
-          <p className="text-[13px] font-semibold text-primary">{block.title}</p>
+          <p className="text-sm font-bold text-primary">{block.title}</p>
         ) : null}
         <ul className="flex flex-col gap-1.5 pl-0">
           {block.items.map((item) => (
             <li
               key={item}
-              className="flex items-start gap-2 rounded-lg border border-border bg-[var(--shell-well)] px-2.5 py-2 text-[13px] leading-snug text-primary"
+              className="flex items-start gap-2 rounded-lg border border-border bg-[var(--shell-well)] px-2.5 py-2 text-[0.8125rem] leading-snug text-primary"
             >
               <span
                 className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--deoca-blue)]"
@@ -126,7 +126,7 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
     return (
       <div className="flex flex-col gap-2">
         {block.intro ? (
-          <p className="text-[13px] font-semibold text-primary">{block.intro}</p>
+          <p className="text-sm font-bold text-primary">{block.intro}</p>
         ) : null}
         {block.items.map((item) => {
           const toneStyle = CALLOUT_STYLE_MAP[item.tone];
@@ -135,12 +135,12 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
             <div key={item.title} className={`rounded-xl border px-3 py-2.5 ${toneStyle.box}`}>
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
                 <ToneIcon className={`h-3.5 w-3.5 shrink-0 ${toneStyle.title}`} aria-hidden="true" />
-                <span className={`text-[11px] font-bold uppercase tracking-wide ${toneStyle.title}`}>
+                <span className={`text-xs font-bold uppercase tracking-wide ${toneStyle.title}`}>
                   {item.badge}
                 </span>
-                <span className="text-[13px] font-bold text-primary">· {item.title}</span>
+                <span className="text-sm font-bold text-primary">· {item.title}</span>
               </div>
-              <p className="text-[13px] leading-relaxed text-primary">{item.body}</p>
+              <p className="text-[0.8125rem] leading-relaxed text-primary">{item.body}</p>
             </div>
           );
         })}
@@ -154,9 +154,9 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
         {block.items.map((item) => (
           <li
             key={item.step}
-            className="flex items-start gap-2.5 rounded-lg border border-border bg-[var(--shell-well)] px-2.5 py-2 text-[13px] leading-snug text-primary"
+            className="flex items-start gap-2.5 rounded-lg border border-border bg-[var(--shell-well)] px-2.5 py-2 text-[0.8125rem] leading-snug text-primary"
           >
-            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--deoca-navy)] text-[11px] font-bold text-[var(--shell-on-wedge)] tabular-nums">
+            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--deoca-navy)] text-xs font-bold text-[var(--shell-on-wedge)] tabular-nums">
               {item.step}
             </span>
             <span className="pt-0.5">{item.text}</span>
@@ -169,7 +169,7 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
   if (block.type === "hierarchy") {
     return (
       <div className="rounded-xl border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] p-3">
-        <div className="text-xs font-bold text-[var(--ribbon-blue-ink)]">{block.title}</div>
+        <div className="text-sm font-bold text-[var(--ribbon-blue-ink)]">{block.title}</div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {block.levels.map((level, idx) => (
             <React.Fragment key={level}>
@@ -186,7 +186,7 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
           ))}
         </div>
         <div className="mt-2.5 border-t border-[var(--ribbon-blue-border)] pt-2">
-          <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--ribbon-blue-ink)]">
+          <div className="text-[0.8125rem] font-bold uppercase tracking-wide text-[var(--ribbon-blue-ink)]">
             {block.principlesTitle}
           </div>
           <ul className="mt-1 flex flex-col gap-1 pl-0">
@@ -207,7 +207,7 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="text-xs font-bold uppercase tracking-wide text-secondary">{block.title}</div>
+      <div className="text-sm font-bold text-primary">{block.title}</div>
       {block.items.map((rule) => {
         const toneBox =
           rule.tone === "warning"
@@ -219,10 +219,10 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
         return (
           <div key={rule.code} className={`rounded-xl border px-3 py-2.5 ${toneBox}`}>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex h-5 items-center rounded-md bg-surface px-1.5 text-[11px] font-extrabold tabular-nums text-accent border border-border">
+              <span className="inline-flex h-5 items-center rounded-md border border-border bg-surface px-1.5 text-xs font-extrabold tabular-nums text-accent">
                 {rule.code}
               </span>
-              <span className="text-[13px] font-bold leading-snug text-primary">
+              <span className="text-[0.8125rem] font-bold leading-snug text-primary">
                 {rule.condition}
               </span>
             </div>
@@ -233,7 +233,7 @@ function AnswerBlockView({ block }: { block: QaAnswerBlock }) {
                 {rule.roles.map((role) => (
                   <span
                     key={role}
-                    className="inline-flex items-center rounded-full border border-[var(--ribbon-blue-border)] bg-surface px-2 py-0.5 text-[11px] font-bold text-[var(--ribbon-blue-ink)]"
+                    className="inline-flex items-center rounded-full border border-[var(--ribbon-blue-border)] bg-surface px-2 py-0.5 text-xs font-bold text-[var(--ribbon-blue-ink)]"
                   >
                     {role}
                   </span>
@@ -425,7 +425,7 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
       if (items.length === 0) return null;
       return (
         <div className="flex flex-col gap-1.5">
-          <div className="px-1 text-[11px] font-bold uppercase tracking-wider text-secondary">
+          <div className="px-1 text-xs font-bold uppercase tracking-wider text-secondary">
             {label}
           </div>
           {items.map((item) => {
@@ -440,7 +440,7 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--ribbon-blue-border)] bg-[var(--ribbon-blue-bg)] text-[var(--ribbon-blue-ink)]">
                   <IconComp className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-primary">
+                <span className="min-w-0 flex-1 text-[0.8125rem] font-semibold leading-snug text-primary">
                   {item.question}
                 </span>
                 <ChevronRight
@@ -484,15 +484,15 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="truncate text-[15px] font-extrabold leading-tight tracking-tight text-[var(--shell-on-wedge)]">
+                  <h2 className="truncate text-base font-extrabold leading-tight tracking-tight text-[var(--shell-on-wedge)]">
                     Trợ lý Q&amp;A
                   </h2>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--shell-on-wedge)_16%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--shell-on-wedge)]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--shell-on-wedge)_16%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--shell-on-wedge)]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--ribbon-green-dot)]" />
                     {QA_ITEMS.length} mục
                   </span>
                 </div>
-                <p className="truncate text-[11.5px] text-[color-mix(in_srgb,var(--shell-on-wedge)_80%,transparent)]">
+                <p className="truncate text-xs text-[color-mix(in_srgb,var(--shell-on-wedge)_80%,transparent)]">
                   Hướng dẫn sử dụng hệ thống KPI
                 </p>
               </div>
@@ -542,7 +542,7 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
                     className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                     aria-hidden="true"
                   />
-                  <p className="text-[13px] font-medium leading-relaxed text-primary">
+                  <p className="text-[0.8125rem] font-medium leading-relaxed text-primary">
                     {QA_GREETING}
                   </p>
                 </div>
@@ -554,7 +554,7 @@ export function QaAssistantWidget({ onDismiss }: { onDismiss: () => void }) {
                   <div key={entry.uid} className="ds-qa-msg flex flex-col gap-2.5">
                     {/* Bong bóng câu hỏi đã chọn */}
                     <div className="flex justify-end">
-                      <div className="ds-qa-userBubble max-w-[88%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-[13px] font-semibold leading-snug">
+                      <div className="ds-qa-userBubble max-w-[88%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-[0.8125rem] font-semibold leading-snug">
                         {entry.item.question}
                       </div>
                     </div>

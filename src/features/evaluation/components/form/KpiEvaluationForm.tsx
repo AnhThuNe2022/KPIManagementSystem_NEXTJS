@@ -179,7 +179,7 @@ export function KpiEvaluationForm({
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--eval-section-badge-bg)] text-sm font-bold tabular-nums text-[var(--eval-section-badge-ink)] shadow-xs">
                 {idx + 1}
               </span>
-              <h2 className="pt-1 text-base font-bold uppercase tracking-wide text-[var(--eval-section-title)]">
+              <h2 className="pt-0.5 text-lg font-bold uppercase tracking-wide text-[var(--eval-section-title)]">
                 {section.title}
               </h2>
             </div>

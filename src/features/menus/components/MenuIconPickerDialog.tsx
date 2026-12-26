@@ -177,10 +177,10 @@ export function MenuIconPickerDialog({
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/70 text-primary group-hover:text-blue-vivid">
                         <IconComp className="h-4 w-4" />
                       </span>
-                      <span className="w-full truncate text-[11.5px] font-medium leading-tight">
+                      <span className="w-full truncate text-xs font-medium leading-tight">
                         {name}
                       </span>
-                      <span className="text-[10px] uppercase tracking-wider text-secondary">
+                      <span className="text-xs uppercase tracking-wider text-secondary">
                         {src === "lucide" ? "Lucide" : "Radix"}
                       </span>
                     </button>
