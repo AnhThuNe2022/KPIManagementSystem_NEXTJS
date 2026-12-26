@@ -49,7 +49,7 @@ export function LoginView() {
     setError(null);
 
     const nextFieldErrors: { username?: string; password?: string } = {};
-    if (!username.trim()) nextFieldErrors.username = "Vui lòng nhập tên đăng nhập hoặc email.";
+    if (!username.trim()) nextFieldErrors.username = "Vui lòng nhập email hoặc tên đăng nhập.";
     if (!password) nextFieldErrors.password = "Vui lòng nhập mật khẩu.";
     if (Object.keys(nextFieldErrors).length > 0) {
       setFieldErrors(nextFieldErrors);
@@ -126,16 +126,19 @@ export function LoginView() {
 
   if (mode === "forgot") {
     return (
-      <div className="ds-fade-in flex flex-col gap-6">
+      <div className="ds-fade-in flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-medium text-secondary">Khôi phục quyền truy cập</span>
-          <h2
+          <span className="ds-auth-pill inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[12px] font-bold text-[var(--auth-ink-summary)]">
+            <span className="ds-auth-pill-dot h-2 w-2 rounded-full" aria-hidden="true" />
+            Khôi phục quyền truy cập
+          </span>
+          <h1
             id="auth-heading"
-            className="text-[30px] font-extrabold leading-[1.15] tracking-[-0.03em] text-primary sm:text-[34px]"
+            className="m-0 pt-0.5 text-[28px] font-extrabold leading-[1.15] tracking-[-0.032em] text-[var(--auth-ink-heading)] sm:text-[32px]"
           >
             Quên mật khẩu
-          </h2>
-          <p className="text-[14.5px] leading-relaxed text-secondary">
+          </h1>
+          <p className="m-0 text-[14px] leading-relaxed text-[var(--auth-ink-summary)]">
             Nhập email tài khoản để nhận liên kết đặt lại mật khẩu.
           </p>
         </div>
@@ -145,10 +148,10 @@ export function LoginView() {
         ) : null}
         {error ? <Banner status="error" title="Không thể thực hiện" description={error} /> : null}
 
-        <form onSubmit={handleForgotPassword} className="flex flex-col gap-5" noValidate>
+        <form onSubmit={handleForgotPassword} className="flex flex-col gap-4" noValidate>
           <AppForm>
             <AppTextInput
-              label="Email"
+              label="Email đã đăng ký"
               type="email"
               size="lg"
               value={forgotEmail}
@@ -157,13 +160,13 @@ export function LoginView() {
                 setError(null);
                 setInfoMessage(null);
               }}
-              placeholder="name@deoca.vn"
+              placeholder="nguyen.van.a@deoca.vn"
               autoComplete="email"
               isDisabled={submitting}
             />
           </AppForm>
 
-          <div className="ds-auth-submit mt-1">
+          <div className="ds-auth-submit pt-1">
             <AppButton
               type="submit"
               label={submitting ? "Đang gửi yêu cầu..." : "Gửi email đặt lại"}
@@ -186,7 +189,7 @@ export function LoginView() {
               setInfoMessage(null);
               setMode("login");
             }}
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent ds-interactive hover:underline disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--auth-blue)] transition-colors hover:underline disabled:opacity-50"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Quay lại đăng nhập</span>
@@ -197,17 +200,20 @@ export function LoginView() {
   }
 
   return (
-    <div className="ds-fade-in flex flex-col gap-6">
+    <div className="ds-fade-in flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <span className="text-[13.5px] font-medium text-secondary">Không gian làm việc của bạn</span>
-        <h2
+        <span className="ds-auth-pill inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[12px] font-bold text-[var(--auth-ink-summary)]">
+          <span className="ds-auth-pill-dot h-2 w-2 rounded-full" aria-hidden="true" />
+          KPI Workspace · Nội bộ
+        </span>
+        <h1
           id="auth-heading"
-          className="text-[34px] font-extrabold leading-[1.14] tracking-[-0.03em] text-primary sm:text-[38px]"
+          className="m-0 pt-0.5 text-[32px] font-extrabold leading-[1.12] tracking-[-0.035em] text-[var(--auth-ink-heading)] sm:text-[36px]"
         >
           Đăng nhập
-        </h2>
-        <p className="text-[15px] leading-relaxed text-secondary">
-          Chào mừng trở lại! Cùng Đèo Cả bắt đầu một ngày làm việc hiệu quả.
+        </h1>
+        <p className="m-0 text-[14px] leading-relaxed text-[var(--auth-ink-summary)]">
+          Chào mừng trở lại — Hệ thống Quản lý Đánh giá KPI Đèo Cả.
         </p>
       </div>
 
@@ -216,55 +222,56 @@ export function LoginView() {
       ) : null}
       {error ? <Banner status="error" title="Đăng nhập thất bại" description={error} /> : null}
 
-      <form onSubmit={handleLogin} className="flex flex-col gap-5" noValidate>
+      <form onSubmit={handleLogin} className="flex flex-col gap-4" noValidate>
         <AppForm>
           <AppTextInput
-            label="Tài khoản"
+            label="Email hoặc tên đăng nhập"
             size="lg"
             value={username}
             onChange={(val) => {
               setUsername(val);
               setFieldErrors((prev) => ({ ...prev, username: undefined }));
             }}
-            placeholder="Email hoặc tên đăng nhập"
+            placeholder="nguyen.van.a@deoca.vn"
             autoComplete="username"
             isDisabled={submitting || authenticated}
             error={fieldErrors.username}
           />
-          <AppPasswordInput
-            label="Mật khẩu"
-            size="lg"
-            value={password}
-            onChange={(val) => {
-              setPassword(val);
-              setFieldErrors((prev) => ({ ...prev, password: undefined }));
-            }}
-            placeholder="Nhập mật khẩu"
-            autoComplete="current-password"
-            isDisabled={submitting || authenticated}
-            error={fieldErrors.password}
-          />
+
+          <div className="relative w-full">
+            <button
+              type="button"
+              disabled={submitting || authenticated}
+              onClick={() => {
+                setError(null);
+                setInfoMessage(null);
+                setFieldErrors({});
+                setPassword("");
+                if (username.includes("@")) setForgotEmail(username.trim());
+                setMode("forgot");
+              }}
+              className="absolute right-0 top-[1px] z-10 text-[13px] font-semibold leading-5 text-[var(--auth-blue)] transition-opacity hover:underline disabled:opacity-50"
+            >
+              Quên mật khẩu?
+            </button>
+
+            <AppPasswordInput
+              label="Mật khẩu"
+              size="lg"
+              value={password}
+              onChange={(val) => {
+                setPassword(val);
+                setFieldErrors((prev) => ({ ...prev, password: undefined }));
+              }}
+              placeholder="Nhập mật khẩu"
+              autoComplete="current-password"
+              isDisabled={submitting || authenticated}
+              error={fieldErrors.password}
+            />
+          </div>
         </AppForm>
 
-        <div className="-mt-2 flex items-center justify-end">
-          <button
-            type="button"
-            disabled={submitting || authenticated}
-            onClick={() => {
-              setError(null);
-              setInfoMessage(null);
-              setFieldErrors({});
-              setPassword("");
-              if (username.includes("@")) setForgotEmail(username.trim());
-              setMode("forgot");
-            }}
-            className="text-[13.5px] font-semibold text-accent ds-interactive hover:underline disabled:opacity-50"
-          >
-            Quên mật khẩu?
-          </button>
-        </div>
-
-        <div className="ds-auth-submit">
+        <div className="ds-auth-submit pt-1">
           <AppButton
             type="submit"
             label={
@@ -289,19 +296,6 @@ export function LoginView() {
           />
         </div>
       </form>
-
-      <details className="group text-[13.5px] text-secondary">
-        <summary className="flex cursor-pointer list-none items-center justify-between py-1.5 font-medium ds-interactive hover:text-accent">
-          <span>Bạn cần hỗ trợ đăng nhập?</span>
-          <span className="transition-transform group-open:rotate-90" aria-hidden="true">
-            ↗
-          </span>
-        </summary>
-        <p className="mt-2 rounded-xl border border-border bg-surface/85 px-4 py-3 text-[13px] leading-relaxed">
-          Nếu chưa có tài khoản hoặc không nhận được email đặt lại mật khẩu, vui lòng liên hệ bộ
-          phận CNTT của đơn vị.
-        </p>
-      </details>
     </div>
   );
 }

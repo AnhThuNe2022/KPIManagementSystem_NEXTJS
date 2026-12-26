@@ -3664,265 +3664,201 @@
   }
 
   /* =========================================================================
-   * 5. TRANG ĐĂNG NHẬP & ĐẶT LẠI MẬT KHẨU (Nền khí quyển, kính mờ, form 52px)
-   *    Khóa riêng thang cỡ chữ v2.1 tại .ds-auth-canvas để không bị ảnh hưởng khi
-   *    tăng cỡ chữ tổng thể toàn ứng dụng.
+   * 5. TRANG ĐĂNG NHẬP & ĐẶT LẠI MẬT KHẨU
+   *    Giữ khóa cỡ chữ .ds-auth-canvas; dùng nền giấy (Sáng) / đêm chàm (Tối)
+   *    cùng sân khấu minh họa Canvas 2D bên phải và biểu mẫu chuẩn Astryx DS.
    * ========================================================================= */
   .ds-auth-canvas {
-    --font-size-xs: 0.71875rem;
-    --font-size-sm: 0.8125rem;
-    --font-size-base: 0.875rem;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.84375rem;
+    --font-size-base: 0.9375rem;
     --font-size-lg: 1.0625rem;
     --font-size-xl: 1.3125rem;
     --font-size-2xl: 1.5625rem;
-    --text-heading-1-size: var(--font-size-2xl);
-    --text-heading-2-size: var(--font-size-xl);
-    --text-heading-3-size: var(--font-size-lg);
-    --text-heading-4-size: var(--font-size-base);
-    --text-heading-5-size: var(--font-size-sm);
-    --text-heading-6-size: var(--font-size-xs);
-    --text-body-size: var(--font-size-base);
-    --text-large-size: var(--font-size-lg);
-    --text-label-size: var(--font-size-base);
-    --text-code-size: var(--font-size-base);
-    --text-supporting-size: var(--font-size-sm);
-    background: linear-gradient(
-      135deg,
-      var(--auth-canvas-start) 0%,
-      var(--auth-canvas-mid) 48%,
-      var(--auth-canvas-end) 100%
-    );
+    background-color: var(--auth-paper);
   }
 
-  .ds-auth-canvas .astryx-button[data-size="sm"]:not(.astryx-input-clear-button) {
-    min-height: 34px;
+  .ds-auth-canvas ::selection {
+    background-color: var(--auth-selection-bg);
+    color: var(--auth-ink-navy);
   }
 
-  .ds-auth-canvas .astryx-button[data-size="md"] {
-    min-height: 38px;
-  }
-
-  .ds-auth-canvas .astryx-button[data-size="lg"] {
-    min-height: 44px;
-  }
-
-  .ds-auth-aura-blue {
-    background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--deoca-sky) 24%, transparent) 0%,
-      transparent 68%
-    );
-  }
-
-  .ds-auth-aura-rose {
-    background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--deoca-red) 15%, transparent) 0%,
-      transparent 68%
-    );
-  }
-
-  .ds-auth-orb {
-    opacity: 0.78;
-    background: radial-gradient(
-      circle at 28% 24%,
-      var(--shell-on-wedge) 0%,
-      var(--auth-orb-core) 26%,
-      var(--auth-orb-mid) 65%,
-      var(--auth-orb-edge) 100%
-    );
-    box-shadow:
-      inset -7px -9px 15px var(--shell-shadow-soft),
-      inset 3px 4px 8px var(--shell-bevel-light),
-      0 18px 26px var(--shell-shadow-soft);
-    animation: dsAuthOrbDrift 14s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
-  }
-
-  .ds-auth-ring {
-    opacity: 0.56;
-    border: 15px solid var(--auth-ring-color);
-    box-shadow:
-      inset 3px 4px 7px var(--shell-bevel-light),
-      inset -3px -4px 6px var(--shell-shadow-soft),
-      0 10px 16px var(--shell-shadow-soft);
-    transform: rotateX(55deg) rotateZ(-22deg);
-  }
-
-  .ds-auth-halo {
-    opacity: 0.52;
-    border: 2px solid var(--auth-glass-edge);
-    background: linear-gradient(135deg, var(--auth-glass-tint), transparent);
-    box-shadow:
-      inset 8px 7px 16px var(--shell-bevel-light),
-      0 15px 30px var(--shell-shadow-soft);
-  }
-
-  .ds-auth-brand {
-    border: 1px solid var(--auth-glass-edge);
-    background-color: var(--shell-logo-bg);
-  }
-
-  .ds-auth-workspace-title::before {
-    content: "";
-    width: 3px;
-    height: 15px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, var(--deoca-red) 0%, var(--deoca-blue) 100%);
-  }
-
-  .ds-auth-pill {
-    border: 1px solid var(--auth-glass-edge);
-    background-color: var(--auth-glass-bg);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-
-  .ds-auth-dot {
-    background-color: var(--deoca-red);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--deoca-red) 18%, transparent);
-  }
-
-  .ds-auth-headline-accent {
-    background: linear-gradient(
-      110deg,
-      var(--auth-headline-start) 0%,
-      var(--auth-headline-mid) 68%,
-      var(--auth-headline-end) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .ds-auth-photo {
-    border: 1px solid var(--auth-glass-edge);
-    background-color: var(--auth-glass-bg);
-    box-shadow:
-      0 22px 46px var(--shell-shadow-soft),
-      inset 2px 2px 3px var(--shell-bevel-light);
-    transform: rotate(-1.4deg);
-    transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 320ms ease;
-  }
-
-  @media (max-width: 767px) {
-    .ds-auth-photo {
-      transform: none;
-    }
-  }
-
-  .ds-auth-photo:hover {
-    transform: rotate(-0.5deg) translateY(-2px);
-    box-shadow: 0 28px 54px var(--shell-shadow-strong);
-  }
-
-  .ds-auth-photo-img {
-    transition: transform 520ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .ds-auth-photo:hover .ds-auth-photo-img {
-    transform: scale(1.03);
-  }
-
-  .ds-auth-photo-scrim {
-    background: linear-gradient(transparent, color-mix(in srgb, var(--deoca-navy) 44%, transparent));
-  }
-
-  .ds-auth-caption {
-    border: 1px solid var(--auth-glass-edge);
-    background-color: var(--auth-caption-bg);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 20px -10px var(--shell-shadow-strong);
-  }
-
-  .ds-auth-clay-art {
-    animation: dsAuthClayFloat 9s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
-    filter: drop-shadow(0 18px 24px var(--shell-shadow-soft));
+  .ds-auth-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
   }
 
   .ds-auth-panel {
-    border: 1px solid var(--auth-glass-edge);
-    background: linear-gradient(135deg, var(--auth-glass-bg), var(--auth-glass-tint));
-    -webkit-backdrop-filter: blur(28px) saturate(135%);
-    backdrop-filter: blur(28px) saturate(135%);
-    box-shadow:
-      inset 2px 2px 4px var(--shell-bevel-light),
-      0 28px 64px -18px var(--shell-shadow-strong);
+    background-color: var(--auth-paper);
+    background-image: url("/images/auth/stage/paper.webp");
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
   }
 
-  .ds-auth-panel::before {
+  /* Chế độ Tối: giữ đúng vân sợi giấy dó mờ + ánh vàng trăng dịu lan trong vùng form,
+     nhạt dần về 0 ở mép phải để hòa liền tuyệt đối vào đường xé giấy trên canvas */
+  html.dark .ds-auth-panel {
+    background-image: radial-gradient(
+      460px 380px at 46% 42%,
+      color-mix(in srgb, var(--auth-halo-core) 8%, transparent) 0%,
+      transparent 72%
+    );
+  }
+
+  html.dark .ds-auth-panel::before {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("/images/auth/stage/paper.webp");
+    background-position: center;
+    background-size: cover;
+    opacity: 0.14;
+    mix-blend-mode: soft-light;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      var(--mask-solid) 0%,
+      var(--mask-solid) 80%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      var(--mask-solid) 0%,
+      var(--mask-solid) 80%,
+      transparent 100%
+    );
+  }
+
+  .ds-auth-logo {
+    padding: 6px 12px;
+    margin-inline-start: -12px;
+    background-color: var(--auth-dark-logo-bg);
+    border: 1px solid var(--auth-dark-logo-border);
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+
+  html.dark .ds-auth-logo {
+    box-shadow: 0 8px 20px -10px var(--shell-shadow-strong);
+  }
+
+  /* Khối thẻ kính mờ nổi dịu trên nền giấy dó (Sáng) / chàm ánh trăng (Tối) */
+  .ds-auth-glass {
+    border: 1px solid var(--auth-glass-border);
+    background: linear-gradient(145deg, var(--auth-glass-start) 0%, var(--auth-glass-end) 100%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    box-shadow:
+      0 22px 46px -22px var(--auth-glass-shadow),
+      0 4px 12px -4px color-mix(in srgb, var(--auth-glass-shadow) 45%, transparent),
+      inset 0 1px 0 var(--auth-glass-bevel);
+  }
+
+  .ds-auth-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    z-index: -1;
     background:
-      radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--deoca-sky) 16%, transparent), transparent 52%),
-      radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--deoca-red) 9%, transparent), transparent 55%);
+      radial-gradient(
+        ellipse at 100% 0%,
+        color-mix(in srgb, var(--auth-halo-core) 11%, transparent) 0%,
+        transparent 52%
+      ),
+      radial-gradient(
+        ellipse at 0% 100%,
+        color-mix(in srgb, var(--auth-red) 6%, transparent) 0%,
+        transparent 55%
+      );
   }
 
-  .ds-auth-emblem {
-    border: 1px solid var(--auth-glass-edge);
-    background-color: var(--shell-logo-bg);
-    box-shadow:
-      6px 6px 16px var(--shell-shadow-soft),
-      inset 2px 2px 3px var(--shell-bevel-light);
+  .ds-auth-pill {
+    border: 1px solid var(--auth-pill-border);
+    background-color: var(--auth-pill-bg);
   }
 
-  /* Tỷ lệ form trang Đăng nhập: nhãn rõ, ô nhập liệu / ô mật khẩu & nút Đăng nhập cao 54px */
+  .ds-auth-pill-dot {
+    background-color: var(--auth-red);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--auth-red) 16%, transparent);
+  }
+
+  /* Điều khiển biểu mẫu Astryx trên bề mặt giấy dó (Sáng) / chàm–xanh Đèo Cả (Tối) */
   .ds-auth-panel .astryx-field-label {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 650;
-    color: var(--color-text-primary);
+    color: var(--auth-ink-navy);
   }
 
   .ds-auth-panel .astryx-text-input,
   .ds-auth-panel .astryx-input-group.ds-password-group {
     height: auto;
-    min-height: 54px;
-    border-radius: 14px;
-    background-color: var(--color-background-surface);
-    box-shadow:
-      inset 0 2px 5px var(--shell-shadow-soft),
-      0 1px 0 var(--shell-bevel-light);
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1.5px solid var(--auth-input-border);
+    background-color: var(--auth-input-bg);
+    box-shadow: 0 1px 2px var(--auth-ambient-shadow);
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ds-auth-panel .astryx-text-input:hover,
+  .ds-auth-panel .astryx-input-group.ds-password-group:hover {
+    border-color: var(--auth-input-border-hover);
   }
 
   .ds-auth-panel .astryx-text-input {
-    padding-inline: 16px;
+    padding-inline: 14px;
   }
 
   .ds-auth-panel .astryx-text-input input {
-    font-size: 15.5px;
+    font-size: 15px;
+    color: var(--auth-ink-navy);
+    caret-color: var(--auth-blue);
   }
 
-  /* Bỏ nền khung chữ nhật mặc định của trình duyệt khi autofill tài khoản / mật khẩu */
+  .ds-auth-panel .astryx-text-input input::placeholder {
+    color: var(--auth-input-placeholder);
+    opacity: 1;
+  }
+
   .ds-auth-panel .astryx-text-input input:autofill,
   .ds-auth-panel .astryx-text-input input:-webkit-autofill,
   .ds-auth-panel .astryx-text-input input:-webkit-autofill:hover,
   .ds-auth-panel .astryx-text-input input:-webkit-autofill:focus,
   .ds-auth-panel .astryx-text-input input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px var(--color-background-surface) inset;
-    box-shadow: 0 0 0 1000px var(--color-background-surface) inset;
-    -webkit-text-fill-color: var(--color-text-primary);
-    caret-color: var(--color-text-primary);
+    -webkit-box-shadow: 0 0 0 1000px var(--auth-input-bg-focus) inset;
+    box-shadow: 0 0 0 1000px var(--auth-input-bg-focus) inset;
+    -webkit-text-fill-color: var(--auth-ink-navy);
+    caret-color: var(--auth-blue);
     border-radius: 6px;
     transition: background-color 99999s ease-out 0s;
   }
 
   .ds-auth-panel .astryx-text-input:focus-within,
   .ds-auth-panel .astryx-input-group.ds-password-group:focus-within {
-    border-color: var(--color-accent);
-    box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--deoca-blue) 14%, transparent),
-      inset 0 1px 3px var(--shell-shadow-soft);
+    border-color: var(--auth-blue);
+    background-color: var(--auth-input-bg-focus);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--auth-blue) 16%, transparent);
+  }
+
+  .ds-auth-panel .astryx-text-input[data-status="error"],
+  .ds-auth-panel .astryx-input-group.ds-password-group[data-status="error"] {
+    border-color: var(--auth-red);
+  }
+
+  .ds-auth-panel .astryx-text-input[data-status="error"]:focus-within,
+  .ds-auth-panel .astryx-input-group.ds-password-group[data-status="error"]:focus-within {
+    border-color: var(--auth-red);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--auth-red) 16%, transparent);
   }
 
   .ds-auth-panel .astryx-input-group.ds-password-group .astryx-text-input,
   .ds-auth-panel .astryx-input-group.ds-password-group .astryx-text-input:is(:hover, :focus-within) {
     min-height: 0;
-    padding-left: 16px;
+    padding-left: 14px;
     padding-right: 4px;
     border: 0;
     background: transparent;
@@ -3930,36 +3866,41 @@
   }
 
   .ds-auth-panel .astryx-input-group.ds-password-group .astryx-button {
-    width: 40px;
-    height: 40px;
-    margin-right: 6px;
-    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    margin-right: 5px;
+    border-radius: 8px;
+    color: var(--auth-ink-muted);
   }
 
   .ds-auth-submit .astryx-button[data-variant="primary"] {
     height: auto;
-    min-height: 54px;
-    border-radius: 14px;
-    font-size: 16px;
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 15px;
     font-weight: 700;
-    background: linear-gradient(
-      115deg,
-      var(--shell-wedge-start) 0%,
-      var(--shell-wedge-mid) 56%,
-      var(--shell-wedge-end) 100%
-    );
-    color: var(--shell-on-wedge);
+    background: linear-gradient(115deg, var(--auth-submit-start) 0%, var(--auth-submit-end) 100%);
+    color: var(--auth-submit-fg);
     box-shadow:
-      0 12px 24px -8px var(--shell-shadow-strong),
-      inset 0 1px 0 color-mix(in srgb, var(--shell-on-wedge) 24%, transparent);
-    transition: transform 160ms ease, box-shadow 180ms ease;
+      0 10px 22px -10px color-mix(in srgb, var(--auth-submit-end) 52%, transparent),
+      inset 0 1px 0 var(--surface-sheen-24);
+    transition: background 150ms ease, transform 140ms ease, box-shadow 180ms ease;
   }
 
   .ds-auth-submit .astryx-button[data-variant="primary"]:hover:not(:disabled) {
+    background: linear-gradient(
+      115deg,
+      var(--auth-submit-hover-start) 0%,
+      var(--auth-submit-hover-end) 100%
+    );
     transform: translateY(-1px);
     box-shadow:
-      0 16px 30px -8px var(--shell-shadow-strong),
-      inset 0 1px 0 color-mix(in srgb, var(--shell-on-wedge) 30%, transparent);
+      0 14px 26px -10px color-mix(in srgb, var(--auth-submit-end) 60%, transparent),
+      inset 0 1px 0 var(--surface-sheen-32);
+  }
+
+  .ds-auth-submit .astryx-button[data-variant="primary"]:active:not(:disabled) {
+    transform: translateY(1px);
   }
 
   .ds-auth-submit .astryx-button[data-variant="primary"] svg {
@@ -3970,41 +3911,56 @@
     transform: translateX(3px);
   }
 
-  /* Phóng to đều trên màn hình lớn (24"-27"+) và tự co vừa khít 1 khung hình (không scroll)
-     trên màn hình laptop chiều cao thấp */
-  @media (min-width: 1560px) and (min-height: 920px) {
-    .ds-auth-shell {
-      zoom: 1.07;
+  /* Sân khấu minh họa bên phải trang Đăng nhập (1296×1152 = 9:8) */
+  .ds-auth-stage {
+    aspect-ratio: 9 / 8;
+    width: 100%;
+  }
+
+  .ds-auth-stage-toggle {
+    touch-action: pan-y pinch-zoom;
+    -webkit-tap-highlight-color: transparent;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .ds-auth-stage-toggle:active {
+    cursor: grabbing;
+  }
+
+  .ds-auth-stage-toggle:focus-visible {
+    outline: 2px solid var(--auth-blue);
+    outline-offset: -2px;
+  }
+
+  @media (min-width: 961px) and (min-aspect-ratio: 4/3) {
+    .ds-auth-frame {
+      display: grid;
+      grid-template-columns: clamp(400px, calc(100% - 112.5dvh), 46%) minmax(0, 1fr);
+      width: 100%;
+      height: 100dvh;
+      min-height: 600px;
+    }
+
+    .ds-auth-panel {
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .ds-auth-stage {
+      aspect-ratio: auto;
+      height: 100%;
+    }
+
+    .ds-auth-stage-toggle {
+      touch-action: pan-x pinch-zoom;
     }
   }
 
-  @media (min-width: 1920px) and (min-height: 1060px) {
-    .ds-auth-shell {
-      zoom: 1.13;
-    }
-  }
-
-  @media (min-width: 768px) and (max-height: 820px) {
-    .ds-auth-shell {
-      zoom: 0.94;
-    }
-  }
-
-  @media (min-width: 768px) and (max-height: 740px) {
-    .ds-auth-shell {
-      zoom: 0.86;
-    }
-  }
-
-  @media (min-width: 768px) and (max-height: 670px) {
-    .ds-auth-shell {
-      zoom: 0.78;
-    }
-  }
-
-  @media (min-width: 768px) and (max-height: 600px) {
-    .ds-auth-shell {
-      zoom: 0.72;
+  @media print {
+    .ds-auth-artwork-canvas,
+    .ds-auth-stage-toggle {
+      display: none;
     }
   }
 
@@ -6855,24 +6811,6 @@
 /* =============================================================================
  * 6. CÁC HOẠT ẢNH (@keyframes) & QUY TẮC GIẢM CHUYỂN ĐỘNG (ACCESSIBILITY)
  * ============================================================================= */
-@keyframes dsAuthOrbDrift {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-7px);
-  }
-}
-
-@keyframes dsAuthClayFloat {
-  from {
-    transform: translateY(0) rotate(-0.5deg);
-  }
-  to {
-    transform: translateY(-6px) rotate(0.5deg);
-  }
-}
-
 @keyframes dsFadeSlideIn {
   from {
     opacity: 0;
@@ -7217,8 +7155,6 @@
   .ds-stats-bar,
   .ds-eval-tl-icon[data-state="current"],
   .dcg-dock,
-  .ds-auth-orb,
-  .ds-auth-clay-art,
   .ds-conv-spinner,
   .ds-conv-heroBtn[data-spinning="true"] svg,
   .ds-wp-bokeh span,

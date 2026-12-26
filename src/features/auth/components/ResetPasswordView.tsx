@@ -65,16 +65,19 @@ export function ResetPasswordView() {
   };
 
   return (
-    <div className="ds-fade-in flex flex-col gap-6">
+    <div className="ds-fade-in flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-medium text-secondary">Khôi phục tài khoản</span>
-        <h2
+        <span className="ds-auth-pill inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[12px] font-bold text-[var(--auth-ink-summary)]">
+          <span className="ds-auth-pill-dot h-2 w-2 rounded-full" aria-hidden="true" />
+          Khôi phục tài khoản
+        </span>
+        <h1
           id="auth-heading"
-          className="text-[30px] font-extrabold leading-[1.15] tracking-[-0.03em] text-primary sm:text-[34px]"
+          className="m-0 pt-0.5 text-[28px] font-extrabold leading-[1.15] tracking-[-0.032em] text-[var(--auth-ink-heading)] sm:text-[32px]"
         >
           Đặt lại mật khẩu
-        </h2>
-        <p className="text-[14.5px] leading-relaxed text-secondary">
+        </h1>
+        <p className="m-0 text-[14px] leading-relaxed text-[var(--auth-ink-summary)]">
           {email ? `Tạo mật khẩu mới cho ${email}.` : "Nhập mật khẩu mới cho tài khoản của bạn."}
         </p>
       </div>
@@ -90,7 +93,7 @@ export function ResetPasswordView() {
         <Banner status="error" title="Không thể đặt lại mật khẩu" description={error} />
       ) : null}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <AppForm>
           <AppPasswordInput
             label="Mật khẩu mới"
@@ -112,7 +115,7 @@ export function ResetPasswordView() {
           />
         </AppForm>
 
-        <div className="ds-auth-submit mt-1">
+        <div className="ds-auth-submit pt-1">
           <AppButton
             type="submit"
             label={submitting ? "Đang cập nhật..." : "Xác nhận đặt lại mật khẩu"}
@@ -129,7 +132,7 @@ export function ResetPasswordView() {
       <div className="flex items-center">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent ds-interactive hover:underline"
+          className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--auth-blue)] transition-colors hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Quay lại đăng nhập</span>
