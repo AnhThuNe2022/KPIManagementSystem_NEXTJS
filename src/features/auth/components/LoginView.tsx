@@ -44,13 +44,21 @@ export function LoginView() {
   const [submitting, setSubmitting] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
 
+    const formData = new FormData(e.currentTarget);
+    const domUsername = String(formData.get("username") ?? "");
+    const domPassword = String(formData.get("password") ?? "");
+    const rawUsername = domUsername || username;
+    const rawPassword = domPassword || password;
+    if (domUsername && domUsername !== username) setUsername(domUsername);
+    if (domPassword && domPassword !== password) setPassword(domPassword);
+
     const nextFieldErrors: { username?: string; password?: string } = {};
-    if (!username.trim()) nextFieldErrors.username = "Vui lòng nhập email hoặc tên đăng nhập.";
-    if (!password) nextFieldErrors.password = "Vui lòng nhập mật khẩu.";
+    if (!rawUsername.trim()) nextFieldErrors.username = "Vui lòng nhập email hoặc tên đăng nhập.";
+    if (!rawPassword) nextFieldErrors.password = "Vui lòng nhập mật khẩu.";
     if (Object.keys(nextFieldErrors).length > 0) {
       setFieldErrors(nextFieldErrors);
       return;
@@ -63,7 +71,7 @@ export function LoginView() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ username: username.trim(), password }),
+        body: JSON.stringify({ username: rawUsername.trim(), password: rawPassword }),
       });
 
       const data = (await response.json().catch(() => ({}))) as { ok?: boolean; message?: string };
@@ -76,7 +84,7 @@ export function LoginView() {
       const nextUser = await refresh();
       setAuthenticated(true);
       startLoginTransition({
-        userName: nextUser?.username || username.trim(),
+        userName: nextUser?.username || rawUsername.trim(),
         isReturnToPage: targetPath !== "/dashboard",
         targetPath,
       });
@@ -91,11 +99,17 @@ export function LoginView() {
     }
   };
 
-  const handleForgotPassword = async (e: React.FormEvent) => {
+  const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setInfoMessage(null);
-    if (!forgotEmail.trim()) {
+
+    const formData = new FormData(e.currentTarget);
+    const domEmail = String(formData.get("email") ?? "");
+    const rawEmail = domEmail || forgotEmail;
+    if (domEmail && domEmail !== forgotEmail) setForgotEmail(domEmail);
+
+    if (!rawEmail.trim()) {
       setError("Vui lòng nhập địa chỉ email đã đăng ký.");
       return;
     }
@@ -105,7 +119,7 @@ export function LoginView() {
       const response = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ Email: forgotEmail.trim() }),
+        body: JSON.stringify({ Email: rawEmail.trim() }),
       });
       const data = (await response.json().catch(() => ({}))) as { message?: string };
       if (!response.ok) {
@@ -148,10 +162,11 @@ export function LoginView() {
         ) : null}
         {error ? <Banner status="error" title="Không thể thực hiện" description={error} /> : null}
 
-        <form onSubmit={handleForgotPassword} className="flex flex-col gap-4" noValidate>
+        <form onSubmit={handleForgotPassword} method="post" className="flex flex-col gap-4" noValidate>
           <AppForm>
             <AppTextInput
               label="Email đã đăng ký"
+              name="email"
               type="email"
               size="lg"
               value={forgotEmail}
@@ -222,10 +237,11 @@ export function LoginView() {
       ) : null}
       {error ? <Banner status="error" title="Đăng nhập thất bại" description={error} /> : null}
 
-      <form onSubmit={handleLogin} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleLogin} method="post" className="flex flex-col gap-4" noValidate>
         <AppForm>
           <AppTextInput
             label="Email hoặc tên đăng nhập"
+            name="username"
             size="lg"
             value={username}
             onChange={(val) => {
@@ -257,6 +273,7 @@ export function LoginView() {
 
             <AppPasswordInput
               label="Mật khẩu"
+              name="password"
               size="lg"
               value={password}
               onChange={(val) => {

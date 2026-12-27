@@ -85,6 +85,7 @@ export function AppField({
 
 export function AppTextInput({
   label,
+  name,
   value,
   onChange,
   error,
@@ -106,6 +107,7 @@ export function AppTextInput({
   inputRef,
 }: {
   label: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
@@ -138,6 +140,7 @@ export function AppTextInput({
     <TextInput
       ref={inputRef}
       label={label}
+      htmlName={name}
       value={value}
       onChange={(next) => {
         if (maxLength && next.length > maxLength) {
@@ -213,6 +216,7 @@ export function AppSearchInput({
  */
 export function AppPasswordInput({
   label,
+  name,
   value,
   onChange,
   error,
@@ -225,6 +229,7 @@ export function AppPasswordInput({
   size = "md",
 }: {
   label: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
@@ -250,6 +255,7 @@ export function AppPasswordInput({
     >
       <TextInput
         label={label}
+        htmlName={name}
         isLabelHidden
         type={visible ? "text" : "password"}
         value={value}
