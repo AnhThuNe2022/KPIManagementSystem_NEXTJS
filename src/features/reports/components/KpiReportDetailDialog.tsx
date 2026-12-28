@@ -45,8 +45,7 @@ const periodColumns: TableColumn<PeriodResult>[] = [
   {
     key: "period",
     header: "Kỳ đánh giá",
-    headerIcon: false,
-    width: proportional(1.75, { minWidth: 150 }),
+    width: proportional(1.75, { minWidth: 170 }),
     renderCell: ({ period }) => (
       <span className="flex min-w-0 items-start gap-2 text-sm font-semibold leading-snug">
         <reportIcons.period className="mt-0.5 hidden size-4 shrink-0 text-accent sm:block" aria-hidden="true" />
@@ -59,9 +58,8 @@ const periodColumns: TableColumn<PeriodResult>[] = [
   {
     key: "score",
     header: "Điểm",
-    headerIcon: false,
     align: "end",
-    width: proportional(1.25, { minWidth: 68 }),
+    width: proportional(1.25, { minWidth: 96 }),
     renderCell: ({ score }) => (
       <div className="flex items-center justify-end gap-3">
         {score != null && (
@@ -79,15 +77,13 @@ const periodColumns: TableColumn<PeriodResult>[] = [
   {
     key: "difference",
     header: <span title="Chênh lệch so với điểm trung bình">So với TB</span>,
-    headerIcon: false,
     align: "end",
-    width: proportional(0.9, { minWidth: 82 }),
+    width: proportional(0.95, { minWidth: 118 }),
     renderCell: ({ difference }) => <Difference value={difference} />,
   },
   {
     key: "tier",
     header: "Xếp loại",
-    headerIcon: false,
     align: "end",
     width: proportional(1.1, { minWidth: 128 }),
     renderCell: ({ score }) => <ScoreTier score={score} />,

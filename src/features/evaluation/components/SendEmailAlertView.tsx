@@ -475,7 +475,6 @@ export function SendEmailAlertView() {
       {
         key: "recipients",
         header: "Người nhận email",
-        headerIcon: <Mail className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />,
         width: proportional(1.7, { minWidth: 200 }),
         renderCell: (row) => <RecipientChipList recipients={row.emailRecipients} />,
       },

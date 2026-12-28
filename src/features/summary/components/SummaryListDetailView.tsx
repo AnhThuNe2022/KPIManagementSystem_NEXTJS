@@ -714,8 +714,7 @@ export function SummaryListDetailView({
             {
               key: "selfScore",
               header: "Điểm tự ĐG",
-              headerIcon: false,
-              width: pixel(108),
+              width: pixel(128),
               align: "center" as const,
               renderCell: (row: SummaryDetail) => (
                 <span className="font-semibold tabular-nums text-primary">
@@ -765,7 +764,6 @@ export function SummaryListDetailView({
             {
               key: "result",
               header: "Xếp loại & R",
-              headerIcon: false,
               width: pixel(152),
               align: "center" as const,
               renderCell: (row: SummaryDetail) => (
@@ -835,7 +833,7 @@ export function SummaryListDetailView({
       {
         key: "noteVerticalManager",
         header: "QL ngành dọc nhận xét",
-        width: proportional(1.3, { minWidth: 152 }),
+        width: proportional(1.35, { minWidth: 176 }),
         renderCell: (row) =>
           canEditVerticalNote ? (
             <button

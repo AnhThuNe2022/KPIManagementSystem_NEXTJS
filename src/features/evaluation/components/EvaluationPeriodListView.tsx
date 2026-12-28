@@ -316,8 +316,7 @@ export function EvaluationPeriodListView() {
       {
         key: "startDate",
         header: "Ngày bắt đầu",
-        headerIcon: false,
-        width: pixel(128),
+        width: pixel(148),
         renderCell: (row) => (
           <span
             className="whitespace-nowrap text-xs tabular-nums text-secondary"
@@ -330,8 +329,7 @@ export function EvaluationPeriodListView() {
       {
         key: "endDate",
         header: "Ngày kết thúc",
-        headerIcon: false,
-        width: pixel(132),
+        width: pixel(152),
         renderCell: (row) => (
           <span
             className="whitespace-nowrap text-xs tabular-nums text-secondary"

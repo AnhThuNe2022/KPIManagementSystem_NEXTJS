@@ -376,7 +376,7 @@ export function EmployeeImportView({
       {
         key: "rowNumber",
         header: "Dòng",
-        width: pixel(86),
+        width: pixel(92),
         renderCell: (row) => (
           <span className="inline-flex min-w-[34px] items-center justify-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs font-bold tabular-nums text-primary">
             #{row.rowNumber}

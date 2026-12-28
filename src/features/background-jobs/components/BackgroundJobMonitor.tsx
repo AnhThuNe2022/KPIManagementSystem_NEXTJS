@@ -434,9 +434,8 @@ export function BackgroundJobMonitor() {
       {
         key: "retryCount",
         header: "Thử lại",
-        headerIcon: false,
         align: "center",
-        width: pixel(84),
+        width: pixel(106),
         renderCell: (row) => (
           <span
             className={`font-mono text-xs font-semibold tabular-nums ${
