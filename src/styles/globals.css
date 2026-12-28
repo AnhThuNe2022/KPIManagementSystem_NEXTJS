@@ -2008,7 +2008,8 @@
   }
 
   .ds-table-shell tbody td .ds-status-ribbon,
-  .ds-eval-list-table .ds-table-shell .ds-status-ribbon {
+  .ds-eval-list-table .ds-table-shell .ds-status-ribbon,
+  .ds-status-wrap .ds-status-ribbon {
     height: auto;
     min-height: 26px;
     padding: 4px 10px;
@@ -2019,13 +2020,15 @@
   }
 
   .ds-table-shell tbody td .ds-status-ribbon-dot,
-  .ds-eval-list-table .ds-table-shell .ds-status-ribbon-dot {
+  .ds-eval-list-table .ds-table-shell .ds-status-ribbon-dot,
+  .ds-status-wrap .ds-status-ribbon-dot {
     margin-top: 5px;
     flex-shrink: 0;
   }
 
   .ds-table-shell tbody td .ds-status-ribbon-label,
-  .ds-eval-list-table .ds-table-shell .ds-status-ribbon-label {
+  .ds-eval-list-table .ds-table-shell .ds-status-ribbon-label,
+  .ds-status-wrap .ds-status-ribbon-label {
     white-space: normal;
     overflow: visible;
     text-overflow: clip;

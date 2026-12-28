@@ -374,8 +374,8 @@ export function MyEvaluationListView() {
                 <div
                   className={`flex items-center justify-between gap-3 border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--shell-well)_65%,var(--color-background-surface))_0%,var(--color-background-surface)_100%)] px-4 py-2.5 text-sm font-semibold text-secondary @[720px]/list:grid @[720px]/list:gap-4 ${
                     hasEditableRow
-                      ? "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_214px]"
-                      : "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_96px]"
+                      ? "@[720px]/list:grid-cols-[minmax(0,1fr)_200px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_248px_214px]"
+                      : "@[720px]/list:grid-cols-[minmax(0,1fr)_200px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_248px_96px]"
                   }`}
                 >
                   <span className="inline-flex min-w-0 items-center gap-2">
@@ -418,8 +418,8 @@ export function MyEvaluationListView() {
                         onMouseLeave={() => setMascotMood("idle")}
                         className={`flex flex-col gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--shell-hover-wash)_52%,var(--color-background-surface))] @[720px]/list:grid @[720px]/list:items-center @[720px]/list:gap-4 ${
                           hasEditableRow
-                            ? "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_214px]"
-                            : "@[720px]/list:grid-cols-[minmax(0,1fr)_188px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_224px_96px]"
+                            ? "@[720px]/list:grid-cols-[minmax(0,1fr)_200px_206px] @[960px]/list:grid-cols-[minmax(0,1fr)_248px_214px]"
+                            : "@[720px]/list:grid-cols-[minmax(0,1fr)_200px_96px] @[960px]/list:grid-cols-[minmax(0,1fr)_248px_96px]"
                         }`}
                       >
                         <div className="flex min-w-0 items-start gap-3.5 @[720px]/list:items-center">
@@ -500,7 +500,7 @@ export function MyEvaluationListView() {
                         </div>
 
                         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pl-[54px] @[720px]/list:contents">
-                          <div className="min-w-0 max-w-full">
+                          <div className="ds-status-wrap min-w-0 max-w-full">
                             <EvaluationStatusBadge status={row.status} />
                           </div>
 

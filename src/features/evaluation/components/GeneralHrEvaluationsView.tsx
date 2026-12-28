@@ -102,7 +102,7 @@ function EmployeeCell({ row }: { row: GeneralHrEvaluationDto }) {
 function SubmissionCell({ row }: { row: GeneralHrEvaluationDto }) {
   const date = formatDate(row.submitDate, "");
   return (
-    <div className="flex min-w-0 flex-col items-start gap-1.5 [&_.ds-status-ribbon-label]:whitespace-normal">
+    <div className="ds-status-wrap flex min-w-0 flex-col items-start gap-1.5">
       <EvaluationStatusBadge status={row.status} />
       <ApproverTimeCell timestamp={date ? `Nộp ${date}` : "—"} />
     </div>
