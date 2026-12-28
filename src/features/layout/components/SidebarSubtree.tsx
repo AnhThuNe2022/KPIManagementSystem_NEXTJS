@@ -94,7 +94,7 @@ export function SidebarSubtree({
                 title={child.title}
                 aria-current={isCurrent ? "page" : undefined}
                 onPointerEnter={onInteract}
-                onClick={onNavigate}
+                onNavigate={onNavigate}
               >
                 {inner}
               </Link>

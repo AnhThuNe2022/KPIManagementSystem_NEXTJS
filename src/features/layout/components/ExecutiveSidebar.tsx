@@ -1,9 +1,11 @@
 "use client";
 
 import React, {
+  startTransition,
   useEffect,
   useLayoutEffect,
   useMemo,
+  useOptimistic,
   useRef,
   useState,
   type CSSProperties,
@@ -99,7 +101,11 @@ export function ExecutiveSidebar({
     hoveredIndex !== null && hoveredIndex < filteredNav.length ? hoveredIndex : null;
   const safeFocusedIndex =
     focusedIndex !== null && focusedIndex < filteredNav.length ? focusedIndex : null;
-  const highlightedIndex = safeHoveredIndex ?? safeFocusedIndex ?? activeIndex;
+  // Giữ rãnh chọn ở mục vừa bấm cho đến khi Next.js cập nhật đường dẫn.
+  const [pendingItemId, setPendingItemId] = useOptimistic<number | null>(null);
+  const pendingIndex = pendingItemId === null ? -1 : filteredNav.findIndex((item) => item.id === pendingItemId);
+  const selectedIndex = pendingIndex >= 0 ? pendingIndex : activeIndex;
+  const highlightedIndex = safeHoveredIndex ?? safeFocusedIndex ?? selectedIndex;
   const showIndicator = highlightedIndex >= 0;
 
   const flyoutIndex =
@@ -207,7 +213,8 @@ export function ExecutiveSidebar({
     setOpenGroups((prev) => ({ ...prev, [id]: !currentOpen }));
   };
 
-  const handleNavigate = () => {
+  const handleNavigate = (itemId: number) => {
+    startTransition(() => setPendingItemId(itemId));
     cancelLeave();
     setHoveredIndex(null);
     setFocusedIndex(null);
@@ -327,7 +334,7 @@ export function ExecutiveSidebar({
             {showIndicator ? (
               <div
                 className="dcg-sidebar-indicator"
-                data-on-active={highlightedIndex === activeIndex}
+                data-on-active={highlightedIndex === selectedIndex}
                 aria-hidden="true"
               >
                 <span className="dcg-sidebar-cutout">
@@ -412,7 +419,7 @@ export function ExecutiveSidebar({
                       {...sharedInteraction}
                       href={href}
                       aria-current={isCurrent ? "page" : undefined}
-                      onClick={handleNavigate}
+                      onNavigate={() => handleNavigate(item.id)}
                     >
                       {itemInner}
                     </Link>
@@ -430,7 +437,7 @@ export function ExecutiveSidebar({
                             normalizedPathname={normalizedPathname}
                             openGroups={openGroups}
                             onToggleGroup={handleToggleGroup}
-                            onNavigate={handleNavigate}
+                            onNavigate={() => handleNavigate(item.id)}
                             onInteract={() => {
                               cancelLeave();
                               setHoveredIndex(index);
@@ -517,7 +524,7 @@ export function ExecutiveSidebar({
                   normalizedPathname={normalizedPathname}
                   openGroups={openGroups}
                   onToggleGroup={handleToggleGroup}
-                  onNavigate={handleNavigate}
+                  onNavigate={() => handleNavigate(flyoutItem.id)}
                   onInteract={cancelLeave}
                 />
               </nav>
@@ -525,7 +532,7 @@ export function ExecutiveSidebar({
               <Link
                 href={normalizeMenuHref(flyoutItem.url)}
                 className="dcg-sidebar-subitem"
-                onClick={handleNavigate}
+                onNavigate={() => handleNavigate(flyoutItem.id)}
               >
                 <span>Mở {flyoutItem.title}</span>
               </Link>
@@ -592,7 +599,7 @@ export function ExecutiveSidebar({
                     className="dcg-dock-item"
                     data-active={isActive}
                     aria-label={item.title}
-                    onClick={handleNavigate}
+                    onNavigate={() => handleNavigate(item.id)}
                   >
                     <IconComp width={20} height={20} />
                   </Link>
@@ -610,7 +617,7 @@ export function ExecutiveSidebar({
                           normalizedPathname={normalizedPathname}
                           openGroups={openGroups}
                           onToggleGroup={handleToggleGroup}
-                          onNavigate={handleNavigate}
+                          onNavigate={() => handleNavigate(item.id)}
                           onInteract={cancelLeave}
                         />
                       </nav>
