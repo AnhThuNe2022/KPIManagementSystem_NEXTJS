@@ -170,7 +170,9 @@ export function StepUserSearchDialog({
   const conditionTone = resolveConditionTone(level?.conditionStatus);
   const roleLabel = level ? resolveRoleDisplayLabel(level.role, level.roleName) : "";
   const stepLabel = level
-    ? level.name?.trim() || resolveEvaluationStatus(level.stepStatus || level.status).label
+    ? level.displayStatus?.trim() ||
+      level.name?.trim() ||
+      resolveEvaluationStatus(level.stepStatus || level.status).label
     : "";
 
   return (

@@ -46,6 +46,7 @@ export const BACKEND_PATHS = {
   evaluationPending: "/KPIEvaluation/pending",
   evaluationReviewed: "/KPIEvaluation/reviewed",
   evaluationStatuses: "/TemplateLevel/get-all-status",
+  statusOptions: "/status/options",
   evaluationChangeStatus: "/KPIEvaluation/ChangeStatusEval",
   evaluationReviewAction: (id: string) => `/KPIEvaluation/review-action/${encodeURIComponent(id)}`,
   evaluationReviewActionMany: "/KPIEvaluation/review-action-many",

@@ -524,7 +524,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
             <EvaluationStatusBadge
               status={row.status}
               isRejected={row.isRejected}
-              displayLabel={row.isRejected ? "Bị trả lại" : undefined}
+              displayLabel={row.isRejected ? "Bị trả lại" : row.displayStatus}
               compact
             />
             {row.isRejected && row.reason ? (

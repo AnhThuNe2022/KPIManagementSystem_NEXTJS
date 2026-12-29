@@ -381,7 +381,7 @@ export function InitEvaluationStepsDialog({
                 const conditionTone = resolveConditionTone(level.conditionStatus);
                 const groupTitle = resolveConditionDisplayLabel(level);
                 const stepLabel = resolveStepDisplayLabel(
-                  null,
+                  level.displayStatus,
                   level.name,
                   level.stepStatus ?? level.status,
                 );

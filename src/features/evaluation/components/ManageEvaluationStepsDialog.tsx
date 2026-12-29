@@ -13,16 +13,13 @@ import {
 import {
   AppButton,
   AppIconButton,
+  EvaluationStatusBadge,
   FormDialog,
   InlineErrorBanner,
   LoadingOverlay,
   UserIdentityCell,
   useAppToast,
 } from "@/components/ds";
-import {
-  resolveEvaluationStatus,
-  splitEvaluationStatuses,
-} from "@/design-system/registries";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { generalHrEvaluationApi } from "../services/generalHrEvaluationApi";
 import type {
@@ -34,7 +31,6 @@ import type {
 import {
   resolveConditionDisplayLabel,
   resolveConditionTone,
-  resolveEvaluationTone,
   resolveRoleDisplayLabel,
   resolveStepDisplayLabel,
   STEP_ADD_TAG_CLASS,
@@ -48,7 +44,7 @@ import {
   STEP_TABLE_ROW_CLASS,
   STEP_TONE_VARS,
 } from "../utils/evaluationStepLabels";
-import { StepStatusPill, StepUserSearchDialog } from "./StepUserSearchDialog";
+import { StepUserSearchDialog } from "./StepUserSearchDialog";
 
 interface PendingAddedStep {
   tempKey: string;
@@ -241,7 +237,7 @@ export function ManageEvaluationStepsDialog({
         userName: step.userName,
         systemCode: step.systemCode,
         stepLabel: resolveStepDisplayLabel(
-          step.statusName,
+          step.statusName ?? lvl?.displayStatus,
           lvl?.name,
           lvl?.stepStatus ?? step.status,
         ),
@@ -268,7 +264,11 @@ export function ManageEvaluationStepsDialog({
         fullName: added.fullName,
         userName: added.userName,
         systemCode: added.systemCode,
-        stepLabel: resolveStepDisplayLabel(null, lvl?.name, lvl?.stepStatus ?? lvl?.status),
+        stepLabel: resolveStepDisplayLabel(
+          lvl?.displayStatus,
+          lvl?.name,
+          lvl?.stepStatus ?? lvl?.status,
+        ),
         roleLabel: resolveRoleDisplayLabel(lvl?.role, lvl?.roleName),
         isRequired: Boolean(lvl?.isRequired ?? lvl?.isAllUserApproveRequired ?? true),
         isApprove: false,
@@ -412,11 +412,6 @@ export function ManageEvaluationStepsDialog({
     }
   };
 
-  const evaluationStatusParts = useMemo(
-    () => (evaluation ? splitEvaluationStatuses(evaluation.status) : []),
-    [evaluation],
-  );
-
   return (
     <>
       <FormDialog
@@ -494,7 +489,8 @@ export function ManageEvaluationStepsDialog({
               evaluation.systemCode?.trim() ||
               evaluation.companyCode?.trim() ||
               evaluation.departmentName?.trim() ||
-              evaluationStatusParts.length > 0 ? (
+              evaluation.status?.trim() ||
+              evaluation.displayStatus?.trim() ? (
                 <div className="flex flex-col items-start gap-1.5 sm:items-end sm:text-right">
                   {evaluation.name?.trim() ? (
                     <div className="text-sm font-bold text-primary">{evaluation.name.trim()}</div>
@@ -509,15 +505,13 @@ export function ManageEvaluationStepsDialog({
                   {evaluation.departmentName?.trim() ? (
                     <div className="text-xs text-secondary">{evaluation.departmentName.trim()}</div>
                   ) : null}
-                  {evaluationStatusParts.length > 0 ? (
+                  {evaluation.status?.trim() || evaluation.displayStatus?.trim() ? (
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 sm:justify-end">
-                      {evaluationStatusParts.map((part, idx) => (
-                        <StepStatusPill
-                          key={`${part}-${idx}`}
-                          label={resolveEvaluationStatus(part).label}
-                          tone={resolveEvaluationTone(part)}
-                        />
-                      ))}
+                      <EvaluationStatusBadge
+                        status={evaluation.status}
+                        displayLabel={evaluation.displayStatus}
+                        compact
+                      />
                     </div>
                   ) : null}
                 </div>

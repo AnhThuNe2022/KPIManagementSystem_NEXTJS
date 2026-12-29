@@ -25,22 +25,21 @@ import {
   proportional,
   useAppToast,
   type ActiveFilterChip,
+  type SelectOption,
   type TableColumn,
 } from "@/components/ds";
 import {
   ACTIVE_STATUS_REGISTRY,
-  ADMIN_CONDITION_OPTIONS,
   AssignmentScopeType,
-  CONDITION_STATUS_REGISTRY,
-  STANDARD_CONDITION_OPTIONS,
-  type ConditionStatus,
 } from "@/design-system/registries";
-import { useAuth } from "@/features/auth/AuthProvider";
-import { isAdminRole } from "@/features/auth/types";
 import { companyApi } from "@/features/company/services/companyApi";
 import type { CompanyDto } from "@/features/company/types";
 import { departmentApi } from "@/features/department/services/departmentApi";
 import type { DepartmentDto } from "@/features/department/types";
+import {
+  StatusOptionMode,
+  statusOptionsApi,
+} from "@/features/evaluation/services/statusOptionsApi";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { conditionAssignmentApi } from "../services/conditionAssignmentApi";
 import type {
@@ -85,13 +84,7 @@ function readSavedViewMode(): "table" | "grid" {
 }
 
 export function ConditionAssignmentListView() {
-  const { user } = useAuth();
   const showToast = useAppToast();
-
-  const isAdmin = isAdminRole(user?.roles);
-  const allowedConditions: ConditionStatus[] = isAdmin
-    ? ADMIN_CONDITION_OPTIONS
-    : STANDARD_CONDITION_OPTIONS;
 
   const [keywordInput, setKeywordInput] = useState("");
   const [filters, setFilters] = useState<ConditionAssignmentFilterState>(INITIAL_FILTERS);
@@ -107,6 +100,7 @@ export function ConditionAssignmentListView() {
   const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   // Lookups
+  const [conditionOptions, setConditionOptions] = useState<SelectOption[]>([]);
   const [filterUsers, setFilterUsers] = useState<ConditionAssignmentUserOption[]>([]);
   const [allUsers, setAllUsers] = useState<ConditionAssignmentUserOption[]>([]);
   const [companies, setCompanies] = useState<CompanyDto[]>([]);
@@ -155,11 +149,16 @@ export function ConditionAssignmentListView() {
       companyApi.getAll(ctrl.signal).catch(() => []),
       conditionAssignmentApi.getUsers(true, ctrl.signal).catch(() => []),
       conditionAssignmentApi.getUsers(false, ctrl.signal).catch(() => []),
-    ]).then(([companyList, screenUsers, fullUsers]) => {
+      statusOptionsApi
+        .getOptions(StatusOptionMode.ConditionAssignment, ctrl.signal)
+        .then((res) => res.options)
+        .catch(() => []),
+    ]).then(([companyList, screenUsers, fullUsers, condOpts]) => {
       if (ctrl.signal.aborted) return;
       setCompanies(companyList);
       setFilterUsers(screenUsers);
       setAllUsers(fullUsers);
+      setConditionOptions(condOpts.map((opt) => ({ value: opt.value, label: opt.label })));
     });
     return () => ctrl.abort();
   }, []);
@@ -294,6 +293,7 @@ export function ConditionAssignmentListView() {
         systemCodeUser: string | null;
         statusCondition: string;
         conditionName: string | null;
+        conditionStatusDisplayName: string | null;
         rows: ConditionAssignmentDto[];
       }
     >();
@@ -301,6 +301,9 @@ export function ConditionAssignmentListView() {
       const key = `${row.userId}::${row.statusCondition}`;
       const existing = map.get(key);
       if (existing) {
+        if (!existing.conditionStatusDisplayName && row.conditionStatusDisplayName) {
+          existing.conditionStatusDisplayName = row.conditionStatusDisplayName;
+        }
         existing.rows.push(row);
       } else {
         map.set(key, {
@@ -310,6 +313,7 @@ export function ConditionAssignmentListView() {
           systemCodeUser: row.systemCodeUser,
           statusCondition: String(row.statusCondition ?? ""),
           conditionName: row.conditionName,
+          conditionStatusDisplayName: row.conditionStatusDisplayName ?? null,
           rows: [row],
         });
       }
@@ -371,7 +375,7 @@ export function ConditionAssignmentListView() {
     }
     if (filters.statusCondition) {
       const label =
-        CONDITION_STATUS_REGISTRY[filters.statusCondition as ConditionStatus]?.label ??
+        conditionOptions.find((opt) => opt.value === filters.statusCondition)?.label ??
         filters.statusCondition;
       chips.push({
         key: "condition",
@@ -413,7 +417,7 @@ export function ConditionAssignmentListView() {
       });
     }
     return chips;
-  }, [changeScope, companyById, filterDepartments, filterUsers, filters]);
+  }, [changeScope, companyById, conditionOptions, filterDepartments, filterUsers, filters]);
 
   const columns = useMemo<TableColumn<ConditionAssignmentDto>[]>(
     () => [
@@ -433,6 +437,7 @@ export function ConditionAssignmentListView() {
           <div className="flex min-w-0 max-w-full flex-wrap gap-1">
             <ConditionStatusTag
               statusCondition={String(row.statusCondition ?? "")}
+              displayLabel={row.conditionStatusDisplayName}
               fallbackName={row.conditionName}
             />
           </div>
@@ -562,10 +567,7 @@ export function ConditionAssignmentListView() {
                   setFilters((p) => ({ ...p, statusCondition }));
                   setPage(1);
                 }}
-                options={allowedConditions.map((key) => ({
-                  value: key,
-                  label: CONDITION_STATUS_REGISTRY[key].label,
-                }))}
+                options={conditionOptions}
                 placeholder="Tất cả điều kiện"
               />
             </div>
@@ -669,6 +671,7 @@ export function ConditionAssignmentListView() {
                       <div className="shrink-0">
                         <ConditionStatusTag
                           statusCondition={cluster.statusCondition}
+                          displayLabel={cluster.conditionStatusDisplayName}
                           fallbackName={cluster.conditionName}
                         />
                       </div>
@@ -771,7 +774,7 @@ export function ConditionAssignmentListView() {
         editingItem={editingItem}
         users={allUsers}
         companies={companies}
-        allowedConditions={allowedConditions}
+        conditionOptions={conditionOptions}
         onSaved={() => setReloadTick((t) => t + 1)}
       />
 

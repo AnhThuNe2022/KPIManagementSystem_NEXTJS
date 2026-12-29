@@ -1,4 +1,3 @@
-import { GENERAL_HR_FILTER_STATUS_KEYS } from "@/design-system/registries";
 import { request } from "@/lib/http/request";
 import {
   unwrapApiData,
@@ -40,9 +39,9 @@ function normalizeStepAssignment(raw: Record<string, unknown>): EvaluationStepAs
     userName: pickString(raw.userName),
     systemCode: pickString(raw.systemCode),
     status: (raw.status ?? raw.stepStatus ?? null) as string | number | null,
-    statusName: pickString(raw.statusName ?? raw.displayStatus ?? raw.stepName),
+    statusName: pickString(raw.displayStatus ?? raw.statusName ?? raw.stepName),
     role: (raw.role ?? raw.roleId ?? null) as string | number | null,
-    roleName: pickString(raw.roleName),
+    roleName: pickString(raw.roleDisplayName ?? raw.roleName),
     conditionStatus: pickString(raw.conditionStatus ?? raw.statusCondition),
     isApprove: Boolean(raw.isApprove),
     isRequired: Boolean(raw.isRequired ?? raw.isAllUserApproveRequired),
@@ -94,12 +93,14 @@ export const generalHrEvaluationApi = {
     page?: number;
     pageSize?: number;
     filters: GeneralHrFilters;
+    totalStatusOptions?: number;
     signal?: AbortSignal;
   }): Promise<PagedResult<GeneralHrEvaluationDto>> {
     const { filters } = params;
+    const totalOptionsCount = params.totalStatusOptions ?? 0;
     const isMatchAll =
       filters.statuses.length === 0 ||
-      filters.statuses.length >= GENERAL_HR_FILTER_STATUS_KEYS.length;
+      (totalOptionsCount > 0 && filters.statuses.length >= totalOptionsCount);
 
     const payload = {
       Page: params.page ?? 1,

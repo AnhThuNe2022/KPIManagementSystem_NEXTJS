@@ -340,7 +340,11 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
         width: pixel(148),
         renderCell: (row) => (
           <div className="min-w-0 max-w-full">
-            <EvaluationStatusBadge status={row.status} compact />
+            <EvaluationStatusBadge
+              status={row.status}
+              displayLabel={row.displayStatus}
+              compact
+            />
           </div>
         ),
       },

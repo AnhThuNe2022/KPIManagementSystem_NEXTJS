@@ -159,12 +159,14 @@ export function resolveRoleDisplayLabel(
 }
 
 export function resolveConditionDisplayLabel(level: TemplateStatusOption): string {
+  if (level.conditionStatusDisplayName?.trim()) return level.conditionStatusDisplayName.trim();
   if (level.conditionName?.trim()) return level.conditionName.trim();
   if (level.conditionStatus?.trim()) {
     return resolveConditionStatus(level.conditionStatus).label;
   }
   return (
     resolveRoleDisplayLabel(level.role, level.roleName) ||
+    level.displayStatus?.trim() ||
     level.name?.trim() ||
     (level.id ? `Bước #${level.id}` : "")
   );

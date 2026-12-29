@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
   AlertCircle,
@@ -18,24 +17,20 @@ import {
   UserCheck,
 } from "lucide-react";
 import {
-  ActiveFilterChips,
   AppButton,
   AppEmptyState,
   AppPagination,
-  AppSearchInput,
   EvaluationStatusBadge,
   InlineErrorBanner,
   PageFrame,
   PageHeader,
-  StatusFilterTabs,
   TagBadge,
 } from "@/components/ds";
 import {
-  formatEvaluationStatusLabel,
   isEditableEvaluationStatus,
   resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
-import { formatDate, normalizeVietnamese } from "@/lib/format/formatters";
+import { formatDate } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { evaluationApi } from "../services/evaluationApi";
 import type { EvaluationDto } from "../types";
@@ -98,28 +93,7 @@ function EvaluationListSkeleton({ count = 5 }: { count?: number }) {
   );
 }
 
-function parseInitialStatusParam(raw: string | null): {
-  group: string;
-  subFilter: "" | "rejected" | "draft";
-} {
-  const norm = (raw ?? "").trim().toLowerCase();
-  if (norm === "waiting" || norm === "done" || norm === "other") {
-    return { group: norm, subFilter: "" };
-  }
-  if (norm === "rejected") {
-    return { group: "other", subFilter: "rejected" };
-  }
-  if (norm === "draft") {
-    return { group: "other", subFilter: "draft" };
-  }
-  return { group: "all", subFilter: "" };
-}
-
 export function MyEvaluationListView() {
-  const searchParams = useSearchParams();
-  const statusParam = searchParams.get("status");
-  const initialStatus = useMemo(() => parseInitialStatusParam(statusParam), [statusParam]);
-
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [revision, setRevision] = useState(0);
@@ -131,18 +105,7 @@ export function MyEvaluationListView() {
     total: number;
   } | null>(null);
 
-  const [statusGroup, setStatusGroup] = useState(initialStatus.group);
-  const [subStatusFilter, setSubStatusFilter] = useState<"" | "rejected" | "draft">(
-    initialStatus.subFilter,
-  );
-  const [search, setSearch] = useState("");
   const [mascotMood, setMascotMood] = useState<MascotMood>("idle");
-
-  useEffect(() => {
-    const parsed = parseInitialStatusParam(statusParam);
-    setStatusGroup(parsed.group);
-    setSubStatusFilter(parsed.subFilter);
-  }, [statusParam]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -187,42 +150,10 @@ export function MyEvaluationListView() {
     return counts;
   }, [pageItems]);
 
-  const filteredItems = useMemo<EvaluationDto[]>(() => {
-    const needle = normalizeVietnamese(search);
-    return pageItems.filter((item) => {
-      const group = resolveEvaluationStatusGroup(item.status);
-      if (statusGroup === "waiting" && group !== "waiting") return false;
-      if (statusGroup === "done" && group !== "done") return false;
-      if (subStatusFilter === "rejected") {
-        if (group !== "rejected") return false;
-      } else if (subStatusFilter === "draft") {
-        if (!isEditableEvaluationStatus(item.status) || group === "rejected") return false;
-      } else if (statusGroup === "other" && !canUpdateEvaluation(item)) {
-        return false;
-      }
-      if (needle) {
-        const statusLabel = formatEvaluationStatusLabel(item.status, " và ");
-        const hay = [
-          item.templateName,
-          item.period,
-          statusLabel,
-          item.departmentName,
-          item.strDirectManager,
-        ]
-          .map(normalizeVietnamese)
-          .join(" ");
-        if (!hay.includes(needle)) return false;
-      }
-      return true;
-    });
-  }, [pageItems, search, statusGroup, subStatusFilter]);
-
-  const hasActiveFilter =
-    statusGroup !== "all" || subStatusFilter !== "" || search.trim().length > 0;
   const isInitialLoading = loading && snapshot === null;
   const hasEditableRow = useMemo(
-    () => filteredItems.some(canUpdateEvaluation),
-    [filteredItems],
+    () => pageItems.some(canUpdateEvaluation),
+    [pageItems],
   );
 
   return (
@@ -256,69 +187,6 @@ export function MyEvaluationListView() {
               }
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-border bg-card px-2.5 py-2 shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)] @[640px]/list:flex-nowrap">
-              <div className="min-w-0 shrink-0">
-                <StatusFilterTabs
-                  label="Nhóm trạng thái"
-                  value={statusGroup}
-                  onChange={(next) => {
-                    setStatusGroup(next);
-                    setSubStatusFilter("");
-                  }}
-                  items={[
-                    { value: "all", label: "Tất cả", count: groupCounts.all },
-                    {
-                      value: "waiting",
-                      label: "Đang xử lý",
-                      count: groupCounts.waiting,
-                      tone: "orange",
-                    },
-                    {
-                      value: "done",
-                      label: "Hoàn thành",
-                      count: groupCounts.done,
-                      tone: "green",
-                    },
-                    {
-                      value: "other",
-                      label: "Cần sửa",
-                      count: groupCounts.editable,
-                      tone: "neutral",
-                    },
-                  ]}
-                />
-              </div>
-              <div
-                className="w-full @[640px]/list:min-w-[140px] @[640px]/list:max-w-[230px] @[640px]/list:flex-1"
-                onFocus={() => setMascotMood("curious")}
-                onBlur={() => setMascotMood("idle")}
-                onMouseEnter={() => setMascotMood("curious")}
-                onMouseLeave={() => setMascotMood("idle")}
-              >
-                <AppSearchInput
-                  label="Tìm bản đánh giá"
-                  placeholder="Tìm kỳ, biểu mẫu..."
-                  value={search}
-                  onChange={setSearch}
-                />
-              </div>
-            </div>
-
-            {subStatusFilter ? (
-              <ActiveFilterChips
-                chips={[
-                  {
-                    key: "sub-status",
-                    label:
-                      subStatusFilter === "rejected"
-                        ? "Phiếu bị trả lại"
-                        : "Phiếu đang lưu nháp",
-                    onRemove: () => setSubStatusFilter(""),
-                  },
-                ]}
-              />
-            ) : null}
-
             {error ? (
               <div className="rounded-[18px] border border-border bg-card p-4 shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]">
                 <InlineErrorBanner
@@ -330,41 +198,20 @@ export function MyEvaluationListView() {
               </div>
             ) : isInitialLoading ? (
               <EvaluationListSkeleton count={Math.min(pageSize, 5)} />
-            ) : filteredItems.length === 0 ? (
+            ) : pageItems.length === 0 ? (
               <div className="flex flex-1 items-center justify-center rounded-[18px] border border-border bg-card px-4 py-10 shadow-[0_1px_3px_0_color-mix(in_srgb,var(--shell-shadow-soft)_65%,transparent)]">
                 <AppEmptyState
                   icon={<ClipboardCheck className="h-6 w-6 text-accent" />}
-                  title={
-                    hasActiveFilter
-                      ? "Không tìm thấy bản đánh giá phù hợp"
-                      : "Chưa có bản đánh giá nào"
-                  }
-                  description={
-                    hasActiveFilter
-                      ? "Thử chuyển nhóm trạng thái khác hoặc xóa từ khóa tìm kiếm."
-                      : "Bạn chưa có bản đánh giá KPI nào. Tạo bản đánh giá đầu tiên để gửi quản lý phê duyệt."
-                  }
+                  title="Chưa có bản đánh giá nào"
+                  description="Bạn chưa có bản đánh giá KPI nào. Tạo bản đánh giá đầu tiên để gửi quản lý phê duyệt."
                   actions={
-                    hasActiveFilter ? (
-                      <AppButton
-                        label="Xóa bộ lọc"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          setStatusGroup("all");
-                          setSubStatusFilter("");
-                          setSearch("");
-                        }}
-                      />
-                    ) : (
-                      <AppButton
-                        label="Tạo bản đánh giá"
-                        variant="primary"
-                        size="sm"
-                        icon={<Plus className="h-4 w-4" />}
-                        href="/kpievaluation"
-                      />
-                    )
+                    <AppButton
+                      label="Tạo bản đánh giá"
+                      variant="primary"
+                      size="sm"
+                      icon={<Plus className="h-4 w-4" />}
+                      href="/kpievaluation"
+                    />
                   }
                 />
               </div>
@@ -381,12 +228,7 @@ export function MyEvaluationListView() {
                   <span className="inline-flex min-w-0 items-center gap-2">
                     <ClipboardCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                     <span className="truncate font-bold text-primary">Bản đánh giá cá nhân</span>
-                    <TagBadge label={String(filteredItems.length)} tone="neutral" />
-                    {hasActiveFilter && totalItems > pageSize ? (
-                      <span className="hidden text-xs font-medium text-secondary sm:inline">
-                        (đang lọc trong trang hiện tại)
-                      </span>
-                    ) : null}
+                    <TagBadge label={String(pageItems.length)} tone="neutral" />
                   </span>
                   <span className="hidden @[720px]/list:block">Trạng thái</span>
                   <span className="hidden text-right @[720px]/list:block">Thao tác</span>
@@ -395,7 +237,7 @@ export function MyEvaluationListView() {
 
                 {/* Cohesive divided rows with Deoca status-tinted icon tiles */}
                 <ul className="divide-y divide-border">
-                  {filteredItems.map((row) => {
+                  {pageItems.map((row) => {
                     const periodLabel = row.period?.trim() || "";
                     const templateLabel = row.templateName?.trim() || "";
                     const title = periodLabel || templateLabel || `Phiếu đánh giá #${row.id}`;
@@ -501,7 +343,10 @@ export function MyEvaluationListView() {
 
                         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pl-[54px] @[720px]/list:contents">
                           <div className="ds-status-wrap min-w-0 max-w-full">
-                            <EvaluationStatusBadge status={row.status} />
+                            <EvaluationStatusBadge
+                              status={row.status}
+                              displayLabel={row.displayStatus}
+                            />
                           </div>
 
                           <div className="ds-table-actions-cell flex shrink-0 flex-nowrap items-center justify-end gap-1.5">
@@ -568,10 +413,6 @@ export function MyEvaluationListView() {
               isStatsPartial={totalItems > pageSize}
               mascotMood={mascotMood}
               onMascotMoodChange={setMascotMood}
-              onSelectEditable={() => {
-                setStatusGroup("other");
-                setSubStatusFilter("");
-              }}
             />
           </div>
         </div>

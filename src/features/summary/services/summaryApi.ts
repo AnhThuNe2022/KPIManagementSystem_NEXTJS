@@ -41,9 +41,17 @@ function normalizeEvaluationSummary(raw: unknown): SummaryEvaluationInfo | null 
 
 function normalizeSummaryDetail(row: SummaryDetail): SummaryDetail {
   const raw = row as SummaryDetail & {
+    DisplayStatus?: string | null;
+    StatusDisplay?: string | null;
     NoteVerticalManager?: string | null;
     EvaluationSummary?: unknown;
   };
+  const displayStatus =
+    (typeof raw.displayStatus === "string" && raw.displayStatus.trim()) ||
+    (typeof raw.DisplayStatus === "string" && raw.DisplayStatus.trim()) ||
+    (typeof raw.statusDisplay === "string" && raw.statusDisplay.trim()) ||
+    (typeof raw.StatusDisplay === "string" && raw.StatusDisplay.trim()) ||
+    "";
   const noteVerticalManager =
     typeof raw.noteVerticalManager === "string"
       ? raw.noteVerticalManager
@@ -55,6 +63,8 @@ function normalizeSummaryDetail(row: SummaryDetail): SummaryDetail {
   );
   return {
     ...row,
+    displayStatus: displayStatus || null,
+    statusDisplay: displayStatus,
     noteVerticalManager,
     evaluationSummary,
   };

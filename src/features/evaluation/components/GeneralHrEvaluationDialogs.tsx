@@ -57,20 +57,21 @@ function resolveHistoryStepInfo(entry: ApprovalHistoryEntry): {
   label: string;
 } {
   const rawStatus = entry.status ?? entry.statusValue ?? "";
+  const beDisplay = entry.displayStatus?.trim() || "";
   if (rawStatus === "Pending") {
-    return { tone: "waiting", label: "Đang chờ phê duyệt" };
+    return { tone: "waiting", label: beDisplay || "Đang chờ phê duyệt" };
   }
   if (rawStatus === "Rejected") {
-    return { tone: "danger", label: "Đã từ chối" };
+    return { tone: "danger", label: beDisplay || "Đã từ chối" };
   }
   if (rawStatus === "Approved") {
-    return { tone: "success", label: "Đã phê duyệt" };
+    return { tone: "success", label: beDisplay || "Đã phê duyệt" };
   }
   if (rawStatus === "Submitted") {
-    return { tone: "info", label: "Đã nộp đánh giá" };
+    return { tone: "info", label: beDisplay || "Đã nộp đánh giá" };
   }
   if (rawStatus === "ChangeStatus") {
-    return { tone: "info", label: "Chuyển trạng thái" };
+    return { tone: "info", label: beDisplay || "Chuyển trạng thái" };
   }
   const spec = resolveEvaluationStatus(rawStatus);
   const tone =
@@ -83,7 +84,7 @@ function resolveHistoryStepInfo(entry: ApprovalHistoryEntry): {
           : "info";
   return {
     tone,
-    label: spec.label,
+    label: beDisplay || spec.label,
   };
 }
 
@@ -171,7 +172,11 @@ function CompactRecordHero({
           <span className="hidden text-xs font-medium text-[var(--shell-brand-subtitle)] sm:inline">
             Trạng thái:
           </span>
-          <EvaluationStatusBadge status={evaluation.status} compact />
+          <EvaluationStatusBadge
+            status={evaluation.status}
+            displayLabel={evaluation.displayStatus}
+            compact
+          />
         </div>
       </div>
 
@@ -654,7 +659,7 @@ export function ChangeEvaluationStatusDialog({
     return {
       raw: found,
       spec,
-      label: found.name?.trim() || spec.label,
+      label: found.displayStatus?.trim() || found.name?.trim() || spec.label,
     };
   }, [statuses, targetStatus]);
 
@@ -742,7 +747,10 @@ export function ChangeEvaluationStatusDialog({
                 <span className="text-xs font-medium text-[var(--shell-brand-subtitle)]">
                   Trạng thái hiện tại
                 </span>
-                <EvaluationStatusBadge status={evaluation.status} />
+                <EvaluationStatusBadge
+                  status={evaluation.status}
+                  displayLabel={evaluation.displayStatus}
+                />
               </div>
 
               <dl className="flex flex-col gap-2.5 border-t border-[var(--surface-sheen-14)] pt-3">
@@ -867,7 +875,7 @@ export function ChangeEvaluationStatusDialog({
                             <div className="flex min-w-0 flex-1 flex-col gap-1">
                               <EvaluationStatusBadge
                                 status={opt.stepStatus || opt.status}
-                                displayLabel={opt.name?.trim() || spec.label}
+                                displayLabel={opt.displayStatus?.trim() || opt.name?.trim() || spec.label}
                                 compact
                               />
                               <span className="text-xs text-secondary">{hint}</span>

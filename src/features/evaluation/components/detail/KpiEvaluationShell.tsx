@@ -131,7 +131,12 @@ export function KpiEvaluationShell({
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             {headerBadges}
-            {evaluation.status ? <EvaluationStatusBadge status={evaluation.status} /> : null}
+            {evaluation.status || evaluation.displayStatus ? (
+              <EvaluationStatusBadge
+                status={evaluation.status}
+                displayLabel={evaluation.displayStatus}
+              />
+            ) : null}
             {enableTimeline ? (
               <AppButton
                 label={showTimeline ? "Ẩn tiến trình" : "Hiện tiến trình"}

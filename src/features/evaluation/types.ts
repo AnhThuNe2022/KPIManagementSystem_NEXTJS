@@ -24,6 +24,7 @@ export interface EvaluationDto {
   name?: string | null;
   email?: string | null;
   status: string;
+  displayStatus?: string | null;
   templateId?: number | null;
   systemCode?: string | null;
   companyCode?: string | null;
@@ -44,6 +45,7 @@ export interface PendingEvaluationDto {
   submittedDate: string | null;
   selfScore: number | null;
   status: string;
+  displayStatus?: string | null;
   sysTemCode: string | null;
   stepId: number;
   isRejected: boolean;
@@ -66,6 +68,7 @@ export interface ReviewedEvaluationDto {
   departmentName: string | null;
   periodLabel: string | null;
   status: string;
+  displayStatus?: string | null;
   approvedDate: string | null;
   approverName: string | null;
   rejectedReason: string | null;
@@ -92,6 +95,7 @@ export interface GeneralHrEvaluationDto {
   name: string | null;
   email: string | null;
   status: string;
+  displayStatus?: string | null;
   templateId: number | null;
   systemCode: string | null;
   companyCode: string | null;
@@ -119,6 +123,7 @@ export interface ApprovalHistoryEntry {
   approverUserId?: string | null;
   approvalLevel?: string | null;
   status?: string | null;
+  displayStatus?: string | null;
   statusValue?: string | null;
   comment?: string | null;
   createdAt?: string | null;
@@ -138,12 +143,14 @@ export interface EvaluationApprover {
 export interface TemplateStatusOption {
   status: number;
   stepStatus?: string | null;
+  displayStatus?: string | null;
   id?: string | number | null;
   name?: string | null;
   role?: string | number | null;
   roleName?: string | null;
   conditionStatus?: string | null;
   conditionName?: string | null;
+  conditionStatusDisplayName?: string | null;
   level?: number | null;
   isRequired?: boolean | null;
   isAllUserApproveRequired?: boolean | null;
@@ -400,6 +407,7 @@ export interface KPIEvaluationDto {
   periodName?: string | null;
   periodType?: number | string | null;
   status: string;
+  displayStatus?: string | null;
   rejectedReason?: string | null;
   totalScore?: number | null;
   listKpiEvaluationRuleRows?: KPIEvaluationRuleRowDto[] | null;

@@ -4,7 +4,7 @@ import React from "react";
 import { Card } from "@astryxdesign/core/Card";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
-import { Award, CheckSquare, Download, FileArchive, FileSpreadsheet, X } from "lucide-react";
+import { Award, CheckSquare, Download, FileArchive, FileSpreadsheet } from "lucide-react";
 import { AppButton, AppDropdownButton } from "@/components/ds";
 import { formatScore } from "@/lib/format/formatters";
 
@@ -31,9 +31,7 @@ export interface SummaryScoreboardProps {
   isPartialScope: boolean;
   total: number;
   selectedCount: number;
-  activeBand: string | null;
   isTaskBusy: boolean;
-  onActiveBandChange: (band: string | null) => void;
   onSelectAll: () => void;
   onExportSummarySelected: () => void;
   onExportDetailSelected: () => void;
@@ -47,9 +45,7 @@ export function SummaryScoreboard({
   isPartialScope,
   total,
   selectedCount,
-  activeBand,
   isTaskBusy,
-  onActiveBandChange,
   onSelectAll,
   onExportSummarySelected,
   onExportDetailSelected,
@@ -179,7 +175,7 @@ export function SummaryScoreboard({
               </div>
             </div>
 
-            {/* Row 2: Compact inline Band Distribution Bar + Clickable Filter Pills */}
+            {/* Row 2: Compact inline Band Distribution Bar + Read-only Pills */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-2">
               <div className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-secondary">
                 <Award className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
@@ -193,63 +189,33 @@ export function SummaryScoreboard({
                     role="group"
                     aria-label="Thanh phân bố xếp loại KPI"
                   >
-                    {scoreboard.bands.map((bucket) => {
-                      const isSelected = activeBand === bucket.label;
-                      const isDimmed = Boolean(activeBand) && !isSelected;
-                      return (
-                        <Tooltip
-                          key={bucket.label}
-                          content={`Xếp loại ${bucket.label}: ${bucket.count} hồ sơ (${Math.round(bucket.percent)}%) — nhấn để lọc`}
-                          placement="above"
-                        >
-                          <button
-                            type="button"
-                            data-tier={bucket.tier}
-                            data-dimmed={isDimmed ? "true" : undefined}
-                            style={{ width: `${Math.max(bucket.percent, 4)}%` }}
-                            onClick={() =>
-                              onActiveBandChange(isSelected ? null : bucket.label)
-                            }
-                            aria-label={`Lọc xếp loại ${bucket.label} (${bucket.count} hồ sơ)`}
-                            className="ds-band-seg h-full min-w-2.5 cursor-pointer rounded-full border-0 p-0 data-[dimmed=true]:opacity-[0.28]"
-                          />
-                        </Tooltip>
-                      );
-                    })}
+                    {scoreboard.bands.map((bucket) => (
+                      <Tooltip
+                        key={bucket.label}
+                        content={`Xếp loại ${bucket.label}: ${bucket.count} hồ sơ (${Math.round(bucket.percent)}%)`}
+                        placement="above"
+                      >
+                        <span
+                          data-tier={bucket.tier}
+                          style={{ width: `${Math.max(bucket.percent, 4)}%` }}
+                          className="ds-band-seg block h-full min-w-2.5 rounded-full"
+                        />
+                      </Tooltip>
+                    ))}
                   </div>
 
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-                    {scoreboard.bands.map((bucket) => {
-                      const isSelected = activeBand === bucket.label;
-                      const isDimmed = Boolean(activeBand) && !isSelected;
-                      return (
-                        <button
-                          key={bucket.label}
-                          type="button"
-                          data-active={isSelected ? "true" : undefined}
-                          data-dimmed={isDimmed ? "true" : undefined}
-                          onClick={() =>
-                            onActiveBandChange(isSelected ? null : bucket.label)
-                          }
-                          className="ds-band-legend-btn inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-primary hover:border-[var(--color-border-emphasized)] hover:bg-[var(--color-background-muted)] data-[active=true]:border-[var(--ribbon-blue-border)] data-[active=true]:bg-[var(--ribbon-blue-bg)] data-[active=true]:text-[var(--ribbon-blue-ink)] data-[dimmed=true]:opacity-[0.52]"
-                        >
-                          <span className="ds-band-dot h-2 w-2 shrink-0 rounded-full" data-tier={bucket.tier} aria-hidden="true" />
-                          <span>{bucket.label === "—" ? "Chưa xếp" : bucket.label}</span>
-                          <span className="text-secondary">({bucket.count})</span>
-                        </button>
-                      );
-                    })}
+                    {scoreboard.bands.map((bucket) => (
+                      <span
+                        key={bucket.label}
+                        className="ds-band-legend-btn inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-primary"
+                      >
+                        <span className="ds-band-dot h-2 w-2 shrink-0 rounded-full" data-tier={bucket.tier} aria-hidden="true" />
+                        <span>{bucket.label === "—" ? "Chưa xếp" : bucket.label}</span>
+                        <span className="text-secondary">({bucket.count})</span>
+                      </span>
+                    ))}
                   </div>
-
-                  {activeBand ? (
-                    <AppButton
-                      label={`Bỏ lọc ${activeBand}`}
-                      variant="ghost"
-                      size="sm"
-                      icon={<X className="h-3.5 w-3.5" />}
-                      onClick={() => onActiveBandChange(null)}
-                    />
-                  ) : null}
                 </>
               ) : (
                 <span className="text-xs text-secondary">

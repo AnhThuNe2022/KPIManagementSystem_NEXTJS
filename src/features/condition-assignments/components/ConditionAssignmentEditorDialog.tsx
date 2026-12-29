@@ -14,11 +14,7 @@ import {
   useAppToast,
   type SelectOption,
 } from "@/components/ds";
-import {
-  AssignmentScopeType,
-  CONDITION_STATUS_REGISTRY,
-  type ConditionStatus,
-} from "@/design-system/registries";
+import { AssignmentScopeType } from "@/design-system/registries";
 import type { CompanyDto } from "@/features/company/types";
 import { departmentApi } from "@/features/department/services/departmentApi";
 import type { DepartmentDto } from "@/features/department/types";
@@ -45,7 +41,7 @@ export function ConditionAssignmentEditorDialog({
   editingItem,
   users,
   companies,
-  allowedConditions,
+  conditionOptions,
   onSaved,
 }: {
   isOpen: boolean;
@@ -53,7 +49,7 @@ export function ConditionAssignmentEditorDialog({
   editingItem: ConditionAssignmentDto | null;
   users: ConditionAssignmentUserOption[];
   companies: CompanyDto[];
-  allowedConditions: ConditionStatus[];
+  conditionOptions: SelectOption[];
   onSaved: () => void;
 }) {
   const showToast = useAppToast();
@@ -124,7 +120,7 @@ export function ConditionAssignmentEditorDialog({
 
     const defaultState: FormState = {
       userId: "",
-      statusCondition: allowedConditions[0] ?? "",
+      statusCondition: "",
       scopeType: AssignmentScopeType.Company,
       companyId: "",
       departmentId: "",
@@ -133,7 +129,17 @@ export function ConditionAssignmentEditorDialog({
     };
     setForm(defaultState);
     setInitialSnapshot(defaultState);
-  }, [allowedConditions, editingItem, isOpen]);
+  }, [editingItem, isOpen]);
+
+  // Fill first available condition once options load without resetting other fields
+  useEffect(() => {
+    if (!isOpen || editingItem || conditionOptions.length === 0) return;
+    const firstValue = conditionOptions[0].value;
+    setForm((prev) => (prev.statusCondition ? prev : { ...prev, statusCondition: firstValue }));
+    setInitialSnapshot((prev) =>
+      prev && !prev.statusCondition ? { ...prev, statusCondition: firstValue } : prev,
+    );
+  }, [conditionOptions, editingItem, isOpen]);
 
   // Load departments whenever scopeType === Department and companyId is selected
   useEffect(() => {
@@ -178,17 +184,28 @@ export function ConditionAssignmentEditorDialog({
     return list;
   }, [editingItem, users]);
 
-  const conditionOptions = useMemo<SelectOption[]>(() => {
-    const keys = new Set<string>(allowedConditions);
-    if (editingItem?.statusCondition) keys.add(String(editingItem.statusCondition));
-    return Array.from(keys).map((key) => ({
-      value: key,
-      label:
-        CONDITION_STATUS_REGISTRY[key as ConditionStatus]?.label ??
-        editingItem?.conditionName ??
-        key,
-    }));
-  }, [allowedConditions, editingItem]);
+  const mergedConditionOptions = useMemo<SelectOption[]>(() => {
+    const list = [...conditionOptions];
+    if (
+      editingItem?.statusCondition &&
+      !list.some((opt) => opt.value === String(editingItem.statusCondition))
+    ) {
+      const value = String(editingItem.statusCondition);
+      list.push({
+        value,
+        label:
+          editingItem.conditionStatusDisplayName?.trim() ||
+          editingItem.conditionName?.trim() ||
+          value,
+      });
+    }
+    return list;
+  }, [conditionOptions, editingItem]);
+
+  const selectedConditionLabel =
+    mergedConditionOptions.find((opt) => opt.value === form.statusCondition)?.label ??
+    editingItem?.conditionStatusDisplayName ??
+    editingItem?.conditionName;
 
   const selectedUser = users.find((u) => u.id === form.userId);
   const selectedCompany = companies.find((c) => String(c.id) === form.companyId);
@@ -258,7 +275,10 @@ export function ConditionAssignmentEditorDialog({
             {selectedUser?.fullName || editingItem?.fullName || "Chọn nhân sự"}
           </span>
           <ArrowRight className="h-3.5 w-3.5 text-secondary" />
-          <ConditionStatusTag statusCondition={form.statusCondition} />
+          <ConditionStatusTag
+            statusCondition={form.statusCondition}
+            displayLabel={selectedConditionLabel}
+          />
           <ArrowRight className="h-3.5 w-3.5 text-secondary" />
           <ScopeTypeBadge scopeType={form.scopeType} />
           <span className="text-secondary">
@@ -290,7 +310,7 @@ export function ConditionAssignmentEditorDialog({
               setForm((p) => ({ ...p, statusCondition }));
               setErrors((e) => ({ ...e, statusCondition: undefined }));
             }}
-            options={conditionOptions}
+            options={mergedConditionOptions}
             placeholder="Chọn điều kiện..."
             isRequired
             hasClear={false}

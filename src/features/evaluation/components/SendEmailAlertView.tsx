@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Card } from "@astryxdesign/core/Card";
 import { CheckSquare, Mail, RefreshCw, Send } from "lucide-react";
 import {
@@ -31,6 +31,7 @@ import {
   emailAlertApi,
   type EmailAlertItem,
   type EmailAlertRecipient,
+  type EmailAlertStatusOption,
 } from "../services/emailAlertApi";
 import { evaluationLookupApi } from "../services/evaluationLookupApi";
 import type { EvaluationTypeOption } from "../types";
@@ -55,7 +56,8 @@ function RecipientChipList({ recipients }: { recipients: EmailAlertRecipient[] }
         const tooltip = [
           displayName,
           recipient.systemCode && `(${recipient.systemCode})`,
-          recipient.status && `· ${formatEvaluationStatusLabel(recipient.status, " / ")}`,
+          (recipient.displayStatus?.trim() || recipient.status) &&
+            `· ${recipient.displayStatus?.trim() || formatEvaluationStatusLabel(recipient.status, " / ")}`,
         ]
           .filter(Boolean)
           .join(" ");
@@ -87,7 +89,7 @@ export function SendEmailAlertView() {
   const [status, setStatus] = useState("");
   const [showValidation, setShowValidation] = useState(false);
 
-  const [statusCodes, setStatusCodes] = useState<number[]>([]);
+  const [statusItems, setStatusItems] = useState<EmailAlertStatusOption[]>([]);
   const [statusesLoading, setStatusesLoading] = useState(false);
   const [statusesError, setStatusesError] = useState<string | null>(null);
   const [statusesRevision, setStatusesRevision] = useState(0);
@@ -155,7 +157,7 @@ export function SendEmailAlertView() {
       .map((item) => item.templateId);
 
     if (!periodId || templateIds.length === 0) {
-      setStatusCodes([]);
+      setStatusItems([]);
       setStatusesLoading(false);
       return;
     }
@@ -164,12 +166,12 @@ export function SendEmailAlertView() {
     setStatusesLoading(true);
     emailAlertApi
       .getActiveStatuses(templateIds, ctrl.signal)
-      .then((codes) => {
-        if (!ctrl.signal.aborted) setStatusCodes(codes);
+      .then((options) => {
+        if (!ctrl.signal.aborted) setStatusItems(options);
       })
       .catch((cause: unknown) => {
         if (!isAbortError(cause) && !ctrl.signal.aborted) {
-          setStatusCodes([]);
+          setStatusItems([]);
           setStatusesError(getErrorMessage(cause, "Không tải được danh sách trạng thái."));
         }
       })
@@ -255,11 +257,18 @@ export function SendEmailAlertView() {
   );
   const statusOptions = useMemo<SelectOption[]>(
     () =>
-      statusCodes.map((code) => ({
-        value: String(code),
-        label: formatEvaluationStatusLabel(code, " / "),
+      statusItems.map((item) => ({
+        value: String(item.code),
+        label: item.label,
       })),
-    [statusCodes],
+    [statusItems],
+  );
+
+  const resolveAppliedStatusLabel = useCallback(
+    (code: number) =>
+      statusItems.find((item) => item.code === code)?.label ||
+      formatEvaluationStatusLabel(code, " / "),
+    [statusItems],
   );
 
   const isFilterDirty = Boolean(
@@ -283,7 +292,7 @@ export function SendEmailAlertView() {
         label: [
           appliedType?.name || `Loại #${applied.evaluationTypeId}`,
           appliedPeriod?.name || `Kỳ #${applied.periodId}`,
-          formatEvaluationStatusLabel(applied.status, " / "),
+          resolveAppliedStatusLabel(applied.status),
         ].join(" · "),
         onRemove: () => {
           setApplied(null);
@@ -295,7 +304,7 @@ export function SendEmailAlertView() {
         },
       },
     ];
-  }, [applied, types]);
+  }, [applied, resolveAppliedStatusLabel, types]);
 
   const handleTypeChange = (nextTypeId: string) => {
     setTypeId(nextTypeId);
@@ -325,7 +334,7 @@ export function SendEmailAlertView() {
     setTypeId("");
     setPeriodId("");
     setStatus("");
-    setStatusCodes([]);
+    setStatusItems([]);
     setStatusesError(null);
     setShowValidation(false);
     setApplied(null);
@@ -500,7 +509,11 @@ export function SendEmailAlertView() {
           <span className="ds-count-pill">{numberFormat.format(total)}</span>
         ) : null}
         <div className="min-w-0 max-w-full">
-          <EvaluationStatusBadge status={applied.status} compact />
+          <EvaluationStatusBadge
+            status={applied.status}
+            displayLabel={resolveAppliedStatusLabel(applied.status)}
+            compact
+          />
         </div>
       </div>
 
@@ -618,7 +631,7 @@ export function SendEmailAlertView() {
                     ? "Đang tải trạng thái..."
                     : !periodId
                       ? "Chọn kỳ đánh giá trước"
-                      : statusCodes.length === 0 && !statusesError
+                      : statusItems.length === 0 && !statusesError
                         ? "Chưa có trạng thái hoạt động"
                         : "Chọn trạng thái"
                 }

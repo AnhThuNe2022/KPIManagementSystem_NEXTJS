@@ -39,10 +39,6 @@ import {
   type SelectOption,
   type TableColumn,
 } from "@/components/ds";
-import {
-  EVALUATION_STATUS_REGISTRY,
-  GENERAL_HR_FILTER_STATUS_KEYS,
-} from "@/design-system/registries";
 import { companyApi } from "@/features/company/services/companyApi";
 import { departmentApi } from "@/features/department/services/departmentApi";
 import { formatDate } from "@/lib/format/formatters";
@@ -50,6 +46,7 @@ import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/reque
 import { evaluationLookupApi } from "../services/evaluationLookupApi";
 import { exportEvaluationsApi } from "../services/exportEvaluationsApi";
 import { generalHrEvaluationApi, type ReviewerOption } from "../services/generalHrEvaluationApi";
+import { StatusOptionMode, statusOptionsApi } from "../services/statusOptionsApi";
 import type {
   EvaluationTypeOption,
   GeneralHrEvaluationDto,
@@ -72,11 +69,6 @@ const INITIAL_FILTERS: GeneralHrFilters = {
   periodId: "",
   statuses: [],
 };
-
-const STATUS_FILTER_OPTIONS: SelectOption[] = GENERAL_HR_FILTER_STATUS_KEYS.map((key) => ({
-  value: key,
-  label: EVALUATION_STATUS_REGISTRY[key].label,
-}));
 
 function filtersEqual(a: GeneralHrFilters, b: GeneralHrFilters): boolean {
   return (
@@ -103,7 +95,7 @@ function SubmissionCell({ row }: { row: GeneralHrEvaluationDto }) {
   const date = formatDate(row.submitDate, "");
   return (
     <div className="ds-status-wrap flex min-w-0 flex-col items-start gap-1.5">
-      <EvaluationStatusBadge status={row.status} />
+      <EvaluationStatusBadge status={row.status} displayLabel={row.displayStatus} />
       <ApproverTimeCell timestamp={date ? `Nộp ${date}` : "—"} />
     </div>
   );
@@ -131,6 +123,9 @@ export function GeneralHrEvaluationsView() {
   const [reviewers, setReviewers] = useState<ReviewerOption[]>([]);
   const [types, setTypes] = useState<EvaluationTypeOption[]>([]);
   const [fallbackPeriods, setFallbackPeriods] = useState<LookupOption[]>([]);
+  const [statusFilterOptions, setStatusFilterOptions] = useState<SelectOption[]>([]);
+  const totalStatusOptionsRef = useRef(0);
+  totalStatusOptionsRef.current = statusFilterOptions.length;
 
   // Action dialogs
   const [historyTarget, setHistoryTarget] = useState<GeneralHrEvaluationDto | null>(null);
@@ -177,7 +172,8 @@ export function GeneralHrEvaluationsView() {
       generalHrEvaluationApi.getReviewers(ctrl.signal),
       evaluationLookupApi.getTypes(ctrl.signal),
       evaluationLookupApi.getPeriods(ctrl.signal),
-    ]).then(([companyRes, reviewerRes, typeRes, periodRes]) => {
+      statusOptionsApi.getOptions(StatusOptionMode.Filter, ctrl.signal),
+    ]).then(([companyRes, reviewerRes, typeRes, periodRes, statusOptRes]) => {
       if (ctrl.signal.aborted) return;
       setCompanies(
         companyRes.status === "fulfilled"
@@ -187,7 +183,12 @@ export function GeneralHrEvaluationsView() {
       setReviewers(reviewerRes.status === "fulfilled" ? reviewerRes.value : []);
       setTypes(typeRes.status === "fulfilled" ? typeRes.value : []);
       setFallbackPeriods(periodRes.status === "fulfilled" ? periodRes.value : []);
-      const failed = [companyRes, reviewerRes, typeRes, periodRes].find(
+      setStatusFilterOptions(
+        statusOptRes.status === "fulfilled"
+          ? statusOptRes.value.options.map((opt) => ({ value: opt.value, label: opt.label }))
+          : [],
+      );
+      const failed = [companyRes, reviewerRes, typeRes, periodRes, statusOptRes].find(
         (res) => res.status === "rejected" && !isAbortError(res.reason),
       );
       if (failed?.status === "rejected") {
@@ -252,6 +253,7 @@ export function GeneralHrEvaluationsView() {
         page,
         pageSize,
         filters: applied,
+        totalStatusOptions: totalStatusOptionsRef.current,
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
@@ -328,6 +330,7 @@ export function GeneralHrEvaluationsView() {
           page: currentPage,
           pageSize: EXPORT_PAGE_SIZE,
           filters: applied,
+          totalStatusOptions: totalStatusOptionsRef.current,
           signal: ctrl.signal,
         });
         if (ctrl.signal.aborted) return;
@@ -736,8 +739,12 @@ export function GeneralHrEvaluationsView() {
                 label="Trạng thái"
                 value={draft.statuses}
                 onChange={(statuses) => setDraft((p) => ({ ...p, statuses }))}
-                options={STATUS_FILTER_OPTIONS}
-                placeholder={`Tất cả trạng thái (${STATUS_FILTER_OPTIONS.length})`}
+                options={statusFilterOptions}
+                placeholder={
+                  statusFilterOptions.length > 0
+                    ? `Tất cả trạng thái (${statusFilterOptions.length})`
+                    : "Tất cả trạng thái"
+                }
               />
             </div>
           </>
@@ -918,7 +925,11 @@ export function GeneralHrEvaluationsView() {
                     <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                     Bản đánh giá #{deleteTarget.id}
                   </span>
-                  <EvaluationStatusBadge status={deleteTarget.status} compact />
+                  <EvaluationStatusBadge
+                    status={deleteTarget.status}
+                    displayLabel={deleteTarget.displayStatus}
+                    compact
+                  />
                 </div>
                 <UserIdentityCell
                   name={deleteTarget.name}

@@ -89,22 +89,6 @@ export const CONDITION_STATUS_REGISTRY: Record<ConditionStatus, ConditionStatusS
   },
 };
 
-export const ADMIN_CONDITION_OPTIONS: ConditionStatus[] = [
-  ConditionStatus.ByUnitHR,
-  ConditionStatus.ByUnitHRCompile,
-  ConditionStatus.ByUnitHRCompileHistory,
-  ConditionStatus.ByDirector,
-  ConditionStatus.ByHRContractManagement,
-  ConditionStatus.ByDepartmentDirector,
-  ConditionStatus.ByDeputyDirector,
-];
-
-export const STANDARD_CONDITION_OPTIONS: ConditionStatus[] = [
-  ConditionStatus.ByUnitHR,
-  ConditionStatus.ByUnitHRCompile,
-  ConditionStatus.ByDirector,
-];
-
 const LOWER_CONDITION_LOOKUP = new Map<string, ConditionStatusSpec>(
   Object.values(CONDITION_STATUS_REGISTRY).map((s) => [s.key.toLowerCase(), s]),
 );

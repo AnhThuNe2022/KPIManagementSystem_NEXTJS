@@ -206,7 +206,18 @@ const GENERIC_STEP_STATUS_TOKENS = new Set([
   "submitted",
 ]);
 
-function resolveApprovalStepRole(rawStatus: string | null | undefined, idx: number): string {
+function resolveApprovalStepRole(
+  rawStatus: string | null | undefined,
+  idx: number,
+  displayStatus?: string | null,
+): string {
+  const displayClean = (displayStatus ?? "").trim();
+  if (displayClean) {
+    const stripped = displayClean.replace(/\s*đang duyệt$/i, "").trim();
+    if (stripped && !/^đã đánh giá xong$/i.test(stripped) && !/^hoàn tất$/i.test(stripped)) {
+      return stripped;
+    }
+  }
   const clean = (rawStatus ?? "").trim();
   if (!clean) return `Cấp duyệt ${idx + 1}`;
   const key = clean.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -234,7 +245,7 @@ function buildApprovalNodes(
   if (approvers.length > 0) {
     let foundCurrent = false;
     return approvers.slice(0, 6).map((step, idx) => {
-      const roleLabel = resolveApprovalStepRole(step.status, idx);
+      const roleLabel = resolveApprovalStepRole(step.status, idx, step.displayStatus);
       const actorName = step.userName?.trim() || roleLabel;
 
       if (step.isApprove || evalGroup === "done") {
@@ -1248,6 +1259,7 @@ export function useDashboardData() {
       title: activeFlowEval.templateName || activeFlowEval.period || `Phiếu #${activeFlowEval.id}`,
       period: activeFlowEval.period || "Kỳ đánh giá",
       status: activeFlowEval.status,
+      displayStatus: activeFlowEval.displayStatus ?? null,
       submitDate: activeFlowEval.submitDate,
       href,
       editable,

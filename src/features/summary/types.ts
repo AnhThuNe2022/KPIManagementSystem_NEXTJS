@@ -49,6 +49,7 @@ export interface SummaryDetail {
   periodName: string;
   templateCode: string;
   status: string;
+  displayStatus?: string | null;
   statusDisplay: string;
   isCanApprove: boolean;
   isReject: boolean;

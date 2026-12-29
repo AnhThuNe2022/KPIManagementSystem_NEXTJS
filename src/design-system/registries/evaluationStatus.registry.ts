@@ -279,24 +279,6 @@ export const NUMERIC_EVALUATION_STATUS_MAP: Record<number, EvaluationStatus> = {
   22: EvaluationStatus.VerticalManagerReviewing,
 };
 
-/** Trạng thái theo thứ tự bộ lọc trên trang Danh sách đánh giá. */
-export const GENERAL_HR_FILTER_STATUS_KEYS: EvaluationStatus[] = [
-  EvaluationStatus.Unknown,
-  EvaluationStatus.Drafted,
-  EvaluationStatus.Rejected,
-  EvaluationStatus.DirectManagerReviewing,
-  EvaluationStatus.HRReviewing,
-  EvaluationStatus.CompileHRList,
-  EvaluationStatus.ManagerSeniorReviewing,
-  EvaluationStatus.SentHR,
-  EvaluationStatus.Imported,
-  EvaluationStatus.DeputyDirector,
-  EvaluationStatus.DepartmentDirector,
-  EvaluationStatus.HRContractReviewing,
-  EvaluationStatus.HRDepartmentReviewing,
-  EvaluationStatus.Over,
-];
-
 /** Status IDs excluded in Change Status modal per legacy business rule (Drafted = 1, SentHR = 9). */
 export const CHANGE_STATUS_EXCLUDED_IDS = new Set<number>([1, 9]);
 

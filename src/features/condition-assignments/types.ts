@@ -7,6 +7,7 @@ export interface ConditionAssignmentDto {
   systemCodeUser: string | null;
   statusCondition: ConditionStatus | string;
   conditionName: string | null;
+  conditionStatusDisplayName?: string | null;
   isActive: boolean;
   scopeType: AssignmentScopeType | number;
   scopeValue: string | null;

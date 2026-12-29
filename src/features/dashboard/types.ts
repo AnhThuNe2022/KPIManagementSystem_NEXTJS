@@ -80,6 +80,7 @@ export interface DashboardLatestFlowSummary {
   title: string;
   period: string;
   status: string;
+  displayStatus?: string | null;
   submitDate?: string | null;
   href: string;
   editable: boolean;

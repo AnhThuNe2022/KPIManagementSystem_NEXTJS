@@ -160,7 +160,13 @@ export function DashboardApprovalFlowCard({
               <h2 className="text-base font-bold tracking-tight text-[var(--shell-sidebar-strong)]">
                 Hành trình phê duyệt
               </h2>
-              {flow ? <EvaluationStatusBadge status={flow.status} compact /> : null}
+              {flow ? (
+                <EvaluationStatusBadge
+                  status={flow.status}
+                  displayLabel={flow.displayStatus}
+                  compact
+                />
+              ) : null}
               {flow ? (
                 <span
                   className="inline-flex items-center gap-[5px] rounded-full border border-border bg-[color-mix(in_srgb,var(--color-background-muted)_60%,var(--color-background-surface))] py-[2px] pr-2 pl-[5px] text-xs font-bold tabular-nums text-secondary"

@@ -140,18 +140,39 @@ export function EvaluationStatusBadge({
 
   if (typeof status === "string" && status.includes(";")) {
     const parts = splitEvaluationStatuses(status);
+    const displayParts = trimmedDisplay
+      ? trimmedDisplay
+          .split(/\s+và\s+|;\s*|\s*\/\s*/)
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : [];
+
+    if (trimmedDisplay && displayParts.length !== parts.length) {
+      const combinedSpec = resolveEvaluationStatus(status, { fallbackLabel: trimmedDisplay });
+      return (
+        <StatusRibbonPill
+          tone={combinedSpec.badgeVariant}
+          reviewing={combinedSpec.isReviewingStep}
+          compact={compact}
+          label={trimmedDisplay}
+          title={trimmedDisplay}
+        />
+      );
+    }
+
     return (
       <span className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-1">
         {parts.map((part, index) => {
           const spec = resolveEvaluationStatus(part);
+          const partLabel = displayParts[index] || (compact ? spec.shortLabel : spec.label);
           return (
             <StatusRibbonPill
               key={`${part}-${index}`}
               tone={spec.badgeVariant}
               reviewing={spec.isReviewingStep}
               compact={compact}
-              label={compact ? spec.shortLabel : spec.label}
-              title={spec.label}
+              label={partLabel}
+              title={displayParts[index] || spec.label}
             />
           );
         })}
@@ -173,13 +194,16 @@ export function EvaluationStatusBadge({
 
 export function ConditionStatusTag({
   statusCondition,
+  displayLabel,
   fallbackName,
 }: {
   statusCondition: string | null | undefined;
+  displayLabel?: string | null;
   fallbackName?: string | null;
 }) {
   const spec = resolveConditionStatus(statusCondition, fallbackName);
-  return <Badge variant={spec.badgeVariant} label={spec.label} />;
+  const preferredLabel = displayLabel?.trim() || "";
+  return <Badge variant={spec.badgeVariant} label={preferredLabel || spec.label} />;
 }
 
 export function BandBadge({ band }: { band: string | null | undefined }) {

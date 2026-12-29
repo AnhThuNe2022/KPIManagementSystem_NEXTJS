@@ -1,3 +1,4 @@
+import { formatEvaluationStatusLabel } from "@/design-system/registries";
 import { request } from "@/lib/http/request";
 import {
   unwrapApiData,
@@ -24,7 +25,13 @@ export interface EmailAlertRecipient {
   userName: string | null;
   systemCode: string | null;
   status: string | null;
+  displayStatus?: string | null;
   isApprove: boolean;
+}
+
+export interface EmailAlertStatusOption {
+  code: number;
+  label: string;
 }
 
 export interface EmailAlertItem {
@@ -39,6 +46,7 @@ export interface EmailAlertItem {
   period: string | null;
   year: number;
   status: string | null;
+  displayStatus?: string | null;
   emailRecipients: EmailAlertRecipient[];
   action: string | null;
 }
@@ -77,20 +85,25 @@ function unwrapEnvelope<T>(response: EmailAlertEnvelope<T> | T | null | undefine
 }
 
 export const emailAlertApi = {
-  async getActiveStatuses(templateIds: number[], signal?: AbortSignal): Promise<number[]> {
+  async getActiveStatuses(
+    templateIds: number[],
+    signal?: AbortSignal,
+  ): Promise<EmailAlertStatusOption[]> {
     const uniqueIds = [...new Set(templateIds.filter((id) => Number.isInteger(id) && id > 0))];
     if (!uniqueIds.length) return [];
 
     const responses = await Promise.all(
       uniqueIds.map((id) =>
-        request<Array<{ status: number | string }> | ApiResponse<Array<{ status: number | string }>>>(
-          `/evaluation/statuses?templateid=${encodeURIComponent(String(id))}`,
-          { signal },
-        ),
+        request<
+          | Array<{ status: number | string; displayStatus?: string | null; name?: string | null }>
+          | ApiResponse<
+              Array<{ status: number | string; displayStatus?: string | null; name?: string | null }>
+            >
+        >(`/evaluation/statuses?templateid=${encodeURIComponent(String(id))}`, { signal }),
       ),
     );
 
-    const merged = new Set<number>();
+    const merged = new Map<number, string>();
     for (const rawRows of responses) {
       const rows = unwrapApiData(rawRows);
       if (!Array.isArray(rows)) continue;
@@ -99,11 +112,19 @@ export const emailAlertApi = {
         if (rawStatus === undefined || rawStatus === null || rawStatus === "") continue;
         const code = Number(rawStatus);
         if (Number.isInteger(code) && !EXCLUDED_STATUSES.has(code)) {
-          merged.add(code);
+          const beLabel = row.displayStatus?.trim() || row.name?.trim() || "";
+          if (!merged.has(code) || (beLabel && !merged.get(code))) {
+            merged.set(code, beLabel);
+          }
         }
       }
     }
-    return [...merged].sort((a, b) => a - b);
+    return [...merged.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([code, beLabel]) => ({
+        code,
+        label: beLabel || formatEvaluationStatusLabel(code, " / "),
+      }));
   },
 
   async getList(body: EmailAlertRequest, signal?: AbortSignal): Promise<PagedResult<EmailAlertItem>> {

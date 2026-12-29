@@ -291,7 +291,12 @@ export function DashboardPersonalCard({
   const pillLabel = useMemo(() => {
     if (hasCurrentPeriodScore && myTopEntry) return `Hạng #${myTopEntry.rank}`;
     if (latestHistoryPoint) return `Kỳ ${latestHistoryPoint.shortLabel}`;
-    if (mySummary.latest) return formatEvaluationStatusLabel(mySummary.latest.status);
+    if (mySummary.latest) {
+      return (
+        mySummary.latest.displayStatus?.trim() ||
+        formatEvaluationStatusLabel(mySummary.latest.status)
+      );
+    }
     if (periodName) return periodName.length > 22 ? `${periodName.slice(0, 21)}…` : periodName;
     return "KPI cá nhân";
   }, [hasCurrentPeriodScore, latestHistoryPoint, mySummary.latest, myTopEntry, periodName]);
