@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Save, XCircle } from "lucide-react";
 import { AppButton, useAppToast } from "@/components/ds";
 import { getErrorMessage } from "@/lib/http/request";
+import { safeInternalRedirect } from "@/lib/security/redirect";
 import { useKpiEvaluationLoader } from "../../hooks/useKpiEvaluationLoader";
 import { evaluationFormApi } from "../../services/evaluationFormApi";
 import {
@@ -31,6 +32,17 @@ const FINALIZED_REVIEW_STATUSES = new Set([
   "bị từ chối",
 ]);
 
+function resolveReviewBackHref(
+  rawReturnUrl: string | null | undefined,
+  defaultBackHref: string,
+): string {
+  const safe = safeInternalRedirect(rawReturnUrl, defaultBackHref);
+  if (safe === defaultBackHref || safe.startsWith(`${defaultBackHref}?`)) {
+    return safe;
+  }
+  return defaultBackHref;
+}
+
 export function KpiReviewDetailView({
   id,
   stepId,
@@ -41,6 +53,7 @@ export function KpiReviewDetailView({
   reviewer: "manager" | "hr";
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const showToast = useAppToast();
 
   const evaluationId = Number(id);
@@ -51,7 +64,8 @@ export function KpiReviewDetailView({
     Number.isSafeInteger(currentStepId) &&
     currentStepId >= 1;
 
-  const backHref = reviewer === "manager" ? "/manager/pending" : "/hr/pending";
+  const defaultBackHref = reviewer === "manager" ? "/manager/pending" : "/hr/pending";
+  const backHref = resolveReviewBackHref(searchParams.get("returnUrl"), defaultBackHref);
   const backLabel =
     reviewer === "manager" ? "Danh sách chờ đánh giá" : "Danh sách HR chờ duyệt";
 

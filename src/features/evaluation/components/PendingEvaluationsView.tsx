@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Banner } from "@astryxdesign/core/Banner";
 import { ClipboardCheck, ClipboardList, Eye, RefreshCw, XCircle } from "lucide-react";
 import {
@@ -27,7 +28,6 @@ import {
   type SelectOption,
   type TableColumn,
 } from "@/components/ds";
-import { useAuth } from "@/features/auth/AuthProvider";
 import { UserRoleSystem, type ReviewRole } from "@/features/auth/types";
 import { formatDateTime } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
@@ -60,84 +60,54 @@ const SORT_OPTIONS: SelectOption[] = [
 const DEFAULT_SORT_BY = "submittedDate_desc";
 const VALID_SORT_VALUES = new Set(SORT_OPTIONS.map((opt) => opt.value));
 
-interface SavedPendingFiltersState {
+interface PendingUrlState {
   applied: PendingEvaluationFilters;
   sortBy: string;
   page: number;
   pageSize: number;
-  advancedOpen: boolean;
 }
 
-function getPendingFilterStorageKey(userId: string | undefined, level: ReviewRole): string {
-  const scope = level === UserRoleSystem.HR ? "hr" : "manager";
-  return `dcg_kpi_pending_filters_v1:${(userId || "anon").trim().toLowerCase()}:${scope}`;
+function parsePendingSearchParams(
+  params: { get(name: string): string | null },
+  hr: boolean,
+): PendingUrlState {
+  const keyword = (params.get("keyword") ?? "").trim();
+  const companyId = (params.get("companyId") ?? "").trim();
+  const departmentId = companyId ? (params.get("departmentId") ?? "").trim() : "";
+  const periodId = (params.get("periodId") ?? "").trim();
+  const rawTypeId = (params.get("typeId") ?? "").trim();
+  const typeId = hr && !periodId ? "" : rawTypeId;
+  const rawSortBy = (params.get("sortBy") ?? "").trim();
+  const sortBy = VALID_SORT_VALUES.has(rawSortBy) ? rawSortBy : DEFAULT_SORT_BY;
+  const rawPage = Number(params.get("page"));
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
+  const rawPageSize = Number(params.get("pageSize"));
+  const pageSize =
+    Number.isInteger(rawPageSize) && rawPageSize >= 1 && rawPageSize <= 100
+      ? rawPageSize
+      : DEFAULT_PAGE_SIZE;
+
+  return {
+    applied: { keyword, companyId, departmentId, typeId, periodId },
+    sortBy,
+    page,
+    pageSize,
+  };
 }
 
-function toStringField(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
-function readSavedPendingFilters(storageKey: string, hr: boolean): SavedPendingFiltersState | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.sessionStorage.getItem(storageKey);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<SavedPendingFiltersState> | null;
-    if (!parsed || typeof parsed !== "object") return null;
-    const rawApplied = (parsed.applied ?? {}) as Partial<Record<keyof PendingEvaluationFilters, unknown>>;
-    const periodId = toStringField(rawApplied.periodId);
-    const rawTypeId = toStringField(rawApplied.typeId);
-    const applied: PendingEvaluationFilters = {
-      keyword: toStringField(rawApplied.keyword),
-      companyId: toStringField(rawApplied.companyId),
-      departmentId: toStringField(rawApplied.departmentId),
-      // HR filter requires periodId when typeId is selected.
-      typeId: hr && !periodId ? "" : rawTypeId,
-      periodId,
-    };
-    const sortBy =
-      typeof parsed.sortBy === "string" && VALID_SORT_VALUES.has(parsed.sortBy)
-        ? parsed.sortBy
-        : DEFAULT_SORT_BY;
-    const page =
-      typeof parsed.page === "number" && Number.isInteger(parsed.page) && parsed.page >= 1
-        ? parsed.page
-        : 1;
-    const pageSize =
-      typeof parsed.pageSize === "number" &&
-      Number.isInteger(parsed.pageSize) &&
-      parsed.pageSize >= 1 &&
-      parsed.pageSize <= 100
-        ? parsed.pageSize
-        : DEFAULT_PAGE_SIZE;
-    const advancedOpen = Boolean(parsed.advancedOpen || applied.typeId || applied.periodId);
-    return { applied, sortBy, page, pageSize, advancedOpen };
-  } catch {
-    return null;
+function buildPendingQueryString(state: PendingUrlState): string {
+  const next = new URLSearchParams();
+  if (state.applied.keyword.trim()) next.set("keyword", state.applied.keyword.trim());
+  if (state.applied.companyId.trim()) next.set("companyId", state.applied.companyId.trim());
+  if (state.applied.companyId.trim() && state.applied.departmentId.trim()) {
+    next.set("departmentId", state.applied.departmentId.trim());
   }
-}
-
-function writeSavedPendingFilters(storageKey: string, state: SavedPendingFiltersState): void {
-  if (typeof window === "undefined") return;
-  try {
-    const isDefault =
-      !state.applied.keyword &&
-      !state.applied.companyId &&
-      !state.applied.departmentId &&
-      !state.applied.typeId &&
-      !state.applied.periodId &&
-      state.sortBy === DEFAULT_SORT_BY &&
-      state.page === 1 &&
-      state.pageSize === DEFAULT_PAGE_SIZE &&
-      !state.advancedOpen;
-    if (isDefault) {
-      window.sessionStorage.removeItem(storageKey);
-    } else {
-      window.sessionStorage.setItem(storageKey, JSON.stringify(state));
-    }
-  } catch {
-    // Ignore storage quota / privacy errors
-  }
+  if (state.applied.typeId.trim()) next.set("typeId", state.applied.typeId.trim());
+  if (state.applied.periodId.trim()) next.set("periodId", state.applied.periodId.trim());
+  if (state.sortBy !== DEFAULT_SORT_BY) next.set("sortBy", state.sortBy);
+  if (state.page > 1) next.set("page", String(state.page));
+  if (state.pageSize !== DEFAULT_PAGE_SIZE) next.set("pageSize", String(state.pageSize));
+  return next.toString();
 }
 
 function rowSelectionKey(item: PendingEvaluationDto): string {
@@ -147,17 +117,21 @@ function rowSelectionKey(item: PendingEvaluationDto): string {
 export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const hr = level === UserRoleSystem.HR;
   const toast = useAppToast();
-  const { user, isLoading: authLoading } = useAuth();
-  const storageKey = getPendingFilterStorageKey(user?.id, level);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const incomingQuery = searchParams.toString();
 
-  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
-  const [filters, setFilters] = useState<PendingEvaluationFilters>(EMPTY_FILTERS);
-  const [applied, setApplied] = useState<PendingEvaluationFilters>(EMPTY_FILTERS);
-  const [sortBy, setSortBy] = useState(DEFAULT_SORT_BY);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const initialUrlState = useMemo(() => parsePendingSearchParams(searchParams, hr), [hr, searchParams]);
+
+  const [filters, setFilters] = useState<PendingEvaluationFilters>(() => initialUrlState.applied);
+  const [applied, setApplied] = useState<PendingEvaluationFilters>(() => initialUrlState.applied);
+  const [sortBy, setSortBy] = useState(() => initialUrlState.sortBy);
+  const [page, setPage] = useState(() => initialUrlState.page);
+  const [pageSize, setPageSize] = useState(() => initialUrlState.pageSize);
   const [revision, setRevision] = useState(0);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(() =>
+    Boolean(initialUrlState.applied.typeId || initialUrlState.applied.periodId),
+  );
 
   const [companies, setCompanies] = useState<LookupOption[]>([]);
   const [departments, setDepartments] = useState<LookupOption[]>([]);
@@ -190,39 +164,34 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
     };
   }, []);
 
-  // Restore previous filters, sort, and pagination from sessionStorage before the first fetch.
-  useEffect(() => {
-    if (authLoading) return;
-    const saved = readSavedPendingFilters(storageKey, hr);
-    if (saved) {
-      setFilters(saved.applied);
-      setApplied(saved.applied);
-      setSortBy(saved.sortBy);
-      setPage(saved.page);
-      setPageSize(saved.pageSize);
-      setAdvancedOpen(saved.advancedOpen);
-    } else {
-      setFilters(EMPTY_FILTERS);
-      setApplied(EMPTY_FILTERS);
-      setSortBy(DEFAULT_SORT_BY);
-      setPage(1);
-      setPageSize(DEFAULT_PAGE_SIZE);
-      setAdvancedOpen(false);
-    }
-    setHydratedKey(storageKey);
-  }, [authLoading, hr, storageKey]);
+  const currentQueryString = useMemo(
+    () => buildPendingQueryString({ applied, sortBy, page, pageSize }),
+    [applied, page, pageSize, sortBy],
+  );
+  const lastSyncedQueryRef = useRef<string>(incomingQuery);
 
-  // Persist active filter state so Back / Approve / Reject returns to the same view.
+  // Sync active filters, sort, and pagination into the URL query without triggering RSC reload.
   useEffect(() => {
-    if (hydratedKey !== storageKey) return;
-    writeSavedPendingFilters(storageKey, {
-      applied,
-      sortBy,
-      page,
-      pageSize,
-      advancedOpen,
-    });
-  }, [advancedOpen, applied, hydratedKey, page, pageSize, sortBy, storageKey]);
+    const nextUrl = currentQueryString ? `${pathname}?${currentQueryString}` : pathname;
+    const browserUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== browserUrl) {
+      lastSyncedQueryRef.current = currentQueryString;
+      window.history.replaceState(window.history.state, "", nextUrl);
+    }
+  }, [currentQueryString, pathname]);
+
+  // Re-sync state when URL changes externally (Sidebar navigation, browser Back/Forward).
+  useEffect(() => {
+    if (incomingQuery === lastSyncedQueryRef.current) return;
+    lastSyncedQueryRef.current = incomingQuery;
+    const parsed = parsePendingSearchParams(new URLSearchParams(incomingQuery), hr);
+    setFilters(parsed.applied);
+    setApplied(parsed.applied);
+    setSortBy(parsed.sortBy);
+    setPage(parsed.page);
+    setPageSize(parsed.pageSize);
+    setAdvancedOpen(Boolean(parsed.applied.typeId || parsed.applied.periodId));
+  }, [hr, incomingQuery]);
 
   // Load companies, periods, and (HR only) types
   useEffect(() => {
@@ -280,7 +249,6 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const requestKey = JSON.stringify({ level, page, pageSize, sortBy, applied, revision });
 
   useEffect(() => {
-    if (hydratedKey !== storageKey) return;
     const ctrl = new AbortController();
     setLoading(true);
     setError(null);
@@ -315,7 +283,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
       });
 
     return () => ctrl.abort();
-  }, [applied, hydratedKey, level, page, pageSize, requestKey, sortBy, storageKey]);
+  }, [applied, level, page, pageSize, requestKey, sortBy]);
 
   const items = useMemo(
     () => (snapshot?.key === requestKey ? snapshot.items : []),
@@ -502,6 +470,11 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const reviewPrefix = hr ? "/hr/review" : "/manager/review";
   const reviewActionLabel = hr ? "Nhận xét" : "Đánh giá";
 
+  const pendingReturnUrl = currentQueryString ? `${pathname}?${currentQueryString}` : pathname;
+  const reviewReturnQuery = currentQueryString
+    ? `?returnUrl=${encodeURIComponent(pendingReturnUrl)}`
+    : "";
+
   const columns: TableColumn<PendingRow>[] = useMemo(
     () => [
       {
@@ -577,7 +550,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
               label={reviewActionLabel}
               variant="primary"
               size="sm"
-              href={`${reviewPrefix}/${row.id}/${row.stepId}`}
+              href={`${reviewPrefix}/${row.id}/${row.stepId}${reviewReturnQuery}`}
             />
             <AppButton
               label="Từ chối"
@@ -589,10 +562,10 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
         ),
       },
     ],
-    [openRejectDialog, reviewActionLabel, reviewPrefix],
+    [openRejectDialog, reviewActionLabel, reviewPrefix, reviewReturnQuery],
   );
 
-  const loginNextPath = hr ? "/hr/pending" : "/manager/pending";
+  const loginNextPath = pendingReturnUrl;
 
   return (
     <PageFrame maxWidth="full">
@@ -734,7 +707,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
                     variant="primary"
                     size="sm"
                     icon={<ClipboardCheck className="h-3.5 w-3.5" />}
-                    href={`${reviewPrefix}/${selectedItems[0].id}/${selectedItems[0].stepId}`}
+                    href={`${reviewPrefix}/${selectedItems[0].id}/${selectedItems[0].stepId}${reviewReturnQuery}`}
                   />
                 </>
               ) : null}
