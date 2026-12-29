@@ -16,7 +16,6 @@ import {
   AppEmptyState,
   AppIconButton,
   AppPagination,
-  AppTextInput,
   ConfirmDialog,
   HeaderProgressPill,
   InlineErrorBanner,
@@ -24,20 +23,17 @@ import {
   PageFrame,
   PageHeader,
   ReadStatusBadge,
-  StatusFilterTabs,
   TagBadge,
   useAppToast,
 } from "@/components/ds";
 import { NOTIFICATIONS_CHANGED_EVENT, subscribeAppEvent } from "@/lib/events/appEvents";
-import { formatDate, formatDateTime, normalizeVietnamese } from "@/lib/format/formatters";
+import { formatDate, formatDateTime } from "@/lib/format/formatters";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { resolveInternalLink } from "@/lib/security/redirect";
 import { isComplaintNotification } from "../notificationUtils";
 import { notificationApi } from "../services/notificationApi";
 import type { NotificationItem } from "../types";
 import { NotificationConversationDialog } from "./NotificationConversationDialog";
-
-type ReadFilter = "all" | "unread" | "read";
 
 function formatDayGroupLabel(iso: string | null): string {
   if (!iso) return "Khác";
@@ -60,8 +56,6 @@ function formatDayGroupLabel(iso: string | null): string {
 export function NotificationsPageView() {
   const showToast = useAppToast();
 
-  const [readFilter, setReadFilter] = useState<ReadFilter>("all");
-  const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [reloadTick, setReloadTick] = useState(0);
@@ -80,7 +74,6 @@ export function NotificationsPageView() {
   const [activeComplaint, setActiveComplaint] = useState<NotificationItem | null>(null);
 
   const fetchCtrlRef = useRef<AbortController | null>(null);
-  const needsAllFetch = readFilter !== "all" || Boolean(keyword.trim());
 
   const loadNotifications = useCallback(async () => {
     fetchCtrlRef.current?.abort();
@@ -92,18 +85,15 @@ export function NotificationsPageView() {
 
     try {
       const res = await notificationApi.get({
-        page: needsAllFetch ? 1 : page,
-        pageSize: needsAllFetch ? 50 : pageSize,
-        all: needsAllFetch,
+        page,
+        pageSize,
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
-      if (!needsAllFetch) {
-        const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-        if (page > lastPage) {
-          setPage(lastPage);
-          return;
-        }
+      const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+        return;
       }
       setItems(res.items);
       setTotal(res.total);
@@ -115,7 +105,7 @@ export function NotificationsPageView() {
     } finally {
       if (!ctrl.signal.aborted) setIsLoading(false);
     }
-  }, [needsAllFetch, page, pageSize]);
+  }, [page, pageSize]);
 
   useEffect(() => {
     void loadNotifications();
@@ -129,40 +119,16 @@ export function NotificationsPageView() {
     });
   }, []);
 
-  const filteredItems = useMemo(() => {
-    if (!needsAllFetch) return items;
-    const needle = normalizeVietnamese(keyword);
-    return items.filter((item) => {
-      if (readFilter === "unread" && item.isRead) return false;
-      if (readFilter === "read" && !item.isRead) return false;
-      if (needle && !normalizeVietnamese(item.message).includes(needle)) return false;
-      return true;
-    });
-  }, [items, keyword, needsAllFetch, readFilter]);
-
-  const effectiveTotal = needsAllFetch ? filteredItems.length : total;
-
-  useEffect(() => {
-    if (!needsAllFetch || isLoading) return;
-    const lastPage = Math.max(1, Math.ceil(effectiveTotal / pageSize));
-    if (page > lastPage) setPage(lastPage);
-  }, [effectiveTotal, isLoading, needsAllFetch, page, pageSize]);
-  const visibleItems = useMemo(() => {
-    if (!needsAllFetch) return items;
-    const start = (page - 1) * pageSize;
-    return filteredItems.slice(start, start + pageSize);
-  }, [filteredItems, items, needsAllFetch, page, pageSize]);
-
   const groupedByDay = useMemo(() => {
     const groups = new Map<string, NotificationItem[]>();
-    for (const item of visibleItems) {
+    for (const item of items) {
       const label = formatDayGroupLabel(item.createdAt);
       const bucket = groups.get(label) ?? [];
       bucket.push(item);
       groups.set(label, bucket);
     }
     return Array.from(groups.entries());
-  }, [visibleItems]);
+  }, [items]);
 
   const readCount = Math.max(0, total - unreadCount);
   const readPercent = total > 0 ? Math.round((readCount / total) * 100) : 100;
@@ -276,37 +242,6 @@ export function NotificationsPageView() {
         }
       />
 
-      {/* Compact filter bar (tabs already carry unread/read/total counts) */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <StatusFilterTabs
-          label="Lọc trạng thái đọc"
-          value={readFilter}
-          onChange={(next) => {
-            setReadFilter(next as ReadFilter);
-            setPage(1);
-          }}
-          items={[
-            { value: "all", label: "Tất cả", count: total },
-            { value: "unread", label: "Chưa đọc", count: unreadCount },
-            { value: "read", label: "Đã đọc", count: readCount },
-          ]}
-        />
-        <div className="w-full sm:w-72">
-          <AppTextInput
-            label="Tìm nội dung thông báo"
-            isLabelHidden
-            value={keyword}
-            onChange={(val) => {
-              setKeyword(val);
-              setPage(1);
-            }}
-            placeholder="Tìm nội dung thông báo..."
-            startIcon="search"
-            hasClear
-          />
-        </div>
-      </div>
-
       {/* Day-grouped stream */}
       {error ? (
         <InlineErrorBanner
@@ -317,15 +252,11 @@ export function NotificationsPageView() {
         />
       ) : isLoading ? (
         <LoadingOverlay page label="Đang tải thông báo..." />
-      ) : visibleItems.length === 0 ? (
+      ) : items.length === 0 ? (
         <Card padding={6} elevation="low">
           <AppEmptyState
             title="Không có thông báo nào"
-            description={
-              needsAllFetch
-                ? "Không có thông báo nào khớp với bộ lọc hiện tại."
-                : "Bạn đã xem hết tất cả thông báo."
-            }
+            description="Bạn đã xem hết tất cả thông báo."
           />
         </Card>
       ) : (
@@ -416,11 +347,11 @@ export function NotificationsPageView() {
         </div>
       )}
 
-      {effectiveTotal > 0 ? (
+      {total > 0 ? (
         <AppPagination
           page={page}
           pageSize={pageSize}
-          totalItems={effectiveTotal}
+          totalItems={total}
           onPageChange={setPage}
           onPageSizeChange={(nextSize) => {
             setPageSize(nextSize);

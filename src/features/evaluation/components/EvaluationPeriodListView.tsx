@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import {
-  ArrowUpDown,
   Calendar,
   CheckCircle2,
   FileSpreadsheet,
@@ -132,8 +131,6 @@ export function EvaluationPeriodListView() {
   } | null>(null);
 
   const [statusFilter, setStatusFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("");
-  const [sortDescName, setSortDescName] = useState(false);
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
 
   const [editorOpen, setEditorOpen] = useState(false);
@@ -205,15 +202,7 @@ export function EvaluationPeriodListView() {
   const activePercent =
     pageItems.length > 0 ? Math.round((activeCountOnPage / pageItems.length) * 100) : 0;
 
-  const filteredItems = useMemo<PeriodRow[]>(() => {
-    const list = typeFilter
-      ? pageItems.filter((item) => normalizePeriodType(item.periodType) === typeFilter)
-      : pageItems;
-    if (sortDescName) {
-      return [...list].sort((a, b) => (b.name ?? "").localeCompare(a.name ?? "", "vi")) as PeriodRow[];
-    }
-    return list as PeriodRow[];
-  }, [pageItems, sortDescName, typeFilter]);
+  const tableRows = pageItems as PeriodRow[];
 
   const handleConfirmDelete = async () => {
     if (!deletingPeriod) return;
@@ -417,7 +406,7 @@ export function EvaluationPeriodListView() {
             id: "month",
             label: "Kỳ theo tháng (trang này)",
             value: pageItems.filter((p) => normalizePeriodType(p.periodType) === "Month").length,
-            hint: "Nhấn tab bên dưới để lọc nhanh",
+            hint: "Trên trang hiện tại",
             icon: <Calendar className="h-5 w-5" />,
             tone: "orange",
           },
@@ -456,35 +445,15 @@ export function EvaluationPeriodListView() {
                     : undefined,
             }))}
           />
-          <StatusFilterTabs
-            label="Loại kỳ"
-            value={typeFilter}
-            onChange={setTypeFilter}
-            items={[
-              { value: "", label: "Mọi loại" },
-              { value: "None", label: "Không định kỳ" },
-              { value: "Month", label: "Tháng" },
-              { value: "Quarter", label: "Quý" },
-              { value: "HaftYear", label: "Nửa năm" },
-              { value: "Year", label: "Năm" },
-            ]}
-          />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <AppButton
-            label={sortDescName ? "Tên: Z → A" : "Mặc định"}
-            variant="secondary"
-            size="sm"
-            icon={<ArrowUpDown className="h-3.5 w-3.5" />}
-            onClick={() => setSortDescName((v) => !v)}
-          />
           <ViewModeToggle value={viewMode} onChange={handleViewChange} gridLabel="Lưới" />
         </div>
       </div>
 
       <DataTable
-        data={filteredItems}
+        data={tableRows}
         columns={columns}
         idKey={(row) => String(row.id)}
         isLoading={loading}
@@ -494,8 +463,8 @@ export function EvaluationPeriodListView() {
         onRetry={() => setRevision((v) => v + 1)}
         emptyTitle="Chưa có kỳ đánh giá phù hợp"
         emptyDescription={
-          statusFilter !== "all" || typeFilter
-            ? "Thử đặt lại bộ lọc trạng thái hoặc loại kỳ."
+          statusFilter !== "all"
+            ? "Thử đặt lại bộ lọc trạng thái."
             : "Bắt đầu bằng việc thêm kỳ đánh giá đầu tiên."
         }
         viewMode={viewMode}
@@ -508,7 +477,9 @@ export function EvaluationPeriodListView() {
                   <PeriodTypeBadge periodType={row.periodType} />
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {row.statusPeriod != null ? <PeriodStatusBadge status={row.statusPeriod} /> : null}
+                  {Number(row.statusPeriod) > 0 ? (
+                    <PeriodStatusBadge status={row.statusPeriod!} />
+                  ) : null}
                   <ActiveStatus isActive={row.isActive} compact />
                 </div>
               </div>

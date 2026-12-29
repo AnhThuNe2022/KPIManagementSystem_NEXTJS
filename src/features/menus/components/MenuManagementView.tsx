@@ -35,12 +35,10 @@ import {
   MasterDetailFrame,
   PageFrame,
   PageHeader,
-  StatusFilterTabs,
   useAppToast,
   type SelectOption,
 } from "@/components/ds";
 import {
-  ACTIVE_FILTER_OPTIONS,
   AVAILABLE_MENU_ICON_NAMES,
   getMenuIconSource,
   isSupportedMenuIcon,
@@ -51,7 +49,6 @@ import { resolveInternalLink } from "@/lib/security/redirect";
 import {
   collectDescendantIds,
   flattenMenuTree,
-  matchesMenuQuery,
   sortMenuTree,
 } from "../menuTree";
 import { menuApi } from "../services/menuApi";
@@ -94,25 +91,6 @@ function draftsEqual(a: MenuDraft, b: MenuDraft): boolean {
   );
 }
 
-function filterMenuTree(
-  nodes: MenuDto[],
-  query: string,
-  statusFilter: "all" | "active" | "inactive",
-): MenuDto[] {
-  const result: MenuDto[] = [];
-  for (const node of nodes) {
-    const filteredChildren = filterMenuTree(node.children ?? [], query, statusFilter);
-    const matchesStatus =
-      statusFilter === "all" ||
-      (statusFilter === "active" ? node.isActive !== false : node.isActive === false);
-    const matchesSelf = matchesStatus && matchesMenuQuery(node, query);
-    if (matchesSelf || filteredChildren.length > 0) {
-      result.push({ ...node, children: filteredChildren });
-    }
-  }
-  return result;
-}
-
 export function MenuManagementView() {
   const showToast = useAppToast();
 
@@ -122,8 +100,6 @@ export function MenuManagementView() {
   const [isUnauthorized, setIsUnauthorized] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set());
 
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -189,18 +165,13 @@ export function MenuManagementView() {
     }
   }, [nodeById, selectedId]);
 
-  const filteredTree = useMemo(
-    () => filterMenuTree(tree, searchQuery, statusFilter),
-    [searchQuery, statusFilter, tree],
+  const visibleFlat = useMemo(
+    () =>
+      flatAll.filter((node) =>
+        node.ancestorIds.every((ancestorId) => expandedIds.has(ancestorId)),
+      ),
+    [expandedIds, flatAll],
   );
-  const visibleFlat = useMemo(() => {
-    const flattened = flattenMenuTree(filteredTree);
-    const forceExpand = Boolean(searchQuery.trim() || statusFilter !== "all");
-    if (forceExpand) return flattened;
-    return flattened.filter((node) =>
-      node.ancestorIds.every((ancestorId) => expandedIds.has(ancestorId)),
-    );
-  }, [expandedIds, filteredTree, searchQuery, statusFilter]);
 
   const guardDirty = (action: () => void) => {
     if (isDirty) {
@@ -383,36 +354,18 @@ export function MenuManagementView() {
         main={
           <Card padding={3} elevation="low">
             <div className="flex flex-col gap-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <StatusFilterTabs
-                  label="Lọc trạng thái menu"
-                  items={ACTIVE_FILTER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-                  value={statusFilter}
-                  onChange={(v) => setStatusFilter(v as "all" | "active" | "inactive")}
+              <div className="flex items-center justify-end gap-1">
+                <AppIconButton
+                  label="Mở rộng toàn bộ cây"
+                  icon={<ChevronsUpDown className="h-4 w-4" />}
+                  onClick={expandAll}
                 />
-                <div className="inline-flex shrink-0 items-center gap-1">
-                  <AppIconButton
-                    label="Mở rộng toàn bộ cây"
-                    icon={<ChevronsUpDown className="h-4 w-4" />}
-                    onClick={expandAll}
-                  />
-                  <AppIconButton
-                    label="Thu gọn toàn bộ cây"
-                    icon={<ChevronsDownUp className="h-4 w-4" />}
-                    onClick={collapseAll}
-                  />
-                </div>
+                <AppIconButton
+                  label="Thu gọn toàn bộ cây"
+                  icon={<ChevronsDownUp className="h-4 w-4" />}
+                  onClick={collapseAll}
+                />
               </div>
-
-              <AppTextInput
-                label="Tìm kiếm menu"
-                isLabelHidden
-                value={searchQuery}
-                onChange={setSearchQuery}
-                placeholder="Tìm theo tiêu đề, mã hoặc URL (không phân biệt dấu)..."
-                startIcon="search"
-                hasClear
-              />
 
               {error ? (
                 <InlineErrorBanner

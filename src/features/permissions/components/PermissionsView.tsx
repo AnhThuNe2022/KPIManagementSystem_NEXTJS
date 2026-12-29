@@ -35,7 +35,6 @@ import {
   PageFrame,
   PageHeader,
   PublicStatusBadge,
-  StatusFilterTabs,
   UserIdentityCell,
   useAppToast,
 } from "@/components/ds";
@@ -58,7 +57,6 @@ const EMPTY_DRAFT: PermissionDraft = {
   isPublic: false,
 };
 
-type AssignFilterMode = "all" | "assigned" | "unassigned";
 
 const INSPECTOR_TABS = [
   { id: "detail", label: "Chi tiết", icon: KeyRound },
@@ -139,7 +137,6 @@ export function PermissionsView() {
 
   const [catalogSearchInput, setCatalogSearchInput] = useState(queryKeyword);
   const [assignSearchInput, setAssignSearchInput] = useState(assignSearchParam);
-  const [assignFilter, setAssignFilter] = useState<AssignFilterMode>("all");
   const [mobileShowCatalog, setMobileShowCatalog] = useState(!selectedParam);
   const [reloadTick, setReloadTick] = useState(0);
 
@@ -238,9 +235,6 @@ export function PermissionsView() {
   // Đồng bộ ô tìm kiếm khi URL đổi
   useEffect(() => setCatalogSearchInput(queryKeyword), [queryKeyword]);
   useEffect(() => setAssignSearchInput(assignSearchParam), [assignSearchParam]);
-  useEffect(() => {
-    setAssignFilter("all");
-  }, [activeTab, selectedParam]);
   useEffect(() => {
     if (selectedParam) setMobileShowCatalog(false);
   }, [selectedParam]);
@@ -415,24 +409,7 @@ export function PermissionsView() {
     return Array.from(groups.entries());
   }, [catalogItems]);
 
-  // Bộ lọc nhanh Tât cả / Đã gán / Chưa gán cho tab Màn hình & Vai trò (không tốn API)
-  const assignCounts = useMemo(() => {
-    let assigned = 0;
-    for (const item of assignItems) {
-      if (item.isAssigned) assigned++;
-    }
-    return {
-      all: assignItems.length,
-      assigned,
-      unassigned: assignItems.length - assigned,
-    };
-  }, [assignItems]);
-
-  const visibleAssignItems = useMemo(() => {
-    if (activeTab === "users" || assignFilter === "all") return assignItems;
-    if (assignFilter === "assigned") return assignItems.filter((item) => item.isAssigned);
-    return assignItems.filter((item) => !item.isAssigned);
-  }, [activeTab, assignFilter, assignItems]);
+  const visibleAssignItems = assignItems;
 
   const totalCatalogPages = Math.max(1, Math.ceil(catalogTotal / pageSize));
   const activeTabIndex = isCreating
@@ -1108,33 +1085,6 @@ export function PermissionsView() {
                           ngay lập tức.
                         </p>
                       </div>
-
-                      {activeTab !== "users" && !assignLoading ? (
-                        <StatusFilterTabs
-                          label="Lọc trạng thái gán quyền"
-                          value={assignFilter}
-                          onChange={(val) => setAssignFilter(val as AssignFilterMode)}
-                          items={[
-                            {
-                              value: "all",
-                              label: "Tất cả",
-                              count: assignCounts.all,
-                            },
-                            {
-                              value: "assigned",
-                              label: "Đã gán",
-                              count: assignCounts.assigned,
-                              tone: "green",
-                            },
-                            {
-                              value: "unassigned",
-                              label: "Chưa gán",
-                              count: assignCounts.unassigned,
-                              tone: "neutral",
-                            },
-                          ]}
-                        />
-                      ) : null}
                     </div>
 
                     <AppTextInput
@@ -1164,8 +1114,8 @@ export function PermissionsView() {
                       <AppEmptyState
                         title="Không có đối tượng phù hợp"
                         description={
-                          assignSearchInput.trim() || assignFilter !== "all"
-                            ? "Thử đổi từ khóa hoặc chọn lại bộ lọc Tất cả."
+                          assignSearchInput.trim()
+                            ? "Thử đổi từ khóa tìm kiếm."
                             : "Danh sách hiện chưa có dữ liệu để gán quyền."
                         }
                         isCompact
@@ -1199,7 +1149,7 @@ export function PermissionsView() {
                                 </strong>{" "}
                                 {activeTab === "roles" ? "vai trò" : "màn hình"} · Đã cấp:{" "}
                                 <strong className="font-semibold text-accent">
-                                  {assignCounts.assigned}
+                                  {assignItems.filter((item) => item.isAssigned).length}
                                 </strong>
                               </>
                             )}

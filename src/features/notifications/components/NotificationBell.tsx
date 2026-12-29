@@ -1,20 +1,18 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Popover } from "@astryxdesign/core/Popover";
 import { Bell, Check, CheckCheck, MessageSquare, Trash2 } from "lucide-react";
 import {
   AppButton,
   AppIconButton,
-  AppTextInput,
   ConfirmDialog,
   InlineErrorBanner,
-  StatusFilterTabs,
   useAppToast,
 } from "@/components/ds";
 import { NOTIFICATIONS_CHANGED_EVENT, subscribeAppEvent } from "@/lib/events/appEvents";
-import { formatDateTime, normalizeVietnamese } from "@/lib/format/formatters";
+import { formatDateTime } from "@/lib/format/formatters";
 import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { resolveInternalLink } from "@/lib/security/redirect";
 import { isComplaintNotification } from "../notificationUtils";
@@ -31,8 +29,6 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
   const [loading, setLoading] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | "unread">("all");
-  const [query, setQuery] = useState("");
   const [revision, setRevision] = useState(0);
   const [activeComplaint, setActiveComplaint] = useState<NotificationItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<NotificationItem | null>(null);
@@ -89,15 +85,6 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
   useEffect(() => {
     return subscribeAppEvent(NOTIFICATIONS_CHANGED_EVENT, () => setRevision((v) => v + 1));
   }, []);
-
-  const visibleItems = useMemo(() => {
-    const needle = normalizeVietnamese(query);
-    return items.filter((item) => {
-      if (filter === "unread" && item.isRead) return false;
-      if (needle && !normalizeVietnamese(item.message).includes(needle)) return false;
-      return true;
-    });
-  }, [filter, items, query]);
 
   const handleOpenItem = async (item: NotificationItem) => {
     const target = resolveInternalLink(item.linkNoti);
@@ -166,38 +153,15 @@ export function NotificationBell({ triggerClassName }: { triggerClassName?: stri
             ) : null}
           </div>
 
-          <div className="flex flex-col gap-2">
-            <AppTextInput
-              label="Tìm thông báo"
-              isLabelHidden
-              type="search"
-              startIcon="search"
-              size="sm"
-              placeholder="Tìm nhanh trong 5 thông báo gần nhất..."
-              value={query}
-              onChange={setQuery}
-              hasClear
-            />
-            <StatusFilterTabs
-              label="Lọc thông báo"
-              value={filter}
-              onChange={(v) => setFilter(v === "unread" ? "unread" : "all")}
-              items={[
-                { value: "all", label: "Tất cả" },
-                { value: "unread", label: "Chưa đọc", count: unreadCount },
-              ]}
-            />
-          </div>
-
           {error ? (
             <InlineErrorBanner message={error} onRetry={() => setRevision((v) => v + 1)} />
           ) : loading && items.length === 0 ? (
             <p className="py-6 text-center text-xs text-secondary">Đang tải thông báo...</p>
-          ) : visibleItems.length === 0 ? (
-            <p className="py-6 text-center text-xs text-secondary">Không có thông báo phù hợp.</p>
+          ) : items.length === 0 ? (
+            <p className="py-6 text-center text-xs text-secondary">Không có thông báo nào.</p>
           ) : (
             <ul className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto">
-              {visibleItems.map((item) => {
+              {items.map((item) => {
                 const target = resolveInternalLink(item.linkNoti);
                 const complaint = isComplaintNotification(item);
                 const interactive = !item.isRead || Boolean(target) || complaint;
