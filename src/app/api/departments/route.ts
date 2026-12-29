@@ -15,6 +15,7 @@ export async function GET(request: Request) {
   const companyId = searchParams.get("companyid")?.trim() ?? "";
   const name = searchParams.get("name")?.trim() ?? "";
   const byUnitHrCompile = searchParams.get("byunithrcompile");
+  const isActive = searchParams.get("isactive")?.trim().toLowerCase() ?? "";
 
   if (companyId && !SIGNED_INT_ID_RE.test(companyId)) {
     return withNoStoreHeaders(
@@ -26,6 +27,11 @@ export async function GET(request: Request) {
       NextResponse.json({ message: "Filter value is too long" }, { status: 400 }),
     );
   }
+  if (isActive && isActive !== "true" && isActive !== "false") {
+    return withNoStoreHeaders(
+      NextResponse.json({ message: "Invalid isactive" }, { status: 400 }),
+    );
+  }
 
   const query = new URLSearchParams();
   if (byUnitHrCompile !== "false") {
@@ -33,6 +39,7 @@ export async function GET(request: Request) {
   }
   if (companyId) query.set("Filters[companyid]", companyId);
   if (name) query.set("Filters[name]", name);
+  if (isActive) query.set("Filters[isactive]", isActive);
 
   return proxyApiRequest(request, `${BACKEND_PATHS.departmentGetByFilter}?${query.toString()}`, {
     method: "GET",

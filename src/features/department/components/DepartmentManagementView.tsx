@@ -140,6 +140,9 @@ export function DepartmentManagementView() {
     return () => ctrl.abort();
   }, []);
 
+  const isActiveFilter =
+    statusFilter === "active" ? true : statusFilter === "inactive" ? false : undefined;
+
   // Load departments
   const loadDepartments = useCallback(async () => {
     fetchCtrlRef.current?.abort();
@@ -151,6 +154,7 @@ export function DepartmentManagementView() {
 
     try {
       const list = await departmentApi.list(companyId, debouncedKeyword, {
+        isActive: isActiveFilter,
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
@@ -162,7 +166,7 @@ export function DepartmentManagementView() {
     } finally {
       if (!ctrl.signal.aborted) setIsLoading(false);
     }
-  }, [companyId, debouncedKeyword]);
+  }, [companyId, debouncedKeyword, isActiveFilter]);
 
   useEffect(() => {
     void loadDepartments();
@@ -190,11 +194,7 @@ export function DepartmentManagementView() {
     };
   }, [departments]);
 
-  const filteredDepartments = useMemo(() => {
-    if (statusFilter === "active") return departments.filter((d) => d.isActive);
-    if (statusFilter === "inactive") return departments.filter((d) => !d.isActive);
-    return departments;
-  }, [departments, statusFilter]);
+  const filteredDepartments = departments;
 
   const pagedDepartments = useMemo(() => {
     const start = (page - 1) * pageSize;
@@ -515,11 +515,15 @@ export function DepartmentManagementView() {
                 value: opt.value,
                 label: opt.label,
                 count:
-                  opt.value === "all"
-                    ? stats.total
-                    : opt.value === "active"
-                      ? stats.active
-                      : stats.inactive,
+                  statusFilter === "all"
+                    ? opt.value === "all"
+                      ? stats.total
+                      : opt.value === "active"
+                        ? stats.active
+                        : stats.inactive
+                    : opt.value === statusFilter
+                      ? stats.total
+                      : undefined,
               }))}
             />
             <div className="flex items-center gap-2.5">

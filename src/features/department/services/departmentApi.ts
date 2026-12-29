@@ -26,12 +26,15 @@ export const departmentApi = {
   async list(
     companyId = "",
     name = "",
-    options?: { byUnitHrCompile?: boolean; signal?: AbortSignal },
+    options?: { byUnitHrCompile?: boolean; isActive?: boolean | null; signal?: AbortSignal },
   ): Promise<DepartmentDto[]> {
     const query = new URLSearchParams();
     if (companyId.trim()) query.set("companyid", companyId.trim());
     if (name.trim()) query.set("name", name.trim());
     if (options?.byUnitHrCompile === false) query.set("byunithrcompile", "false");
+    if (typeof options?.isActive === "boolean") {
+      query.set("isactive", options.isActive ? "true" : "false");
+    }
     const raw = await request<DepartmentDto[] | ApiResponse<DepartmentDto[]>>(
       `/departments?${query.toString()}`,
       { signal: options?.signal },

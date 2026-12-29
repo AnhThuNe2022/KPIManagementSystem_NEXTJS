@@ -48,8 +48,16 @@ export const evaluationPeriodApi = {
   async getPage(params: {
     page?: number;
     pageSize?: number;
+    isActive?: boolean | null;
     signal?: AbortSignal;
   }): Promise<PagedResult<EvaluationPeriodDto>> {
+    const filters: Record<string, string> = {
+      sortBy: "IsActive",
+      sortOrder: "desc",
+    };
+    if (typeof params.isActive === "boolean") {
+      filters.isactive = params.isActive ? "true" : "false";
+    }
     const raw = await request<
       PagedResult<EvaluationPeriodDto> | ApiResponse<PagedResult<EvaluationPeriodDto>>
     >("/kpi-evaluation-periods/get-page", {
@@ -57,7 +65,7 @@ export const evaluationPeriodApi = {
       body: JSON.stringify({
         Page: params.page ?? 1,
         PageSize: params.pageSize ?? 10,
-        Filters: { sortBy: "IsActive", sortOrder: "desc" },
+        Filters: filters,
       }),
       signal: params.signal,
     });

@@ -79,18 +79,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     aria-hidden="true"
                   />
                   <span>Kết nối nội bộ</span>
-                  <span className="text-[var(--auth-separator)]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>
-                    Hỗ trợ:{" "}
-                    <a
-                      href="mailto:hotro@deoca.vn"
-                      className="font-semibold text-[var(--auth-ink-navy)] underline-offset-4 hover:text-[var(--auth-blue)] hover:underline"
-                    >
-                      hotro@deoca.vn
-                    </a>
-                  </span>
                 </div>
               </div>
             </div>

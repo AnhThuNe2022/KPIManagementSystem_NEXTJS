@@ -159,7 +159,9 @@ export function EvaluationPeriodListView() {
     }
   };
 
-  const requestKey = `${page}:${pageSize}:${revision}`;
+  const isActiveFilter =
+    statusFilter === "active" ? true : statusFilter === "inactive" ? false : undefined;
+  const requestKey = `${page}:${pageSize}:${statusFilter}:${revision}`;
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -168,7 +170,7 @@ export function EvaluationPeriodListView() {
     setUnauthorized(false);
 
     evaluationPeriodApi
-      .getPage({ page, pageSize, signal: ctrl.signal })
+      .getPage({ page, pageSize, isActive: isActiveFilter, signal: ctrl.signal })
       .then((res) => {
         if (ctrl.signal.aborted) return;
         const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
@@ -188,7 +190,7 @@ export function EvaluationPeriodListView() {
       });
 
     return () => ctrl.abort();
-  }, [page, pageSize, requestKey]);
+  }, [isActiveFilter, page, pageSize, requestKey]);
 
   const pageItems = useMemo(
     () => (snapshot?.key === requestKey ? snapshot.items : []),
@@ -204,17 +206,14 @@ export function EvaluationPeriodListView() {
     pageItems.length > 0 ? Math.round((activeCountOnPage / pageItems.length) * 100) : 0;
 
   const filteredItems = useMemo<PeriodRow[]>(() => {
-    const list = pageItems.filter((item) => {
-      if (statusFilter === "active" && !item.isActive) return false;
-      if (statusFilter === "inactive" && item.isActive) return false;
-      if (typeFilter && normalizePeriodType(item.periodType) !== typeFilter) return false;
-      return true;
-    });
+    const list = typeFilter
+      ? pageItems.filter((item) => normalizePeriodType(item.periodType) === typeFilter)
+      : pageItems;
     if (sortDescName) {
       return [...list].sort((a, b) => (b.name ?? "").localeCompare(a.name ?? "", "vi")) as PeriodRow[];
     }
     return list as PeriodRow[];
-  }, [pageItems, sortDescName, statusFilter, typeFilter]);
+  }, [pageItems, sortDescName, typeFilter]);
 
   const handleConfirmDelete = async () => {
     if (!deletingPeriod) return;
@@ -438,16 +437,23 @@ export function EvaluationPeriodListView() {
           <StatusFilterTabs
             label="Trạng thái kích hoạt"
             value={statusFilter}
-            onChange={setStatusFilter}
+            onChange={(val) => {
+              setStatusFilter(val);
+              setPage(1);
+            }}
             items={ACTIVE_FILTER_OPTIONS.map((opt) => ({
               value: opt.value,
               label: opt.label,
               count:
-                opt.value === "all"
-                  ? pageItems.length
-                  : opt.value === "active"
-                    ? activeCountOnPage
-                    : pageItems.length - activeCountOnPage,
+                statusFilter === "all" && totalItems === pageItems.length
+                  ? opt.value === "all"
+                    ? totalItems
+                    : opt.value === "active"
+                      ? activeCountOnPage
+                      : pageItems.length - activeCountOnPage
+                  : opt.value === statusFilter
+                    ? totalItems
+                    : undefined,
             }))}
           />
           <StatusFilterTabs
