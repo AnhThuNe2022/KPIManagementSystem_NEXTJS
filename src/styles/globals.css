@@ -2480,7 +2480,7 @@
   }
 
   .dcg-header {
-    --brand-width: clamp(252px, 19vw, 276px);
+    --brand-width: clamp(274px, 20vw, 296px);
     --brand-slant: 44px;
     --stripe-width: 22px;
     position: sticky;
@@ -2558,11 +2558,12 @@
   }
 
   .dcg-header-logo {
-    display: grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
-    width: 38px;
-    height: 38px;
+    height: 44px;
+    padding: 4px 10px;
     border-radius: 10px;
     background-color: var(--shell-logo-bg);
     box-shadow:
@@ -3688,11 +3689,16 @@
   /* Điểm ngắt Responsive cho Header & Sidebar (Tablet < 1024px ẩn Sidebar sang Drawer, Mobile <= 700px gọn chữ logo) */
   @media (max-width: 1023px) {
     .dcg-header {
-      --brand-width: 244px;
+      --brand-width: 296px;
+      --brand-slant: 34px;
       margin: 8px 10px 0;
       border-radius: 16px;
       padding-inline: 12px;
       gap: 10px;
+    }
+
+    .dcg-header-brand {
+      width: auto;
     }
 
     .dcg-sidebar {
@@ -3706,7 +3712,7 @@
     }
 
     .dcg-header {
-      --brand-width: 118px;
+      --brand-width: 158px;
       --brand-slant: 20px;
       --stripe-width: 18px;
       height: 54px;
@@ -3721,8 +3727,8 @@
     }
 
     .dcg-header-logo {
-      width: 34px;
-      height: 34px;
+      height: 36px;
+      padding: 3px 8px;
       border-radius: 9px;
     }
 

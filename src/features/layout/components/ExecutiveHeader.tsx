@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
@@ -90,17 +91,18 @@ export function ExecutiveHeader({
           aria-label="Đèo Cả KPI — Trang tổng quan"
         >
           <span className="dcg-header-logo">
-            {/* Official Deoca logo — colors strictly unaltered */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/deoca-icon.svg"
-              alt="Đèo Cả Group"
-              className="h-7 w-7 object-contain"
+            {/* Official Deoca Group logo — colors strictly unaltered */}
+            <Image
+              src="/brand/deoca-group.png"
+              alt="DEOCA Group – Tập đoàn Đèo Cả"
+              width={2000}
+              height={897}
+              priority
+              className="h-full w-auto object-contain"
             />
           </span>
           <span className="dcg-header-brandText">
             <span className="dcg-header-title truncate">Hệ thống KPI</span>
-            <span className="dcg-header-company truncate">ĐÈO CẢ GROUP</span>
           </span>
         </Link>
       </div>

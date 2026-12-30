@@ -29,11 +29,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 className="ds-auth-logo inline-flex shrink-0 items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5"
               >
                 <Image
-                  src="/brand/deoca-group.svg"
+                  src="/brand/deoca-group.png"
                   alt="DEOCA Group – Tập đoàn Đèo Cả"
-                  width={960}
-                  height={389}
-                  className="h-auto w-[120px] sm:w-[134px]"
+                  width={2000}
+                  height={897}
+                  className="h-auto w-[136px] sm:w-[156px]"
                   priority
                 />
               </a>
