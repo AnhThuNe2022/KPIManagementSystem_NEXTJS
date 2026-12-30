@@ -24,7 +24,6 @@ import {
   type SelectOption,
   type TableColumn,
 } from "@/components/ds";
-import { formatEvaluationStatusLabel } from "@/design-system/registries";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import type { PagedResult } from "@/server/api/types";
 import {
@@ -44,7 +43,13 @@ interface AppliedEmailAlertQuery {
 
 const numberFormat = new Intl.NumberFormat("vi-VN");
 
-function RecipientChipList({ recipients }: { recipients: EmailAlertRecipient[] }) {
+function RecipientChipList({
+  recipients,
+  resolveStatusLabel,
+}: {
+  recipients: EmailAlertRecipient[];
+  resolveStatusLabel: (code: number) => string;
+}) {
   if (recipients.length === 0) {
     return <span className="text-xs text-secondary">—</span>;
   }
@@ -53,11 +58,15 @@ function RecipientChipList({ recipients }: { recipients: EmailAlertRecipient[] }
     <ul className="flex min-w-0 flex-wrap items-center gap-1.5" aria-label="Người nhận email">
       {recipients.map((recipient) => {
         const displayName = recipient.userName || recipient.fullName || recipient.userIdStr;
+        const statusText =
+          recipient.displayStatus?.trim() ||
+          (recipient.statusStep ? resolveStatusLabel(recipient.statusStep) : "") ||
+          recipient.status?.trim() ||
+          "";
         const tooltip = [
           displayName,
           recipient.systemCode && `(${recipient.systemCode})`,
-          (recipient.displayStatus?.trim() || recipient.status) &&
-            `· ${recipient.displayStatus?.trim() || formatEvaluationStatusLabel(recipient.status, " / ")}`,
+          statusText && `· ${statusText}`,
         ]
           .filter(Boolean)
           .join(" ");
@@ -266,8 +275,7 @@ export function SendEmailAlertView() {
 
   const resolveAppliedStatusLabel = useCallback(
     (code: number) =>
-      statusItems.find((item) => item.code === code)?.label ||
-      formatEvaluationStatusLabel(code, " / "),
+      statusItems.find((item) => item.code === code)?.label || String(code),
     [statusItems],
   );
 
@@ -485,10 +493,15 @@ export function SendEmailAlertView() {
         key: "recipients",
         header: "Người nhận email",
         width: proportional(1.7, { minWidth: 200 }),
-        renderCell: (row) => <RecipientChipList recipients={row.emailRecipients} />,
+        renderCell: (row) => (
+          <RecipientChipList
+            recipients={row.emailRecipients}
+            resolveStatusLabel={resolveAppliedStatusLabel}
+          />
+        ),
       },
     ],
-    [],
+    [resolveAppliedStatusLabel],
   );
 
   // Only surface validation on enabled fields to avoid styling disabled selects with overlapping errors.
@@ -730,7 +743,10 @@ export function SendEmailAlertView() {
                     <div className="mb-1.5 text-xs font-semibold text-secondary">
                       Người nhận email
                     </div>
-                    <RecipientChipList recipients={row.emailRecipients} />
+                    <RecipientChipList
+                      recipients={row.emailRecipients}
+                      resolveStatusLabel={resolveAppliedStatusLabel}
+                    />
                   </div>
                 </div>
               </Card>

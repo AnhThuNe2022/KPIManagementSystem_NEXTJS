@@ -1,32 +1,24 @@
 import type { AstryxBadgeVariant } from "./activeStatus.registry";
 
+/**
+ * Các hằng số trạng thái còn dùng trực tiếp trong logic nghiệp vụ FE:
+ * - DirectManagerReviewing: payload lọc kỳ ở POST /kpi-evaluation-periods/get-all
+ * - Drafted, Rejected: kiểm tra phiếu còn được sửa (isEditableEvaluationStatus)
+ * - Unknown, Drafted, Rejected, Over: lọc bước không khởi tạo ở InitEvaluationStepsDialog
+ * - SentHR, CompileHRList, Over: phân nhóm Hoàn tất (group = "done")
+ * Nhãn hiển thị tiếng Việt do BE trả về qua `displayStatus` và `/api/status/options`.
+ */
 export enum EvaluationStatus {
   Unknown = "Unknown",
   Drafted = "Drafted",
-  Submitted = "Submitted",
   DirectManagerReviewing = "DirectManagerReviewing",
-  ManagerMidReviewing = "ManagerMidReviewing",
-  HRReviewing = "HRReviewing",
-  ManagerSeniorReviewing = "ManagerSeniorReviewing",
-  ChairManReviewing = "ChairManReviewing",
   Rejected = "Rejected",
   SentHR = "SentHR",
   CompileHRList = "CompileHRList",
-  DirectorReviewCompileHRList = "DirectorReviewCompileHRList",
-  CompileChiefOfStaffList = "CompileChiefOfStaffList",
-  ChairManReviewCompile = "ChairManReviewCompile",
-  DepartmentHeadReviewing = "DepartmentHeadReviewing",
-  DirectorReviewing = "DirectorReviewing",
-  Imported = "Imported",
-  DeputyDirector = "DeputyDirector",
-  DepartmentDirector = "DepartmentDirector",
-  HRContractReviewing = "HRContractReviewing",
-  HRDepartmentReviewing = "HRDepartmentReviewing",
   Over = "Over",
-  VerticalManagerReviewing = "VerticalManagerReviewing",
 }
 
-export type EvaluationStatusKey = EvaluationStatus | "Approved" | "Pending" | "ChangeStatus";
+export type EvaluationStatusKey = string;
 export type EvaluationStatusGroup = "waiting" | "done" | "rejected" | "other";
 
 export interface EvaluationStatusSpec {
@@ -38,270 +30,150 @@ export interface EvaluationStatusSpec {
   isReviewingStep: boolean;
 }
 
-/**
- * SINGLE SOURCE OF TRUTH for EvaluationStatus values + Approved/Pending.
- * Replaces 5 conflicting legacy switch/map tables across Evaluation & Summary screens.
- */
-export const EVALUATION_STATUS_REGISTRY: Record<EvaluationStatusKey, EvaluationStatusSpec> = {
-  [EvaluationStatus.Unknown]: {
-    key: EvaluationStatus.Unknown,
-    label: "Không xác định",
-    shortLabel: "Không rõ",
-    badgeVariant: "neutral",
-    group: "other",
-    isReviewingStep: false,
-  },
-  [EvaluationStatus.Drafted]: {
-    key: EvaluationStatus.Drafted,
-    label: "Lưu nháp",
-    shortLabel: "Nháp",
-    badgeVariant: "neutral",
-    group: "other",
-    isReviewingStep: false,
-  },
-  [EvaluationStatus.Submitted]: {
-    key: EvaluationStatus.Submitted,
-    label: "Đã gửi",
-    shortLabel: "Đã gửi",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: false,
-  },
-  [EvaluationStatus.DirectManagerReviewing]: {
-    key: EvaluationStatus.DirectManagerReviewing,
-    label: "Quản lý trực tiếp đang duyệt",
-    shortLabel: "QLTT đang duyệt",
-    badgeVariant: "orange",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.ManagerMidReviewing]: {
-    key: EvaluationStatus.ManagerMidReviewing,
-    label: "Quản lý đang duyệt",
-    shortLabel: "QL đang duyệt",
-    badgeVariant: "orange",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.HRReviewing]: {
-    key: EvaluationStatus.HRReviewing,
-    label: "HR đang duyệt",
-    shortLabel: "HR đang duyệt",
-    badgeVariant: "cyan",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.HRContractReviewing]: {
-    key: EvaluationStatus.HRContractReviewing,
-    label: "HR đang rà soát hợp đồng",
-    shortLabel: "HR rà soát HĐ",
-    badgeVariant: "cyan",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.HRDepartmentReviewing]: {
-    key: EvaluationStatus.HRDepartmentReviewing,
-    label: "Phòng/Ban NS đang duyệt",
-    shortLabel: "Phòng/Ban NS duyệt",
-    badgeVariant: "cyan",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.ManagerSeniorReviewing]: {
-    key: EvaluationStatus.ManagerSeniorReviewing,
-    label: "Quản lý cấp cao đang duyệt",
-    shortLabel: "QLCC đang duyệt",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.VerticalManagerReviewing]: {
-    key: EvaluationStatus.VerticalManagerReviewing,
-    label: "Quản lý đơn vị ngành dọc đang duyệt",
-    shortLabel: "QL ngành dọc duyệt",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.ChairManReviewing]: {
-    key: EvaluationStatus.ChairManReviewing,
-    label: "Chủ tịch đang duyệt",
-    shortLabel: "Chủ tịch duyệt",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.DepartmentHeadReviewing]: {
-    key: EvaluationStatus.DepartmentHeadReviewing,
-    label: "Giám đốc ban đang duyệt",
-    shortLabel: "GĐ ban duyệt",
-    badgeVariant: "orange",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.DirectorReviewing]: {
-    key: EvaluationStatus.DirectorReviewing,
-    label: "Tổng giám đốc đang duyệt",
-    shortLabel: "TGĐ đang duyệt",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.DeputyDirector]: {
-    key: EvaluationStatus.DeputyDirector,
-    label: "Phó giám đốc ban đang duyệt",
-    shortLabel: "PGĐ ban duyệt",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.DepartmentDirector]: {
-    key: EvaluationStatus.DepartmentDirector,
-    label: "Giám đốc ban đang duyệt",
-    shortLabel: "GĐ ban duyệt",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.SentHR]: {
-    key: EvaluationStatus.SentHR,
-    label: "QLCC đã duyệt",
-    shortLabel: "QLCC đã duyệt",
-    badgeVariant: "teal",
-    group: "done",
-    isReviewingStep: false,
-  },
-  [EvaluationStatus.CompileHRList]: {
-    key: EvaluationStatus.CompileHRList,
-    label: "HR tổng hợp",
-    shortLabel: "HR tổng hợp",
-    badgeVariant: "green",
-    group: "done",
-    isReviewingStep: false,
-  },
-  [EvaluationStatus.DirectorReviewCompileHRList]: {
-    key: EvaluationStatus.DirectorReviewCompileHRList,
-    label: "Giám đốc đang duyệt",
-    shortLabel: "GĐ đang duyệt",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.CompileChiefOfStaffList]: {
-    key: EvaluationStatus.CompileChiefOfStaffList,
-    label: "Chánh VP đang tổng hợp",
-    shortLabel: "Chánh VP tổng hợp",
-    badgeVariant: "cyan",
-    group: "waiting",
-    isReviewingStep: false,
-  },
-  [EvaluationStatus.ChairManReviewCompile]: {
-    key: EvaluationStatus.ChairManReviewCompile,
-    label: "Chủ tịch đang duyệt",
-    shortLabel: "Chủ tịch duyệt",
-    badgeVariant: "blue",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  [EvaluationStatus.Imported]: {
-    key: EvaluationStatus.Imported,
-    label: "Đã được import",
-    shortLabel: "Đã import",
-    badgeVariant: "neutral",
-    group: "other",
-    isReviewingStep: false,
-  },
-  [EvaluationStatus.Rejected]: {
-    key: EvaluationStatus.Rejected,
-    label: "Bị từ chối",
-    shortLabel: "Bị từ chối",
-    badgeVariant: "red",
-    group: "rejected",
-    isReviewingStep: false,
-  },
-  [EvaluationStatus.Over]: {
-    key: EvaluationStatus.Over,
-    label: "Hoàn tất",
-    shortLabel: "Hoàn tất",
-    badgeVariant: "green",
-    group: "done",
-    isReviewingStep: false,
-  },
-  Approved: {
-    key: "Approved",
-    label: "Đã duyệt",
-    shortLabel: "Đã duyệt",
-    badgeVariant: "green",
-    group: "done",
-    isReviewingStep: false,
-  },
-  Pending: {
-    key: "Pending",
-    label: "Đang chờ phê duyệt",
-    shortLabel: "Chờ duyệt",
-    badgeVariant: "orange",
-    group: "waiting",
-    isReviewingStep: true,
-  },
-  ChangeStatus: {
-    key: "ChangeStatus",
-    label: "Chuyển trạng thái",
-    shortLabel: "Chuyển TT",
-    badgeVariant: "neutral",
-    group: "other",
-    isReviewingStep: false,
-  },
-};
-
-export const NUMERIC_EVALUATION_STATUS_MAP: Record<number, EvaluationStatus> = {
+/** Ánh xạ mã số (0..22) từ BE TemplateLevel/get-all-status sang tên trạng thái chuẩn. */
+export const NUMERIC_EVALUATION_STATUS_MAP: Record<number, string> = {
   0: EvaluationStatus.Unknown,
   1: EvaluationStatus.Drafted,
-  2: EvaluationStatus.Submitted,
+  2: "Submitted",
   3: EvaluationStatus.DirectManagerReviewing,
-  4: EvaluationStatus.ManagerMidReviewing,
-  5: EvaluationStatus.HRReviewing,
-  6: EvaluationStatus.ManagerSeniorReviewing,
-  7: EvaluationStatus.ChairManReviewing,
+  4: "ManagerMidReviewing",
+  5: "HRReviewing",
+  6: "ManagerSeniorReviewing",
+  7: "ChairManReviewing",
   8: EvaluationStatus.Rejected,
   9: EvaluationStatus.SentHR,
   10: EvaluationStatus.CompileHRList,
-  11: EvaluationStatus.DirectorReviewCompileHRList,
-  12: EvaluationStatus.CompileChiefOfStaffList,
-  13: EvaluationStatus.ChairManReviewCompile,
-  14: EvaluationStatus.DepartmentHeadReviewing,
-  15: EvaluationStatus.DirectorReviewing,
-  16: EvaluationStatus.Imported,
-  17: EvaluationStatus.DeputyDirector,
-  18: EvaluationStatus.DepartmentDirector,
-  19: EvaluationStatus.HRContractReviewing,
-  20: EvaluationStatus.HRDepartmentReviewing,
+  11: "DirectorReviewCompileHRList",
+  12: "CompileChiefOfStaffList",
+  13: "ChairManReviewCompile",
+  14: "DepartmentHeadReviewing",
+  15: "DirectorReviewing",
+  16: "Imported",
+  17: "DeputyDirector",
+  18: "DepartmentDirector",
+  19: "HRContractReviewing",
+  20: "HRDepartmentReviewing",
   21: EvaluationStatus.Over,
-  22: EvaluationStatus.VerticalManagerReviewing,
+  22: "VerticalManagerReviewing",
 };
 
 /** Status IDs excluded in Change Status modal per legacy business rule (Drafted = 1, SentHR = 9). */
 export const CHANGE_STATUS_EXCLUDED_IDS = new Set<number>([1, 9]);
 
-const LOWER_LOOKUP = new Map<string, EvaluationStatusSpec>([
-  ...Object.values(EVALUATION_STATUS_REGISTRY).map((spec) => [spec.key.toLowerCase(), spec] as const),
+const DONE_KEYS = new Set(["senthr", "compilehrlist", "over", "approved"]);
+const REJECTED_KEYS = new Set(["rejected"]);
+const OTHER_KEYS = new Set(["unknown", "drafted", "imported", "changestatus"]);
+const ORANGE_KEYS = new Set([
+  "directmanagerreviewing",
+  "managermidreviewing",
+  "departmentheadreviewing",
+  "pending",
 ]);
+const CYAN_KEYS = new Set([
+  "hrreviewing",
+  "hrcontractreviewing",
+  "hrdepartmentreviewing",
+  "compilechiefofstafflist",
+]);
+const EXTRA_REVIEWING_KEYS = new Set([
+  "deputydirector",
+  "departmentdirector",
+  "directorreviewcompilehrlist",
+  "chairmanreviewcompile",
+  "pending",
+]);
+
+/** Nhãn tối giản cho các trạng thái hành động hệ thống khi không có `displayStatus`. */
+const SYSTEM_FALLBACK_LABELS: Record<string, string> = {
+  unknown: "Không xác định",
+  rejected: "Bị từ chối",
+  approved: "Đã duyệt",
+  pending: "Đang chờ phê duyệt",
+  changestatus: "Chuyển trạng thái",
+};
+
+const CANONICAL_KEY_BY_LOWER = new Map<string, string>([
+  ...Object.values(NUMERIC_EVALUATION_STATUS_MAP).map((key) => [key.toLowerCase(), key] as const),
+  ["approved", "Approved"],
+  ["pending", "Pending"],
+  ["changestatus", "ChangeStatus"],
+]);
+
+function buildSingleSpec(rawKey: string, fallbackLabel?: string): EvaluationStatusSpec {
+  const lower = rawKey.toLowerCase();
+  const canonical = CANONICAL_KEY_BY_LOWER.get(lower);
+  const label = fallbackLabel?.trim() || SYSTEM_FALLBACK_LABELS[lower] || canonical || rawKey;
+
+  if (REJECTED_KEYS.has(lower)) {
+    return {
+      key: canonical ?? EvaluationStatus.Rejected,
+      label,
+      shortLabel: label,
+      badgeVariant: "red",
+      group: "rejected",
+      isReviewingStep: false,
+    };
+  }
+  if (DONE_KEYS.has(lower)) {
+    return {
+      key: canonical ?? rawKey,
+      label,
+      shortLabel: label,
+      badgeVariant: lower === "senthr" ? "teal" : "green",
+      group: "done",
+      isReviewingStep: false,
+    };
+  }
+  if (OTHER_KEYS.has(lower)) {
+    return {
+      key: canonical ?? EvaluationStatus.Unknown,
+      label,
+      shortLabel: label,
+      badgeVariant: "neutral",
+      group: "other",
+      isReviewingStep: false,
+    };
+  }
+  if (!canonical && !/reviewing$/i.test(lower)) {
+    return {
+      key: EvaluationStatus.Unknown,
+      label,
+      shortLabel: label,
+      badgeVariant: "neutral",
+      group: "other",
+      isReviewingStep: false,
+    };
+  }
+  const badgeVariant: AstryxBadgeVariant = ORANGE_KEYS.has(lower)
+    ? "orange"
+    : CYAN_KEYS.has(lower)
+      ? "cyan"
+      : "blue";
+  const isReviewingStep = /reviewing$/i.test(lower) || EXTRA_REVIEWING_KEYS.has(lower);
+  return {
+    key: canonical ?? rawKey,
+    label,
+    shortLabel: label,
+    badgeVariant,
+    group: "waiting",
+    isReviewingStep,
+  };
+}
 
 export function resolveEvaluationStatus(
   status: string | number | null | undefined,
   options?: { isRejected?: boolean; fallbackLabel?: string },
 ): EvaluationStatusSpec {
   if (options?.isRejected) {
-    return EVALUATION_STATUS_REGISTRY[EvaluationStatus.Rejected];
+    return buildSingleSpec(EvaluationStatus.Rejected, options.fallbackLabel);
   }
   if (typeof status === "number") {
     const key = NUMERIC_EVALUATION_STATUS_MAP[status] ?? EvaluationStatus.Unknown;
-    return EVALUATION_STATUS_REGISTRY[key];
+    return buildSingleSpec(key, options?.fallbackLabel);
   }
   const raw = String(status ?? "").trim();
   if (!raw) {
-    return options?.fallbackLabel
-      ? { ...EVALUATION_STATUS_REGISTRY[EvaluationStatus.Unknown], label: options.fallbackLabel, shortLabel: options.fallbackLabel }
-      : EVALUATION_STATUS_REGISTRY[EvaluationStatus.Unknown];
+    return buildSingleSpec(EvaluationStatus.Unknown, options?.fallbackLabel);
   }
   if (raw.includes(";")) {
     const parts = splitEvaluationStatuses(raw);
@@ -310,8 +182,8 @@ export function resolveEvaluationStatus(
       const first = specs[0];
       return {
         ...first,
-        label: specs.map((spec) => spec.label).join(" và "),
-        shortLabel: specs.map((spec) => spec.shortLabel).join(" / "),
+        label: options?.fallbackLabel?.trim() || specs.map((spec) => spec.label).join(" và "),
+        shortLabel: options?.fallbackLabel?.trim() || specs.map((spec) => spec.shortLabel).join(" / "),
         group: specs.some((spec) => spec.group === "other")
           ? "other"
           : specs.some((spec) => spec.group === "rejected")
@@ -325,18 +197,9 @@ export function resolveEvaluationStatus(
   }
   const numeric = Number(raw);
   if (Number.isInteger(numeric) && numeric in NUMERIC_EVALUATION_STATUS_MAP) {
-    return EVALUATION_STATUS_REGISTRY[NUMERIC_EVALUATION_STATUS_MAP[numeric]];
+    return buildSingleSpec(NUMERIC_EVALUATION_STATUS_MAP[numeric], options?.fallbackLabel);
   }
-  const matched = LOWER_LOOKUP.get(raw.toLowerCase());
-  if (matched) return matched;
-  return {
-    key: EvaluationStatus.Unknown,
-    label: options?.fallbackLabel || raw,
-    shortLabel: options?.fallbackLabel || raw,
-    badgeVariant: "neutral",
-    group: "other",
-    isReviewingStep: /reviewing$/i.test(raw),
-  };
+  return buildSingleSpec(raw, options?.fallbackLabel);
 }
 
 export function splitEvaluationStatuses(raw: string | null | undefined): string[] {
@@ -355,7 +218,7 @@ export function resolveEvaluationStatuses(
   }
   const parts = splitEvaluationStatuses(status);
   if (parts.length === 0) {
-    return [EVALUATION_STATUS_REGISTRY[EvaluationStatus.Unknown]];
+    return [buildSingleSpec(EvaluationStatus.Unknown)];
   }
   return parts.map((part) => resolveEvaluationStatus(part));
 }
@@ -374,15 +237,6 @@ export function resolveEvaluationStatusGroup(
     return "done";
   }
   return "waiting";
-}
-
-export function formatEvaluationStatusLabel(
-  status: string | number | null | undefined,
-  separator = " và ",
-): string {
-  return resolveEvaluationStatuses(status)
-    .map((spec) => spec.label)
-    .join(separator);
 }
 
 export function isEditableEvaluationStatus(status: string | number | null | undefined): boolean {

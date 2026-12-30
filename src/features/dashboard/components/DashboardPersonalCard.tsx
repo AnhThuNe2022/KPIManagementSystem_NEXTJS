@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { TagBadge } from "@/components/ds/DomainBadges";
 import {
-  formatEvaluationStatusLabel,
   isEditableEvaluationStatus,
   resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
@@ -292,10 +291,7 @@ export function DashboardPersonalCard({
     if (hasCurrentPeriodScore && myTopEntry) return `Hạng #${myTopEntry.rank}`;
     if (latestHistoryPoint) return `Kỳ ${latestHistoryPoint.shortLabel}`;
     if (mySummary.latest) {
-      return (
-        mySummary.latest.displayStatus?.trim() ||
-        formatEvaluationStatusLabel(mySummary.latest.status)
-      );
+      return mySummary.latest.displayStatus?.trim() || mySummary.latest.status || "KPI cá nhân";
     }
     if (periodName) return periodName.length > 22 ? `${periodName.slice(0, 21)}…` : periodName;
     return "KPI cá nhân";

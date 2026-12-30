@@ -10,7 +10,6 @@ import {
   AppTextInput,
   BandBadge,
   DataTable,
-  EvaluationStatusBadge,
   FilterBar,
   PageFrame,
   PageHeader,
@@ -333,20 +332,6 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
         header: "Kỳ đánh giá",
         width: proportional(2.15, { minWidth: 210 }),
         renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} wrap />,
-      },
-      {
-        key: "status",
-        header: "Trạng thái",
-        width: pixel(148),
-        renderCell: (row) => (
-          <div className="min-w-0 max-w-full">
-            <EvaluationStatusBadge
-              status={row.status}
-              displayLabel={row.displayStatus}
-              compact
-            />
-          </div>
-        ),
       },
       {
         key: "approvedDate",

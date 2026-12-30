@@ -14,7 +14,6 @@ import {
   CompanyChip,
   DEFAULT_PAGE_SIZE,
   DataTable,
-  EvaluationStatusBadge,
   FilterBar,
   FormDialog,
   PageFrame,
@@ -511,36 +510,30 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
         key: "periodLabel",
         header: "Kỳ đánh giá",
         width: proportional(2.6, { minWidth: 210 }),
-        renderCell: (row) => <PeriodBadgeCell label={row.periodLabel} wrap />,
+        renderCell: (row) => (
+          <div className="flex min-w-0 max-w-full flex-col gap-1">
+            <PeriodBadgeCell label={row.periodLabel} wrap />
+            {row.isRejected ? (
+              <div
+                className="inline-flex min-w-0 max-w-full items-start gap-1.5 rounded-md border border-[var(--ribbon-red-border)] bg-[var(--ribbon-red-bg)] px-2 py-1 text-xs leading-snug text-[var(--ribbon-red-ink)]"
+                title={row.reason?.trim() || "Hồ sơ bị trả lại"}
+              >
+                <span className="shrink-0 font-semibold">Bị trả lại</span>
+                {row.reason?.trim() ? (
+                  <span className="whitespace-normal [overflow-wrap:anywhere]">
+                    · {row.reason.trim()}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ),
       },
       {
         key: "submittedDate",
         header: "Ngày gửi",
         width: pixel(136),
         renderCell: (row) => <ApproverTimeCell timestamp={formatDateTime(row.submittedDate)} />,
-      },
-      {
-        key: "status",
-        header: "Trạng thái",
-        width: pixel(156),
-        renderCell: (row) => (
-          <div className="flex min-w-0 max-w-full flex-col items-start gap-1">
-            <EvaluationStatusBadge
-              status={row.status}
-              isRejected={row.isRejected}
-              displayLabel={row.isRejected ? "Bị trả lại" : row.displayStatus}
-              compact
-            />
-            {row.isRejected && row.reason ? (
-              <span
-                className="whitespace-normal [overflow-wrap:anywhere] text-xs leading-snug text-error"
-                title={row.reason}
-              >
-                {row.reason}
-              </span>
-            ) : null}
-          </div>
-        ),
       },
       {
         key: "actions",

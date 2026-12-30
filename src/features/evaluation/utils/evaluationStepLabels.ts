@@ -4,7 +4,6 @@ import {
   NUMERIC_EVALUATION_STATUS_MAP,
   resolveConditionStatus,
   resolveEvaluationStatus,
-  type EvaluationStatusKey,
 } from "@/design-system/registries";
 import { UserRoleSystem } from "@/features/auth/types";
 import type { TemplateStatusOption } from "../types";
@@ -19,35 +18,6 @@ const CONDITION_TONE_MAP: Record<string, StepStatusTone> = {
   [ConditionStatus.ByUnitHRHistory.toLowerCase()]: "default",
   [ConditionStatus.ByUnitHRCompile.toLowerCase()]: "success",
   [ConditionStatus.ByUnitHRCompileHistory.toLowerCase()]: "default",
-};
-
-const EVALUATION_TONE_MAP: Record<EvaluationStatusKey, StepStatusTone> = {
-  [EvaluationStatus.Unknown]: "default",
-  [EvaluationStatus.Drafted]: "default",
-  [EvaluationStatus.Submitted]: "info",
-  [EvaluationStatus.ManagerMidReviewing]: "info",
-  [EvaluationStatus.DirectManagerReviewing]: "info",
-  [EvaluationStatus.HRReviewing]: "warning",
-  [EvaluationStatus.CompileHRList]: "warning",
-  [EvaluationStatus.CompileChiefOfStaffList]: "warning",
-  [EvaluationStatus.ManagerSeniorReviewing]: "primary",
-  [EvaluationStatus.VerticalManagerReviewing]: "primary",
-  [EvaluationStatus.ChairManReviewing]: "primary",
-  [EvaluationStatus.DirectorReviewCompileHRList]: "primary",
-  [EvaluationStatus.ChairManReviewCompile]: "primary",
-  [EvaluationStatus.DepartmentHeadReviewing]: "primary",
-  [EvaluationStatus.DirectorReviewing]: "primary",
-  [EvaluationStatus.DeputyDirector]: "primary",
-  [EvaluationStatus.DepartmentDirector]: "primary",
-  [EvaluationStatus.HRContractReviewing]: "warning",
-  [EvaluationStatus.HRDepartmentReviewing]: "warning",
-  [EvaluationStatus.SentHR]: "success",
-  [EvaluationStatus.Imported]: "success",
-  [EvaluationStatus.Over]: "success",
-  [EvaluationStatus.Rejected]: "error",
-  Approved: "success",
-  Pending: "warning",
-  ChangeStatus: "default",
 };
 
 const ROLE_LABEL_MAP: Record<string, string> = {
@@ -134,7 +104,20 @@ export function resolveConditionTone(conditionStatus?: string | null): StepStatu
 
 export function resolveEvaluationTone(status?: string | number | null): StepStatusTone {
   const spec = resolveEvaluationStatus(status);
-  return EVALUATION_TONE_MAP[spec.key] ?? "default";
+  switch (spec.badgeVariant) {
+    case "green":
+    case "teal":
+      return "success";
+    case "red":
+      return "error";
+    case "orange":
+    case "cyan":
+      return "warning";
+    case "blue":
+      return "primary";
+    default:
+      return "default";
+  }
 }
 
 export function resolveRoleEnumString(role: string | number | null | undefined): string {

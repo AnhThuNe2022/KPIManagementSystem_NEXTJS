@@ -153,7 +153,9 @@ export function ConditionAssignmentListView() {
       companyApi.getAll(ctrl.signal),
       conditionAssignmentApi.getUsers(true, ctrl.signal),
       conditionAssignmentApi.getUsers(false, ctrl.signal),
-      statusOptionsApi.getOptions(StatusOptionMode.ConditionAssignment, ctrl.signal),
+      statusOptionsApi.getOptions(StatusOptionMode.ConditionAssignment, ctrl.signal, {
+        force: lookupReloadTick > 0,
+      }),
     ]).then(([companyRes, screenUsersRes, fullUsersRes, condOptsRes]) => {
       if (ctrl.signal.aborted) return;
       setCompanies(companyRes.status === "fulfilled" ? companyRes.value : []);

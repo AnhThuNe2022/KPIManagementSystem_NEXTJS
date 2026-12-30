@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { clearEvaluationFormCache } from "@/features/evaluation/services/evaluationFormApi";
+import { statusOptionsApi } from "@/features/evaluation/services/statusOptionsApi";
 import { clearWorkspaceCache } from "@/features/workspace/workspaces";
 import type { AuthUser } from "./types";
 
@@ -44,6 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           hasLoadedRef.current = true;
           clearWorkspaceCache();
           clearEvaluationFormCache();
+          statusOptionsApi.clearCache();
           userRef.current = null;
           setUser(null);
           return null;
@@ -52,6 +54,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       const data = (await response.json()) as { user?: AuthUser | null };
       const nextUser = data?.user ?? null;
+      if (userRef.current && nextUser?.id !== userRef.current.id) {
+        statusOptionsApi.clearCache();
+      }
       hasLoadedRef.current = true;
       userRef.current = nextUser;
       setUser(nextUser);
@@ -81,6 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       hasLoadedRef.current = false;
       clearWorkspaceCache();
       clearEvaluationFormCache();
+      statusOptionsApi.clearCache();
       userRef.current = null;
       setUser(null);
       setIsLoading(false);

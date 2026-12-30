@@ -227,7 +227,7 @@ export function SummaryListDetailView({
       ? StatusOptionMode.CompileHistory
       : StatusOptionMode.Compile;
     statusOptionsApi
-      .getOptions(optionMode, ctrl.signal)
+      .getOptions(optionMode, ctrl.signal, { force: reloadTick > 0 })
       .then(({ options }) => {
         if (ctrl.signal.aborted) return;
         const allOption = options.find((opt) => opt.value.toLowerCase() === "all");

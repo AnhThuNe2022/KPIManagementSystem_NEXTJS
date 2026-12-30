@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SelectOption } from "@/components/ds/FormControls";
 import {
-  formatEvaluationStatusLabel,
   isEditableEvaluationStatus,
   resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
@@ -176,38 +175,7 @@ function shortenPeriodLabel(raw: string, fallbackIndex: number): string {
   return clean.length > 7 ? `${clean.slice(0, 6)}…` : clean;
 }
 
-const APPROVAL_STAGE_ROLE_MAP: Record<string, string> = {
-  directmanagerreviewing: "Quản lý trực tiếp",
-  directmanager: "Quản lý trực tiếp",
-  managerreviewing: "Quản lý trực tiếp",
-  departmentdirector: "Trưởng phòng / Ban",
-  departmentdirectorreviewing: "Trưởng phòng / Ban",
-  highlevelmanagerreviewing: "Quản lý cấp cao",
-  seniormanagerreviewing: "Quản lý cấp cao",
-  hrreviewing: "Phòng HCNS",
-  hr: "Phòng HCNS",
-  directorreviewing: "Ban Giám đốc",
-  boardreviewing: "Hội đồng quản trị",
-  chairmanreviewing: "Hội đồng quản trị",
-  leaderreviewing: "Lãnh đạo đơn vị",
-};
-
-const GENERIC_STEP_STATUS_TOKENS = new Set([
-  "completed",
-  "done",
-  "approved",
-  "over",
-  "finalized",
-  "finished",
-  "draft",
-  "drafted",
-  "rejected",
-  "pending",
-  "submitted",
-]);
-
 function resolveApprovalStepRole(
-  rawStatus: string | null | undefined,
   idx: number,
   displayStatus?: string | null,
 ): string {
@@ -218,22 +186,7 @@ function resolveApprovalStepRole(
       return stripped;
     }
   }
-  const clean = (rawStatus ?? "").trim();
-  if (!clean) return `Cấp duyệt ${idx + 1}`;
-  const key = clean.toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (APPROVAL_STAGE_ROLE_MAP[key]) {
-    return APPROVAL_STAGE_ROLE_MAP[key];
-  }
-  if (GENERIC_STEP_STATUS_TOKENS.has(key)) {
-    return `Cấp duyệt ${idx + 1}`;
-  }
-  const formatted = formatEvaluationStatusLabel(clean)
-    .replace(/\s*đang duyệt$/i, "")
-    .trim();
-  if (!formatted || /^đã đánh giá xong$/i.test(formatted) || /^hoàn tất$/i.test(formatted)) {
-    return `Cấp duyệt ${idx + 1}`;
-  }
-  return formatted;
+  return `Cấp duyệt ${idx + 1}`;
 }
 
 function buildApprovalNodes(
@@ -245,7 +198,7 @@ function buildApprovalNodes(
   if (approvers.length > 0) {
     let foundCurrent = false;
     return approvers.slice(0, 6).map((step, idx) => {
-      const roleLabel = resolveApprovalStepRole(step.status, idx, step.displayStatus);
+      const roleLabel = resolveApprovalStepRole(idx, step.displayStatus);
       const actorName = step.userName?.trim() || roleLabel;
 
       if (step.isApprove || evalGroup === "done") {

@@ -13,6 +13,7 @@ import {
 } from "@/components/ds";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useLoginTransition } from "@/features/auth/LoginTransitionProvider";
+import { statusOptionsApi } from "@/features/evaluation/services/statusOptionsApi";
 import { clearWorkspaceCache } from "@/features/workspace/workspaces";
 import { safeInternalRedirect } from "@/lib/security/redirect";
 
@@ -81,6 +82,7 @@ export function LoginView() {
       }
 
       clearWorkspaceCache();
+      statusOptionsApi.clearCache();
       const nextUser = await refresh();
       setAuthenticated(true);
       startLoginTransition({

@@ -1,4 +1,3 @@
-import { formatEvaluationStatusLabel } from "@/design-system/registries";
 import { request } from "@/lib/http/request";
 import {
   unwrapApiData,
@@ -123,7 +122,7 @@ export const emailAlertApi = {
       .sort(([a], [b]) => a - b)
       .map(([code, beLabel]) => ({
         code,
-        label: beLabel || formatEvaluationStatusLabel(code, " / "),
+        label: beLabel || String(code),
       }));
   },
 
