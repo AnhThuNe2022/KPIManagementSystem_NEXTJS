@@ -528,7 +528,9 @@ export function DepartmentManagementView() {
             />
             <div className="flex items-center gap-2.5">
               <TagBadge label={`${stats.companies} công ty`} tone="neutral" />
-              <ViewModeToggle value={viewMode} onChange={handleViewModeChange} gridLabel="Lưới" />
+              <div className="hidden md:block">
+                <ViewModeToggle value={viewMode} onChange={handleViewModeChange} gridLabel="Lưới" />
+              </div>
             </div>
           </div>
         }

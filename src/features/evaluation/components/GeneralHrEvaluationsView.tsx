@@ -17,7 +17,6 @@ import {
   AppButton,
   AppIconButton,
   AppMultiSelect,
-  AppPagination,
   ApproverTimeCell,
   AppSelect,
   AppTextInput,
@@ -668,8 +667,6 @@ export function GeneralHrEvaluationsView() {
     [renderTableActions],
   );
 
-  const hasRows = !isLoading && !error && items.length > 0;
-
   return (
     <PageFrame>
       <PageHeader
@@ -793,9 +790,8 @@ export function GeneralHrEvaluationsView() {
         isDirty={isDirty}
       />
 
-      <div className="ds-eval-list-table @container/list min-w-0">
-        <div className={hasRows ? "hidden @[1100px]/list:block" : "block"}>
-          <DataTable
+      <div className="ds-eval-list-table min-w-0">
+        <DataTable
             data={items}
             columns={columns}
             idKey={(row) => String(row.id)}
@@ -833,52 +829,42 @@ export function GeneralHrEvaluationsView() {
               },
               itemLabel: "hồ sơ",
             }}
+            renderCard={(row) => {
+              const submittedDate = formatDate(row.submitDate, "");
+              return (
+                <article className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-3.5 shadow-[0_1px_2px_0_var(--shell-shadow-soft)] [overflow-wrap:anywhere]">
+                  <div className="flex items-start justify-between gap-2">
+                    <EmployeeCell row={row} />
+                    <span className="ds-timeline-pill shrink-0 font-mono text-xs">#{row.id}</span>
+                  </div>
+                  <div className="grid gap-3 border-t border-border pt-3 min-[520px]:grid-cols-2">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <CompanyChip companyCode={row.companyCode} wrap />
+                      <span className="text-xs text-secondary">{row.departmentName || "—"}</span>
+                      <span className="flex flex-wrap gap-x-1 text-xs text-secondary">
+                        Quản lý <strong className="font-semibold text-primary">{row.strDirectManager || "—"}</strong>
+                      </span>
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <PeriodBadgeCell label={row.period} />
+                      <span className="text-xs font-medium text-secondary">
+                        Biểu mẫu: <strong className="font-semibold text-primary">{row.templateName?.trim() || "—"}</strong>
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border/70 pt-2.5">
+                    <div className="min-w-0">
+                      <EvaluationStatusBadge status={row.status} displayLabel={row.displayStatus} />
+                    </div>
+                    <div className="shrink-0">
+                      <ApproverTimeCell timestamp={submittedDate ? `Nộp ${submittedDate}` : "—"} />
+                    </div>
+                  </div>
+                  <div className="mt-auto border-t border-border pt-2.5">{renderCardActions(row)}</div>
+                </article>
+              );
+            }}
           />
-        </div>
-
-        {hasRows && (
-          <div className="ds-fade-in flex flex-col gap-3 @[1100px]/list:hidden">
-            {items.map((row) => (
-              <article
-                key={row.id}
-                className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-4 [overflow-wrap:anywhere]"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <EmployeeCell row={row} />
-                  <span className="ds-timeline-pill shrink-0 font-mono text-xs">#{row.id}</span>
-                </div>
-                <div className="grid gap-3 border-y border-border py-3 @[560px]/list:grid-cols-2">
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <CompanyChip companyCode={row.companyCode} />
-                    <span className="text-xs text-secondary">{row.departmentName || "—"}</span>
-                    <span className="flex flex-wrap gap-x-1 text-xs text-secondary">
-                      Quản lý <strong className="font-semibold text-primary">{row.strDirectManager || "—"}</strong>
-                    </span>
-                  </div>
-                  <div className="flex min-w-0 flex-col gap-1.5">
-                    <PeriodBadgeCell label={row.period} />
-                    <span className="text-xs font-medium text-secondary">
-                      Biểu mẫu: <strong className="font-semibold text-primary">{row.templateName?.trim() || "—"}</strong>
-                    </span>
-                    <SubmissionCell row={row} />
-                  </div>
-                </div>
-                {renderCardActions(row)}
-              </article>
-            ))}
-            <AppPagination
-              page={page}
-              pageSize={pageSize}
-              totalItems={total}
-              onPageChange={setPage}
-              onPageSizeChange={(nextSize) => {
-                setPageSize(nextSize);
-                setPage(1);
-              }}
-              itemLabel="hồ sơ"
-            />
-          </div>
-        )}
       </div>
 
       <EvaluationHistoryDialog

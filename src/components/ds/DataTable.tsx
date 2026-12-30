@@ -16,7 +16,7 @@ import {
 import { X } from "lucide-react";
 import { resolveTableHeaderIcon } from "@/design-system/registries";
 import { AppEmptyState, InlineErrorBanner, TableSkeleton } from "./Feedback";
-import { AppSelect } from "./FormControls";
+import { AppCheckbox, AppSelect } from "./FormControls";
 import { useDragScrollX } from "./useDragScrollX";
 
 export { pixel, proportional };
@@ -73,6 +73,7 @@ export function DataTable<T extends object>({
   selection,
   viewMode = "table",
   renderCard,
+  mobileCardMode = true,
   headerSlot,
   toolbar,
   hasTopScrollbar = false,
@@ -93,6 +94,8 @@ export function DataTable<T extends object>({
   selection?: DataTableSelectionConfig<T>;
   viewMode?: "table" | "grid";
   renderCard?: (item: T, index: number) => ReactNode;
+  /** Tự động chuyển sang dạng thẻ trên màn hình nhỏ (< 768px) để đồng bộ mọi bảng. */
+  mobileCardMode?: boolean;
   headerSlot?: ReactNode;
   /** Optional unified toolbar rendered inside the top of the table frame with a bottom divider. */
   toolbar?: ReactNode;
@@ -115,13 +118,17 @@ export function DataTable<T extends object>({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  const showCustomCards = Boolean(renderCard) && (viewMode === "grid" || (!isDesktop && mobileCardMode));
+  const showAutoMobileCards = !renderCard && !isDesktop && mobileCardMode;
+  const isCardPresentation = showCustomCards || showAutoMobileCards;
+
   useDragScrollX(tableScrollHostRef, {
     selector: ".astryx-table-scroll-wrapper",
-    rebindKey: `${data.length}-${isLoading}-${viewMode}-${Boolean(error)}`,
+    rebindKey: `${data.length}-${isLoading}-${isCardPresentation ? "cards" : "table"}-${Boolean(error)}`,
   });
 
   React.useEffect(() => {
-    if (!hasTopScrollbar || error || isLoading || data.length === 0 || viewMode === "grid") {
+    if (!hasTopScrollbar || error || isLoading || data.length === 0 || isCardPresentation) {
       setTopScrollWidth(0);
       return;
     }
@@ -166,7 +173,7 @@ export function DataTable<T extends object>({
       bodyEl.removeEventListener("scroll", handleBodyScroll);
       window.removeEventListener("resize", measure);
     };
-  }, [hasTopScrollbar, error, isLoading, data.length, columns.length, viewMode]);
+  }, [hasTopScrollbar, error, isLoading, data.length, columns.length, isCardPresentation]);
 
   React.useEffect(() => {
     if (topScrollWidth <= 0) return;
@@ -301,6 +308,80 @@ export function DataTable<T extends object>({
     : 1;
 
   const selectedCount = selection?.selectedKeys.size ?? selectionState.selectedCount;
+  const resolveRowKey = React.useCallback(
+    (item: T) => (typeof idKey === "function" ? idKey(item) : String(item[idKey])),
+    [idKey],
+  );
+
+  const renderColumnContent = React.useCallback(
+    (col: TableColumn<T>, item: T, index: number): ReactNode => {
+      if (col.renderCell) return col.renderCell(item, index);
+      const rawValue = (item as Record<string, unknown>)[col.key];
+      if (rawValue === null || rawValue === undefined || rawValue === "") {
+        return <span className="text-xs text-secondary">—</span>;
+      }
+      return String(rawValue);
+    },
+    [],
+  );
+
+  const mobileCardStructure = React.useMemo(() => {
+    const actionsCol = columns.find((col) => col.key === "actions") ?? null;
+    const dataCols = columns.filter((col) => col.key !== "actions");
+    const hasLeadingIndex =
+      dataCols.length > 1 && /^(stt|index|rowNumber|row_number)$/i.test(dataCols[0].key);
+    const indexCol = hasLeadingIndex ? dataCols[0] : null;
+    const primaryCol = hasLeadingIndex ? dataCols[1] : (dataCols[0] ?? null);
+    const detailCols = hasLeadingIndex ? dataCols.slice(2) : dataCols.slice(1);
+    return { actionsCol, indexCol, primaryCol, detailCols };
+  }, [columns]);
+
+  const activeSelectedKeys = selection?.selectedKeys ?? fallbackKeys;
+  const selectablePageKeys = React.useMemo(() => {
+    if (!selectionEnabled || !showAutoMobileCards) return [];
+    return data
+      .filter((item) => {
+        const selectable = selection?.getIsItemSelectable
+          ? selection.getIsItemSelectable(item)
+          : true;
+        const enabled = selection?.getIsItemEnabled ? selection.getIsItemEnabled(item) : true;
+        return selectable && enabled;
+      })
+      .map(resolveRowKey);
+  }, [data, resolveRowKey, selection, selectionEnabled, showAutoMobileCards]);
+
+  const selectedPageCount = React.useMemo(
+    () => selectablePageKeys.filter((k) => activeSelectedKeys.has(k)).length,
+    [activeSelectedKeys, selectablePageKeys],
+  );
+
+  const handleToggleMobileRow = React.useCallback(
+    (key: string, checked: boolean) => {
+      if (!selection) return;
+      selection.onSelectedKeysChange((prev) => {
+        const next = new Set(prev);
+        if (checked) next.add(key);
+        else next.delete(key);
+        return next;
+      });
+    },
+    [selection],
+  );
+
+  const handleToggleMobilePageAll = React.useCallback(
+    (checked: boolean) => {
+      if (!selection || selectablePageKeys.length === 0) return;
+      selection.onSelectedKeysChange((prev) => {
+        const next = new Set(prev);
+        for (const key of selectablePageKeys) {
+          if (checked) next.add(key);
+          else next.delete(key);
+        }
+        return next;
+      });
+    },
+    [selectablePageKeys, selection],
+  );
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -325,13 +406,130 @@ export function DataTable<T extends object>({
           <TableSkeleton rows={Math.min(pagination?.pageSize ?? 6, 8)} columns={Math.min(columns.length, 6)} />
         ) : data.length === 0 ? (
           <AppEmptyState title={emptyTitle} description={emptyDescription} actions={emptyActions} />
-        ) : viewMode === "grid" && renderCard ? (
-          <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3 ds-fade-in">
+        ) : showCustomCards && renderCard ? (
+          <div className="grid grid-cols-1 gap-3 bg-muted/30 p-3 md:grid-cols-2 xl:grid-cols-3 ds-fade-in">
             {data.map((item, idx) => (
-              <React.Fragment key={typeof idKey === "function" ? idKey(item) : String(item[idKey])}>
+              <React.Fragment key={resolveRowKey(item)}>
                 {renderCard(item, idx)}
               </React.Fragment>
             ))}
+          </div>
+        ) : showAutoMobileCards ? (
+          <div className="flex flex-col gap-3 bg-muted/30 p-3 ds-fade-in">
+            {selectionEnabled && selectablePageKeys.length > 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs">
+                <AppCheckbox
+                  label="Chọn tất cả trên trang này"
+                  value={
+                    selectedPageCount === selectablePageKeys.length
+                      ? true
+                      : selectedPageCount > 0
+                        ? "indeterminate"
+                        : false
+                  }
+                  onChange={handleToggleMobilePageAll}
+                />
+                <span className="font-medium tabular-nums text-secondary">
+                  Đã chọn <strong className="font-semibold text-primary">{selectedPageCount}</strong>/{selectablePageKeys.length}
+                </span>
+              </div>
+            ) : null}
+
+            <div className="flex flex-col gap-3">
+              {data.map((item, idx) => {
+                const rowKey = resolveRowKey(item);
+                const isSelected = selectionEnabled && activeSelectedKeys.has(rowKey);
+                const isSelectable = selection?.getIsItemSelectable
+                  ? selection.getIsItemSelectable(item)
+                  : true;
+                const isEnabled = selection?.getIsItemEnabled
+                  ? selection.getIsItemEnabled(item)
+                  : true;
+                const { actionsCol, indexCol, primaryCol, detailCols } = mobileCardStructure;
+
+                return (
+                  <article
+                    key={rowKey}
+                    className={`flex min-w-0 flex-col gap-3 rounded-xl border p-3.5 shadow-[0_1px_2px_0_var(--shell-shadow-soft)] transition-colors duration-150 [overflow-wrap:anywhere] ${
+                      isSelected
+                        ? "border-accent/60 bg-accent-muted/20"
+                        : "border-border bg-surface"
+                    }`}
+                  >
+                    {primaryCol || selectionEnabled || indexCol ? (
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                          {selectionEnabled ? (
+                            <div className="shrink-0 pt-0.5">
+                              <AppCheckbox
+                                label="Chọn bản ghi"
+                                isLabelHidden
+                                value={isSelected}
+                                isDisabled={!isSelectable || !isEnabled}
+                                onChange={(checked) => handleToggleMobileRow(rowKey, checked)}
+                              />
+                            </div>
+                          ) : null}
+                          {primaryCol ? (
+                            <div className="min-w-0 flex-1 [&_.truncate]:overflow-visible [&_.truncate]:text-clip [&_.truncate]:whitespace-normal [&_.truncate]:[overflow-wrap:anywhere] [&_.line-clamp-2]:line-clamp-none">
+                              {renderColumnContent(primaryCol, item, idx)}
+                            </div>
+                          ) : null}
+                        </div>
+                        {indexCol ? (
+                          <span className="ds-timeline-pill shrink-0 font-mono text-xs tabular-nums">
+                            {renderColumnContent(indexCol, item, idx)}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {detailCols.length > 0 ? (
+                      <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-2.5 border-t border-border pt-3 min-[520px]:grid-cols-2">
+                        {detailCols.map((col, colIdx) => {
+                          const headerText = typeof col.header === "string" ? col.header : "";
+                          const IconComp =
+                            col.headerIcon === undefined
+                              ? resolveTableHeaderIcon(col.key, headerText || undefined)
+                              : null;
+                          const isOddLast =
+                            detailCols.length % 2 === 1 && colIdx === detailCols.length - 1;
+                          return (
+                            <div
+                              key={col.key}
+                              className={`flex min-w-0 flex-col gap-1 ${
+                                isOddLast ? "min-[520px]:col-span-2" : ""
+                              }`}
+                            >
+                              {col.header ? (
+                                <dt className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-secondary">
+                                  {IconComp ? (
+                                    <IconComp
+                                      className="h-3.5 w-3.5 shrink-0 text-accent/80"
+                                      aria-hidden="true"
+                                    />
+                                  ) : null}
+                                  <span className="leading-snug">{col.header}</span>
+                                </dt>
+                              ) : null}
+                              <dd className="m-0 min-w-0 max-w-full text-sm text-primary [&_.truncate]:overflow-visible [&_.truncate]:text-clip [&_.truncate]:whitespace-normal [&_.truncate]:[overflow-wrap:anywhere] [&_.line-clamp-2]:line-clamp-none">
+                                {renderColumnContent(col, item, idx)}
+                              </dd>
+                            </div>
+                          );
+                        })}
+                      </dl>
+                    ) : null}
+
+                    {actionsCol ? (
+                      <div className="mt-auto flex flex-wrap items-center justify-end gap-1.5 border-t border-border pt-2.5">
+                        {renderColumnContent(actionsCol, item, idx)}
+                      </div>
+                    ) : null}
+                  </article>
+                );
+              })}
+            </div>
           </div>
         ) : (
           <div className="w-full ds-fade-in">

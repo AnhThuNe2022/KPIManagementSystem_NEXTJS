@@ -447,7 +447,7 @@ export function EvaluationPeriodListView() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="hidden flex-wrap items-center gap-2 md:flex">
           <ViewModeToggle value={viewMode} onChange={handleViewChange} gridLabel="Lưới" />
         </div>
       </div>
