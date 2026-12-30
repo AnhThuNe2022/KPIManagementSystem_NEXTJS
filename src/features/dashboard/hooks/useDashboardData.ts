@@ -65,6 +65,35 @@ const SCORE_TIER_TONE_MAP: Record<string, DashboardScoreTierItem["tone"]> = {
   unranked: "neutral",
 };
 
+function resolveScoreTierTone(key: string): DashboardScoreTierItem["tone"] {
+  if (key in SCORE_TIER_TONE_MAP) return SCORE_TIER_TONE_MAP[key];
+  const lower = key.toLowerCase();
+  if (/chưa\s*(xếp\s*loại|chấm|đánh\s*giá)/.test(lower)) return "neutral";
+  if (/không\s*đạt|chưa\s*đạt|yếu|kém|^d\b/.test(lower)) return "red";
+  if (/xuất\s*sắc|tốt|^a[\s+-]?$/.test(lower)) return "green";
+  if (/khá|^b[\s+-]?$/.test(lower)) return "blue";
+  if (/trung\s*bình|đạt|^c[\s+-]?$/.test(lower)) return "orange";
+  const num = Number.parseFloat(key.replace(",", "."));
+  if (Number.isFinite(num)) {
+    if (num >= 0.95) return "green";
+    if (num >= 0.85) return "blue";
+    if (num >= 0.6) return "orange";
+    if (num > 0) return "red";
+    return "neutral";
+  }
+  return "blue";
+}
+
+function resolveScoreTierLabel(
+  key: string,
+  tierMap: Map<string, (typeof CORE_SCORE_TIERS)[number]>,
+): string {
+  if (key === "unranked") return "Chưa xếp loại";
+  const def = tierMap.get(key);
+  if (def) return `${def.description} (${def.label})`;
+  return /^\d+(?:[.,]\d+)?$/.test(key) ? `Mức ${key}` : key;
+}
+
 const EMPTY_PENDING_FILTERS = {
   keyword: "",
   companyId: "",
@@ -996,24 +1025,35 @@ export function useDashboardData() {
     }
 
     const tierMap = new Map(CORE_SCORE_TIERS.map((t) => [t.rank, t]));
-    const rows = FIXED_SCORE_ORDER.map((key) => {
-      const count = counts.get(key) ?? 0;
-      const def = tierMap.get(key);
-      const label =
-        key === "unranked"
-          ? "Chưa xếp loại"
-          : def
-            ? `${def.description} (${def.label})`
-            : `Mức ${key}`;
-      return {
-        key,
-        label,
-        count,
-        sharePct: total > 0 ? (count / total) * 100 : 0,
-        barPct: 0,
-        tone: SCORE_TIER_TONE_MAP[key] ?? "neutral",
-      };
-    }).filter((item) => item.count > 0 || total === 0);
+    const fixedSet = new Set<string>(FIXED_SCORE_ORDER);
+    const extraKeys = Array.from(counts.keys())
+      .filter((key) => !fixedSet.has(key))
+      .sort((a, b) => {
+        const na = Number.parseFloat(a.replace(",", "."));
+        const nb = Number.parseFloat(b.replace(",", "."));
+        if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return nb - na;
+        return a.localeCompare(b, "vi");
+      });
+
+    const orderedKeys: string[] = [
+      ...FIXED_SCORE_ORDER.filter((key) => key !== "unranked"),
+      ...extraKeys,
+      "unranked",
+    ];
+
+    const rows = orderedKeys
+      .map((key) => {
+        const count = counts.get(key) ?? 0;
+        return {
+          key,
+          label: resolveScoreTierLabel(key, tierMap),
+          count,
+          sharePct: total > 0 ? (count / total) * 100 : 0,
+          barPct: 0,
+          tone: resolveScoreTierTone(key),
+        };
+      })
+      .filter((item) => item.count > 0 || total === 0);
 
     const maxCount = Math.max(1, ...rows.map((r) => r.count));
     return rows.map((item) => ({

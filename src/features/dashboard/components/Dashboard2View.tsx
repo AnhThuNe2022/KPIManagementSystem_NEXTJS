@@ -213,10 +213,12 @@ export function Dashboard2View() {
                 </div>
               ) : vm.statsRestricted ? (
                 <p className="py-3 text-xs text-secondary">Bạn chưa có quyền xem phân bố xếp loại.</p>
-              ) : vm.kpiSummary.scoreTotal === 0 ? (
+              ) : vm.kpiSummary.scoreTotal === 0 || vm.scoreTiers.length === 0 ? (
                 <p className="py-3 text-xs text-secondary">Chưa có dữ liệu xếp loại kỳ này.</p>
               ) : (
-                <DashboardScoreTierBars tiers={vm.scoreTiers} progress={masterProgress} />
+                <div className="flex flex-col">
+                  <DashboardScoreTierBars tiers={vm.scoreTiers} progress={masterProgress} />
+                </div>
               )}
             </section>
           </div>
