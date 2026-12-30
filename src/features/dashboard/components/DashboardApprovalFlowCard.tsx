@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
@@ -45,12 +45,25 @@ function getEvalTabShortLabel(ev: EvaluationDto, idx: number): string {
   }
   if (/miễn\s*nhiệm/i.test(raw)) return "Miễn nhiệm";
   if (/bổ\s*nhiệm/i.test(raw)) return "Bổ nhiệm";
+  if (/kế\s*hoạch\s*thử\s*việc/i.test(raw)) return "KH thử việc";
   if (/thử\s*việc/i.test(raw)) return "Thử việc";
   if (/chấm\s*dứt/i.test(raw)) return "HĐLĐ";
+  if (/tái\s*ký/i.test(raw)) return "Tái ký";
   if (/điều\s*chỉnh\s*lương/i.test(raw)) return "Lương";
+  if (/năng\s*lực/i.test(raw)) return "Năng lực";
+  if (/hiệu\s*quả|công\s*việc/i.test(raw)) {
+    const yr = /\b(20\d{2})\b/.exec(raw)?.[1];
+    return yr ? `KPI ${yr.slice(2)}` : "Hiệu quả";
+  }
   const yr = /\b(20\d{2})\b/.exec(raw)?.[1];
   if (yr) return `Kỳ ${yr}`;
-  return raw.length > 11 ? `${raw.slice(0, 10)}…` : raw;
+  const stripped = raw.replace(/^(?:bảng\s+)?đánh\s+giá\s+(?:để\s+)?/i, "").trim();
+  const base = stripped.length >= 3 ? stripped : raw;
+  const normalized =
+    base === base.toUpperCase() && base !== base.toLowerCase()
+      ? base.charAt(0).toUpperCase() + base.slice(1).toLowerCase()
+      : base;
+  return normalized.length > 12 ? `${normalized.slice(0, 11)}…` : normalized;
 }
 
 function getEvalStatusDotTone(status: string): "green" | "orange" | "red" | "blue" {
@@ -83,9 +96,12 @@ export function DashboardApprovalTabs({
   recentEvaluations,
   selectedId,
   onSelectEval,
+  variant = "default",
 }: Pick<DashboardApprovalFlowCardProps, "recentEvaluations" | "onSelectEval"> & {
   selectedId: number | undefined;
+  variant?: "default" | "spatial";
 }) {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const recentTabs = recentEvaluations.slice(0, 3).map((ev, idx) => ({
     evaluation: ev,
     label: getEvalTabShortLabel(ev, idx),
@@ -100,20 +116,72 @@ export function DashboardApprovalTabs({
   const items = recentTabs.map(({ evaluation, label }) => {
     const index = (seenLabels.get(label) ?? 0) + 1;
     seenLabels.set(label, index);
+    const dotTone = getEvalStatusDotTone(evaluation.status);
     return {
       value: String(evaluation.id),
       label: (labelCounts.get(label) ?? 0) > 1 ? `${label} #${index}` : label,
       title: evaluation.period || evaluation.templateName || `Phiếu #${evaluation.id}`,
-      icon: <span className="ds-dash-viz-dot" data-tone={getEvalStatusDotTone(evaluation.status)} aria-hidden="true" />,
+      dotTone,
+      icon: <span className="ds-dash-viz-dot" data-tone={dotTone} aria-hidden="true" />,
     };
   });
+
+  const activeValue = selectedId !== undefined ? String(selectedId) : items[0].value;
+
+  if (variant === "spatial") {
+    const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+      let nextIndex = -1;
+      if (e.key === "ArrowRight") nextIndex = (index + 1) % items.length;
+      else if (e.key === "ArrowLeft") nextIndex = (index - 1 + items.length) % items.length;
+      else if (e.key === "Home") nextIndex = 0;
+      else if (e.key === "End") nextIndex = items.length - 1;
+      if (nextIndex === -1) return;
+      e.preventDefault();
+      const target = items[nextIndex];
+      if (!target) return;
+      onSelectEval(Number(target.value));
+      tabRefs.current[nextIndex]?.focus();
+    };
+
+    return (
+      <div
+        role="tablist"
+        aria-label="Chọn phiếu KPI"
+        className="grid w-full gap-1 rounded-[10px] border border-[var(--d2-glass-border)] bg-[color-mix(in_srgb,var(--color-background-muted)_45%,transparent)] p-[3px]"
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+      >
+        {items.map((item, idx) => {
+          const isSelected = activeValue === item.value;
+          return (
+            <button
+              key={item.value}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              tabIndex={isSelected ? 0 : -1}
+              title={item.title}
+              onClick={() => onSelectEval(Number(item.value))}
+              onKeyDown={(e) => handleKeyDown(e, idx)}
+              className="ds-interactive inline-flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-[7px] border border-transparent px-1.5 text-xs font-semibold text-secondary hover:bg-[color-mix(in_srgb,var(--d2-glass-bg)_70%,transparent)] hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-selected:border-[color-mix(in_srgb,var(--d2-ember)_42%,var(--d2-glass-border))] aria-selected:bg-[var(--d2-glass-bg-hover)] aria-selected:font-bold aria-selected:text-primary aria-selected:shadow-[0_1px_4px_0_var(--shell-shadow-soft)]"
+            >
+              <span className="ds-dash-viz-dot" data-tone={item.dotTone} aria-hidden="true" />
+              <span className="truncate">{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="min-w-0 max-w-full overflow-x-auto">
       <StatusFilterTabs
         label="Chọn phiếu KPI"
         items={items}
-        value={selectedId !== undefined ? String(selectedId) : items[0].value}
+        value={activeValue}
         onChange={(value) => onSelectEval(Number(value))}
       />
     </div>

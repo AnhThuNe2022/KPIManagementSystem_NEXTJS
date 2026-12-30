@@ -13,7 +13,6 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
-import { AppToggleButton } from "@/components/ds/Buttons";
 import { ActiveFilterChips } from "@/components/ds/FilterBar";
 import { PageFrame } from "@/components/ds/PageLayout";
 import { STATS_NUMBER_FORMATTER } from "@/features/statistics/constants";
@@ -140,15 +139,43 @@ export function Dashboard2View() {
         {/* ═══ INTERACTIVE CINEMATIC 3D PARALLAX BACKDROP + PARTICLE CANVAS ═══ */}
         <Dashboard2CinematicBackdrop stageRef={stageRef} animated={backdropMotion} />
 
-        <DashboardTopBar data={vm} mode="spatial">
-          <div className="max-w-full justify-self-center">
-            <DashboardLeaderboardTabs value={activeTab} onChange={setActiveTab} />
-          </div>
-        </DashboardTopBar>
+        <DashboardTopBar data={vm} mode="spatial" />
         {/* ═══ 3-COLUMN SPATIAL COCKPIT (LEFT WING · CENTER HERO PODIUM + FLOATING 3D ROLLER · RIGHT WING) ═══ */}
-        <div className="relative z-[3] my-auto grid grid-cols-1 items-center gap-4 min-[1221px]:grid-cols-[clamp(296px,23.5vw,336px)_minmax(0,1fr)_clamp(296px,23.5vw,336px)]">
+        <div className="relative z-[3] my-auto grid grid-cols-1 items-stretch gap-4 min-[1221px]:grid-cols-[clamp(296px,23.5vw,336px)_minmax(0,1fr)_clamp(296px,23.5vw,336px)]">
           {/* ─── LEFT WING ─── */}
-          <div className="grid min-w-0 grid-cols-1 gap-[0.85rem] min-[761px]:grid-cols-2 min-[1221px]:flex min-[1221px]:flex-col">
+          <div className="grid min-w-0 grid-cols-1 gap-3 min-[761px]:grid-cols-2 min-[1221px]:flex min-[1221px]:flex-col">
+            {/* Panel 0: Leaderboard Mode Switch + Compact Telemetry (balances Left & Right wings) */}
+            {!vm.statsRestricted ? (
+              <section
+                className="ds-d2-glass flex flex-col gap-2.5 px-3.5 py-3 min-[761px]:col-span-2 min-[1221px]:col-span-1"
+                aria-label="Chế độ bảng xếp hạng và thông số kỳ"
+              >
+                <DashboardLeaderboardTabs
+                  value={activeTab}
+                  onChange={setActiveTab}
+                  variant="spatial"
+                />
+                <div className="grid grid-cols-2 divide-x divide-[var(--d2-glass-border)] pt-0.5 text-xs">
+                  <div className="flex min-w-0 items-baseline justify-between gap-1.5 pr-2.5">
+                    <span className="truncate text-secondary">
+                      {vm.myTopEntry ? "Vị trí" : "Hồ sơ"}
+                    </span>
+                    <strong className="shrink-0 font-extrabold tabular-nums text-primary">
+                      {vm.myTopEntry
+                        ? `#${vm.myTopEntry.rank}/${vm.leaderboardEntries.length}`
+                        : `${vm.mySummary.total} phiếu`}
+                    </strong>
+                  </div>
+                  <div className="flex min-w-0 items-baseline justify-between gap-1.5 pl-2.5">
+                    <span className="truncate text-secondary">Đỉnh kỳ</span>
+                    <strong className="shrink-0 font-extrabold tabular-nums text-[var(--d2-gold-ink)]">
+                      {formatScoreFixed(vm.leaderboardAnalytics.topScore * masterProgress)} đ
+                    </strong>
+                  </div>
+                </div>
+              </section>
+            ) : null}
+
             {/* Panel 1: Hồ sơ KPI của tôi (full interactive personal card styled in spatial glass) */}
             <DashboardPersonalCard
               loading={vm.myBusy}
@@ -166,7 +193,7 @@ export function Dashboard2View() {
 
             {/* Panel 2: Score Tier Distribution */}
             <section
-              className="ds-d2-glass flex flex-col gap-[0.7rem] px-4 py-[0.9rem]"
+              className="ds-d2-glass flex flex-1 flex-col gap-[0.7rem] px-4 py-[0.9rem]"
               aria-label="Phân bố xếp loại KPI"
             >
               <div className="flex items-center justify-between gap-2">
@@ -196,53 +223,9 @@ export function Dashboard2View() {
 
           {/* ─── CENTER HERO STAGE: TOP 1–2–3 PODIUM + FRAMELESS FLOATING 3D ROLLER ─── */}
           <section
-            className="relative order-[-1] flex min-h-[310px] flex-col items-center justify-center gap-[1.05rem] px-3 pt-6 pb-2 min-[1221px]:order-none min-[1221px]:min-h-[460px]"
+            className="relative order-[-1] flex min-h-[310px] flex-col items-center justify-center gap-[1.05rem] px-3 pt-2 pb-1 min-[1221px]:order-none min-[1221px]:min-h-[460px]"
             aria-label="Bảng xếp hạng KPI"
           >
-            <div
-              className="pointer-events-none absolute top-3 left-2.5 hidden items-center gap-1.5 whitespace-nowrap text-xs text-secondary min-[1221px]:inline-flex"
-              aria-hidden="true"
-            >
-              <span>
-                {vm.myTopEntry ? "Vị trí của bạn:" : "Hồ sơ của bạn:"}
-              </span>
-              <strong className="font-extrabold tabular-nums text-primary">
-                {vm.myTopEntry
-                  ? `#${vm.myTopEntry.rank} / ${vm.leaderboardEntries.length}`
-                  : `${vm.mySummary.total} phiếu`}
-              </strong>
-              <span className="inline-block h-px w-[38px] bg-[linear-gradient(90deg,var(--d2-callout-line),transparent)]" />
-            </div>
-
-            <div
-              className="pointer-events-none absolute top-[24%] right-1.5 hidden items-center gap-1.5 whitespace-nowrap text-xs text-secondary min-[1221px]:inline-flex"
-              aria-hidden="true"
-            >
-              <span className="inline-block h-px w-[38px] bg-[linear-gradient(270deg,var(--d2-callout-line),transparent)]" />
-              <span>Đỉnh kỳ:</span>
-              <strong className="font-extrabold tabular-nums text-primary">
-                {formatScoreFixed(vm.leaderboardAnalytics.topScore * masterProgress)} đ
-              </strong>
-            </div>
-
-            {!vm.statsRestricted && (vm.selectedCompanyId || (activeTab === "individual" && zeroScoreCount > 0)) ? (
-              <div className="relative z-[4] flex max-w-full flex-wrap items-center justify-center gap-2">
-                {vm.selectedCompanyId ? (
-                  <ActiveFilterChips
-                    chips={[
-                      {
-                        key: "company",
-                        label: vm.companyOptions.find((company) => company.value === vm.selectedCompanyId)?.label ?? "Đơn vị",
-                        onRemove: () => vm.onCompanyChange(""),
-                      },
-                    ]}
-                  />
-                ) : null}
-                {activeTab === "individual" && zeroScoreCount > 0 ? (
-                  <DashboardZeroScoreToggle checked={vm.hideZeroScores} count={zeroScoreCount} onToggle={vm.onToggleHideZero} />
-                ) : null}
-              </div>
-            ) : null}
             {vm.leaderboardBusy ? (
               <div className="w-[min(460px,100%)]" aria-busy="true">
                 <Skeleton height={220} radius={4} index={0} />
@@ -413,38 +396,73 @@ export function Dashboard2View() {
               </>
             )}
 
-            {/* Compact Centered Motion Toggle (Nền động / Nền tĩnh) */}
-            <div className="ds-d2-glass relative z-[4] mt-[0.45rem] inline-flex items-center gap-0.5 rounded-full p-[3px]">
-              <AppToggleButton
-                label={backdropMotion ? "Nền động" : "Nền tĩnh"}
-                size="sm"
-                isPressed={backdropMotion}
-                onPressedChange={handleToggleBackdropMotion}
-                icon={<Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                tooltip={
-                  backdropMotion
-                    ? "Đang bật hiệu ứng động nền (parallax, hạt sáng, vòng sóng click) — bấm để tắt"
-                    : "Đang tắt hiệu ứng động nền — bấm để bật lại"
-                }
-              />
-            </div>
+              {/* Bottom Stage Utility Bar: Zero-Score Toggle + Active Company Chip + Motion Toggle */}
+              <div className="relative z-[4] mt-0.5 flex max-w-full flex-wrap items-center justify-center gap-2">
+                {!vm.statsRestricted && vm.selectedCompanyId ? (
+                  <ActiveFilterChips
+                    chips={[
+                      {
+                        key: "company",
+                        label: vm.companyOptions.find((company) => company.value === vm.selectedCompanyId)?.label ?? "Đơn vị",
+                        onRemove: () => vm.onCompanyChange(""),
+                      },
+                    ]}
+                  />
+                ) : null}
+                {!vm.statsRestricted && activeTab === "individual" && zeroScoreCount > 0 ? (
+                  <DashboardZeroScoreToggle
+                    checked={vm.hideZeroScores}
+                    count={zeroScoreCount}
+                    onToggle={vm.onToggleHideZero}
+                    variant="spatial"
+                  />
+                ) : null}
+                <button
+                  type="button"
+                  aria-pressed={backdropMotion}
+                  onClick={handleToggleBackdropMotion}
+                  data-active={backdropMotion ? "true" : "false"}
+                  title={
+                    backdropMotion
+                      ? "Đang bật hiệu ứng động nền (parallax, hạt sáng, vòng sóng click) — bấm để tắt"
+                      : "Đang tắt hiệu ứng động nền — bấm để bật lại"
+                  }
+                  className="ds-d2-glass ds-interactive inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold leading-none text-secondary hover:border-[color-mix(in_srgb,var(--d2-ember)_52%,var(--d2-glass-border))] hover:bg-[var(--d2-glass-bg-hover)] hover:text-primary active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[active=true]:border-[color-mix(in_srgb,var(--d2-ember)_44%,var(--d2-glass-border))] data-[active=true]:text-primary"
+                >
+                  <Sparkles
+                    className={`h-3.5 w-3.5 shrink-0 transition-colors duration-150 ${
+                      backdropMotion ? "text-[var(--d2-ember-ink)]" : "text-secondary"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{backdropMotion ? "Nền động" : "Nền tĩnh"}</span>
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-150 ${
+                      backdropMotion
+                        ? "bg-[var(--d2-ember)]"
+                        : "bg-[color-mix(in_srgb,var(--color-text-secondary)_45%,transparent)]"
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
           </section>
 
           {/* ─── RIGHT WING ─── */}
-          <div className="grid min-w-0 grid-cols-1 gap-[0.85rem] min-[761px]:grid-cols-2 min-[1221px]:flex min-[1221px]:flex-col">
+          <div className="grid min-w-0 grid-cols-1 gap-3 min-[761px]:grid-cols-2 min-[1221px]:flex min-[1221px]:flex-col">
             {/* Panel 3: Clean Vertical Approval Timeline */}
             <section
-              className="ds-d2-glass flex flex-col gap-[0.6rem] px-4 py-[0.9rem]"
+              className="ds-d2-glass flex flex-col gap-2.5 px-4 py-[0.9rem]"
               aria-label="Hành trình phê duyệt KPI"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex min-w-0 items-center gap-2">
                   <h2 className="m-0 truncate text-[0.9375rem] font-extrabold tracking-[-0.01em] text-primary">
                     Lộ trình duyệt
                   </h2>
                   {vm.latestFlow ? (
                     <span
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--d2-glass-border)] bg-[color-mix(in_srgb,var(--color-background-muted)_65%,transparent)] py-[1.5px] pr-[7px] pl-1 text-xs font-extrabold tabular-nums text-secondary"
+                      className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full border border-[var(--d2-glass-border)] bg-[color-mix(in_srgb,var(--color-background-muted)_78%,transparent)] pr-2 pl-1 text-xs font-extrabold tabular-nums text-primary"
                       title={`Hoàn thành ${vm.latestFlow.completedSteps}/${vm.latestFlow.totalSteps} cấp duyệt`}
                     >
                       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
@@ -452,7 +470,7 @@ export function Dashboard2View() {
                           cx="12"
                           cy="12"
                           r={flowRingR}
-                          className="ds-dash-viz-track"
+                          className="stroke-[color-mix(in_srgb,var(--color-text-secondary)_34%,transparent)]"
                           strokeWidth="2.8"
                           fill="none"
                         />
@@ -477,10 +495,13 @@ export function Dashboard2View() {
                 {vm.latestFlow ? (
                   <Link
                     href={vm.latestFlow.href}
-                    className="inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-[var(--d2-ember-ink)] no-underline"
+                    className="group inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-[var(--d2-ember-ink)] no-underline transition-opacity duration-150 hover:opacity-80"
                   >
-                    Mở phiếu
-                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    <span>Mở phiếu</span>
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]"
+                      aria-hidden="true"
+                    />
                   </Link>
                 ) : null}
               </div>
@@ -489,19 +510,38 @@ export function Dashboard2View() {
                 recentEvaluations={vm.mySummary.recent}
                 selectedId={vm.latestFlow?.evaluationId}
                 onSelectEval={vm.onSelectFlowEval}
+                variant="spatial"
               />
+
+              {vm.latestFlow ? (
+                <p
+                  className="m-0 truncate text-xs font-medium text-secondary"
+                  title={
+                    vm.latestFlow.period && vm.latestFlow.period !== vm.latestFlow.title
+                      ? `${vm.latestFlow.period} · ${vm.latestFlow.title}`
+                      : vm.latestFlow.title
+                  }
+                >
+                  {vm.latestFlow.period && vm.latestFlow.period !== vm.latestFlow.title
+                    ? vm.latestFlow.period
+                    : vm.latestFlow.title}
+                </p>
+              ) : null}
+
               {vm.myBusy || vm.flowBusy ? (
                 <div className="flex flex-col gap-2" aria-busy="true">
                   {Array.from({ length: 3 }).map((_, i) => (
-                    <Skeleton key={i} height={34} radius={3} index={i} />
+                    <Skeleton key={i} height={36} radius={3} index={i} />
                   ))}
                 </div>
               ) : flowNodes.length === 0 ? (
                 <p className="py-4 text-xs text-secondary">Chưa có phiếu KPI cá nhân.</p>
               ) : (
-                <ol className="m-0 flex max-h-[212px] list-none flex-col overflow-y-auto p-0 pr-0.5">
+                <ol className="m-0 flex max-h-[212px] list-none flex-col gap-1.5 overflow-y-auto p-0 pr-0.5">
                   {flowNodes.map((node, idx) => {
+                    const hasPrev = idx > 0;
                     const hasNext = idx < flowNodes.length - 1;
+                    const prevDone = hasPrev && flowNodes[idx - 1]?.state === "done";
                     const badgeText =
                       node.state === "done"
                         ? "Đã duyệt"
@@ -511,15 +551,20 @@ export function Dashboard2View() {
                             ? "Trả lại"
                             : "Chờ";
                     return (
-                      <li
-                        key={node.id}
-                        className="ds-d2-tl-item"
-                        data-state={node.state}
-                      >
+                      <li key={node.id} className="relative flex items-stretch gap-2">
                         <div
-                          className="relative flex w-5 shrink-0 flex-col items-center justify-center self-stretch"
+                          className="relative flex w-[22px] shrink-0 items-center justify-center self-stretch"
                           aria-hidden="true"
                         >
+                          {hasPrev ? (
+                            <span
+                              className={`absolute -top-[3px] bottom-[calc(50%+11px)] z-[1] w-[1.5px] ${
+                                prevDone
+                                  ? "bg-[var(--ribbon-green-dot)]"
+                                  : "bg-[color-mix(in_srgb,var(--color-border-emphasized)_65%,transparent)]"
+                              }`}
+                            />
+                          ) : null}
                           <span className="ds-d2-tl-dot" data-state={node.state}>
                             {node.state === "done" ? (
                               <Check className="h-2.5 w-2.5 stroke-[2.7]" />
@@ -533,7 +578,7 @@ export function Dashboard2View() {
                           </span>
                           {hasNext ? (
                             <span
-                              className={`absolute top-[calc(50%+10px)] -bottom-[14px] z-[1] w-[1.5px] ${
+                              className={`absolute top-[calc(50%+11px)] -bottom-[3px] z-[1] w-[1.5px] ${
                                 node.state === "done"
                                   ? "bg-[var(--ribbon-green-dot)]"
                                   : "bg-[color-mix(in_srgb,var(--color-border-emphasized)_65%,transparent)]"
@@ -542,20 +587,22 @@ export function Dashboard2View() {
                           ) : null}
                         </div>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-bold leading-tight text-primary" title={node.actorName}>
-                            {node.actorName}
+                        <div className="ds-d2-tl-card" data-state={node.state}>
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-xs font-bold leading-snug text-primary" title={node.actorName}>
+                              {node.actorName}
+                            </div>
+                            <div className="truncate text-xs leading-snug text-secondary">
+                              {node.roleLabel}
+                            </div>
                           </div>
-                          <div className="truncate text-xs leading-tight text-secondary">
-                            {node.roleLabel}
-                          </div>
-                        </div>
 
-                        <span
-                          className={`shrink-0 whitespace-nowrap rounded-full px-[7px] py-[1.5px] text-xs font-bold ${D2_TL_TAG_STATE_CLASSES[node.state]}`}
-                        >
-                          {badgeText}
-                        </span>
+                          <span
+                            className={`shrink-0 whitespace-nowrap rounded-full px-2 py-[2px] text-xs font-bold ${D2_TL_TAG_STATE_CLASSES[node.state]}`}
+                          >
+                            {badgeText}
+                          </span>
+                        </div>
                       </li>
                     );
                   })}
@@ -565,7 +612,7 @@ export function Dashboard2View() {
 
             {/* Panel 4: Architectural Big-Number Metrics */}
             <section
-              className="ds-d2-glass flex flex-col gap-3 px-4 py-[0.9rem]"
+              className="ds-d2-glass flex flex-1 flex-col gap-3 px-4 py-[0.9rem]"
               aria-label="Chỉ số tổng hợp kỳ KPI"
             >
               <div className="grid grid-cols-[70px_minmax(0,1fr)_auto] items-baseline gap-2">
@@ -611,7 +658,7 @@ export function Dashboard2View() {
               {latestUnreadNoti ? (
                 <Link
                   href="/notifications"
-                  className="mt-[0.2rem] flex items-center gap-1.5 border-t border-[var(--d2-glass-border)] pt-[0.55rem] text-xs font-semibold text-secondary no-underline transition-colors duration-150 hover:text-primary [&>svg]:text-[var(--d2-ember)]"
+                  className="mt-auto flex items-center gap-1.5 border-t border-[var(--d2-glass-border)] pt-[0.55rem] text-xs font-semibold text-secondary no-underline transition-colors duration-150 hover:text-primary [&>svg]:text-[var(--d2-ember)]"
                   title={latestUnreadNoti.message}
                   onClick={() => {
                     if (!latestUnreadNoti.isRead) vm.onMarkNotificationRead(latestUnreadNoti.id);

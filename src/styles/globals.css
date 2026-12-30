@@ -6330,6 +6330,8 @@
     flex-shrink: 0;
   }
   .ds-dash-view-switch[data-variant="glass"] {
+    height: 30px;
+    padding: 2.5px;
     border-color: var(--d2-glass-border);
     background-color: var(--d2-glass-bg);
     backdrop-filter: blur(14px);
@@ -6630,23 +6632,31 @@
   }
   .ds-d2-pedestal-pillar[data-tier="bronze"] span { color: var(--d2-bronze-ink); opacity: 0.84; }
 
-  /* Vertical Approval Timeline Highlight & Pulse */
-  .ds-d2-tl-item {
+  /* Vertical Approval Timeline Step Card & Rail Dot */
+  .ds-d2-tl-card {
     display: flex;
+    flex: 1 1 0%;
+    min-width: 0;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.36rem 0.45rem;
-    border-radius: 9px;
-    border: 1px solid transparent;
-    transition: background-color 140ms ease;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.42rem 0.6rem;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--d2-glass-border) 55%, transparent);
+    background-color: color-mix(in srgb, var(--color-background-muted) 28%, transparent);
+    transition: background-color 140ms ease, border-color 140ms ease;
   }
-  .ds-d2-tl-item[data-state="current"] {
+  .ds-d2-tl-card[data-state="current"] {
     background-color: color-mix(in srgb, var(--d2-ember) 12%, transparent);
-    border-color: color-mix(in srgb, var(--d2-ember) 34%, transparent);
+    border-color: color-mix(in srgb, var(--d2-ember) 38%, transparent);
   }
-  .ds-d2-tl-item[data-state="rejected"] {
+  .ds-d2-tl-card[data-state="rejected"] {
     background-color: color-mix(in srgb, var(--ribbon-red-dot) 12%, transparent);
-    border-color: color-mix(in srgb, var(--ribbon-red-dot) 32%, transparent);
+    border-color: color-mix(in srgb, var(--ribbon-red-dot) 34%, transparent);
+  }
+  .ds-d2-tl-card[data-state="done"] {
+    background-color: color-mix(in srgb, var(--ribbon-green-dot) 8%, transparent);
+    border-color: color-mix(in srgb, var(--ribbon-green-dot) 24%, transparent);
   }
 
   .ds-d2-tl-dot {
