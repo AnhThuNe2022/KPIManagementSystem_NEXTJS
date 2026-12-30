@@ -80,7 +80,7 @@ export function ExecutiveHeader({
           type="button"
           onClick={onOpenMobileNav}
           aria-label="Mở menu điều hướng"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface/15 text-on-accent ds-interactive hover:bg-surface/25 lg:hidden"
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--surface-sheen-24)] bg-[var(--surface-sheen-14)] text-[var(--shell-on-wedge)] ds-interactive hover:bg-[var(--surface-sheen-24)] lg:hidden"
         >
           <Menu className="h-4 w-4" />
         </button>
