@@ -233,7 +233,7 @@ export function MyEvaluationListView() {
                   <span className="hidden @[720px]/list:block">Trạng thái</span>
                   <span className="hidden text-right @[720px]/list:block">Thao tác</span>
                   <span className="@[720px]/list:hidden">Trạng thái & Thao tác</span>
-                </div>~
+                </div>
 
                 {/* Cohesive divided rows with Deoca status-tinted icon tiles */}
                 <ul className="divide-y divide-border">
