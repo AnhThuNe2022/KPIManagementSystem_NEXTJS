@@ -43,7 +43,7 @@ export function PasswordChangeView({
 
   const strengthChecks = useMemo(
     () => [
-      { label: "Từ 8 ký tự trở lên", passed: newPassword.length >= 8 },
+      { label: "Từ 6 ký tự trở lên", passed: newPassword.length >= 6 },
       { label: "Có chữ in hoa (A–Z)", passed: /[A-Z]/.test(newPassword) },
       { label: "Có chữ số (0–9)", passed: /\d/.test(newPassword) },
       { label: "Có ký tự đặc biệt", passed: /[^A-Za-z0-9]/.test(newPassword) },

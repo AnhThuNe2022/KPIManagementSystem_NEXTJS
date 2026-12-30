@@ -6,7 +6,7 @@ import { LoginTransitionProvider } from "@/features/auth/LoginTransitionProvider
 
 export const metadata: Metadata = {
   title: "Hệ thống Quản lý Đánh giá KPI | Đèo Cả Group",
-  description: "Cổng quản trị và đánh giá hiệu suất KPI Tập đoàn Đèo Cả (Astryx + Tailwind v4).",
+  description: "Cổng quản trị và đánh giá hiệu suất KPI Tập đoàn Đèo Cả.",
 };
 
 const themeInitScript = `
