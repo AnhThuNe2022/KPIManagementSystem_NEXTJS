@@ -133,6 +133,7 @@ export function B2ScoreEditDialog({
   row,
   year,
   initialMonth,
+  onlyMonth,
   onSaved,
 }: {
   isOpen: boolean;
@@ -140,11 +141,18 @@ export function B2ScoreEditDialog({
   row: B2SalaryEvaluationRow | null;
   year: number;
   initialMonth: number;
+  onlyMonth?: number;
   onSaved: () => void;
 }) {
   const showToast = useAppToast();
   const rowRefs = useRef<Partial<Record<number, HTMLDivElement | null>>>({});
   const tableScrollRef = useRef<HTMLDivElement | null>(null);
+  const singleMonth =
+    typeof onlyMonth === "number" && onlyMonth >= 1 && onlyMonth <= 12 ? onlyMonth : null;
+  const displayedMonths = useMemo<readonly number[]>(
+    () => (singleMonth ? [singleMonth] : B2_MONTH_NUMBERS),
+    [singleMonth],
+  );
 
   useDragScrollX(tableScrollRef, {
     rebindKey: isOpen ? (row?.userOrganizationId ?? 0) : 0,
@@ -206,7 +214,7 @@ export function B2ScoreEditDialog({
 
   useEffect(() => {
     if (!isOpen || !row) return;
-    const safeMonth = initialMonth >= 1 && initialMonth <= 12 ? initialMonth : 1;
+    const safeMonth = singleMonth ?? (initialMonth >= 1 && initialMonth <= 12 ? initialMonth : 1);
     const initialMap = buildAllMonthDrafts(row);
     setActiveMonth(safeMonth);
     setBaseline(initialMap);
@@ -219,16 +227,16 @@ export function B2ScoreEditDialog({
       rowRefs.current[safeMonth]?.scrollIntoView({ behavior: "auto", block: "nearest" });
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [initialMonth, isOpen, row]);
+  }, [initialMonth, isOpen, row, singleMonth]);
 
   const changedMonths = useMemo(() => {
     if (!row) return [] as number[];
-    return B2_MONTH_NUMBERS.filter((m) => {
+    return displayedMonths.filter((m) => {
       const a = drafts[m];
       const b = baseline[m];
       return Boolean(a && b && !isMonthDraftEqual(a, b));
     });
-  }, [baseline, drafts, row]);
+  }, [baseline, displayedMonths, drafts, row]);
 
   const changedSet = useMemo(() => new Set(changedMonths), [changedMonths]);
 
@@ -401,7 +409,11 @@ export function B2ScoreEditDialog({
           row ? (
             <TagBadge
               tone="blue"
-              label={`Đang chọn: T${activeMonth} · Năm ${year}`}
+              label={
+                singleMonth
+                  ? `Tháng ${singleMonth} · Năm ${year}`
+                  : `Đang chọn: T${activeMonth} · Năm ${year}`
+              }
             />
           ) : undefined
         }
@@ -471,46 +483,48 @@ export function B2ScoreEditDialog({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
-                <span className="inline-flex items-center gap-1 pr-1 text-xs font-semibold text-secondary">
-                  <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span>Chuyển nhanh:</span>
-                </span>
-                {B2_MONTH_NUMBERS.map((m) => {
-                  const isSelected = m === activeMonth;
-                  const isChanged = changedSet.has(m);
-                  const hasSaved = Boolean(baseline[m] && hasMonthDraftData(baseline[m]));
-                  const hasErr = Boolean(rowErrors[m]);
+              {!singleMonth ? (
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
+                  <span className="inline-flex items-center gap-1 pr-1 text-xs font-semibold text-secondary">
+                    <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    <span>Chuyển nhanh:</span>
+                  </span>
+                  {B2_MONTH_NUMBERS.map((m) => {
+                    const isSelected = m === activeMonth;
+                    const isChanged = changedSet.has(m);
+                    const hasSaved = Boolean(baseline[m] && hasMonthDraftData(baseline[m]));
+                    const hasErr = Boolean(rowErrors[m]);
 
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => focusMonthRow(m)}
-                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold tabular-nums transition-colors ${hasErr
-                        ? "border-red-ring bg-red-subtle text-red-vivid"
-                        : isSelected
-                          ? "border-blue-ring bg-blue-subtle text-blue-vivid"
-                          : isChanged
-                            ? "border-orange-ring bg-orange-subtle text-orange-vivid"
-                            : "border-border bg-surface text-primary hover:bg-muted"
-                        }`}
-                    >
-                      <span>T{m}</span>
-                      {hasErr ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-error" aria-hidden="true" />
-                      ) : isChanged ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true" />
-                      ) : hasSaved ? (
-                        <span
-                          className="h-1.5 w-1.5 rounded-full bg-green-vivid"
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => focusMonthRow(m)}
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold tabular-nums transition-colors ${hasErr
+                          ? "border-red-ring bg-red-subtle text-red-vivid"
+                          : isSelected
+                            ? "border-blue-ring bg-blue-subtle text-blue-vivid"
+                            : isChanged
+                              ? "border-orange-ring bg-orange-subtle text-orange-vivid"
+                              : "border-border bg-surface text-primary hover:bg-muted"
+                          }`}
+                      >
+                        <span>T{m}</span>
+                        {hasErr ? (
+                          <span className="h-1.5 w-1.5 rounded-full bg-error" aria-hidden="true" />
+                        ) : isChanged ? (
+                          <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true" />
+                        ) : hasSaved ? (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-green-vivid"
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
 
             {/* Clean info banner explaining auto-generated score rule */}
@@ -518,7 +532,9 @@ export function B2ScoreEditDialog({
               <div className="flex items-center gap-2">
                 <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  Nhập hệ số thưởng NL làm gốc; Điểm số sẽ được chọn ngẫu nhiên theo rule tương ứng. Bảng dưới luôn hiển thị đủ 12 tháng.
+                  {singleMonth
+                    ? `Nhập hệ số thưởng NL làm gốc cho Tháng ${singleMonth}/${year}; Điểm số sẽ được chọn ngẫu nhiên theo rule tương ứng.`
+                    : "Nhập hệ số thưởng NL làm gốc; Điểm số sẽ được chọn ngẫu nhiên theo rule tương ứng. Bảng dưới luôn hiển thị đủ 12 tháng."}
                 </span>
               </div>
               {rulesError && rules.length === 0 ? (
@@ -589,14 +605,14 @@ export function B2ScoreEditDialog({
                 </div>
 
                 <div role="rowgroup" className="divide-y divide-border">
-                  {B2_MONTH_NUMBERS.map((m) => {
+                  {displayedMonths.map((m) => {
                     const entry = getMonthEntry(row, m);
                     const d = drafts[m] ?? buildMonthDraft(row, m);
                     const isSelected = m === activeMonth;
                     const isChanged = changedSet.has(m);
                     const errMsg = rowErrors[m];
                     const hasEvalLink = typeof entry.evaluationId === "number" && entry.evaluationId > 0;
-                    const prevMonth = findPreviousDataMonth(m);
+                    const prevMonth = singleMonth ? null : findPreviousDataMonth(m);
 
                     return (
                       <div

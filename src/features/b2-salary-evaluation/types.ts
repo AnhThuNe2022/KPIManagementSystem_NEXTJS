@@ -1,4 +1,4 @@
-export type B2ViewMode = "vertical" | "horizontal";
+export type B2ViewMode = "vertical" | "horizontal" | "monthly";
 
 export interface B2MonthExtraData {
   total_contract_income?: number | null;

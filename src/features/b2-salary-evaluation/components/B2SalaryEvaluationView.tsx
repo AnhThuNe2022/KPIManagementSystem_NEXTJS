@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  CalendarDays,
   Columns3,
   Download,
   FileArchive,
@@ -15,8 +16,8 @@ import {
 import {
   AppButton,
   AppDropdownButton,
-  AppSearchInput,
   AppSelect,
+  AppTextInput,
   FilterBar,
   InlineErrorBanner,
   PageFrame,
@@ -47,6 +48,7 @@ import {
 import { B2SummaryExportDialog, B2ZipExportDialog } from "./B2ExportDialogs";
 import { B2HorizontalMatrixView } from "./B2HorizontalMatrixView";
 import { B2ImportView } from "./B2ImportView";
+import { B2MonthlyListView } from "./B2MonthlyListView";
 import { B2ScoreEditDialog } from "./B2ScoreEditDialog";
 import { B2SummaryMetricsStrip, type B2SummaryMetricsData } from "./B2SummaryMetricsStrip";
 import { B2VerticalListView } from "./B2VerticalListView";
@@ -72,9 +74,11 @@ export function B2SalaryEvaluationView() {
   const [reloadTick, setReloadTick] = useState(0);
 
   const [viewMode, setViewMode] = useState<B2ViewMode>("horizontal");
+  const [selectedMonth, setSelectedMonth] = useState<number>(() => new Date().getMonth() + 1);
   const [visibleColumns, setVisibleColumns] = useState<Set<B2ToggleableColumnKey>>(
     createDefaultVisibleColumns,
   );
+  const activeMonth = viewMode === "monthly" ? selectedMonth : undefined;
 
   const [companies, setCompanies] = useState<LookupOption[]>([]);
   const [departments, setDepartments] = useState<LookupOption[]>([]);
@@ -164,7 +168,7 @@ export function B2SalaryEvaluationView() {
     setIsUnauthorized(false);
 
     try {
-      const res = await b2SalaryApi.list(applied, page, pageSize, ctrl.signal);
+      const res = await b2SalaryApi.list(applied, page, pageSize, ctrl.signal, activeMonth);
       if (ctrl.signal.aborted) return;
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
       if (page > lastPage && res.total > 0) {
@@ -180,7 +184,7 @@ export function B2SalaryEvaluationView() {
     } finally {
       if (!ctrl.signal.aborted) setIsLoading(false);
     }
-  }, [applied, page, pageSize]);
+  }, [activeMonth, applied, page, pageSize]);
 
   useEffect(() => {
     void loadList();
@@ -242,17 +246,23 @@ export function B2SalaryEvaluationView() {
     }
   };
 
-  // Metrics across the full year on current page
+  // Metrics across the full year (or active month in monthly mode) on current page
   const summaryMetrics = useMemo<B2SummaryMetricsData>(() => {
     let scoredRows = 0;
     let scoreSum = 0;
     let scoreCount = 0;
     let proposedSum = 0;
     const monthScoredCounts = Array<number>(12).fill(0);
+    const monthsToScan = activeMonth ? [activeMonth] : B2_MONTH_NUMBERS;
 
     for (const row of items) {
-      if (hasAnyMonthScore(row)) scoredRows += 1;
-      for (const month of B2_MONTH_NUMBERS) {
+      if (activeMonth) {
+        const entry = getMonthEntry(row, activeMonth);
+        if (entry.totalScore !== null && entry.totalScore !== undefined) scoredRows += 1;
+      } else if (hasAnyMonthScore(row)) {
+        scoredRows += 1;
+      }
+      for (const month of monthsToScan) {
         const entry = getMonthEntry(row, month);
         if (entry.totalScore !== null && entry.totalScore !== undefined) {
           scoreSum += entry.totalScore;
@@ -281,7 +291,7 @@ export function B2SalaryEvaluationView() {
       proposedSum,
       monthlyProgress,
     };
-  }, [items, total]);
+  }, [activeMonth, items, total]);
 
   const appliedCompanyLabel = useMemo(
     () => companies.find((c) => c.id === applied.companyId)?.name,
@@ -389,6 +399,11 @@ export function B2SalaryEvaluationView() {
                 label: "Hiển thị hàng dọc (12 dòng)",
                 Icon: Rows3,
               },
+              {
+                value: "monthly",
+                label: "Lọc theo tháng (1 tháng)",
+                Icon: CalendarDays,
+              },
             ] as const
           ).map(({ value, label, Icon }) => {
             const active = viewMode === value;
@@ -428,6 +443,7 @@ export function B2SalaryEvaluationView() {
       <B2ColumnVisibilityControl
         visibleColumns={visibleColumns}
         onToggle={handleToggleColumn}
+        monthScopeLabel={activeMonth ? `Tháng ${activeMonth}` : undefined}
       />
     </div>
   );
@@ -558,8 +574,11 @@ export function B2SalaryEvaluationView() {
             </div>
 
             <div className="w-full sm:min-w-[210px] sm:flex-1">
-              <AppSearchInput
+              <AppTextInput
                 label="Tìm nhân sự"
+                type="search"
+                startIcon="search"
+                hasClear
                 value={draft.keyword}
                 onChange={(keyword) => setDraft((p) => ({ ...p, keyword }))}
                 placeholder="Mã NV, họ tên, chức danh..."
@@ -592,6 +611,25 @@ export function B2SalaryEvaluationView() {
             </div>
           )}
         />
+      ) : viewMode === "monthly" ? (
+        <B2MonthlyListView
+          rows={items}
+          year={applied.year}
+          month={selectedMonth}
+          onMonthChange={setSelectedMonth}
+          visibleColumns={visibleColumns}
+          isLoading={isLoading}
+          error={error}
+          isUnauthorized={isUnauthorized}
+          onRetry={() => setReloadTick((t) => t + 1)}
+          onEdit={openEditDialog}
+          pagination={paginationConfig}
+          renderToolbar={(controls) => (
+            <div className="rounded-xl border border-border bg-surface px-3.5 py-1">
+              {renderToolbarContent(controls)}
+            </div>
+          )}
+        />
       ) : (
         <B2HorizontalMatrixView
           rows={items}
@@ -614,7 +652,8 @@ export function B2SalaryEvaluationView() {
         }}
         row={editTarget?.row ?? null}
         year={applied.year}
-        initialMonth={editTarget?.month ?? 1}
+        initialMonth={editTarget?.month ?? activeMonth ?? 1}
+        onlyMonth={activeMonth}
         onSaved={() => setReloadTick((t) => t + 1)}
       />
 
@@ -622,7 +661,7 @@ export function B2SalaryEvaluationView() {
         isOpen={isSummaryExportOpen}
         onOpenChange={setIsSummaryExportOpen}
         filters={applied}
-        defaultMonth={1}
+        defaultMonth={activeMonth ?? 1}
         companyLabel={appliedCompanyLabel}
         departmentLabel={appliedDepartmentLabel}
       />
@@ -631,7 +670,7 @@ export function B2SalaryEvaluationView() {
         isOpen={isZipExportOpen}
         onOpenChange={setIsZipExportOpen}
         filters={applied}
-        defaultMonth={1}
+        defaultMonth={activeMonth ?? 1}
         companyLabel={appliedCompanyLabel}
         departmentLabel={appliedDepartmentLabel}
       />

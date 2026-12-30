@@ -174,9 +174,11 @@ interface HoverTooltipState {
 export function B2ColumnVisibilityControl({
   visibleColumns,
   onToggle,
+  monthScopeLabel = "cả 12 tháng",
 }: {
   visibleColumns: ReadonlySet<B2ToggleableColumnKey>;
   onToggle: (key: B2ToggleableColumnKey) => void;
+  monthScopeLabel?: string;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -338,7 +340,7 @@ export function B2ColumnVisibilityControl({
             const Icon = col.icon;
             const isVisible = visibleColumns.has(col.key);
             const labelWithScope =
-              col.group === "month" ? `${col.label} (cả 12 tháng)` : col.label;
+              col.group === "month" ? `${col.label} (${monthScopeLabel})` : col.label;
 
             return (
               <button

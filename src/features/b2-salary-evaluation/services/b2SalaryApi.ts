@@ -166,8 +166,9 @@ export const b2SalaryApi = {
     page: number,
     pageSize: number,
     signal?: AbortSignal,
+    month?: number,
   ): Promise<PagedResult<B2SalaryEvaluationRow>> {
-    const query = buildFilterQuery(filters, { page, pageSize });
+    const query = buildFilterQuery(filters, { page, pageSize, month });
     const raw = await request<PagedApiPayload<B2SalaryEvaluationRow>>(
       `/b2-salary-evaluation?${query.toString()}`,
       { signal },
