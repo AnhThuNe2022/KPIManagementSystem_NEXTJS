@@ -54,7 +54,7 @@ export function SidebarSubtree({
         const inner = (
           <>
             <IconComp className="h-4 w-4 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{child.title}</span>
+            <span className="min-w-0 flex-1 leading-snug break-words">{child.title}</span>
             {hasChildren ? (
               <ChevronDown
                 className={`h-3.5 w-3.5 shrink-0 transition-transform ${

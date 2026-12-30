@@ -3039,9 +3039,12 @@
     top: 0;
     right: 0;
     left: 0;
-    height: calc(var(--step) - 6px);
+    height: var(--highlight-height, calc(var(--step) - 6px));
     transform: translateY(var(--highlight-offset, 0px));
-    transition: transform var(--travel) var(--motion), opacity 160ms ease;
+    transition:
+      transform var(--travel) var(--motion),
+      height var(--travel) var(--motion),
+      opacity 160ms ease;
     pointer-events: none;
   }
 
@@ -3132,8 +3135,8 @@
     gap: 10px;
     width: calc(100% - 12px);
     margin-left: 12px;
-    height: calc(var(--step) - 6px);
-    padding: 0 30px 0 12px;
+    min-height: calc(var(--step) - 6px);
+    padding: 7px 30px 7px 12px;
     border: 0;
     border-radius: 16px 0 0 16px;
     background: transparent;
@@ -3187,10 +3190,9 @@
 
   .dcg-sidebar-label {
     flex: 1 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     min-width: 0;
+    white-space: normal;
+    overflow-wrap: break-word;
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.25rem;
@@ -3232,7 +3234,13 @@
     pointer-events: none;
   }
 
+  .dcg-sidebar[data-collapsed="true"] .dcg-sidebar-label {
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
   .dcg-sidebar[data-collapsed="true"] .dcg-sidebar-item {
+    height: calc(var(--step) - 6px);
     padding: 0 12px 0 14px;
     gap: 0;
   }
@@ -3291,13 +3299,14 @@
     max-width: 100%;
     box-sizing: border-box;
     min-height: 34px;
-    padding: 5px 8px;
+    padding: 6px 8px;
     border: 1px solid transparent;
     border-radius: 9px;
     background: transparent;
     color: var(--shell-sidebar-ink);
     font-size: 0.84375rem;
     font-weight: 500;
+    line-height: 1.35;
     text-align: left;
     text-decoration: none;
     cursor: pointer;

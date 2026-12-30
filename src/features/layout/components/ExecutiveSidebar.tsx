@@ -68,6 +68,7 @@ export function ExecutiveSidebar({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
   const [highlightOffset, setHighlightOffset] = useState(0);
+  const [highlightHeight, setHighlightHeight] = useState(42);
   const [flyoutTop, setFlyoutTop] = useState(0);
   const [lastFlyoutIndex, setLastFlyoutIndex] = useState(0);
   const [dockOpenIndex, setDockOpenIndex] = useState<number | null>(null);
@@ -144,6 +145,7 @@ export function ExecutiveSidebar({
       if (!targetEl) return;
       const bounds = targetEl.getBoundingClientRect();
       setHighlightOffset(bounds.top - nav.getBoundingClientRect().top);
+      setHighlightHeight(bounds.height);
 
       const sidebar = sidebarRef.current;
       const flyout = flyoutRef.current;
@@ -306,7 +308,12 @@ export function ExecutiveSidebar({
         id={isMobileVariant ? "mobile-workspace-navigation" : "workspace-navigation"}
         className="dcg-sidebar-nav"
         aria-label="Điều hướng chính"
-        style={{ "--highlight-offset": `${highlightOffset}px` } as CSSProperties}
+        style={
+          {
+            "--highlight-offset": `${highlightOffset}px`,
+            "--highlight-height": `${highlightHeight}px`,
+          } as CSSProperties
+        }
       >
         {filteredNav.length === 0 ? (
           <div className="dcg-sidebar-status px-5 py-4 text-xs" role={error ? "alert" : "status"}>
