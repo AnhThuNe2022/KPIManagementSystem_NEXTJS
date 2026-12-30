@@ -4819,12 +4819,7 @@
   }
 
   .ds-band-seg {
-    transition: opacity 150ms ease, transform 150ms ease;
-  }
-
-  .ds-band-seg:hover {
-    opacity: 0.9;
-    transform: scaleY(1.12);
+    transition: opacity 150ms ease;
   }
 
   .ds-band-seg[data-tier="A"],

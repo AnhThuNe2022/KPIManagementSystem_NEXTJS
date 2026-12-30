@@ -142,7 +142,7 @@ export function EvaluationStatusBadge({
     const parts = splitEvaluationStatuses(status);
     const displayParts = trimmedDisplay
       ? trimmedDisplay
-          .split(/\s+và\s+|;\s*|\s*\/\s*/)
+          .split(/\s+và\s+|;\s*|\s+\/\s+/)
           .map((item) => item.trim())
           .filter(Boolean)
       : [];

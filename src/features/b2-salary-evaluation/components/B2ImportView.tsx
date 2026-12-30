@@ -4,14 +4,17 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ArrowLeft, Download, FileSpreadsheet, Upload } from "lucide-react";
 import {
   AppButton,
+  AppSearchInput,
   AppSelect,
   ConfirmDialog,
   DataTable,
   InlineErrorBanner,
   PageFrame,
   PageHeader,
+  StatusFilterTabs,
   useAppToast,
 } from "@/components/ds";
+import { normalizeVietnamese } from "@/lib/format/formatters";
 import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { b2SalaryApi } from "../services/b2SalaryApi";
 import type { B2ImportPreviewResponse, B2SalaryFilters } from "../types";
@@ -38,7 +41,11 @@ export function B2ImportView({
   const [preview, setPreview] = useState<B2ImportPreviewResponse | null>(null);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("ALL");
+  const [keyword, setKeyword] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
   const [isExportingPreview, setIsExportingPreview] = useState(false);
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
@@ -71,6 +78,8 @@ export function B2ImportView({
       previewCtrlRef.current = ctrl;
 
       setSelectedFile(file);
+      setKeyword("");
+      setPage(1);
       setPreview(null);
       setPreviewError(null);
       setSelectedKeys(new Set());
@@ -92,6 +101,7 @@ export function B2ImportView({
             ? defaultSelected
             : res.rows.filter((r) => r.isValid).map((r) => String(r.rowNumber));
         setSelectedKeys(new Set(fallbackSelected));
+        setActiveTab("ALL");
       } catch (cause) {
         if (!isAbortError(cause) && !ctrl.signal.aborted) {
           setPreviewError(
@@ -141,6 +151,38 @@ export function B2ImportView({
   const year = preview?.year ?? Number(importYear);
   const columns = useMemo(() => buildImportColumns(year), [year]);
   const validRows = useMemo(() => rows.filter((row) => row.isValid), [rows]);
+  const searchIndex = useMemo(
+    () => rows.map((row) => normalizeVietnamese([
+      row.systemCode, row.employeeName, row.companyCode, row.companyName, row.departmentName, row.jobTitle,
+    ].join(" "))),
+    [rows],
+  );
+  const matches = useMemo(() => {
+    const query = normalizeVietnamese(keyword);
+    return query ? rows.filter((_, index) => searchIndex[index].includes(query)) : rows;
+  }, [keyword, rows, searchIndex]);
+  const validMatches = useMemo(
+    () => matches === rows ? validRows : matches.filter((row) => row.isValid),
+    [matches, rows, validRows],
+  );
+  const changedRows = useMemo(() => validMatches.filter((row) => row.hasChanges), [validMatches]);
+  const filteredRows = useMemo(() => {
+    switch (activeTab) {
+      case "VALID":
+        return validMatches;
+      case "CHANGED":
+        return changedRows;
+      case "ERROR":
+        return matches.filter((row) => !row.isValid);
+      default:
+        return matches;
+    }
+  }, [activeTab, matches, validMatches, changedRows]);
+
+  const pageRows = useMemo(
+    () => filteredRows.slice((page - 1) * pageSize, page * pageSize),
+    [filteredRows, page, pageSize],
+  );
 
   const selectedRowNumbers = useMemo(
     () =>
@@ -225,13 +267,13 @@ export function B2ImportView({
             {preview ? (
               <>
                 <AppButton
-                  label={`Xuất Excel (${rows.length.toLocaleString("vi-VN")})`}
+                  label={`Xuất Excel (${filteredRows.length.toLocaleString("vi-VN")})`}
                   icon={<Download className="h-4 w-4" />}
                   variant="secondary"
                   size="sm"
                   isLoading={isExportingPreview}
-                  isDisabled={busy || !rows.length}
-                  onClick={() => void handleExportPreview(rows.map((row) => row.rowNumber))}
+                  isDisabled={busy || !filteredRows.length}
+                  onClick={() => void handleExportPreview(filteredRows.map((row) => row.rowNumber))}
                 />
                 <AppButton
                   label={`Xác nhận import (${selectedKeys.size})`}
@@ -321,32 +363,76 @@ export function B2ImportView({
             </div>
           </div>
           {isPreviewLoading && <span role="status" className="self-center text-sm text-secondary">Đang kiểm tra dữ liệu…</span>}
+          {preview && (
+            <div className="w-full self-center sm:max-w-sm">
+              <AppSearchInput
+                label="Lọc nhân viên"
+                value={keyword}
+                onChange={(value) => {
+                  setKeyword(value);
+                  setPage(1);
+                }}
+                placeholder="Mã NV, họ tên, công ty, phòng ban…"
+              />
+            </div>
+          )}
         </div>
       )}
       {(preview || isPreviewLoading) && (
         <div className="b2-import-preview min-w-0 pb-16">
           <DataTable
-            data={rows}
+            data={pageRows}
+            pagination={{
+              page,
+              pageSize,
+              totalItems: filteredRows.length,
+              onPageChange: setPage,
+              onPageSizeChange: (size) => {
+                setPageSize(size);
+                setPage(1);
+              },
+              itemLabel: "dòng",
+            }}
             columns={columns}
             idKey={(row) => String(row.rowNumber)}
             density="compact"
             hasTopScrollbar
             isLoading={isPreviewLoading}
-            emptyTitle="Tệp chưa có dữ liệu"
-            emptyDescription="Kiểm tra lại trang tính trong tệp Excel rồi chọn lại tệp."
-            toolbar={preview && validRows.length > 0 ? (
-              <AppButton
-                size="sm"
-                variant="ghost"
-                label={selectedKeys.size === validRows.length ? "Bỏ chọn toàn bộ" : "Chọn tất cả dòng hợp lệ trong tệp"}
-                isDisabled={busy}
-                onClick={() => setSelectedKeys(
-                  selectedKeys.size === validRows.length
-                    ? new Set()
-                    : new Set(validRows.map((row) => String(row.rowNumber))),
+            emptyTitle="Không có dòng nào khớp bộ lọc"
+            emptyDescription="Thử đổi từ khóa hoặc chọn Tất cả."
+            toolbar={preview && (
+              <>
+                <div className="max-w-full overflow-x-auto">
+                  <StatusFilterTabs
+                    label="Lọc kết quả kiểm tra import P2"
+                    value={activeTab}
+                    onChange={(next) => {
+                      setActiveTab(next);
+                      setPage(1);
+                    }}
+                    items={[
+                      { value: "ALL", label: "Tất cả", count: matches.length, tone: "blue" },
+                      { value: "VALID", label: "Hợp lệ", count: validMatches.length, tone: "green" },
+                      { value: "CHANGED", label: "Có thay đổi", count: changedRows.length, tone: "blue" },
+                      { value: "ERROR", label: "Chỉ lỗi", count: matches.length - validMatches.length, tone: "orange" },
+                    ]}
+                  />
+                </div>
+                {validRows.length > 0 && (
+                  <AppButton
+                    size="sm"
+                    variant="ghost"
+                    label={selectedKeys.size === validRows.length ? "Bỏ chọn toàn bộ" : "Chọn tất cả dòng hợp lệ trong tệp"}
+                    isDisabled={busy}
+                    onClick={() => setSelectedKeys(
+                      selectedKeys.size === validRows.length
+                        ? new Set()
+                        : new Set(validRows.map((row) => String(row.rowNumber))),
+                    )}
+                  />
                 )}
-              />
-            ) : undefined}
+              </>
+            )}
             selection={preview ? {
               selectedKeys,
               onSelectedKeysChange: setSelectedKeys,

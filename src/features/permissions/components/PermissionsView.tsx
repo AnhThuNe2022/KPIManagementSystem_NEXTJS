@@ -409,7 +409,10 @@ export function PermissionsView() {
     return Array.from(groups.entries());
   }, [catalogItems]);
 
-  const visibleAssignItems = assignItems;
+  const assignedCount = useMemo(
+    () => assignItems.filter((item) => item.isAssigned).length,
+    [assignItems],
+  );
 
   const totalCatalogPages = Math.max(1, Math.ceil(catalogTotal / pageSize));
   const activeTabIndex = isCreating
@@ -1110,7 +1113,7 @@ export function PermissionsView() {
                       />
                     ) : assignLoading ? (
                       <LoadingOverlay label="Đang tải danh sách phân quyền..." />
-                    ) : visibleAssignItems.length === 0 ? (
+                    ) : assignItems.length === 0 ? (
                       <AppEmptyState
                         title="Không có đối tượng phù hợp"
                         description={
@@ -1145,11 +1148,11 @@ export function PermissionsView() {
                               <>
                                 Hiển thị{" "}
                                 <strong className="font-semibold text-primary">
-                                  {visibleAssignItems.length}
+                                  {assignItems.length}
                                 </strong>{" "}
                                 {activeTab === "roles" ? "vai trò" : "màn hình"} · Đã cấp:{" "}
                                 <strong className="font-semibold text-accent">
-                                  {assignItems.filter((item) => item.isAssigned).length}
+                                  {assignedCount}
                                 </strong>
                               </>
                             )}
@@ -1161,7 +1164,7 @@ export function PermissionsView() {
                           className="grid grid-cols-2 gap-2.5 max-[1181px]:grid-cols-1 data-[kind=users]:grid-cols-1 data-[kind=users]:gap-2"
                           data-kind={activeTab}
                         >
-                          {visibleAssignItems.map((item) => {
+                          {assignItems.map((item) => {
                             const lockKey = `${selectedParam}:${activeTab}:${item.id}`;
                             const isBusy = busyTargets.has(lockKey);
                             const label = item.userName || item.name || String(item.id);

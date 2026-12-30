@@ -38,7 +38,6 @@ export interface MyEvaluationProfileSidebarProps {
   isStatsPartial: boolean;
   mascotMood?: MascotMood;
   onMascotMoodChange?: (mood: MascotMood) => void;
-  onSelectEditable?: () => void;
 }
 
 function ProfileStatsGrid({
@@ -141,26 +140,23 @@ function ProfileActions({
   editableCount = 0,
   compact = false,
   onMascotMoodChange,
-  onSelectEditable,
 }: {
   editableCount?: number;
   compact?: boolean;
   onMascotMoodChange?: (mood: MascotMood) => void;
-  onSelectEditable?: () => void;
 }) {
   return (
     <>
       {!compact && editableCount > 0 ? (
-        <button
-          type="button"
-          onClick={onSelectEditable}
+        <div
+          role="status"
           onMouseEnter={() => onMascotMoodChange?.("determined")}
           onMouseLeave={() => onMascotMoodChange?.("idle")}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-orange-ring bg-orange-subtle px-3 py-1.5 text-xs font-semibold text-orange-vivid ds-interactive hover:opacity-90"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-orange-ring bg-orange-subtle px-3 py-1.5 text-xs font-semibold text-orange-vivid"
         >
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{editableCount} phiếu cần sửa / nháp</span>
-        </button>
+        </div>
       ) : null}
 
       <div
@@ -202,7 +198,6 @@ export function MyEvaluationProfileSidebar({
   isStatsPartial,
   mascotMood = "idle",
   onMascotMoodChange,
-  onSelectEditable,
 }: MyEvaluationProfileSidebarProps) {
   const { user, isLoading: authLoading } = useAuth();
   const [employee, setEmployee] = useState<EmployeeInforDto | null>(null);
@@ -524,7 +519,6 @@ export function MyEvaluationProfileSidebar({
           <ProfileActions
             editableCount={editableCount}
             onMascotMoodChange={onMascotMoodChange}
-            onSelectEditable={onSelectEditable}
           />
         </div>
       </div>

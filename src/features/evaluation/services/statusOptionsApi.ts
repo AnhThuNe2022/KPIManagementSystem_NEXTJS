@@ -43,17 +43,32 @@ function toTrimmedString(value: unknown): string | null {
   return trimmed || null;
 }
 
+const optionsCache = new Map<StatusOptionMode, StatusOptionsResult>();
+
 export const statusOptionsApi = {
+  clearCache(mode?: StatusOptionMode): void {
+    if (mode === undefined) {
+      optionsCache.clear();
+      return;
+    }
+    optionsCache.delete(mode);
+  },
+
   async getOptions(
     mode: StatusOptionMode,
     signal?: AbortSignal,
+    options?: { force?: boolean },
   ): Promise<StatusOptionsResult> {
+    if (!options?.force) {
+      const cached = optionsCache.get(mode);
+      if (cached) return cached;
+    }
     const raw = await request<
       RawStatusOptionsPayload | ApiResponse<RawStatusOptionsPayload>
     >(`/status/options?mode=${encodeURIComponent(String(mode))}`, { signal });
     const unwrapped = unwrapApiData(raw);
     const list = Array.isArray(unwrapped?.statusOptions) ? unwrapped.statusOptions : [];
-    const options: StatusOptionItem[] = [];
+    const items: StatusOptionItem[] = [];
 
     const sorted = [...list].sort(
       (a, b) => Number(a?.sortOrder ?? 0) - Number(b?.sortOrder ?? 0),
@@ -73,7 +88,7 @@ export const statusOptionsApi = {
           : typeof item.color === "number"
             ? item.color
             : null;
-      options.push({
+      items.push({
         value,
         label: toTrimmedString(item.displayName) || value,
         historyDisplayName: toTrimmedString(item.historyDisplayName),
@@ -89,6 +104,10 @@ export const statusOptionsApi = {
           .filter((item): item is string => Boolean(item))
       : [];
 
-    return { options, statusCanApprove };
+    const result: StatusOptionsResult = { options: items, statusCanApprove };
+    if (items.length > 0) {
+      optionsCache.set(mode, result);
+    }
+    return result;
   },
 };

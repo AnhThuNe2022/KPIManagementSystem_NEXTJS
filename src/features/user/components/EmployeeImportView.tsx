@@ -12,13 +12,16 @@ import {
   FileSpreadsheet,
   IdCard,
   RefreshCw,
+  RotateCcw,
   Upload,
   Users,
   XCircle,
 } from "lucide-react";
 import {
   AppButton,
+  AppSelect,
   AppIconButton,
+  AppSearchInput,
   CompanyChip,
   ConfirmDialog,
   DataTable,
@@ -31,15 +34,19 @@ import {
   pixel,
   proportional,
   useAppToast,
+  type SelectOption,
   type TableColumn,
 } from "@/components/ds";
 import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
 import { employeeImportApi } from "../services/employeeImportApi";
 import {
   EMPLOYEE_IMPORT_ACTION_META,
+  EMPLOYEE_IMPORT_FILTER_OPTIONS,
   EMPLOYEE_IMPORT_MODE_META,
+  filterImportItems,
   type EmployeeImportAction,
   type EmployeeImportConfirmResult,
+  type EmployeeImportFilterMode,
   type EmployeeImportMode,
   type EmployeeImportPreviewItem,
   type EmployeeImportPreviewResult,
@@ -95,6 +102,12 @@ export function EmployeeImportView({
   const [validateError, setValidateError] = useState<string | null>(null);
   const [isUnauthorized, setIsUnauthorized] = useState(false);
   const [preview, setPreview] = useState<EmployeeImportPreviewResult | null>(null);
+
+  const [statusFilter, setStatusFilter] = useState<EmployeeImportFilterMode>("ALL");
+  const [filterMode, setFilterMode] = useState<EmployeeImportFilterMode>("ALL");
+  const [keyword, setKeyword] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -114,6 +127,13 @@ export function EmployeeImportView({
     };
   }, []);
 
+  const clearFilters = useCallback(() => {
+    setStatusFilter("ALL");
+    setFilterMode("ALL");
+    setKeyword("");
+    setPage(1);
+  }, []);
+
   const resetSession = useCallback(() => {
     validateCtrlRef.current?.abort();
     setIsValidating(false);
@@ -123,11 +143,12 @@ export function EmployeeImportView({
     setValidateError(null);
     setIsUnauthorized(false);
     setSelectedKeys(new Set());
+    clearFilters();
     setConfirmResult(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-  }, []);
+  }, [clearFilters]);
 
   const handleModeChange = (nextMode: string) => {
     const resolved = nextMode as EmployeeImportMode;
@@ -152,6 +173,7 @@ export function EmployeeImportView({
         if (ctrl.signal.aborted) return;
 
         setPreview(result);
+        clearFilters();
 
         // Pre-select all valid rows by default so HR can review and confirm quickly
         const initialValidKeys = new Set(
@@ -179,7 +201,7 @@ export function EmployeeImportView({
         }
       }
     },
-    [],
+    [clearFilters],
   );
 
   const acceptFile = useCallback(
@@ -253,6 +275,24 @@ export function EmployeeImportView({
     return counts;
   }, [selectedItems]);
 
+  const statusItems = useMemo(
+    () => filterImportItems(allItems, statusFilter, ""),
+    [allItems, statusFilter],
+  );
+
+  const filteredItems = useMemo(
+    () => filterImportItems(statusItems, filterMode, keyword),
+    [statusItems, filterMode, keyword],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+
+  const pagedItems = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredItems.slice(start, start + pageSize);
+  }, [filteredItems, pageSize, safePage]);
+
   const handleSelectAllValid = () => {
     if (validItems.length === 0) return;
     setSelectedKeys(new Set(validItems.map((r) => r.rowKey)));
@@ -316,6 +356,20 @@ export function EmployeeImportView({
     ],
     [],
   );
+
+  const filterSelectOptions = useMemo<SelectOption[]>(
+    () =>
+      EMPLOYEE_IMPORT_FILTER_OPTIONS.map(({ value, label }) => ({
+        value,
+        label: value === "ALL" ? label : `${label} (${filterImportItems(statusItems, value, "").length})`,
+      })),
+    [statusItems],
+  );
+
+  const changeFilter = (value: string) => {
+    setFilterMode((value || "ALL") as EmployeeImportFilterMode);
+    setPage(1);
+  };
 
   const columns = useMemo<TableColumn<EmployeeImportPreviewItem>[]>(
     () => [
@@ -541,6 +595,7 @@ export function EmployeeImportView({
     return `${validItems.length} dòng hợp lệ, ${allItems.length - validItems.length} dòng lỗi`;
   };
   const allSelected = validItems.length > 0 && selectedItems.length === validItems.length;
+  const hasFilters = statusFilter !== "ALL" || filterMode !== "ALL" || Boolean(keyword.trim());
 
   return (
     <PageFrame>
@@ -737,25 +792,84 @@ export function EmployeeImportView({
             role="region"
             aria-label={modeMeta.previewTitle}
           >
-            {allItems.length > 0 && hasActiveSession ? (
-              <div className="flex flex-wrap items-center justify-end gap-3">
-                <AppButton
-                  label={allSelected ? "Bỏ chọn tất cả" : `Chọn tất cả hợp lệ (${validItems.length})`}
-                  variant="ghost"
-                  size="sm"
-                  icon={allSelected ? <XCircle className="h-4 w-4" /> : <CheckCheck className="h-4 w-4" />}
-                  isDisabled={!validItems.length || busy}
-                  onClick={allSelected ? handleClearSelection : handleSelectAllValid}
-                />
-              </div>
+            {allItems.length > 0 ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <StatusFilterTabs
+                    label="Kết quả kiểm tra"
+                    items={[
+                      { value: "ALL", label: "Tất cả", count: allItems.length },
+                      { value: "VALID", label: "Hợp lệ", count: validItems.length, tone: "green" },
+                      { value: "ERROR", label: "Lỗi", count: allItems.length - validItems.length, tone: "orange" },
+                    ]}
+                    value={statusFilter}
+                    onChange={(value) => {
+                      setStatusFilter(value as EmployeeImportFilterMode);
+                      setPage(1);
+                    }}
+                  />
+                  {hasActiveSession ? (
+                    <AppButton
+                      label={allSelected ? "Bỏ chọn tất cả" : `Chọn tất cả hợp lệ (${validItems.length})`}
+                      variant="ghost"
+                      size="sm"
+                      icon={allSelected ? <XCircle className="h-4 w-4" /> : <CheckCheck className="h-4 w-4" />}
+                      isDisabled={!validItems.length || busy}
+                      onClick={allSelected ? handleClearSelection : handleSelectAllValid}
+                    />
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-0 flex-[1_1_18rem]">
+                    <AppSearchInput
+                      label="Tìm trong kết quả"
+                      value={keyword}
+                      onChange={(value) => {
+                        setKeyword(value);
+                        setPage(1);
+                      }}
+                      placeholder="Tìm tên, mã, email hoặc lỗi…"
+                    />
+                  </div>
+                  <div className="w-full min-w-0 sm:w-64">
+                    <AppSelect
+                      label="Lọc theo loại import"
+                      isLabelHidden
+                      size="sm"
+                      value={filterMode}
+                      onChange={changeFilter}
+                      options={filterSelectOptions}
+                      hasClear={false}
+                    />
+                  </div>
+                  {hasFilters ? (
+                    <AppButton
+                      label="Xóa lọc"
+                      icon={<RotateCcw className="h-4 w-4" />}
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearFilters}
+                    />
+                  ) : null}
+                </div>
+              </>
             ) : null}
             <DataTable
-              data={allItems}
+              data={pagedItems}
               columns={columns}
               idKey="rowKey"
               density="balanced"
-              emptyTitle="Tệp chưa có dữ liệu nhân viên"
-              emptyDescription="Kiểm tra lại trang tính đầu tiên trong tệp Excel rồi chọn lại tệp."
+              emptyTitle={hasFilters ? "Không có dòng nào khớp bộ lọc" : "Tệp chưa có dữ liệu nhân viên"}
+              emptyDescription={
+                hasFilters
+                  ? "Thử đổi bộ lọc hoặc từ khóa tìm kiếm."
+                  : "Kiểm tra lại trang tính đầu tiên trong tệp Excel rồi chọn lại tệp."
+              }
+              emptyActions={
+                hasFilters ? (
+                  <AppButton label="Xóa bộ lọc" variant="secondary" size="sm" onClick={clearFilters} />
+                ) : undefined
+              }
               selection={
                 hasActiveSession && allItems.length > 0
                   ? {
@@ -779,6 +893,21 @@ export function EmployeeImportView({
                           onClick={() => setConfirmOpen(true)}
                         />
                       ),
+                    }
+                  : undefined
+              }
+              pagination={
+                filteredItems.length > 0
+                  ? {
+                      page: safePage,
+                      pageSize,
+                      totalItems: filteredItems.length,
+                      onPageChange: setPage,
+                      onPageSizeChange: (nextSize) => {
+                        setPageSize(nextSize);
+                        setPage(1);
+                      },
+                      itemLabel: "dòng",
                     }
                   : undefined
               }

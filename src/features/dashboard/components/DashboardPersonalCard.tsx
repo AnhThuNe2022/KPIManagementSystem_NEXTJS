@@ -390,7 +390,7 @@ export function DashboardPersonalCard({
       tone: "green" as const,
       count: mySummary.doneCount,
       pct: (mySummary.doneCount / myDenom) * 100,
-      href: "/my/evaluation?status=done",
+      href: "/my/evaluation",
     },
     {
       key: "waiting",
@@ -398,7 +398,7 @@ export function DashboardPersonalCard({
       tone: "orange" as const,
       count: mySummary.waitingCount,
       pct: (mySummary.waitingCount / myDenom) * 100,
-      href: "/my/evaluation?status=waiting",
+      href: "/my/evaluation",
     },
     {
       key: "other",
@@ -406,7 +406,7 @@ export function DashboardPersonalCard({
       tone: "red" as const,
       count: myNeedFix,
       pct: (myNeedFix / myDenom) * 100,
-      href: "/my/evaluation?status=other",
+      href: "/my/evaluation",
     },
   ];
 

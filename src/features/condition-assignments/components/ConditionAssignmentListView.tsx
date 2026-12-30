@@ -15,6 +15,7 @@ import {
   ConfirmDialog,
   DataTable,
   FilterBar,
+  InlineErrorBanner,
   PageFrame,
   PageHeader,
   ScopeTypeBadge,
@@ -101,6 +102,8 @@ export function ConditionAssignmentListView() {
 
   // Lookups
   const [conditionOptions, setConditionOptions] = useState<SelectOption[]>([]);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookupReloadTick, setLookupReloadTick] = useState(0);
   const [filterUsers, setFilterUsers] = useState<ConditionAssignmentUserOption[]>([]);
   const [allUsers, setAllUsers] = useState<ConditionAssignmentUserOption[]>([]);
   const [companies, setCompanies] = useState<CompanyDto[]>([]);
@@ -145,23 +148,36 @@ export function ConditionAssignmentListView() {
   // Initial lookups
   useEffect(() => {
     const ctrl = new AbortController();
-    Promise.all([
-      companyApi.getAll(ctrl.signal).catch(() => []),
-      conditionAssignmentApi.getUsers(true, ctrl.signal).catch(() => []),
-      conditionAssignmentApi.getUsers(false, ctrl.signal).catch(() => []),
-      statusOptionsApi
-        .getOptions(StatusOptionMode.ConditionAssignment, ctrl.signal)
-        .then((res) => res.options)
-        .catch(() => []),
-    ]).then(([companyList, screenUsers, fullUsers, condOpts]) => {
+    setLookupError(null);
+    Promise.allSettled([
+      companyApi.getAll(ctrl.signal),
+      conditionAssignmentApi.getUsers(true, ctrl.signal),
+      conditionAssignmentApi.getUsers(false, ctrl.signal),
+      statusOptionsApi.getOptions(StatusOptionMode.ConditionAssignment, ctrl.signal),
+    ]).then(([companyRes, screenUsersRes, fullUsersRes, condOptsRes]) => {
       if (ctrl.signal.aborted) return;
-      setCompanies(companyList);
-      setFilterUsers(screenUsers);
-      setAllUsers(fullUsers);
-      setConditionOptions(condOpts.map((opt) => ({ value: opt.value, label: opt.label })));
+      setCompanies(companyRes.status === "fulfilled" ? companyRes.value : []);
+      setFilterUsers(screenUsersRes.status === "fulfilled" ? screenUsersRes.value : []);
+      setAllUsers(fullUsersRes.status === "fulfilled" ? fullUsersRes.value : []);
+      setConditionOptions(
+        condOptsRes.status === "fulfilled"
+          ? condOptsRes.value.options.map((opt) => ({ value: opt.value, label: opt.label }))
+          : [],
+      );
+      const failed = [condOptsRes, companyRes, screenUsersRes, fullUsersRes].find(
+        (res) => res.status === "rejected" && !isAbortError(res.reason),
+      );
+      if (failed?.status === "rejected") {
+        setLookupError(
+          getErrorMessage(
+            failed.reason,
+            "Chưa tải đủ dữ liệu bộ lọc (danh sách điều kiện / công ty / nhân sự).",
+          ),
+        );
+      }
     });
     return () => ctrl.abort();
-  }, []);
+  }, [lookupReloadTick]);
 
   // Conditional department lookup for filter bar
   useEffect(() => {
@@ -530,7 +546,10 @@ export function ConditionAssignmentListView() {
               variant="secondary"
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => setReloadTick((t) => t + 1)}
+              onClick={() => {
+                setReloadTick((t) => t + 1);
+                if (lookupError) setLookupReloadTick((t) => t + 1);
+              }}
             />
             <AppButton
               label="Thêm phân quyền"
@@ -545,6 +564,13 @@ export function ConditionAssignmentListView() {
           </>
         }
       />
+
+      {lookupError ? (
+        <InlineErrorBanner
+          message={lookupError}
+          onRetry={() => setLookupReloadTick((t) => t + 1)}
+        />
+      ) : null}
 
       <FilterBar
         primaryControls={

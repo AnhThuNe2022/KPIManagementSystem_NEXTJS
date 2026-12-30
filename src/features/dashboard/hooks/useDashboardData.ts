@@ -1134,6 +1134,10 @@ export function useDashboardData() {
     );
     if (rejectedEvals.length > 0) {
       const first = rejectedEvals[0];
+      const directHref =
+        rejectedEvals.length === 1 && first.evalPeriodTemplateId && first.evalPeriodTemplateId > 0
+          ? `/kpievaluation/${first.evalPeriodTemplateId}`
+          : "/my/evaluation";
       items.push({
         id: "action-rejected",
         kind: "rejected",
@@ -1144,8 +1148,8 @@ export function useDashboardData() {
             : `${rejectedEvals.length} phiếu KPI bị trả lại`,
         subtitle: first.templateName || first.period || "Cần chỉnh sửa & gửi duyệt lại",
         count: rejectedEvals.length,
-        ctaLabel: "Lọc xem ngay",
-        href: "/my/evaluation?status=rejected",
+        ctaLabel: directHref === "/my/evaluation" ? "Xem danh sách" : "Mở sửa ngay",
+        href: directHref,
       });
     }
 
@@ -1156,6 +1160,10 @@ export function useDashboardData() {
     );
     if (draftEvals.length > 0) {
       const first = draftEvals[0];
+      const directHref =
+        draftEvals.length === 1 && first.evalPeriodTemplateId && first.evalPeriodTemplateId > 0
+          ? `/kpievaluation/${first.evalPeriodTemplateId}`
+          : "/my/evaluation";
       items.push({
         id: "action-draft",
         kind: "draft",
@@ -1166,8 +1174,8 @@ export function useDashboardData() {
             : `${draftEvals.length} phiếu đang lưu nháp`,
         subtitle: first.templateName || first.period || "Hoàn thiện và gửi phê duyệt",
         count: draftEvals.length,
-        ctaLabel: "Lọc xem ngay",
-        href: "/my/evaluation?status=draft",
+        ctaLabel: directHref === "/my/evaluation" ? "Xem danh sách" : "Tiếp tục làm",
+        href: directHref,
       });
     }
 

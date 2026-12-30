@@ -3,13 +3,10 @@ import { request } from "@/lib/http/request";
 import { unwrapPagedResult } from "@/server/api/types";
 import type { NotificationDto, NotificationItem, NotificationPage } from "../types";
 
-const MAX_NOTIFICATION_PAGES = 50;
-
 export const notificationApi = {
   async get(params: {
     page?: number;
     pageSize?: number;
-    all?: boolean;
     signal?: AbortSignal;
   } = {}): Promise<NotificationPage> {
     const page = params.page ?? 1;
@@ -21,49 +18,12 @@ export const notificationApi = {
     );
 
     const firstPaged = unwrapPagedResult<NotificationItem>(first);
-    const normalizedFirst: NotificationPage = {
+    return {
       unreadCount: Number(first?.unreadCount ?? 0),
       total: firstPaged.total,
       items: firstPaged.items,
       page: Number(first?.page ?? page),
       pageSize: Number(first?.pageSize ?? pageSize),
-    };
-
-    if (!params.all || normalizedFirst.items.length >= normalizedFirst.total) {
-      return normalizedFirst;
-    }
-
-    const collected: NotificationItem[] = [...normalizedFirst.items];
-    const effectivePageSize = Math.max(
-      1,
-      normalizedFirst.items.length > 0 && normalizedFirst.items.length < normalizedFirst.total
-        ? Math.min(normalizedFirst.pageSize || pageSize, normalizedFirst.items.length)
-        : normalizedFirst.pageSize || pageSize,
-    );
-    const totalPages = Math.min(
-      MAX_NOTIFICATION_PAGES,
-      Math.ceil(normalizedFirst.total / effectivePageSize),
-    );
-    for (
-      let nextPage = 2;
-      nextPage <= totalPages && collected.length < normalizedFirst.total;
-      nextPage += 1
-    ) {
-      if (params.signal?.aborted) break;
-      const chunk = await request<NotificationPage>(
-        `/notifications?page=${nextPage}&pagesize=${effectivePageSize}`,
-        { signal: params.signal },
-      );
-      if (Array.isArray(chunk?.items) && chunk.items.length > 0) {
-        collected.push(...chunk.items);
-      } else {
-        break;
-      }
-    }
-
-    return {
-      ...normalizedFirst,
-      items: collected,
     };
   },
 

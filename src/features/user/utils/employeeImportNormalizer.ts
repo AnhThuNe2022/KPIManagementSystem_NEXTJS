@@ -575,7 +575,7 @@ export function filterImportItems(
       base = items.filter((x) => !x.isValid);
       break;
     case "Create":
-      base = items.filter((x) => x.action === "Create" && x.isValid);
+      base = items.filter((x) => x.action === "Create");
       break;
     case "Update":
       base = items.filter((x) => x.action === "Update");

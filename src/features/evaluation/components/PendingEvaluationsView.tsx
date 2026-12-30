@@ -121,7 +121,11 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   const searchParams = useSearchParams();
   const incomingQuery = searchParams.toString();
 
-  const initialUrlState = useMemo(() => parsePendingSearchParams(searchParams, hr), [hr, searchParams]);
+  const initialUrlStateRef = useRef<PendingUrlState | null>(null);
+  if (initialUrlStateRef.current === null) {
+    initialUrlStateRef.current = parsePendingSearchParams(searchParams, hr);
+  }
+  const initialUrlState = initialUrlStateRef.current;
 
   const [filters, setFilters] = useState<PendingEvaluationFilters>(() => initialUrlState.applied);
   const [applied, setApplied] = useState<PendingEvaluationFilters>(() => initialUrlState.applied);
