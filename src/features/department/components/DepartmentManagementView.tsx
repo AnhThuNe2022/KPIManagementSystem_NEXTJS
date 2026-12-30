@@ -461,7 +461,7 @@ export function DepartmentManagementView() {
       <FilterBar
         primaryControls={
           <>
-            <div className="min-w-[200px] flex-1">
+            <div className="w-full sm:min-w-[200px] sm:flex-1">
               <AppTextInput
                 label="Tìm kiếm phòng ban"
                 value={keywordInput}

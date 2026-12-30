@@ -577,7 +577,7 @@ export function ConditionAssignmentListView() {
       <FilterBar
         primaryControls={
           <>
-            <div className="min-w-[175px] flex-1">
+            <div className="w-full sm:min-w-[175px] sm:flex-1">
               <AppTextInput
                 label="Tìm kiếm"
                 value={keywordInput}

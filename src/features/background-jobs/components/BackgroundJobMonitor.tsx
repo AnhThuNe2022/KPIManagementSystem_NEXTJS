@@ -633,7 +633,7 @@ export function BackgroundJobMonitor() {
           chips={activeChips}
           primaryControls={
             <>
-              <div className="w-full min-w-[200px] flex-1">
+              <div className="w-full sm:min-w-[200px] sm:flex-1">
                 <AppTextInput
                   label="Tìm kiếm tác vụ"
                   isLabelHidden

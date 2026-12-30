@@ -463,7 +463,7 @@ export function SummaryListView({
       <FilterBar
         primaryControls={
           <>
-            <div className="min-w-[185px] flex-1">
+            <div className="w-full sm:min-w-[185px] sm:flex-1">
               <AppMultiSelect
                 label="Công ty"
                 value={filters.companyIds}

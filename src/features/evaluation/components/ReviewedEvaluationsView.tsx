@@ -406,7 +406,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
         defaultAdvancedOpen={false}
         primaryControls={
           <>
-            <div className="min-w-[200px] flex-1">
+            <div className="w-full sm:min-w-[200px] sm:flex-1">
               <AppTextInput
                 label="Tìm kiếm"
                 value={draft.keyword}

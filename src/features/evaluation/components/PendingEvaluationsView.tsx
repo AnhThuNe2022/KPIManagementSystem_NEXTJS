@@ -598,7 +598,7 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
         advancedActiveCount={(filters.typeId ? 1 : 0) + (filters.periodId ? 1 : 0)}
         primaryControls={
           <>
-            <div className="min-w-[180px] flex-[1.35_1_180px]">
+            <div className="w-full sm:min-w-[180px] sm:flex-[1.35_1_180px]">
               <AppTextInput
                 label="Tìm kiếm"
                 type="search"
