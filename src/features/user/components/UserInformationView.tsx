@@ -466,7 +466,7 @@ export function UserInformationView() {
                   <div className="text-xs font-medium text-secondary">Mã hệ thống</div>
                   <div className="mt-1">
                     <span
-                      className="inline-block max-w-full truncate rounded-[6px] border border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] px-2.5 py-0.5 align-middle font-mono text-[0.84375rem] font-bold leading-[1.4] tabular-nums text-[var(--ribbon-cyan-ink)]"
+                      className="inline-block max-w-full whitespace-normal [overflow-wrap:anywhere] rounded-[6px] border border-[var(--ribbon-cyan-border)] bg-[var(--ribbon-cyan-bg)] px-2.5 py-0.5 align-middle font-mono text-[0.84375rem] font-bold leading-[1.4] tabular-nums text-[var(--ribbon-cyan-ink)]"
                       title={employee?.systemCode || undefined}
                     >
                       {employee?.systemCode || "—"}
