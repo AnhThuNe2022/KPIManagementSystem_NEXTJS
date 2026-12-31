@@ -144,14 +144,10 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
   }, [draft.companyId, isHr, level]);
 
   const periodOptions = useMemo<SelectOption[]>(() => {
-    if (draft.typeId) {
-      const matched = types.find((t) => t.id === draft.typeId);
-      if (matched && matched.periods.length > 0) {
-        return matched.periods.map((p) => ({ value: p.id, label: p.name }));
-      }
-    }
-    return fallbackPeriods.map((p) => ({ value: p.id, label: p.name }));
-  }, [draft.typeId, fallbackPeriods, types]);
+    if (!draft.typeId) return [];
+    const matched = types.find((t) => t.id === draft.typeId);
+    return (matched?.periods ?? []).map((p) => ({ value: p.id, label: p.name }));
+  }, [draft.typeId, types]);
 
   const loadData = useCallback(async () => {
     fetchCtrlRef.current?.abort();
@@ -460,7 +456,9 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
                 value={draft.periodId}
                 onChange={(periodId) => setDraft((p) => ({ ...p, periodId }))}
                 options={periodOptions}
-                placeholder="Tất cả kỳ đánh giá"
+                placeholder={draft.typeId ? "Tất cả kỳ đánh giá" : "Chọn loại đánh giá trước"}
+                isDisabled={!draft.typeId}
+                disabledMessage="Vui lòng chọn loại đánh giá trước khi lọc kỳ đánh giá"
               />
             ) : null}
             <AppDateInput

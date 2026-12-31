@@ -73,9 +73,10 @@ function parsePendingSearchParams(
   const keyword = (params.get("keyword") ?? "").trim();
   const companyId = (params.get("companyId") ?? "").trim();
   const departmentId = companyId ? (params.get("departmentId") ?? "").trim() : "";
-  const periodId = (params.get("periodId") ?? "").trim();
-  const rawTypeId = (params.get("typeId") ?? "").trim();
-  const typeId = hr && !periodId ? "" : rawTypeId;
+  const rawPeriodId = (params.get("periodId") ?? "").trim();
+  const rawTypeId = hr ? (params.get("typeId") ?? "").trim() : "";
+  const typeId = hr && !rawPeriodId ? "" : rawTypeId;
+  const periodId = hr && !typeId ? "" : rawPeriodId;
   const rawSortBy = (params.get("sortBy") ?? "").trim();
   const sortBy = VALID_SORT_VALUES.has(rawSortBy) ? rawSortBy : DEFAULT_SORT_BY;
   const rawPage = Number(params.get("page"));
@@ -294,11 +295,12 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
   );
   const totalItems = snapshot?.key === requestKey ? snapshot.total : 0;
 
-  // HR period filtering intersected with active periods when typeId chosen
+  // HR period filtering requires typeId first and intersects with active periods
   const availablePeriods = useMemo(() => {
-    if (!hr || !filters.typeId) return periods;
+    if (!hr) return periods;
+    if (!filters.typeId) return [];
     const selectedType = evaluationTypes.find((t) => t.id === filters.typeId);
-    if (!selectedType) return periods;
+    if (!selectedType) return [];
     const activeIds = new Set(periods.map((p) => p.id));
     return selectedType.periods.filter((p) => activeIds.has(p.id));
   }, [evaluationTypes, filters.typeId, hr, periods]);
@@ -667,7 +669,11 @@ export function PendingEvaluationsView({ level }: { level: ReviewRole }) {
               value={filters.periodId}
               onChange={(v) => setFilters((p) => ({ ...p, periodId: v }))}
               isRequired={hr && Boolean(filters.typeId)}
-              placeholder="Tất cả kỳ"
+              isDisabled={hr && !filters.typeId}
+              disabledMessage={
+                hr ? "Vui lòng chọn loại đánh giá trước khi lọc kỳ đánh giá" : undefined
+              }
+              placeholder={hr && !filters.typeId ? "Chọn loại đánh giá trước" : "Tất cả kỳ"}
               error={hrPeriodRequiredMissing ? "Cần chọn kỳ thuộc loại đánh giá đã chọn" : undefined}
             />
           </>

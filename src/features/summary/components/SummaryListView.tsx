@@ -177,7 +177,13 @@ export function SummaryListView({
     setPage(1);
   };
 
+  const canExportExcel = Boolean(filters.typeId && filters.periodId);
+
   const handleExportExcel = async () => {
+    if (!canExportExcel) {
+      showToast("warning", "Vui lòng chọn Loại đánh giá và Kỳ đánh giá trước khi xuất Excel.");
+      return;
+    }
     if (!total || exportState.active) return;
     const ctrl = new AbortController();
     exportCtrlRef.current = ctrl;
@@ -436,7 +442,12 @@ export function SummaryListView({
               size="md"
               icon={<Download className="h-4 w-4" />}
               isLoading={exportState.active}
-              isDisabled={isLoading || Boolean(error) || total === 0 || exportState.active}
+              isDisabled={!canExportExcel || isLoading || Boolean(error) || total === 0 || exportState.active}
+              tooltip={
+                !canExportExcel
+                  ? "Vui lòng chọn Loại đánh giá và Kỳ đánh giá trước khi xuất Excel"
+                  : undefined
+              }
               onClick={handleExportExcel}
             />
             <AppButton
@@ -500,6 +511,7 @@ export function SummaryListView({
                 options={periodOptions}
                 placeholder={filters.typeId ? "Tất cả kỳ" : "Chọn loại đánh giá trước"}
                 isDisabled={lookupLoading || !filters.typeId}
+                disabledMessage="Vui lòng chọn loại đánh giá trước"
               />
             </div>
             {!isHistory ? (

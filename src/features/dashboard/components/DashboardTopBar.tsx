@@ -127,7 +127,7 @@ export function DashboardTopBar({
                     onChange={onPeriodChange}
                     hasClear={false}
                     hasSearch
-                    isDisabled={lookupBusy || periodsBusy || periodOptions.length === 0}
+                    isDisabled={!selectedTypeId || lookupBusy || periodsBusy || periodOptions.length === 0}
                   />
                 </div>
 
@@ -238,7 +238,7 @@ export function DashboardTopBar({
                   onChange={onPeriodChange}
                   hasClear={false}
                   hasSearch
-                  isDisabled={lookupBusy || periodsBusy || periodOptions.length === 0}
+                  isDisabled={!selectedTypeId || lookupBusy || periodsBusy || periodOptions.length === 0}
                 />
               </div>
 

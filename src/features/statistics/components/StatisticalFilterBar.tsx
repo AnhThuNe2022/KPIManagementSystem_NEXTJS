@@ -74,7 +74,7 @@ export function StatisticalFilterBar({
           options={periodOptions}
           value={selectedPeriodId}
           hasClear={false}
-          isDisabled={lookupBusy || periodsBusy || periodOptions.length === 0}
+          isDisabled={!selectedTypeId || lookupBusy || periodsBusy || periodOptions.length === 0}
           onChange={onPeriodChange}
         />
 
