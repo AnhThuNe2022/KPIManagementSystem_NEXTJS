@@ -208,7 +208,7 @@ export function KpiSelfEvaluationView({
           aria-label="Chọn người đánh giá cho phiếu KPI mới"
         >
           <span
-            className="inline-flex h-12 w-12 items-center justify-center rounded-[0.875rem] bg-[color-mix(in_srgb,var(--deoca-blue)_10%,transparent)] text-[var(--deoca-blue)]"
+            className="inline-flex h-12 w-12 items-center justify-center rounded-[0.875rem] bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)] text-[var(--color-text-accent)]"
             aria-hidden="true"
           >
             <UserCog className="h-6 w-6" />

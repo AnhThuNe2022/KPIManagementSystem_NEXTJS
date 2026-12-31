@@ -5234,12 +5234,12 @@
   }
 
   .ds-eval-filter-card[data-expanded="true"] {
-    border-color: color-mix(in srgb, var(--deoca-blue) 28%, var(--color-border));
+    border-color: color-mix(in srgb, var(--color-accent) 34%, var(--color-border));
   }
 
   @media (hover: hover) and (pointer: fine) {
     .ds-eval-filter-card[data-collapsed="true"]:hover {
-      border-color: color-mix(in srgb, var(--deoca-blue) 36%, var(--color-border));
+      border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
     }
   }
 

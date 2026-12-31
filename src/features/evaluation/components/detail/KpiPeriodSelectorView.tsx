@@ -362,7 +362,7 @@ export function KpiPeriodSelectorView({
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-3.5 sm:group-data-[expanded=true]/fcard:px-6 sm:group-data-[expanded=true]/fcard:pt-[1.125rem] sm:group-data-[expanded=true]/fcard:pb-3.5 max-[640px]:gap-3 max-[640px]:px-4 max-[640px]:py-3.5">
             <div className="flex w-full min-w-0 items-start gap-3 sm:w-auto sm:flex-1 sm:basis-[260px] sm:items-center">
               <span
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.625rem] bg-[color-mix(in_srgb,var(--deoca-blue)_12%,transparent)] text-[var(--deoca-blue)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.625rem] bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)] text-[var(--color-text-accent)] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                 aria-hidden="true"
               >
                 {hasActiveEvaluation && !isFilterExpanded ? (
@@ -378,7 +378,7 @@ export function KpiPeriodSelectorView({
                     {activeChips.map((chip, idx) => (
                       <span
                         key={`${chip.label}-${idx}`}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-[var(--color-background-muted)] px-2.5 py-1 text-xs font-semibold leading-[1.25] text-primary data-[emphasis=true]:border-[color-mix(in_srgb,var(--deoca-blue)_28%,transparent)] data-[emphasis=true]:bg-[color-mix(in_srgb,var(--deoca-blue)_10%,transparent)] data-[emphasis=true]:text-[var(--deoca-blue)] max-[640px]:max-w-full max-[640px]:whitespace-normal max-[640px]:[overflow-wrap:anywhere]"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-[var(--color-background-muted)] px-2.5 py-1 text-xs font-semibold leading-[1.25] text-primary data-[emphasis=true]:border-[color-mix(in_srgb,var(--color-accent)_36%,transparent)] data-[emphasis=true]:bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)] data-[emphasis=true]:text-[var(--color-text-accent)] max-[640px]:max-w-full max-[640px]:whitespace-normal max-[640px]:[overflow-wrap:anywhere]"
                         data-emphasis={chip.emphasis ? "true" : undefined}
                       >
                         {chip.label}
@@ -634,7 +634,7 @@ export function KpiPeriodSelectorView({
         ) : (
           <div className="ds-eval-empty-stage flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--color-border-emphasized)] bg-[color-mix(in_srgb,var(--color-background-card)_60%,transparent)] px-6 py-12 text-center">
             <span
-              className="inline-flex h-12 w-12 items-center justify-center rounded-[0.875rem] bg-[color-mix(in_srgb,var(--deoca-blue)_10%,transparent)] text-[var(--deoca-blue)]"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-[0.875rem] bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)] text-[var(--color-text-accent)]"
               aria-hidden="true"
             >
               <Calendar className="h-6 w-6" />
