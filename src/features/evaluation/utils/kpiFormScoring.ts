@@ -47,6 +47,8 @@ export function computeSelfTotalScore(evaluation: KPIEvaluationDto): number {
   for (const group of byIndicator.values()) {
     const picked =
       group.find((i) => i.isRoleEditMyself) ??
+      group.find((i) => i.actualValue != null && Number.isFinite(i.actualValue)) ??
+      group.find((i) => i.score != null && Number.isFinite(i.score) && i.score !== 0) ??
       group.find((i) => i.score != null && Number.isFinite(i.score)) ??
       group[0];
     if (picked?.score != null && Number.isFinite(picked.score)) {
