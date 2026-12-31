@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Eye, FileCheck2, RefreshCw } from "lucide-react";
 import {
   AppButton,
@@ -25,7 +25,8 @@ import {
 } from "@/components/ds";
 import { UserRoleSystem, type ReviewRole } from "@/features/auth/types";
 import { formatDateTime, formatScore } from "@/lib/format/formatters";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { isAbortError } from "@/lib/http/request";
 import { evaluationLookupApi } from "../services/evaluationLookupApi";
 import { reviewedEvaluationApi } from "../services/reviewedEvaluationApi";
 import type {
@@ -82,20 +83,11 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
 
-  const [items, setItems] = useState<ReviewedEvaluationDto[]>([]);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
-
   const [companies, setCompanies] = useState<LookupOption[]>([]);
   const [departments, setDepartments] = useState<LookupOption[]>([]);
   const [deptNameById, setDeptNameById] = useState<Record<string, string>>({});
   const [types, setTypes] = useState<EvaluationTypeOption[]>([]);
   const [fallbackPeriods, setFallbackPeriods] = useState<LookupOption[]>([]);
-
-  const [reloadTick, setReloadTick] = useState(0);
-  const fetchCtrlRef = useRef<AbortController | null>(null);
 
   const dateRangeInvalid = Boolean(draft.from && draft.to && draft.from > draft.to);
   const isDirty = !filtersEqual(draft, applied);
@@ -149,44 +141,18 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
     return (matched?.periods ?? []).map((p) => ({ value: p.id, label: p.name }));
   }, [draft.typeId, types]);
 
-  const loadData = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const res = await reviewedEvaluationApi.get({
-        page,
-        pageSize,
-        rolePage: level,
-        filters: applied,
-        sortBy,
-        signal: ctrl.signal,
-      });
-      if (ctrl.signal.aborted) return;
+  const appliedKey = useMemo(() => JSON.stringify(applied), [applied]);
+  const { data: { items, total }, isLoading, error, isUnauthorized, reload } = useAsyncResource({
+    key: `${level}|${page}|${pageSize}|${sortBy}|${appliedKey}`,
+    initialData: { items: [], total: 0 },
+    fallbackError: "Không thể tải danh sách hồ sơ đã duyệt.",
+    fetcher: (signal) =>
+      reviewedEvaluationApi.get({ page, pageSize, rolePage: level, filters: applied, sortBy, signal }),
+    onSuccess: (res) => {
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-      if (page > lastPage) {
-        setPage(lastPage);
-        return;
-      }
-      setItems(res.items);
-      setTotal(res.total);
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Không thể tải danh sách hồ sơ đã duyệt."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [applied, level, page, pageSize, sortBy]);
-
-  useEffect(() => {
-    void loadData();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadData, reloadTick]);
+      if (page > lastPage) setPage(lastPage);
+    },
+  });
 
   const handleApply = () => {
     if (dateRangeInvalid) return;
@@ -393,7 +359,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
             variant="secondary"
             size="md"
             icon={<RefreshCw className="h-4 w-4" />}
-            onClick={() => setReloadTick((t) => t + 1)}
+            onClick={reload}
           />
         }
       />
@@ -492,7 +458,7 @@ export function ReviewedEvaluationsView({ level }: { level: ReviewRole }) {
         error={error}
         isUnauthorized={isUnauthorized}
         loginNextPath={routePath}
-        onRetry={() => setReloadTick((t) => t + 1)}
+        onRetry={reload}
         emptyTitle="Chưa có hồ sơ đã xử lý"
         emptyDescription="Không tìm thấy bản đánh giá nào khớp với điều kiện lọc hiện tại."
         headerSlot={

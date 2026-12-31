@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import {
@@ -31,7 +31,7 @@ import {
   resolveEvaluationStatusGroup,
 } from "@/design-system/registries";
 import { formatDate } from "@/lib/format/formatters";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
 import { evaluationApi } from "../services/evaluationApi";
 import type { EvaluationDto } from "../types";
 import type { MascotMood } from "./MyEvaluationMascotAvatar";
@@ -96,45 +96,20 @@ function EvaluationListSkeleton({ count = 5 }: { count?: number }) {
 export function MyEvaluationListView() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [revision, setRevision] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [unauthorized, setUnauthorized] = useState(false);
-  const [snapshot, setSnapshot] = useState<{
-    items: EvaluationDto[];
-    total: number;
-  } | null>(null);
-
   const [mascotMood, setMascotMood] = useState<MascotMood>("idle");
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    setLoading(true);
-    setError(null);
-    setUnauthorized(false);
-
-    evaluationApi
-      .getMyPaged({ page, pageSize, signal: ctrl.signal })
-      .then((res) => {
-        if (ctrl.signal.aborted) return;
+  const { data: snapshot, isLoading: loading, error, isUnauthorized: unauthorized, reload } =
+    useAsyncResource<{ items: EvaluationDto[]; total: number } | null>({
+      key: `${page}|${pageSize}`,
+      initialData: null,
+      fallbackError: "Không tải được danh sách bản đánh giá của bạn.",
+      fetcher: (signal) => evaluationApi.getMyPaged({ page, pageSize, signal }),
+      onSuccess: (res) => {
+        if (!res) return;
         const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-        if (page > lastPage) {
-          setPage(lastPage);
-          return;
-        }
-        setSnapshot({ items: res.items, total: res.total });
-      })
-      .catch((cause) => {
-        if (isAbortError(cause)) return;
-        setUnauthorized(cause instanceof ApiRequestError && cause.status === 401);
-        setError(getErrorMessage(cause, "Không tải được danh sách bản đánh giá của bạn."));
-      })
-      .finally(() => {
-        if (!ctrl.signal.aborted) setLoading(false);
-      });
-
-    return () => ctrl.abort();
-  }, [page, pageSize, revision]);
+        if (page > lastPage) setPage(lastPage);
+      },
+    });
 
   const pageItems = useMemo(() => snapshot?.items ?? [], [snapshot]);
   const totalItems = snapshot?.total ?? 0;
@@ -181,7 +156,7 @@ export function MyEvaluationListView() {
                     size="md"
                     icon={<RefreshCw className="h-4 w-4" />}
                     isLoading={loading && snapshot !== null}
-                    onClick={() => setRevision((v) => v + 1)}
+                    onClick={reload}
                   />
                 </div>
               }
@@ -193,7 +168,7 @@ export function MyEvaluationListView() {
                   message={error}
                   isUnauthorized={unauthorized}
                   loginNextPath="/my/evaluation"
-                  onRetry={() => setRevision((v) => v + 1)}
+                  onRetry={reload}
                 />
               </div>
             ) : isInitialLoading ? (

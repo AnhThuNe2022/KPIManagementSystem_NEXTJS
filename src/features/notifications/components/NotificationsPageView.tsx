@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Card } from "@astryxdesign/core/Card";
 import {
   Bell,
@@ -28,7 +28,8 @@ import {
 } from "@/components/ds";
 import { NOTIFICATIONS_CHANGED_EVENT, subscribeAppEvent } from "@/lib/events/appEvents";
 import { formatDate, formatDateTime } from "@/lib/format/formatters";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage } from "@/lib/http/request";
 import { resolveInternalLink } from "@/lib/security/redirect";
 import { isComplaintNotification } from "../notificationUtils";
 import { notificationApi } from "../services/notificationApi";
@@ -58,14 +59,6 @@ export function NotificationsPageView() {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [reloadTick, setReloadTick] = useState(0);
-
-  const [items, setItems] = useState<NotificationItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   const [busyIds, setBusyIds] = useState<Set<number>>(() => new Set());
   const [isMarkingAll, setIsMarkingAll] = useState(false);
@@ -73,51 +66,22 @@ export function NotificationsPageView() {
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [activeComplaint, setActiveComplaint] = useState<NotificationItem | null>(null);
 
-  const fetchCtrlRef = useRef<AbortController | null>(null);
-
-  const loadNotifications = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const res = await notificationApi.get({
-        page,
-        pageSize,
-        signal: ctrl.signal,
-      });
-      if (ctrl.signal.aborted) return;
-      const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-      if (page > lastPage) {
-        setPage(lastPage);
-        return;
-      }
-      setItems(res.items);
-      setTotal(res.total);
-      setUnreadCount(res.unreadCount);
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Không thể tải danh sách thông báo."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [page, pageSize]);
-
-  useEffect(() => {
-    void loadNotifications();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadNotifications, reloadTick]);
+  const { data: { items, total, unreadCount }, isLoading, error, isUnauthorized, reload } =
+    useAsyncResource({
+      key: `${page}|${pageSize}`,
+      initialData: { items: [], total: 0, unreadCount: 0, page: 1, pageSize: 10 },
+      fallbackError: "Không thể tải danh sách thông báo.",
+      fetcher: (signal) => notificationApi.get({ page, pageSize, signal }),
+      onSuccess: (res) => {
+        const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+        if (page > lastPage) setPage(lastPage);
+      },
+    });
 
   // Sync with Header NotificationBell updates
   useEffect(() => {
-    return subscribeAppEvent(NOTIFICATIONS_CHANGED_EVENT, () => {
-      setReloadTick((t) => t + 1);
-    });
-  }, []);
+    return subscribeAppEvent(NOTIFICATIONS_CHANGED_EVENT, reload);
+  }, [reload]);
 
   const groupedByDay = useMemo(() => {
     const groups = new Map<string, NotificationItem[]>();
@@ -219,7 +183,7 @@ export function NotificationsPageView() {
               variant="secondary"
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => setReloadTick((t) => t + 1)}
+              onClick={reload}
             />
             <AppButton
               label="Đọc tất cả"
@@ -248,7 +212,7 @@ export function NotificationsPageView() {
           message={error}
           isUnauthorized={isUnauthorized}
           loginNextPath="/notifications"
-          onRetry={() => setReloadTick((t) => t + 1)}
+          onRetry={reload}
         />
       ) : isLoading ? (
         <LoadingOverlay page label="Đang tải thông báo..." />

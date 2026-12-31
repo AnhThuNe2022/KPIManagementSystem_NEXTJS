@@ -32,7 +32,8 @@ import {
 } from "@/components/ds";
 import { ACTIVE_FILTER_OPTIONS, normalizePeriodType } from "@/design-system/registries";
 import { formatDate } from "@/lib/format/formatters";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage } from "@/lib/http/request";
 import { evaluationPeriodApi } from "../services/evaluationPeriodApi";
 import type { EvaluationPeriodDto } from "../types";
 import { EvaluationPeriodEditorDialog } from "./EvaluationPeriodEditorDialog";
@@ -120,15 +121,6 @@ export function EvaluationPeriodListView() {
   const toast = useAppToast();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [revision, setRevision] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [unauthorized, setUnauthorized] = useState(false);
-  const [snapshot, setSnapshot] = useState<{
-    key: string;
-    items: EvaluationPeriodDto[];
-    total: number;
-  } | null>(null);
 
   const [statusFilter, setStatusFilter] = useState("all");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
@@ -158,36 +150,23 @@ export function EvaluationPeriodListView() {
 
   const isActiveFilter =
     statusFilter === "active" ? true : statusFilter === "inactive" ? false : undefined;
-  const requestKey = `${page}:${pageSize}:${statusFilter}:${revision}`;
+  const requestKey = `${page}:${pageSize}:${statusFilter}`;
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    setLoading(true);
-    setError(null);
-    setUnauthorized(false);
-
-    evaluationPeriodApi
-      .getPage({ page, pageSize, isActive: isActiveFilter, signal: ctrl.signal })
-      .then((res) => {
-        if (ctrl.signal.aborted) return;
+  const { data: snapshot, isLoading: loading, error, isUnauthorized: unauthorized, reload } =
+    useAsyncResource<{ key: string; items: EvaluationPeriodDto[]; total: number } | null>({
+      key: requestKey,
+      initialData: null,
+      fallbackError: "Không tải được danh sách kỳ đánh giá.",
+      fetcher: async (signal) => {
+        const res = await evaluationPeriodApi.getPage({ page, pageSize, isActive: isActiveFilter, signal });
+        return { key: requestKey, items: res.items, total: res.total };
+      },
+      onSuccess: (res) => {
+        if (!res) return;
         const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-        if (page > lastPage) {
-          setPage(lastPage);
-          return;
-        }
-        setSnapshot({ key: requestKey, items: res.items, total: res.total });
-      })
-      .catch((cause) => {
-        if (isAbortError(cause)) return;
-        setUnauthorized(cause instanceof ApiRequestError && cause.status === 401);
-        setError(getErrorMessage(cause, "Không tải được danh sách kỳ đánh giá."));
-      })
-      .finally(() => {
-        if (!ctrl.signal.aborted) setLoading(false);
-      });
-
-    return () => ctrl.abort();
-  }, [isActiveFilter, page, pageSize, requestKey]);
+        if (page > lastPage) setPage(lastPage);
+      },
+    });
 
   const pageItems = useMemo(
     () => (snapshot?.key === requestKey ? snapshot.items : []),
@@ -211,7 +190,7 @@ export function EvaluationPeriodListView() {
       await evaluationPeriodApi.remove(deletingPeriod.id);
       toast("success", `Đã xóa kỳ đánh giá "${deletingPeriod.name}".`);
       setDeletingPeriod(null);
-      setRevision((v) => v + 1);
+      reload();
     } catch (cause) {
       toast("error", getErrorMessage(cause, "Không thể xóa kỳ đánh giá."));
     } finally {
@@ -368,7 +347,7 @@ export function EvaluationPeriodListView() {
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               isLoading={loading && snapshot !== null}
-              onClick={() => setRevision((v) => v + 1)}
+              onClick={reload}
             />
             <AppButton
               label="Thêm kỳ đánh giá"
@@ -460,7 +439,7 @@ export function EvaluationPeriodListView() {
         error={error}
         isUnauthorized={unauthorized}
         loginNextPath="/manager/kpi-evaluation-periods"
-        onRetry={() => setRevision((v) => v + 1)}
+        onRetry={reload}
         emptyTitle="Chưa có kỳ đánh giá phù hợp"
         emptyDescription={
           statusFilter !== "all"
@@ -550,7 +529,7 @@ export function EvaluationPeriodListView() {
         editingId={editingPeriod?.id ?? null}
         fallbackPeriod={editingPeriod}
         onOpenChange={setEditorOpen}
-        onSaved={() => setRevision((v) => v + 1)}
+        onSaved={reload}
       />
 
       <ConfirmDialog

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Card } from "@astryxdesign/core/Card";
 import {
   Building2,
@@ -43,7 +43,8 @@ import {
 } from "@/design-system/registries";
 import { companyApi } from "@/features/company/services/companyApi";
 import type { CompanyDto } from "@/features/company/types";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage } from "@/lib/http/request";
 import { departmentApi } from "../services/departmentApi";
 import type { DepartmentDraft, DepartmentDto } from "../types";
 
@@ -72,10 +73,6 @@ export function DepartmentManagementView() {
   const showToast = useAppToast();
 
   const [companies, setCompanies] = useState<CompanyDto[]>([]);
-  const [departments, setDepartments] = useState<DepartmentDto[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   const [keywordInput, setKeywordInput] = useState("");
   const [debouncedKeyword, setDebouncedKeyword] = useState("");
@@ -84,7 +81,6 @@ export function DepartmentManagementView() {
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [reloadTick, setReloadTick] = useState(0);
 
   // Slide-over FormDrawer
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -97,8 +93,6 @@ export function DepartmentManagementView() {
   // Delete confirm
   const [deleteTarget, setDeleteTarget] = useState<DepartmentDto | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const fetchCtrlRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setViewMode(readSavedViewMode());
@@ -143,35 +137,12 @@ export function DepartmentManagementView() {
   const isActiveFilter =
     statusFilter === "active" ? true : statusFilter === "inactive" ? false : undefined;
 
-  // Load departments
-  const loadDepartments = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const list = await departmentApi.list(companyId, debouncedKeyword, {
-        isActive: isActiveFilter,
-        signal: ctrl.signal,
-      });
-      if (ctrl.signal.aborted) return;
-      setDepartments(list);
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Không thể tải danh sách phòng ban."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [companyId, debouncedKeyword, isActiveFilter]);
-
-  useEffect(() => {
-    void loadDepartments();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadDepartments, reloadTick]);
+  const { data: departments, isLoading, error, isUnauthorized, reload } = useAsyncResource({
+    key: `${companyId}|${debouncedKeyword}|${String(isActiveFilter)}`,
+    initialData: [] as DepartmentDto[],
+    fallbackError: "Không thể tải danh sách phòng ban.",
+    fetcher: (signal) => departmentApi.list(companyId, debouncedKeyword, { isActive: isActiveFilter, signal }),
+  });
 
   const companyMap = useMemo(() => {
     const map = new Map<number, CompanyDto>();
@@ -292,7 +263,7 @@ export function DepartmentManagementView() {
         draft.id > 0 ? "Đã cập nhật phòng ban thành công." : "Đã tạo phòng ban mới thành công.",
       );
       setDrawerOpen(false);
-      setReloadTick((t) => t + 1);
+      reload();
     } catch (err) {
       showToast("error", getErrorMessage(err, "Không thể lưu thông tin phòng ban."));
     } finally {
@@ -307,7 +278,7 @@ export function DepartmentManagementView() {
       await departmentApi.remove(deleteTarget.id);
       showToast("success", `Đã xóa phòng ban "${deleteTarget.name}".`);
       setDeleteTarget(null);
-      setReloadTick((t) => t + 1);
+      reload();
     } catch (err) {
       showToast("error", getErrorMessage(err, "Không thể xóa phòng ban."));
     } finally {
@@ -445,7 +416,7 @@ export function DepartmentManagementView() {
               variant="secondary"
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => setReloadTick((t) => t + 1)}
+              onClick={reload}
             />
             <AppButton
               label="Thêm phòng ban"
@@ -501,7 +472,7 @@ export function DepartmentManagementView() {
         error={error}
         isUnauthorized={isUnauthorized}
         loginNextPath="/departments"
-        onRetry={() => setReloadTick((t) => t + 1)}
+        onRetry={reload}
         headerSlot={
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusFilterTabs

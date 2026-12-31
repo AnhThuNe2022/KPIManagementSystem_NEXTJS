@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -44,7 +44,8 @@ import {
   isSupportedMenuIcon,
   resolveMenuIcon,
 } from "@/design-system/registries";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage } from "@/lib/http/request";
 import { resolveInternalLink } from "@/lib/security/redirect";
 import {
   collectDescendantIds,
@@ -94,12 +95,6 @@ function draftsEqual(a: MenuDraft, b: MenuDraft): boolean {
 export function MenuManagementView() {
   const showToast = useAppToast();
 
-  const [tree, setTree] = useState<MenuDto[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
-  const [reloadTick, setReloadTick] = useState(0);
-
   const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set());
 
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -113,38 +108,16 @@ export function MenuManagementView() {
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchCtrlRef = useRef<AbortController | null>(null);
-
-  const loadTree = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const list = await menuApi.tree(ctrl.signal);
-      if (ctrl.signal.aborted) return;
-      const sorted = sortMenuTree(list);
-      setTree(sorted);
-      setExpandedIds((prev) => {
-        if (prev.size > 0) return prev;
-        return new Set(flattenMenuTree(sorted).map((n) => n.item.id));
-      });
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Không thể tải cây menu."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadTree();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadTree, reloadTick]);
+  const { data: tree, isLoading, error, isUnauthorized, reload } = useAsyncResource({
+    key: "menu-tree",
+    initialData: [] as MenuDto[],
+    fallbackError: "Không thể tải cây menu.",
+    fetcher: async (signal) => sortMenuTree(await menuApi.tree(signal)),
+    onSuccess: (sorted) =>
+      setExpandedIds((prev) =>
+        prev.size > 0 ? prev : new Set(flattenMenuTree(sorted).map((n) => n.item.id)),
+      ),
+  });
 
   const flatAll = useMemo(() => flattenMenuTree(tree), [tree]);
   const nodeById = useMemo(() => {
@@ -280,7 +253,7 @@ export function MenuManagementView() {
         setInitialDraft(freshDraft);
         setFormErrors({});
       }
-      setReloadTick((t) => t + 1);
+      reload();
     } catch (err) {
       showToast("error", getErrorMessage(err, "Không thể lưu menu."));
     } finally {
@@ -298,7 +271,7 @@ export function MenuManagementView() {
       setSelectedId(null);
       setDraft(EMPTY_DRAFT);
       setInitialDraft(EMPTY_DRAFT);
-      setReloadTick((t) => t + 1);
+      reload();
     } catch (err) {
       showToast("error", getErrorMessage(err, "Không thể xóa menu."));
     } finally {
@@ -335,7 +308,7 @@ export function MenuManagementView() {
               variant="secondary"
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => setReloadTick((t) => t + 1)}
+              onClick={reload}
             />
             <AppButton
               label="Thêm menu mới"
@@ -372,7 +345,7 @@ export function MenuManagementView() {
                   message={error}
                   isUnauthorized={isUnauthorized}
                   loginNextPath="/admin/menu"
-                  onRetry={() => setReloadTick((t) => t + 1)}
+                  onRetry={reload}
                 />
               ) : isLoading ? (
                 <LoadingOverlay label="Đang tải cây menu..." />

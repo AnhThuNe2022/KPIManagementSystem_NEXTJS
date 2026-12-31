@@ -30,7 +30,8 @@ import {
 import { companyApi } from "@/features/company/services/companyApi";
 import { departmentApi } from "@/features/department/services/departmentApi";
 import type { LookupOption } from "@/features/evaluation/types";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { b2SalaryApi } from "../services/b2SalaryApi";
 import type { B2SalaryEvaluationRow, B2SalaryFilters, B2ViewMode } from "../types";
 import {
@@ -65,7 +66,6 @@ const INITIAL_FILTERS: B2SalaryFilters = {
 export function B2SalaryEvaluationView() {
   const showToast = useAppToast();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const fetchCtrlRef = useRef<AbortController | null>(null);
 
   const [draft, setDraft] = useState<B2SalaryFilters>(INITIAL_FILTERS);
   const [applied, setApplied] = useState<B2SalaryFilters>(INITIAL_FILTERS);
@@ -85,12 +85,6 @@ export function B2SalaryEvaluationView() {
   const [companiesLoading, setCompaniesLoading] = useState(true);
   const [departmentsLoading, setDepartmentsLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
-
-  const [items, setItems] = useState<B2SalaryEvaluationRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [isSummaryExportOpen, setIsSummaryExportOpen] = useState(false);
@@ -159,37 +153,17 @@ export function B2SalaryEvaluationView() {
   }, [draft.companyId]);
 
   // 3. Load paged B2 salary evaluations
-  const loadList = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const res = await b2SalaryApi.list(applied, page, pageSize, ctrl.signal, activeMonth);
-      if (ctrl.signal.aborted) return;
+  const appliedKey = useMemo(() => JSON.stringify(applied), [applied]);
+  const { data: { items, total }, isLoading, error, isUnauthorized } = useAsyncResource({
+    key: `${page}|${pageSize}|${activeMonth ?? "all"}|${appliedKey}|${reloadTick}`,
+    initialData: { items: [], total: 0 },
+    fallbackError: "Chưa tải được danh sách đánh giá lương P2.",
+    fetcher: (signal) => b2SalaryApi.list(applied, page, pageSize, signal, activeMonth),
+    onSuccess: (res) => {
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-      if (page > lastPage && res.total > 0) {
-        setPage(lastPage);
-        return;
-      }
-      setItems(res.items);
-      setTotal(res.total);
-    } catch (cause) {
-      if (isAbortError(cause) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(cause, "Chưa tải được danh sách đánh giá lương P2."));
-      setIsUnauthorized(cause instanceof ApiRequestError && cause.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [activeMonth, applied, page, pageSize]);
-
-  useEffect(() => {
-    void loadList();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadList, reloadTick]);
+      if (page > lastPage && res.total > 0) setPage(lastPage);
+    },
+  });
 
   const companyOptions = useMemo<SelectOption[]>(
     () => companies.map((c) => ({ value: c.id, label: c.name })),

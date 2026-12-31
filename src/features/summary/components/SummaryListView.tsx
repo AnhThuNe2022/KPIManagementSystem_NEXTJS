@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Download,
   FileSpreadsheet,
@@ -30,7 +30,8 @@ import { SUMMARY_JOB_POSITION_OPTIONS } from "@/design-system/registries";
 import { companyApi } from "@/features/company/services/companyApi";
 import { evaluationLookupApi } from "@/features/evaluation/services/evaluationLookupApi";
 import type { EvaluationTypeOption, LookupOption } from "@/features/evaluation/types";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { summaryApi } from "../services/summaryApi";
 import type { SummaryFilters, SummaryMode, SummaryRow, SummaryScreenType } from "../types";
 
@@ -66,19 +67,12 @@ export function SummaryListView({
   const [lookupLoading, setLookupLoading] = useState(true);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
-  const [items, setItems] = useState<SummaryRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
-
   const [exportState, setExportState] = useState<{ active: boolean; progress: number; label: string }>({
     active: false,
     progress: 0,
     label: "",
   });
   const exportCtrlRef = useRef<AbortController | null>(null);
-  const fetchCtrlRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -121,40 +115,21 @@ export function SummaryListView({
 
   const listPeriodTemplateKey = listPeriodTemplateIds.join(";");
 
-  const loadList = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const res = await summaryApi.list(mode, page, pageSize, filters, ctrl.signal, {
+  const filtersKey = useMemo(() => JSON.stringify(filters), [filters]);
+  const { data: { items, total }, isLoading, error, isUnauthorized } = useAsyncResource({
+    key: `${mode}|${typeScreen}|${page}|${pageSize}|${filtersKey}|${listPeriodTemplateKey}|${reloadTick}`,
+    initialData: { items: [], total: 0 },
+    fallbackError: "Chưa tải được danh sách tổng hợp.",
+    fetcher: (signal) =>
+      summaryApi.list(mode, page, pageSize, filters, signal, {
         typeScreen,
         listPeriodTemplateIds: listPeriodTemplateKey ? listPeriodTemplateKey.split(";") : [],
-      });
-      if (ctrl.signal.aborted) return;
+      }),
+    onSuccess: (res) => {
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-      if (page > lastPage && res.total > 0) {
-        setPage(lastPage);
-        return;
-      }
-      setItems(res.items);
-      setTotal(res.total);
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Chưa tải được danh sách tổng hợp."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [filters, listPeriodTemplateKey, mode, page, pageSize, typeScreen]);
-
-  useEffect(() => {
-    void loadList();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadList, reloadTick]);
+      if (page > lastPage && res.total > 0) setPage(lastPage);
+    },
+  });
 
   useEffect(() => () => exportCtrlRef.current?.abort(), []);
 

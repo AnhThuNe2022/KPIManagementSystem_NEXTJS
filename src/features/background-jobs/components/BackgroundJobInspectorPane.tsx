@@ -30,7 +30,7 @@ import {
   TagBadge,
   useAppToast,
 } from "@/components/ds";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
 import { backgroundJobsApi } from "../services/backgroundJobsApi";
 import {
   BackgroundJobStatus,
@@ -88,78 +88,48 @@ export function BackgroundJobInspectorPane({
 }: BackgroundJobInspectorPaneProps) {
   const showToast = useAppToast();
 
-  const [detail, setDetail] = useState<BackgroundJobDetail | null>(null);
-  const [attempts, setAttempts] = useState<BackgroundJobAttempt[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
-  const [revision, setRevision] = useState(0);
   const [activeTab, setActiveTab] = useState<InspectorTab>("attempts");
 
+  const isErrorFocus = Boolean(
+    job &&
+      (job.status === BackgroundJobStatus.Failed ||
+        job.status === BackgroundJobStatus.RetryWaiting ||
+        Boolean(job.lastError)),
+  );
+
   useEffect(() => {
-    if (!job) {
-      setDetail(null);
-      setAttempts([]);
-      setError(null);
-      setLoading(false);
-      return;
-    }
-
-    const ctrl = new AbortController();
-    setLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-    setDetail(null);
-    setAttempts([]);
-
-    const isErrorFocus =
-      job.status === BackgroundJobStatus.Failed ||
-      job.status === BackgroundJobStatus.RetryWaiting ||
-      Boolean(job.lastError);
+    if (!job) return;
     setActiveTab(
-      isErrorFocus
-        ? "attempts"
-        : job.jobType === "SendEmail"
-          ? "email"
-          : "attempts",
+      isErrorFocus ? "attempts" : job.jobType === "SendEmail" ? "email" : "attempts",
     );
+  }, [isErrorFocus, job]);
 
-    Promise.all([
-      backgroundJobsApi.getDetail(job.id, ctrl.signal),
-      backgroundJobsApi.getAttempts(job.id, ctrl.signal),
-    ])
-      .then(([nextDetail, nextAttempts]) => {
-        if (ctrl.signal.aborted) return;
-        setDetail(nextDetail);
-        setAttempts(nextAttempts);
-
+  const { data: fetchedBundle, isLoading: loading, error, isUnauthorized, reload } =
+    useAsyncResource({
+      key: job?.id ?? 0,
+      enabled: Boolean(job),
+      initialData: { jobId: null as number | null, detail: null as BackgroundJobDetail | null, attempts: [] as BackgroundJobAttempt[] },
+      fallbackError: "Không tải được chi tiết Background Job. Vui lòng thử lại.",
+      fetcher: async (signal) => {
+        const targetId = job!.id;
+        const [nextDetail, nextAttempts] = await Promise.all([
+          backgroundJobsApi.getDetail(targetId, signal),
+          backgroundJobsApi.getAttempts(targetId, signal),
+        ]);
+        return { jobId: targetId as number | null, detail: nextDetail as BackgroundJobDetail | null, attempts: nextAttempts };
+      },
+      onSuccess: ({ detail: nextDetail, attempts: nextAttempts }) => {
         const parsed = parseJobPayload(nextDetail?.payload);
-        const hasEmail = Boolean(
-          parsed.email?.body || parsed.email?.toEmail || parsed.email?.subject,
-        );
-        if (isErrorFocus) {
-          setActiveTab("attempts");
-        } else if (hasEmail) {
-          setActiveTab("email");
-        } else if (nextAttempts.length > 0) {
-          setActiveTab("attempts");
-        } else {
-          setActiveTab("json");
-        }
-      })
-      .catch((cause: unknown) => {
-        if (isAbortError(cause) || ctrl.signal.aborted) return;
-        setIsUnauthorized(cause instanceof ApiRequestError && cause.status === 401);
-        setError(
-          getErrorMessage(cause, "Không tải được chi tiết Background Job. Vui lòng thử lại."),
-        );
-      })
-      .finally(() => {
-        if (!ctrl.signal.aborted) setLoading(false);
-      });
+        const hasEmail = Boolean(parsed.email?.body || parsed.email?.toEmail || parsed.email?.subject);
+        setActiveTab(isErrorFocus ? "attempts" : hasEmail ? "email" : nextAttempts.length > 0 ? "attempts" : "json");
+      },
+    });
 
-    return () => ctrl.abort();
-  }, [job, revision]);
+  const detail = job && fetchedBundle.jobId === job.id ? fetchedBundle.detail : null;
+  const attempts = useMemo(
+    () => (job && fetchedBundle.jobId === job.id ? fetchedBundle.attempts : []),
+    [fetchedBundle, job],
+  );
 
   const current = detail ?? job;
   const parsedPayload = useMemo(() => parseJobPayload(detail?.payload), [detail?.payload]);
@@ -359,7 +329,7 @@ export function BackgroundJobInspectorPane({
             message={error}
             isUnauthorized={isUnauthorized}
             loginNextPath="/admin/background-jobs"
-            onRetry={() => setRevision((v) => v + 1)}
+            onRetry={reload}
           />
         ) : (
           <div className="flex min-w-0 flex-col gap-3">

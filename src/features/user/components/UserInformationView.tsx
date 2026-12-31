@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -45,7 +45,8 @@ import { AssignmentType } from "@/design-system/registries";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { companyApi } from "@/features/company/services/companyApi";
 import type { CompanyDto } from "@/features/company/types";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage } from "@/lib/http/request";
 import {
   getAssignmentKey,
   getVisibleAssignments,
@@ -69,16 +70,10 @@ export function UserInformationView() {
   const showToast = useAppToast();
 
   const [activeTab, setActiveTab] = useState<"general" | "password">("general");
-  const [employee, setEmployee] = useState<EmployeeInforDto | null>(null);
-  const [companies, setCompanies] = useState<CompanyDto[]>([]);
   const [assignments, setAssignments] = useState<UserOrganizationDto[]>([]);
   const [hasPendingChanges, setHasPendingChanges] = useState(false);
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [reloadTick, setReloadTick] = useState(0);
 
   // Dialog states
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
@@ -87,46 +82,25 @@ export function UserInformationView() {
   const [complaintOpen, setComplaintOpen] = useState(false);
   const [pendingTabSwitch, setPendingTabSwitch] = useState<"general" | "password" | null>(null);
 
-  const fetchCtrlRef = useRef<AbortController | null>(null);
-
-  const loadAll = useCallback(async () => {
-    if (!user?.id) return;
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const [empRes, orgRes, companyRes] = await Promise.all([
-        userApi.get(user.id, ctrl.signal),
-        userOrganizationApi.getPaged(user.id, ctrl.signal),
-        companyApi.getCompaniesByManager({ filters: {} }, ctrl.signal).catch(() => []),
-      ]);
-      if (ctrl.signal.aborted) return;
-      setEmployee(empRes);
-      setAssignments(orgRes.items);
-      setCompanies(companyRes);
-      setHasPendingChanges(false);
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Không thể tải thông tin tài khoản và đơn vị công tác."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [user?.id]);
-
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user?.id) {
-      setIsLoading(false);
-      return;
-    }
-    void loadAll();
-    return () => fetchCtrlRef.current?.abort();
-  }, [authLoading, loadAll, reloadTick, user?.id]);
+  const { data: { employee, companies }, isLoading, error, isUnauthorized, reload } =
+    useAsyncResource({
+      key: user?.id ?? "",
+      enabled: !authLoading && Boolean(user?.id),
+      initialData: { employee: null as EmployeeInforDto | null, companies: [] as CompanyDto[], assignments: [] as UserOrganizationDto[] },
+      fallbackError: "Không thể tải thông tin tài khoản và đơn vị công tác.",
+      fetcher: async (signal) => {
+        const [empRes, orgRes, companyRes] = await Promise.all([
+          userApi.get(user!.id, signal),
+          userOrganizationApi.getPaged(user!.id, signal),
+          companyApi.getCompaniesByManager({ filters: {} }, signal).catch(() => []),
+        ]);
+        return { employee: empRes as EmployeeInforDto | null, companies: companyRes, assignments: orgRes.items };
+      },
+      onSuccess: (res) => {
+        setAssignments(res.assignments);
+        setHasPendingChanges(false);
+      },
+    });
 
   // Browser navigation warning when there are unsaved organization drafts
   useEffect(() => {
@@ -223,7 +197,7 @@ export function UserInformationView() {
         return;
       }
       showToast("success", "Đã lưu đơn vị công tác thành công.");
-      setReloadTick((t) => t + 1);
+      reload();
     } catch (err) {
       showToast("error", getErrorMessage(err, "Không thể cập nhật đơn vị công tác."));
     } finally {
@@ -370,7 +344,7 @@ export function UserInformationView() {
               variant="secondary"
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => setReloadTick((t) => t + 1)}
+              onClick={reload}
             />
           </>
         }
@@ -399,7 +373,7 @@ export function UserInformationView() {
           message={error}
           isUnauthorized={isUnauthorized}
           loginNextPath="/user/infor"
-          onRetry={() => setReloadTick((t) => t + 1)}
+          onRetry={reload}
         />
       ) : activeTab === "general" ? (
         <div className="flex flex-col gap-3 ds-fade-in">
@@ -503,7 +477,7 @@ export function UserInformationView() {
                     label="Hủy bản nháp"
                     variant="secondary"
                     size="sm"
-                    onClick={() => setReloadTick((t) => t + 1)}
+                    onClick={reload}
                   />
                   <AppButton
                     label="Lưu thay đổi"

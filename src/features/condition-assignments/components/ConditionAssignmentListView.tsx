@@ -41,7 +41,8 @@ import {
   StatusOptionMode,
   statusOptionsApi,
 } from "@/features/evaluation/services/statusOptionsApi";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { conditionAssignmentApi } from "../services/conditionAssignmentApi";
 import type {
   ConditionAssignmentDto,
@@ -92,13 +93,6 @@ export function ConditionAssignmentListView() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
-  const [reloadTick, setReloadTick] = useState(0);
-
-  const [items, setItems] = useState<ConditionAssignmentDto[]>([]);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   // Lookups
   const [conditionOptions, setConditionOptions] = useState<SelectOption[]>([]);
@@ -116,7 +110,6 @@ export function ConditionAssignmentListView() {
   const [deleteTarget, setDeleteTarget] = useState<ConditionAssignmentDto | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchCtrlRef = useRef<AbortController | null>(null);
   const deptLookupDoneRef = useRef(false);
 
   useEffect(() => {
@@ -200,42 +193,17 @@ export function ConditionAssignmentListView() {
   }, [filters.companyId, filters.scopeType]);
 
   // Load main page
-  const loadPage = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const res = await conditionAssignmentApi.getPage({
-        page,
-        pageSize,
-        filters,
-        signal: ctrl.signal,
-      });
-      if (ctrl.signal.aborted) return;
+  const filtersKey = useMemo(() => JSON.stringify(filters), [filters]);
+  const { data: { items, total }, isLoading, error, isUnauthorized, reload } = useAsyncResource({
+    key: `${page}|${pageSize}|${filtersKey}`,
+    initialData: { items: [], total: 0 },
+    fallbackError: "Không thể tải danh sách phân quyền điều kiện.",
+    fetcher: (signal) => conditionAssignmentApi.getPage({ page, pageSize, filters, signal }),
+    onSuccess: (res) => {
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-      if (page > lastPage) {
-        setPage(lastPage);
-        return;
-      }
-      setItems(res.items);
-      setTotal(res.total);
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Không thể tải danh sách phân quyền điều kiện."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [filters, page, pageSize]);
-
-  useEffect(() => {
-    void loadPage();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadPage, reloadTick]);
+      if (page > lastPage) setPage(lastPage);
+    },
+  });
 
   // Lazy lookup missing department names for department-scoped rows (at most once)
   useEffect(() => {
@@ -362,7 +330,7 @@ export function ConditionAssignmentListView() {
       await conditionAssignmentApi.remove(deleteTarget.id);
       showToast("success", "Đã xóa phân quyền điều kiện thành công.");
       setDeleteTarget(null);
-      setReloadTick((t) => t + 1);
+      reload();
     } catch (err) {
       showToast("error", getErrorMessage(err, "Không thể xóa phân quyền điều kiện."));
     } finally {
@@ -549,7 +517,7 @@ export function ConditionAssignmentListView() {
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               onClick={() => {
-                setReloadTick((t) => t + 1);
+                reload();
                 if (lookupError) setLookupReloadTick((t) => t + 1);
               }}
             />
@@ -767,7 +735,7 @@ export function ConditionAssignmentListView() {
             error={error}
             isUnauthorized={isUnauthorized}
             loginNextPath="/condition-assignments"
-            onRetry={() => setReloadTick((t) => t + 1)}
+            onRetry={reload}
             emptyTitle="Chưa có phân quyền điều kiện nào"
             emptyDescription="Nhấn Thêm phân quyền để gán phạm vi xử lý cho nhân sự."
             emptyActions={
@@ -803,7 +771,7 @@ export function ConditionAssignmentListView() {
         users={allUsers}
         companies={companies}
         conditionOptions={conditionOptions}
-        onSaved={() => setReloadTick((t) => t + 1)}
+        onSaved={reload}
       />
 
       <ConfirmDialog

@@ -41,7 +41,8 @@ import {
 import { companyApi } from "@/features/company/services/companyApi";
 import { departmentApi } from "@/features/department/services/departmentApi";
 import { formatDate } from "@/lib/format/formatters";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { evaluationLookupApi } from "../services/evaluationLookupApi";
 import { exportEvaluationsApi } from "../services/exportEvaluationsApi";
 import { generalHrEvaluationApi, type ReviewerOption } from "../services/generalHrEvaluationApi";
@@ -108,13 +109,6 @@ export function GeneralHrEvaluationsView() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const [items, setItems] = useState<GeneralHrEvaluationDto[]>([]);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
-  const [reloadTick, setReloadTick] = useState(0);
-
   // Lookups
   const [companies, setCompanies] = useState<LookupOption[]>([]);
   const [departments, setDepartments] = useState<LookupOption[]>([]);
@@ -143,7 +137,6 @@ export function GeneralHrEvaluationsView() {
   const exportCtrlRef = useRef<AbortController | null>(null);
   const dismissExportError = useRef<(() => void) | null>(null);
   const exportResetTimerRef = useRef<number | null>(null);
-  const fetchCtrlRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
@@ -235,43 +228,24 @@ export function GeneralHrEvaluationsView() {
   }, [draft.typeId, types]);
 
   // Main paged fetch
-  const loadData = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const res = await generalHrEvaluationApi.getPaged({
+  const appliedKey = useMemo(() => JSON.stringify(applied), [applied]);
+  const { data: { items, total }, isLoading, error, isUnauthorized, reload } = useAsyncResource({
+    key: `${page}|${pageSize}|${appliedKey}`,
+    initialData: { items: [], total: 0 },
+    fallbackError: "Không thể tải danh sách bản đánh giá toàn hệ thống.",
+    fetcher: (signal) =>
+      generalHrEvaluationApi.getPaged({
         page,
         pageSize,
         filters: applied,
         totalStatusOptions: totalStatusOptionsRef.current,
-        signal: ctrl.signal,
-      });
-      if (ctrl.signal.aborted) return;
+        signal,
+      }),
+    onSuccess: (res) => {
       const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-      if (page > lastPage) {
-        setPage(lastPage);
-        return;
-      }
-      setItems(res.items);
-      setTotal(res.total);
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Không thể tải danh sách bản đánh giá toàn hệ thống."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [applied, page, pageSize]);
-
-  useEffect(() => {
-    void loadData();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadData, reloadTick]);
+      if (page > lastPage) setPage(lastPage);
+    },
+  });
 
   const handleApply = () => {
     setPage(1);
@@ -291,7 +265,7 @@ export function GeneralHrEvaluationsView() {
       await generalHrEvaluationApi.remove(deleteTarget.id);
       showToast("success", "Đã xóa bản đánh giá thành công.");
       setDeleteTarget(null);
-      setReloadTick((t) => t + 1);
+      reload();
     } catch (err) {
       showToast("error", getErrorMessage(err, "Không thể xóa bản đánh giá."));
     } finally {
@@ -685,7 +659,7 @@ export function GeneralHrEvaluationsView() {
               variant="secondary"
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => setReloadTick((t) => t + 1)}
+              onClick={reload}
             />
           </>
         }
@@ -797,7 +771,7 @@ export function GeneralHrEvaluationsView() {
             error={error}
             isUnauthorized={isUnauthorized}
             loginNextPath="/admin/evaluationList"
-            onRetry={() => setReloadTick((t) => t + 1)}
+            onRetry={reload}
             toolbar={
               <>
                 <div className="flex items-center gap-2">
@@ -884,12 +858,12 @@ export function GeneralHrEvaluationsView() {
       <ChangeEvaluationStatusDialog
         evaluation={changeStatusTarget}
         onClose={() => setChangeStatusTarget(null)}
-        onSuccess={() => setReloadTick((t) => t + 1)}
+        onSuccess={reload}
       />
       <ManageEvaluationStepsDialog
         evaluation={manageStepsTarget}
         onClose={() => setManageStepsTarget(null)}
-        onSuccess={() => setReloadTick((t) => t + 1)}
+        onSuccess={reload}
       />
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}

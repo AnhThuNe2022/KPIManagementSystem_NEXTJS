@@ -55,7 +55,8 @@ import {
 } from "@/features/evaluation/services/statusOptionsApi";
 import type { GeneralHrEvaluationDto, LookupOption } from "@/features/evaluation/types";
 import { formatDate, formatScore } from "@/lib/format/formatters";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { summaryApi } from "../services/summaryApi";
 import type {
   SummaryDetail,
@@ -151,12 +152,7 @@ export function SummaryListDetailView({
   const [statusOptions, setStatusOptions] = useState<SelectOption[]>([]);
   const [statusPlaceholder, setStatusPlaceholder] = useState("Tất cả trạng thái");
   const [lookupError, setLookupError] = useState<string | null>(null);
-  const [items, setItems] = useState<SummaryDetail[]>([]);
-  const [total, setTotal] = useState(0);
   const [contextRow, setContextRow] = useState<SummaryDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   // Cross-page selection map keyed by String(evalId)
   const [selectedMap, setSelectedMap] = useState<Map<string, SummaryDetail>>(() => new Map());
@@ -183,7 +179,6 @@ export function SummaryListDetailView({
   }>({ kind: null, progress: 0, label: "" });
   const taskCtrlRef = useRef<AbortController | null>(null);
   const taskResetTimerRef = useRef<number | null>(null);
-  const fetchCtrlRef = useRef<AbortController | null>(null);
   const appliedKeywordRef = useRef(filters.keyword);
   appliedKeywordRef.current = filters.keyword;
 
@@ -275,56 +270,32 @@ export function SummaryListDetailView({
   }, [filters.companyId, isHrSummary, reloadTick]);
 
   // Load paged details
-  const loadDetails = useCallback(async () => {
-    fetchCtrlRef.current?.abort();
-    const ctrl = new AbortController();
-    fetchCtrlRef.current = ctrl;
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    try {
-      const res = await summaryApi.getDetails(
-        mode,
-        periodId,
-        page,
-        pageSize,
-        filters,
-        ctrl.signal,
-        typeScreen,
-      );
-      if (ctrl.signal.aborted) return;
-      const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-      if (page > lastPage && res.total > 0) {
-        setPage(lastPage);
-        return;
-      }
-      setItems(res.items);
-      setTotal(res.total);
-      if (res.items[0]) setContextRow(res.items[0]);
-      // Keep selected rows fresh with latest server fields
-      setSelectedMap((prev) => {
-        if (prev.size === 0) return prev;
-        const next = new Map(prev);
-        for (const row of res.items) {
-          const key = String(row.evalId);
-          if (next.has(key)) next.set(key, row);
+  const filtersKey = useMemo(() => JSON.stringify(filters), [filters]);
+  const { data: { items, total }, setData: setPagedData, isLoading, error, isUnauthorized } =
+    useAsyncResource({
+      key: `${mode}|${periodId}|${typeScreen}|${page}|${pageSize}|${filtersKey}|${reloadTick}`,
+      initialData: { items: [], total: 0 },
+      fallbackError: "Chưa tải được danh sách hồ sơ chi tiết.",
+      fetcher: (signal) =>
+        summaryApi.getDetails(mode, periodId, page, pageSize, filters, signal, typeScreen),
+      onSuccess: (res) => {
+        const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+        if (page > lastPage && res.total > 0) {
+          setPage(lastPage);
+          return;
         }
-        return next;
-      });
-    } catch (err) {
-      if (isAbortError(err) || ctrl.signal.aborted) return;
-      setError(getErrorMessage(err, "Chưa tải được danh sách hồ sơ chi tiết."));
-      setIsUnauthorized(err instanceof ApiRequestError && err.status === 401);
-    } finally {
-      if (!ctrl.signal.aborted) setIsLoading(false);
-    }
-  }, [filters, mode, page, pageSize, periodId, typeScreen]);
-
-  useEffect(() => {
-    void loadDetails();
-    return () => fetchCtrlRef.current?.abort();
-  }, [loadDetails, reloadTick]);
+        if (res.items[0]) setContextRow(res.items[0]);
+        setSelectedMap((prev) => {
+          if (prev.size === 0) return prev;
+          const next = new Map(prev);
+          for (const row of res.items) {
+            const key = String(row.evalId);
+            if (next.has(key)) next.set(key, row);
+          }
+          return next;
+        });
+      },
+    });
 
   useEffect(
     () => () => {
@@ -465,7 +436,10 @@ export function SummaryListDetailView({
       }
 
       if (updatedById.size > 0) {
-        setItems((prev) => prev.map((r) => updatedById.get(r.evalId) ?? r));
+        setPagedData((prev) => ({
+          ...prev,
+          items: prev.items.map((r) => updatedById.get(r.evalId) ?? r),
+        }));
         setSelectedMap((prev) => {
           if (prev.size === 0) return prev;
           const next = new Map(prev);

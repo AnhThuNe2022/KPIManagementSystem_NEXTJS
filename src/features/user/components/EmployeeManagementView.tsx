@@ -35,7 +35,8 @@ import {
 } from "@/components/ds";
 import type { CompanyDto } from "@/features/company/types";
 import type { DepartmentDto } from "@/features/department/types";
-import { ApiRequestError, getErrorMessage, isAbortError } from "@/lib/http/request";
+import { useAsyncResource } from "@/lib/hooks/useAsyncResource";
+import { getErrorMessage, isAbortError } from "@/lib/http/request";
 import { employeeListApi } from "../services/employeeListApi";
 import { userApi } from "../services/userApi";
 import {
@@ -68,19 +69,12 @@ export function EmployeeManagementView() {
   const [appliedDeptLabel, setAppliedDeptLabel] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [revision, setRevision] = useState(0);
 
   const [companies, setCompanies] = useState<CompanyDto[]>([]);
   const [departments, setDepartments] = useState<DepartmentDto[]>([]);
   const [departmentsLoading, setDepartmentsLoading] = useState(false);
   const [jobPositions, setJobPositions] = useState<JobPosition[]>([]);
   const [roles, setRoles] = useState<RoleOption[]>([]);
-
-  const [items, setItems] = useState<EmployeeListItemDto[]>([]);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   const [exporting, setExporting] = useState(false);
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
@@ -164,35 +158,17 @@ export function EmployeeManagementView() {
   }, [draft.companyId, showToast]);
 
   // Load paged employees
-  useEffect(() => {
-    const ctrl = new AbortController();
-    setIsLoading(true);
-    setError(null);
-    setIsUnauthorized(false);
-
-    employeeListApi
-      .getPaged(page, pageSize, applied, ctrl.signal)
-      .then((res) => {
-        if (ctrl.signal.aborted) return;
-        const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
-        if (page > lastPage && res.total > 0) {
-          setPage(lastPage);
-          return;
-        }
-        setItems(res.items);
-        setTotal(res.total);
-      })
-      .catch((cause) => {
-        if (isAbortError(cause) || ctrl.signal.aborted) return;
-        setError(getErrorMessage(cause, "Chưa tải được danh sách nhân viên. Vui lòng thử lại."));
-        setIsUnauthorized(cause instanceof ApiRequestError && cause.status === 401);
-      })
-      .finally(() => {
-        if (!ctrl.signal.aborted) setIsLoading(false);
-      });
-
-    return () => ctrl.abort();
-  }, [applied, page, pageSize, revision]);
+  const appliedKey = useMemo(() => JSON.stringify(applied), [applied]);
+  const { data: { items, total }, isLoading, error, isUnauthorized, reload } = useAsyncResource({
+    key: `${page}|${pageSize}|${appliedKey}`,
+    initialData: { items: [], total: 0 },
+    fallbackError: "Chưa tải được danh sách nhân viên. Vui lòng thử lại.",
+    fetcher: (signal) => employeeListApi.getPaged(page, pageSize, applied, signal),
+    onSuccess: (res) => {
+      const lastPage = Math.max(1, Math.ceil(res.total / pageSize));
+      if (page > lastPage && res.total > 0) setPage(lastPage);
+    },
+  });
 
   const companiesById = useMemo(
     () => new Map(companies.map((c) => [c.id, c])),
@@ -229,7 +205,7 @@ export function EmployeeManagementView() {
       departments.find((d) => String(d.id) === draft.departmentId)?.name ?? "",
     );
     setPage(1);
-    setRevision((v) => v + 1);
+    reload();
   };
 
   const handleResetFilters = () => {
@@ -237,7 +213,7 @@ export function EmployeeManagementView() {
     setApplied(DEFAULT_FILTERS);
     setAppliedDeptLabel("");
     setPage(1);
-    setRevision((v) => v + 1);
+    reload();
   };
 
   const handleToggleSort = () => {
@@ -384,7 +360,7 @@ export function EmployeeManagementView() {
       await userApi.remove(targetId);
       showToast("success", `Đã xóa nhân viên "${displayName}".`);
       setDeleteTarget(null);
-      setRevision((v) => v + 1);
+      reload();
     } catch (cause) {
       showToast("error", getErrorMessage(cause, "Chưa xóa được nhân viên. Vui lòng thử lại."));
     } finally {
@@ -556,7 +532,7 @@ export function EmployeeManagementView() {
               size="md"
               icon={<RefreshCw className="h-4 w-4" />}
               isDisabled={isLoading}
-              onClick={() => setRevision((v) => v + 1)}
+              onClick={reload}
             />
             <AppButton
               label="Thêm nhân viên"
@@ -667,7 +643,7 @@ export function EmployeeManagementView() {
         error={error}
         isUnauthorized={isUnauthorized}
         loginNextPath="/admin/UserInfor"
-        onRetry={() => setRevision((v) => v + 1)}
+        onRetry={reload}
         emptyTitle={
           activeChips.length > 0 ? "Không tìm thấy nhân viên phù hợp" : "Chưa có dữ liệu nhân viên"
         }
@@ -768,7 +744,7 @@ export function EmployeeManagementView() {
         jobs={jobPositions}
         roles={roleCatalog}
         onClose={() => setDialogOpen(false)}
-        onSaved={() => setRevision((v) => v + 1)}
+        onSaved={reload}
       />
 
       <ConfirmDialog
