@@ -4623,26 +4623,6 @@
     pointer-events: none;
   }
 
-  .ds-cv-latest-card {
-    border-radius: 13px;
-    border: 1px solid var(--ribbon-blue-border);
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--ribbon-blue-bg) 58%, var(--color-background-surface)) 0%,
-      var(--color-background-surface) 100%
-    );
-    transition:
-      border-color 160ms ease,
-      box-shadow 180ms ease,
-      transform 160ms ease;
-  }
-
-  .ds-cv-latest-card:hover {
-    border-color: color-mix(in srgb, var(--deoca-blue) 42%, var(--ribbon-blue-border));
-    box-shadow: 0 8px 18px -12px var(--shell-shadow-strong);
-    transform: translateY(-1px);
-  }
-
   /* Linh vật Yeti CV tương tác theo con trỏ chuột (/my/evaluation) */
   .ds-yeti-frame {
     background-color: var(--yeti-frame-bg);
@@ -5370,21 +5350,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .ds-eval-matrix-head {
-    background-color: var(--color-background-muted);
-    color: var(--color-text-secondary);
-  }
-
-  .ds-eval-group-row {
-    background-color: color-mix(in srgb, var(--color-accent) 9%, var(--color-background-surface));
-  }
-
-  .ds-eval-total-row {
-    border-top: 2px solid var(--color-border);
-    background-color: var(--color-background-muted);
-    font-weight: 600;
-  }
-
   .ds-eval-cell-invalid {
     background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
   }
@@ -5462,32 +5427,6 @@
     box-shadow: none;
     opacity: 0.68;
     cursor: not-allowed;
-  }
-
-  .ds-eval-readonly-value {
-    display: flex;
-    align-items: center;
-    min-height: 40px;
-    width: 100%;
-    border-radius: 8px;
-    border: 1px dashed var(--color-border);
-    background-color: color-mix(in srgb, var(--color-background-muted) 55%, transparent);
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--color-text-primary);
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .ds-eval-readonly-value--compact {
-    width: auto;
-    min-height: 32px;
-    justify-content: center;
-    padding: 0.25rem 0.625rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    text-align: center;
   }
 
   .ds-eval-completion-grid {
